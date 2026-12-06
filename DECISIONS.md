@@ -8,7 +8,7 @@ Approved means explicitly directed by the owner. Proposed means not yet authoriz
 | D-002 | Approved | Codex backend/deployment; Claude Code frontend | Separate responsibilities and coordinate contracts |
 | D-003 | Approved | Test V2 on same VPS under temporary domain, then switch after approval | Capacity and isolation assessment required before deployment |
 | D-004 | Owner-reported | main and docs/p0-knowledge-extraction branches established | Verify local and remote state |
-| D-005 | Proposed | P0 read-only extraction with WP1 review and final approval gate | Validate knowledge before building |
+| D-005 | Approved | P0 read-only extraction with WP1 review and final approval gate | Owner directed WP1 only and expressly requires approval before WP2. AGENTS.md requires approval before P1. |
 | D-006 | Proposed | Django modular monolith, Bootstrap 5, PostgreSQL, Redis, Celery | Confirm in P2 |
 | D-007 | Proposed | Organization-based accounts and structured opportunity intelligence | Validate in P1 |
 | D-008 | Proposed | v2.bizanalytic.com staging address | Owner to confirm temporary domain |
