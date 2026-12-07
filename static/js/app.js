@@ -48,16 +48,22 @@
   }
 
   // Texts reveal (18): hero copy rises in line by line once the first frame is painted.
+  // A timer backs up the double requestAnimationFrame: where frames are throttled or paused
+  // (unfocused windows, some renderers), the copy still appears within 250 ms instead of
+  // waiting on a frame. Whichever fires first wins.
   var staggers = document.querySelectorAll(".t-stagger");
   if (staggers.length) {
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () {
-        staggers.forEach(function (s) { s.classList.add("is-shown"); });
-        window.setTimeout(function () {
-          staggers.forEach(function (s) { s.classList.add("is-settled"); });
-        }, cssMs("--stagger-dur", 500) + cssMs("--stagger-stagger", 40) * 4 + 50);
-      });
-    });
+    var revealed = false;
+    var reveal = function () {
+      if (revealed) return;
+      revealed = true;
+      staggers.forEach(function (s) { s.classList.add("is-shown"); });
+      window.setTimeout(function () {
+        staggers.forEach(function (s) { s.classList.add("is-settled"); });
+      }, cssMs("--stagger-dur", 500) + cssMs("--stagger-stagger", 40) * 4 + 50);
+    };
+    requestAnimationFrame(function () { requestAnimationFrame(reveal); });
+    window.setTimeout(reveal, 250);
   }
   playChecks(document);
 
@@ -93,6 +99,7 @@
         t.classList.toggle("active", selected);
         t.setAttribute("aria-selected", selected ? "true" : "false");
       });
+      var shown = null;
       document.querySelectorAll('[data-bz-view-panel="' + group + '"]').forEach(function (panel) {
         var show = panel.getAttribute("data-bz-view-value") === value;
         if (!show) {
@@ -104,9 +111,18 @@
         }
         if (!panel.hidden) return;
         panel.hidden = false;
+        shown = panel;
         revealPanel(panel);
         playChecks(panel);
       });
+      // An in-content control ("Change mapping", "Finalize") can sit far down a tall panel. Bring the
+      // new panel's top into view and move focus to it, so neither sighted nor keyboard users are left
+      // mid-page. The tab strip itself keeps focus where it is.
+      if (shown && tab.getAttribute("role") !== "tab") {
+        if (!shown.hasAttribute("tabindex")) shown.setAttribute("tabindex", "-1");
+        shown.focus({ preventScroll: true });
+        shown.scrollIntoView({ block: "start" });
+      }
     });
   });
 

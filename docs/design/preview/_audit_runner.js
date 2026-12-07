@@ -32,8 +32,17 @@ window.__bzAudit = { done: false, out: [] };
   for (const w of [375, 768, 1280]) for (const p of pages) {
     const f = document.createElement("iframe"); f.style.cssText = "position:absolute;left:-5000px;top:0;width:" + w + "px;height:900px;border:0"; document.body.appendChild(f);
     await new Promise((res) => { f.onload = res; f.src = "/docs/design/preview/" + p + ".html?r=" + Date.now(); });
-    // Wait out the entrance motion (texts reveal 500ms + 4 x 40ms stagger, report sheet 80ms delay + 500ms).
-    await new Promise((res) => setTimeout(res, 800));
+    // Wait out the entrance motion: until every texts-reveal block is settled (up to 4 s, since
+    // frames can be throttled in an unfocused window), then 600 ms for the report sheet's rise.
+    for (let t = 0; t < 40 && f.contentDocument.querySelector(".t-stagger:not(.is-settled)"); t++) await new Promise((res) => setTimeout(res, 100));
+    await new Promise((res) => setTimeout(res, 600));
+    // Contrast is judged on the resting state. An unfocused window can stop producing frames, which
+    // freezes CSS transitions mid-way, so jump every transition and animation to its end first.
+    // (Motion itself is verified separately; see DESIGN_SYSTEM.md, Interaction and motion.)
+    const settle = f.contentDocument.createElement("style");
+    settle.textContent = "*,*::before,*::after{transition:none!important;animation-duration:0s!important;animation-delay:0s!important}";
+    f.contentDocument.head.appendChild(settle);
+    f.contentDocument.body.offsetHeight;
     const r = f.contentWindow.eval(src);
     const vh1 = [...f.contentDocument.querySelectorAll("h1")].filter((h) => !h.closest("[hidden]")).length; if (vh1 !== 1) h1.push(w + " " + p + ":" + vh1);
     const issues = Object.entries(r).filter(([k, v]) => (Array.isArray(v) && v.length) || (v === true && k === "overflowX") || ((k === "imgNoAlt" || k === "btnNoName") && v > 0) || (k === "main" && v !== 1) || (k === "skip" && !v) || (k === "lang" && !v));

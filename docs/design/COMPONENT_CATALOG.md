@@ -103,16 +103,15 @@ Page-scoped styles. Only `marketing/homepage_prototype.html` loads them, via `{%
 
 | Component | Classes | Notes |
 |---|---|---|
-| Field | `.bz-field` > `label` + `.form-control` / `.form-select` + `.form-text` | Every input has a `<label for>`; help text linked with `aria-describedby` |
+| Field | `.bz-field` > `label` + `.form-control` / `.form-select` + `.form-text` | Every input has a `<label for>`; help text linked with `aria-describedby`. A required field adds `<span class="bz-chip bz-chip-neutral">Required</span>` inside its label (or a radio group's legend). Resting border `--bz-control-border` (3:1 or better) |
 | Field error | `.bz-field.has-error`; input `.is-invalid[aria-invalid=true][aria-describedby=<error id>]`; `.invalid-feedback` | advisory (email) |
-| Error summary | `.bz-form-error-summary[role=alert]` with `h2` | auth (login, verify failure) and the ingestion unsupported-capability notice |
+| Error summary | `.bz-form-error-summary[role=alert]` with a heading | auth (login, verify failure); ingestion (upload 400, mapping 400 non-field errors, blocked review) |
 | Settings rows | `ul.bz-settings-links` > `li` (label and help left, action right; wraps on narrow screens) | account-settings (Security) |
 | Danger card | `.bz-card.bz-card-danger` (danger-600 border, danger-700 heading) | account-settings (close account) |
-| Fieldset | `<fieldset>` + `<legend>` | advisory intake paths, worksheet choice |
-| Disabled option with reason | disabled `.form-check-input` + label containing the reason | ingestion worksheet ("Rates") | Label stays full contrast |
+| Fieldset | `<fieldset>` + `<legend>` | advisory intake paths; ingestion charge basis, with a nested `.bz-subfieldset` for excluded charges |
 | Consent checkbox | `.form-check` | advisory | Unticked by default, optional, states what is shared |
 | Filter bar | `.bz-filter-bar` with labeled selects | opportunities | |
-| Dropzone | dashed `.bz-card` + `label.btn` for a visually hidden `input[type=file]` | ingestion | Keyboard reachable through the label |
+| File input | plain `input[type=file].form-control` with `accept` and help text | ingestion (upload) | A native control: keyboard and screen reader support come free; the old dropzone was dropped with the P5A rebuild |
 
 ## Feedback and status
 
@@ -121,10 +120,10 @@ Page-scoped styles. Only `marketing/homepage_prototype.html` loads them, via `{%
 | Alerts | Bootstrap `.alert-success` / `-info` / `-warning` / `-danger`, brand-tinted | account-settings, ingestion, report (PDF failed), dashboard (payment) |
 | Live regions | `role="status"` for success and progress; `role="alert"` for errors | ingestion, auth, advisory, report |
 | Stepper | `ol.bz-stepper` > `li.done` / `li.current` > `.bz-step-num` | ingestion |
-| Progress | Bootstrap `.progress[role=progressbar]` with `aria-valuenow` and `aria-label` | ingestion (processing), report (charge components) |
-| Spinner | `.bz-spinner` (decorative, `aria-hidden`) next to status text | ingestion (processing), report (PDF generating) |
-| Shimmer label | `span.t-shimmer[data-text="same text"]` around the in-progress words | ingestion ("Analyzing 1,284 shipments"), report ("Preparing your PDF.") |
-| Success check | `span.t-success-check[data-state="out"][aria-hidden]` with a 48-unit SVG check path; `.t-success-check-sm` inside alerts; `.bz-success-mark` for the round 3.5 rem well | ingestion (processing complete), advisory (confirmation) |
+| Progress | Bootstrap `.progress[role=progressbar]` with `aria-valuenow` and `aria-label` | report (charge components). Ingestion shows no percentage: the backend reports no progress. |
+| Spinner | `.bz-spinner` (decorative, `aria-hidden`) next to status text | ingestion (validation pending), report (PDF generating) |
+| Shimmer label | `span.t-shimmer[data-text="same text"]` around the in-progress words | ingestion ("Validating 1,310 source records"), report ("Preparing your PDF.") |
+| Success check | `span.t-success-check[data-state="out"][aria-hidden]` with a 48-unit SVG check path; `.t-success-check-sm` inside alerts; `.bz-success-mark` for the round 3.5 rem well | ingestion (version ready), advisory (confirmation) |
 | Skeleton | `.bz-skeleton` (sized inline), group `aria-hidden` + one visually hidden status message | dashboard (loading) |
 | Empty state | centered `.bz-card` with icon well, one action and reassurance list | dashboard (first-time) |
 | Modal | Bootstrap `.modal` with `aria-labelledby` | opportunities (evidence detail) |
@@ -136,6 +135,22 @@ Page-scoped styles. Only `marketing/homepage_prototype.html` loads them, via `{%
 ## Account screens (P4 contract, D-029)
 
 `auth.html` and `account-settings.html` hold one panel per contract route or state. Each HTML comment at the top maps a panel to its route name, so P7 can copy it into the matching `p4_accounts/` template. Field names follow the contract: `username` (the login email), `password`, `next`, `email`, `password1`/`password2`, `new_password1`/`new_password2`, `old_password`, `first_name`, `last_name`. Every form is POST with CSRF. Copy is generic on purpose: no screen says whether an address has an account, and the verify failure covers a bad link and a wrong password alike.
+
+## Ingestion screens (P5A contract, D-033)
+
+`ingestion.html` holds one panel per `ingestion:` route or version state (`select_sheet`, `mapping`, `pending`, `review`, `failed`, `ready`) plus the 400, 409 and proposed 413 responses. The comment at the top of the template maps each panel to its route. Field names, labels, choices and help text were generated from `apps.ingestion.forms`, and rule, exclusion and capability text is copied from `validation.py` and `capabilities.py`; the page adds no validation rules of its own.
+
+| Component | Classes | Notes |
+|---|---|---|
+| Version header | `.bz-version-head` > `.bz-version-kicker` (dataset), `h2` with a state chip, `.bz-version-links` | State chip text is `get_state_display` |
+| Dataset list | `ul.bz-dataset-list` | History shows dataset names only, as the history context provides |
+| Source preview | `.bz-preview-scroll[tabindex=0][role=region]` > `table.bz-preview-table` with a sticky header; `.bz-cell-blank` marks empty cells | The first column is the file's own row number (`source_row`) |
+| Column mapping | `.bz-map-grid` of `.bz-map-row` (label + `select[name=column_<field>]`); optional groups in `details.bz-map-group`; `.bz-map-ambiguous` for the backend's ambiguity help text | A group opens by itself when it holds an ambiguous field. P7C should also open any group holding a bound error. |
+| Choice card | `label.bz-choice` around a radio, title and consequence line; `.bz-choice-list` stacks them | charge basis; checked card is tinted, focus ring follows the radio |
+| Attestation | `.bz-attest` around the required `shipper_confirmed` checkbox | Never pre-ticked, matching the form |
+| Issue list | `ul.bz-issue-list` > `li.bz-issue` > `.bz-issue-head` (severity chip + message), correction, then count, field, `rule_id` and sample source rows | Severity chips: Error/danger, Blocks finalizing/danger, Warning, Limitation/info, Info/neutral |
+| Exclusion table | `table.bz-narrow-table` with a `tfoot` total | Each excluded record counted once; kept apart from overlapping issue counts |
+| Coverage table | `table.bz-coverage-table`; `.bz-cap-id` shows the capability ID under its label; `.bz-unavailable` for "Not available" | Eligible records shown as "n of accepted" with a percentage; an unsupported capability never shows 0 |
 
 ## Styled, not demonstrated
 
@@ -159,7 +174,7 @@ See DESIGN_SYSTEM.md, Interaction and motion, for timings and adaptations.
 ## Behavior (`static/js/app.js`)
 
 1. **Chart ↔ table toggle.** Flips `hidden` on the target and keeps `aria-expanded` and the button label in sync.
-2. **View switcher.** Shows the panel whose value matches. Selection follows the value: the `role=tab` with that value gets `.active` and `aria-selected="true"`, whichever button was clicked. Plain buttons in the same group act as wizard Next/Back and never take selected state.
+2. **View switcher.** Shows the panel whose value matches. Selection follows the value: the `role=tab` with that value gets `.active` and `aria-selected="true"`, whichever button was clicked. Plain buttons in the same group act as wizard Next/Back and never take selected state. When one of them switches the panel, the new panel scrolls to the top of the viewport and takes focus (`tabindex="-1"`, no outline), so a tall panel never opens mid-page.
 3. **Hash deep link.** On load, `#<value>` selects the matching `role=tab`.
 4. **Texts reveal.** Adds `.is-shown` to every `.t-stagger` after the first paint, then `.is-settled` once the last line lands.
 5. **Panel reveal.** The view switcher gives the incoming panel `.t-panel-slide` and `data-open="true"`, then `.is-settled`. Skipped under reduced motion.

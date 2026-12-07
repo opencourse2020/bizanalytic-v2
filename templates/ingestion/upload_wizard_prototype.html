@@ -1,7 +1,26 @@
 {% extends "layouts/base.html" %}
 {% load static %}
-{% block title %}Upload shipment data — BizAnalytic{% endblock %}
-
+{% block title %}Shipment data — BizAnalytic{% endblock %}
+{% comment %} Design prototype for P7C, built on the owner-approved P5A contracts:
+   docs/contracts/INGESTION_CONTRACT.md, CANONICAL_SHIPMENT_SCHEMA.md and ANALYTICAL_DATA_CONTRACT.md.
+   Generated once from apps.ingestion.forms (field names, labels, choices, help text) and
+   validation.py / capabilities.py (rule and capability text); edit this file directly from now on.
+   Panels, routes (ingestion: namespace, CSRF on every POST) and states:
+     history         ingestion:history                       datasets (paginated, 25)
+     dataset         ingestion:dataset                       versions with get_state_display; replace link
+     upload          ingestion:upload / ingestion:replace    POST multipart name (upload only), source
+     upload-error    upload 400                              intake error bound to `source`; 413 page is PROPOSED
+     select-sheet    version, select_sheet                   POST worksheet to ingestion:worksheet
+     mapping         version, mapping                        inspection preview; POST mapping_form to ingestion:mapping
+     mapping-error   ingestion:mapping 400                   bound mapping_form with non-field errors
+     pending         version, pending                        retry (ingestion:retry) once failed or stale
+     review          version, review                         counts, exclusions, issues, capabilities; finalize_form
+     review-blocked  version, review, validation.blocked     no finalize_form; remap with mapping_form
+     failed          version, failed                         `failure`; retry or remap
+     ready           version, ready                          immutable; ingestion:reprocess makes a new version
+     conflict        any version action, 409                 `action_error` above the current state
+   Capability labels and charge-basis explanations are frontend copy; everything else is backend text.
+   404 (generic) and 405 have no panel: they use the site error pages. All figures are synthetic. {% endcomment %}
 {% block content %}
 <div class="bz-app-shell">
   {% include "components/app_sidebar.html" with active="reports" %}
@@ -12,219 +31,1188 @@
         {% include "components/app_menu_button.html" %}
         <nav class="bz-breadcrumb" aria-label="Breadcrumb">
           <a href="dashboard.html">Dashboard</a> <span aria-hidden="true">/</span>
-          <a href="#">Datasets &amp; reports</a> <span aria-hidden="true">/</span>
-          <span aria-current="page">Upload</span>
+          <span aria-current="page">Shipment data</span>
         </nav>
       </div>
     </header>
 
     <main id="main-content" class="p-4 p-lg-5">
       <div class="bz-page-header">
-        <h1>Upload shipment data</h1>
-        <p class="bz-text-muted mb-2">CSV or XLSX. We validate before anything is analyzed.</p>
+        <h1>Shipment data</h1>
+        <p class="bz-text-muted mb-2">Upload a CSV or XLSX export, confirm what each column means, and see what the data can support before anyone uses it.</p>
         <span class="bz-synthetic-tag">Synthetic example data</span>
       </div>
 
-      <div class="bz-state-switch mb-4" role="tablist" aria-label="Preview wizard state">
-        <button type="button" class="btn btn-bz-outline btn-sm active" role="tab" aria-selected="true" data-bz-view-tab="ingest" data-bz-view-value="upload">1. Upload</button>
-        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="ingest" data-bz-view-value="worksheet">1b. Choose worksheet</button>
-        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="ingest" data-bz-view-value="mapping">2. Map columns</button>
-        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="ingest" data-bz-view-value="validate">3. Validation summary</button>
-        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="ingest" data-bz-view-value="processing">4. Processing</button>
-        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="ingest" data-bz-view-value="success">4a. Processing — success</button>
-        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="ingest" data-bz-view-value="failed">4b. Processing — failed</button>
+      <div class="bz-state-switch mb-4" role="tablist" aria-label="Preview ingestion state">
+        <button type="button" class="btn btn-bz-outline btn-sm active" role="tab" aria-selected="true" data-bz-view-tab="ingest" data-bz-view-value="history">Datasets</button>
+        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="ingest" data-bz-view-value="dataset">Versions</button>
+        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="ingest" data-bz-view-value="upload">Upload</button>
+        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="ingest" data-bz-view-value="upload-error">Upload error</button>
+        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="ingest" data-bz-view-value="select-sheet">Select worksheet</button>
+        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="ingest" data-bz-view-value="mapping">Confirm mapping</button>
+        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="ingest" data-bz-view-value="mapping-error">Mapping error</button>
+        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="ingest" data-bz-view-value="pending">Validation pending</button>
+        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="ingest" data-bz-view-value="review">Review</button>
+        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="ingest" data-bz-view-value="review-blocked">Review — blocked</button>
+        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="ingest" data-bz-view-value="failed">Processing failed</button>
+        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="ingest" data-bz-view-value="ready">Ready</button>
+        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="ingest" data-bz-view-value="conflict">Action conflict</button>
       </div>
 
-      <!-- STEP 1: Upload -->
-      <div data-bz-view-panel="ingest" data-bz-view-value="upload">
-        <ol class="bz-stepper">
-          <li class="current"><span class="bz-step-num">1</span> Upload file</li>
-          <li><span class="bz-step-num">2</span> Map columns</li>
-          <li><span class="bz-step-num">3</span> Validate</li>
-          <li><span class="bz-step-num">4</span> Process</li>
-        </ol>
-        <div class="bz-card p-5 text-center" style="max-width: 36rem; border: 2px dashed var(--bz-gray-300);">
-          <div class="mx-auto mb-3 rounded-circle d-flex align-items-center justify-content-center" style="width:3.5rem;height:3.5rem;background:var(--bz-blue-100);color:var(--bz-blue-700);" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 4v12m0-12l-5 5m5-5l5 5M5 20h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </div>
-          <h2 class="h5">Drag and drop your file here</h2>
-          <p class="bz-text-muted small">or</p>
-          <label class="btn btn-bz-primary mb-3" for="bzFileInput">Browse files</label>
-          <input type="file" id="bzFileInput" class="visually-hidden" accept=".csv,.xlsx">
-          <p class="small bz-text-muted mb-0">Accepted formats: CSV, XLSX &middot; One row per shipment</p>
+      <!-- ingestion:history -->
+      <div data-bz-view-panel="ingest" data-bz-view-value="history">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+          <h2 class="h5 mb-0">Datasets</h2>
+          <a href="#upload" class="btn btn-bz-primary" data-bz-view-tab="ingest" data-bz-view-value="upload">Upload shipment data</a>
+        </div>
+        <ul class="bz-dataset-list">
+          <li><a href="#select-sheet" data-bz-view-tab="ingest" data-bz-view-value="select-sheet">Q4 shipments</a></li>
+          <li><a href="#dataset" data-bz-view-tab="ingest" data-bz-view-value="dataset">Q3 shipments</a></li>
+          <li><a href="#dataset" data-bz-view-tab="ingest" data-bz-view-value="dataset">Q2 shipments</a></li>
+          <li><a href="#dataset" data-bz-view-tab="ingest" data-bz-view-value="dataset">Parcel test export</a></li>
+        </ul>
+        <div class="bz-card p-4 mt-4" style="max-width: 36rem;">
+          <h3 class="h6 mb-1">No datasets yet (empty state)</h3>
+          <p class="small bz-text-muted mb-3">Upload a CSV or XLSX export with one header row and one row per shipment.</p>
+          <a href="#upload" class="btn btn-bz-outline btn-sm" data-bz-view-tab="ingest" data-bz-view-value="upload">Upload shipment data</a>
         </div>
       </div>
 
-      <!-- STEP 1b: Choose worksheet (XLSX with several sheets) -->
-      <div data-bz-view-panel="ingest" data-bz-view-value="worksheet" hidden>
+      <!-- ingestion:dataset -->
+      <div data-bz-view-panel="ingest" data-bz-view-value="dataset" hidden>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+          <h2 class="h5 mb-0">Q3 shipments</h2>
+          <a href="#upload" class="btn btn-bz-outline" data-bz-view-tab="ingest" data-bz-view-value="upload">Upload a new version</a>
+        </div>
+        <div class="bz-card p-0">
+          <table class="table bz-table align-middle mb-0">
+            <caption class="visually-hidden">Versions of Q3 shipments, newest first</caption>
+            <thead><tr><th scope="col">Version</th><th scope="col">State</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a href="#review" data-bz-view-tab="ingest" data-bz-view-value="review">Version 2</a></th><td><span class="bz-chip bz-chip-warning">Review validation</span></td></tr>
+              <tr><th scope="row"><a href="#ready" data-bz-view-tab="ingest" data-bz-view-value="ready">Version 1</a></th><td><span class="bz-chip bz-chip-success">Ready</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small bz-text-muted mt-3 mb-0">Every upload adds a version. A ready version never changes.</p>
+      </div>
+
+      <!-- ingestion:upload (GET). ingestion:replace is the same form without `name`. -->
+      <div data-bz-view-panel="ingest" data-bz-view-value="upload" hidden>
         <ol class="bz-stepper">
-          <li class="current"><span class="bz-step-num">1</span> Upload file</li>
-          <li><span class="bz-step-num">2</span> Map columns</li>
-          <li><span class="bz-step-num">3</span> Validate</li>
-          <li><span class="bz-step-num">4</span> Process</li>
+        <li class="current" aria-current="step"><span class="bz-step-num" aria-hidden="true">1</span> Upload</li>
+        <li><span class="bz-step-num" aria-hidden="true">2</span> Confirm mapping</li>
+        <li><span class="bz-step-num" aria-hidden="true">3</span> Validate</li>
+        <li><span class="bz-step-num" aria-hidden="true">4</span> Review</li>
+        <li><span class="bz-step-num" aria-hidden="true">5</span> Ready</li>
         </ol>
-        <form class="bz-card p-4" style="max-width: 40rem;" novalidate>
-          <h2 class="h5 mb-1">Choose the worksheet to analyze</h2>
-          <p class="bz-text-muted small mb-3"><code>q3_shipments.xlsx</code> has 3 worksheets. Pick the one with one row per shipment.</p>
-          <fieldset>
-            <legend class="visually-hidden">Worksheet</legend>
-            <div class="form-check bz-card p-3 mb-2 ps-5">
-              <input class="form-check-input" type="radio" name="sheet" id="sheetShipments" checked>
-              <label class="form-check-label" for="sheetShipments"><strong>Shipments</strong> <span class="bz-text-muted small">&middot; 1,310 rows &middot; 14 columns</span></label>
-            </div>
-            <div class="form-check bz-card p-3 mb-2 ps-5">
-              <input class="form-check-input" type="radio" name="sheet" id="sheetSummary">
-              <label class="form-check-label" for="sheetSummary"><strong>Summary</strong> <span class="bz-text-muted small">&middot; 12 rows &middot; looks like totals, not shipments</span></label>
-            </div>
-            <div class="form-check bz-card p-3 mb-3 ps-5">
-              <input class="form-check-input" type="radio" name="sheet" id="sheetRates" disabled aria-describedby="sheetRatesNote">
-              <label class="form-check-label" for="sheetRates"><strong>Rates</strong> <span id="sheetRatesNote" class="bz-text-muted small">&middot; Rate tables aren't a supported input yet</span></label>
-            </div>
-          </fieldset>
-          <div class="d-flex gap-3">
-            <button type="button" class="btn btn-bz-primary" data-bz-view-tab="ingest" data-bz-view-value="mapping">Continue to mapping</button>
-            <button type="button" class="btn btn-bz-outline" data-bz-view-tab="ingest" data-bz-view-value="upload">Choose another file</button>
+        <form class="bz-card p-4" style="max-width: 36rem;" method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <h2 class="h5 mb-3">Upload shipment data</h2>
+          <div class="bz-field">
+            <label for="uploadName">Dataset name <span class="bz-chip bz-chip-neutral">Required</span></label>
+            <input type="text" id="uploadName" name="name" class="form-control" maxlength="120" required>
           </div>
+          <div class="bz-field">
+            <label for="uploadSource">CSV or XLSX file <span class="bz-chip bz-chip-neutral">Required</span></label>
+            <input type="file" id="uploadSource" name="source" class="form-control" accept=".csv,.xlsx" required aria-describedby="uploadSourceHelp">
+            <div class="form-text" id="uploadSourceHelp">One header row and one row per shipment. Export values rather than formulas. The file stays private to this workspace.</div>
+          </div>
+          <button type="button" class="btn btn-bz-primary" data-bz-view-tab="ingest" data-bz-view-value="select-sheet">Upload</button>
         </form>
       </div>
 
-      <!-- STEP 2: Mapping -->
+      <!-- ingestion:upload, HTTP 400: IntakeError message bound to `source`; and the PROPOSED 413 page -->
+      <div data-bz-view-panel="ingest" data-bz-view-value="upload-error" hidden>
+        <ol class="bz-stepper">
+        <li class="current" aria-current="step"><span class="bz-step-num" aria-hidden="true">1</span> Upload</li>
+        <li><span class="bz-step-num" aria-hidden="true">2</span> Confirm mapping</li>
+        <li><span class="bz-step-num" aria-hidden="true">3</span> Validate</li>
+        <li><span class="bz-step-num" aria-hidden="true">4</span> Review</li>
+        <li><span class="bz-step-num" aria-hidden="true">5</span> Ready</li>
+        </ol>
+        <form class="bz-card p-4 mb-4" style="max-width: 36rem;" method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <h2 class="h5 mb-3">Upload shipment data</h2>
+          <div class="bz-form-error-summary" role="alert" tabindex="-1">
+            <h3 class="h6 mb-1">The file couldn't be used</h3>
+            <p class="small mb-0"><a href="#uploadSource2">Choose another file</a> and upload again.</p>
+          </div>
+          <div class="bz-field">
+            <label for="uploadName2">Dataset name <span class="bz-chip bz-chip-neutral">Required</span></label>
+            <input type="text" id="uploadName2" name="name" class="form-control" maxlength="120" required value="Q3 shipments">
+          </div>
+          <div class="bz-field has-error">
+            <label for="uploadSource2">CSV or XLSX file <span class="bz-chip bz-chip-neutral">Required</span></label>
+            <input type="file" id="uploadSource2" name="source" class="form-control is-invalid" accept=".csv,.xlsx" required aria-invalid="true" aria-describedby="uploadSource2Error">
+            <div class="invalid-feedback d-block" id="uploadSource2Error">Upload a CSV or a standard XLSX file.</div>
+          </div>
+          <button type="button" class="btn btn-bz-primary">Upload</button>
+        </form>
+        <section class="bz-card p-4" style="max-width: 36rem;" aria-labelledby="tooLargeTitle">
+          <p class="bz-version-kicker mb-1">Proposed page for HTTP 413 (the server sends plain text today)</p>
+          <h2 class="h5" id="tooLargeTitle">This file is over the upload limit</h2>
+          <p class="small mb-3">Upload one file within the configured limit.</p>
+          <a href="#upload" class="btn btn-bz-outline btn-sm" data-bz-view-tab="ingest" data-bz-view-value="upload">Choose another file</a>
+        </section>
+      </div>
+
+      <!-- version, select_sheet: worksheet_form lists the visible worksheets -->
+      <div data-bz-view-panel="ingest" data-bz-view-value="select-sheet" hidden>
+        <ol class="bz-stepper">
+        <li class="current" aria-current="step"><span class="bz-step-num" aria-hidden="true">1</span> Upload</li>
+        <li><span class="bz-step-num" aria-hidden="true">2</span> Confirm mapping</li>
+        <li><span class="bz-step-num" aria-hidden="true">3</span> Validate</li>
+        <li><span class="bz-step-num" aria-hidden="true">4</span> Review</li>
+        <li><span class="bz-step-num" aria-hidden="true">5</span> Ready</li>
+        </ol>
+        <div class="bz-version-head">
+          <div>
+            <p class="bz-version-kicker">Q4 shipments</p>
+            <h2 class="h5 mb-0">Version 1 <span class="bz-chip bz-chip-warning ms-1">Select worksheet</span></h2>
+          </div>
+          <div class="bz-version-links small">
+            <a href="#dataset" data-bz-view-tab="ingest" data-bz-view-value="dataset">All versions</a>
+            <a href="#">Download original file<span class="visually-hidden"> for version 1</span></a>
+          </div>
+        </div>
+        <form class="bz-card p-4" style="max-width: 36rem;" method="post" novalidate>
+          {% csrf_token %}
+          <h3 class="h6 mb-1">Choose the worksheet with your shipments</h3>
+          <p class="small bz-text-muted mb-3">This workbook has more than one visible worksheet. Pick the one with one header row and one row per shipment.</p>
+          <div class="bz-field">
+            <label for="worksheetSelect">Worksheet <span class="bz-chip bz-chip-neutral">Required</span></label>
+            <select id="worksheetSelect" name="worksheet" class="form-select" required><option value="Shipments" selected>Shipments</option><option value="Summary">Summary</option></select>
+          </div>
+          <button type="button" class="btn btn-bz-primary" data-bz-view-tab="ingest" data-bz-view-value="mapping">Use this worksheet</button>
+        </form>
+      </div>
+
+      <!-- version, mapping: inspection preview + unbound mapping_form (initial values from suggestions) -->
       <div data-bz-view-panel="ingest" data-bz-view-value="mapping" hidden>
         <ol class="bz-stepper">
-          <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Upload file</li>
-          <li class="current"><span class="bz-step-num">2</span> Map columns</li>
-          <li><span class="bz-step-num">3</span> Validate</li>
-          <li><span class="bz-step-num">4</span> Process</li>
+        <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Upload<span class="visually-hidden"> (done)</span></li>
+        <li class="current" aria-current="step"><span class="bz-step-num" aria-hidden="true">2</span> Confirm mapping</li>
+        <li><span class="bz-step-num" aria-hidden="true">3</span> Validate</li>
+        <li><span class="bz-step-num" aria-hidden="true">4</span> Review</li>
+        <li><span class="bz-step-num" aria-hidden="true">5</span> Ready</li>
         </ol>
-        <div class="bz-card p-4">
-          <h2 class="h5 mb-1">Map your columns to our schema</h2>
-          <p class="bz-text-muted small mb-4">Each column in your file maps to a field BizAnalytic understands. Required fields must be mapped to continue.</p>
+        <div class="bz-version-head">
+          <div>
+            <p class="bz-version-kicker">Q3 shipments</p>
+            <h2 class="h5 mb-0">Version 2 <span class="bz-chip bz-chip-warning ms-1">Confirm mapping</span></h2>
+          </div>
+          <div class="bz-version-links small">
+            <a href="#dataset" data-bz-view-tab="ingest" data-bz-view-value="dataset">All versions</a>
+            <a href="#">Download original file<span class="visually-hidden"> for version 2</span></a>
+          </div>
+        </div>
+        <section class="bz-card p-4 mb-4" aria-labelledby="previewTitle">
+          <h3 class="h6 mb-1" id="previewTitle">Source preview</h3>
+          <p class="small bz-text-muted mb-3">XLSX · 1,310 nonblank data records · 15 columns · no formula cells</p>
+          <div class="alert alert-info small py-2">The same file contents were previously uploaded in this workspace.</div>
+          <form class="bz-inline-form mb-3" method="post" novalidate>
+            {% csrf_token %}
+            <label for="worksheetChange" class="small fw-semibold">Worksheet <span class="bz-chip bz-chip-neutral">Required</span></label>
+            <select id="worksheetChange" name="worksheet" class="form-select form-select-sm" required><option value="Shipments" selected>Shipments</option><option value="Summary">Summary</option></select>
+            <button type="button" class="btn btn-bz-outline btn-sm">Use this worksheet</button>
+          </form>
+          <div class="table-responsive bz-preview-scroll" tabindex="0" role="region" aria-labelledby="previewCaption">
+            <table class="table bz-table bz-preview-table mb-0">
+              <caption id="previewCaption">First source records, with their row numbers in the file</caption>
+              <thead><tr><th scope="col">Source row</th><th scope="col">ShipmentID</th><th scope="col">Ship Date</th><th scope="col">OriginCity</th><th scope="col">Origin State</th><th scope="col">Origin Country</th><th scope="col">DestinationCity</th><th scope="col">Destination State</th><th scope="col">Destination Country</th><th scope="col">CarrierName</th><th scope="col">Shipment Mode</th><th scope="col">Miles</th><th scope="col">LoadWeight_lbs</th><th scope="col">FreightCost_USD</th><th scope="col">DeliveryStatus</th><th scope="col">FuelCost_USD</th></tr></thead>
+              <tbody><tr><th scope="row">2</th><td>RF-104821</td><td>07/01/2026</td><td>Chicago</td><td>IL</td><td>US</td><td>Dallas</td><td>TX</td><td>US</td><td>Carrier A</td><td>LTL</td><td>925</td><td>2,140</td><td>1,312.40</td><td>Delivered</td><td>96.10</td></tr><tr><th scope="row">3</th><td>RF-104822</td><td>07/01/2026</td><td>Chicago</td><td>IL</td><td>US</td><td>Memphis</td><td>TN</td><td>US</td><td>Carrier B</td><td>Truckload</td><td>531</td><td>38,500</td><td>1,744.00</td><td>Delivered</td><td>201.75</td></tr><tr><th scope="row">4</th><td>RF-104823</td><td>07/02/2026</td><td>Joliet</td><td>IL</td><td>US</td><td>Indianapolis</td><td>IN</td><td>US</td><td><span class="bz-cell-blank">blank</span></td><td>LTL</td><td>203</td><td>860</td><td>412.15</td><td>In transit</td><td>28.40</td></tr><tr><th scope="row">5</th><td>RF-104824</td><td>07/02/2026</td><td>Chicago</td><td>IL</td><td>US</td><td>Dallas</td><td>TX</td><td>US</td><td>Carrier A</td><td>LTL</td><td>925</td><td>1,975</td><td>(85.00)</td><td>Delivered</td><td><span class="bz-cell-blank">blank</span></td></tr><tr><th scope="row">6</th><td>RF-104825</td><td>07/03/2026</td><td>Gary</td><td><span class="bz-cell-blank">blank</span></td><td>US</td><td>Columbus</td><td>OH</td><td>US</td><td>Carrier C</td><td>LTL</td><td>312</td><td>1,230</td><td>598.90</td><td>Delivered</td><td>41.00</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="revision" value="">
+          
+          <section class="bz-card p-4 mb-4" aria-labelledby="m1_mapTitle">
+            <h3 class="h6 mb-1" id="m1_mapTitle">Match your columns</h3>
+            <p class="small bz-text-muted mb-3">Suggestions come from column names only, so check what each column really holds. Each source column can identify only one field.</p>
+            <h4 class="bz-map-subhead">Required</h4>
+            <div class="bz-map-grid mb-3">
+            <div class="bz-map-row">
+              <label for="m1_map_shipment_id">Shipment id <span class="bz-chip bz-chip-neutral">Required</span></label>
+              <select id="m1_map_shipment_id" name="column_shipment_id" class="form-select form-select-sm" required><option value="">Unmapped</option><option value="0" selected>ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_shipment_date">Shipment date <span class="bz-chip bz-chip-neutral">Required</span></label>
+              <select id="m1_map_shipment_date" name="column_shipment_date" class="form-select form-select-sm" required><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1" selected>Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_origin_city">Origin city <span class="bz-chip bz-chip-neutral">Required</span></label>
+              <select id="m1_map_origin_city" name="column_origin_city" class="form-select form-select-sm" required><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2" selected>OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_destination_city">Destination city <span class="bz-chip bz-chip-neutral">Required</span></label>
+              <select id="m1_map_destination_city" name="column_destination_city" class="form-select form-select-sm" required><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5" selected>DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            </div>
+          <details class="bz-map-group">
+            <summary><span class="fw-semibold">Route</span> <span class="small bz-text-muted">4 of 6 mapped</span></summary>
+            <p class="small bz-text-muted mb-2">Lane analysis needs a country and a region or postal code at both ends.</p>
+            <div class="bz-map-grid">
+            <div class="bz-map-row">
+              <label for="m1_map_origin_region">Origin region</label>
+              <select id="m1_map_origin_region" name="column_origin_region" class="form-select form-select-sm"><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3" selected>Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_origin_postal">Origin postal</label>
+              <select id="m1_map_origin_postal" name="column_origin_postal" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_origin_country">Origin country</label>
+              <select id="m1_map_origin_country" name="column_origin_country" class="form-select form-select-sm"><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4" selected>Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_destination_region">Destination region</label>
+              <select id="m1_map_destination_region" name="column_destination_region" class="form-select form-select-sm"><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6" selected>Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_destination_postal">Destination postal</label>
+              <select id="m1_map_destination_postal" name="column_destination_postal" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_destination_country">Destination country</label>
+              <select id="m1_map_destination_country" name="column_destination_country" class="form-select form-select-sm"><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7" selected>Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            </div>
+          </details><details class="bz-map-group">
+            <summary><span class="fw-semibold">Carrier and mode</span> <span class="small bz-text-muted">2 of 2 mapped</span></summary>
+            <p class="small bz-text-muted mb-2">Map a mode column, or declare one mode for the file below.</p>
+            <div class="bz-map-grid">
+            <div class="bz-map-row">
+              <label for="m1_map_carrier">Carrier</label>
+              <select id="m1_map_carrier" name="column_carrier" class="form-select form-select-sm"><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8" selected>CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_mode">Mode</label>
+              <select id="m1_map_mode" name="column_mode" class="form-select form-select-sm"><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9" selected>Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            </div>
+          </details><details class="bz-map-group" open>
+            <summary><span class="fw-semibold">Charges</span> <span class="small bz-text-muted">1 of 7 mapped · needs a decision</span></summary>
+            <p class="small bz-text-muted mb-2">Map each amount to what it actually is. A total is never rebuilt by adding components.</p>
+            <div class="bz-map-grid">
+            <div class="bz-map-row">
+              <label for="m1_map_reported_freight_cost">Reported freight cost</label>
+              <select id="m1_map_reported_freight_cost" name="column_reported_freight_cost" class="form-select form-select-sm"><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12" selected>FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_base_freight_cost">Base freight cost</label>
+              <select id="m1_map_base_freight_cost" name="column_base_freight_cost" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_fuel_surcharge">Fuel surcharge</label>
+              <select id="m1_map_fuel_surcharge" name="column_fuel_surcharge" class="form-select form-select-sm" aria-describedby="m1_map_fuel_surchargeHelp"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+              <div class="form-text bz-map-ambiguous" id="m1_map_fuel_surchargeHelp">More than one interpretation is possible. Confirm the actual source meaning.</div>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_carrier_fuel_expense">Carrier fuel expense</label>
+              <select id="m1_map_carrier_fuel_expense" name="column_carrier_fuel_expense" class="form-select form-select-sm" aria-describedby="m1_map_carrier_fuel_expenseHelp"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+              <div class="form-text bz-map-ambiguous" id="m1_map_carrier_fuel_expenseHelp">More than one interpretation is possible. Confirm the actual source meaning.</div>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_accessorial_cost">Accessorial cost</label>
+              <select id="m1_map_accessorial_cost" name="column_accessorial_cost" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_other_surcharge">Other surcharge</label>
+              <select id="m1_map_other_surcharge" name="column_other_surcharge" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_currency">Currency</label>
+              <select id="m1_map_currency" name="column_currency" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            </div>
+          </details><details class="bz-map-group">
+            <summary><span class="fw-semibold">Distance, weight and load</span> <span class="small bz-text-muted">2 of 9 mapped</span></summary>
+            <p class="small bz-text-muted mb-2">A mapped distance, weight or volume needs a unit column or a file default below.</p>
+            <div class="bz-map-grid">
+            <div class="bz-map-row">
+              <label for="m1_map_distance">Distance</label>
+              <select id="m1_map_distance" name="column_distance" class="form-select form-select-sm"><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10" selected>Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_distance_unit">Distance unit</label>
+              <select id="m1_map_distance_unit" name="column_distance_unit" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_weight">Weight</label>
+              <select id="m1_map_weight" name="column_weight" class="form-select form-select-sm"><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11" selected>LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_weight_unit">Weight unit</label>
+              <select id="m1_map_weight_unit" name="column_weight_unit" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_volume">Volume</label>
+              <select id="m1_map_volume" name="column_volume" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_volume_unit">Volume unit</label>
+              <select id="m1_map_volume_unit" name="column_volume_unit" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_pallet_count">Pallet count</label>
+              <select id="m1_map_pallet_count" name="column_pallet_count" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_load_type">Load type</label>
+              <select id="m1_map_load_type" name="column_load_type" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_commodity">Commodity</label>
+              <select id="m1_map_commodity" name="column_commodity" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            </div>
+          </details><details class="bz-map-group">
+            <summary><span class="fw-semibold">Delivery</span> <span class="small bz-text-muted">1 of 7 mapped</span></summary>
+            <p class="small bz-text-muted mb-2">Completion status and timeliness are separate. Timeliness needs one comparable planned and actual pair and the matching delivery clock below.</p>
+            <div class="bz-map-grid">
+            <div class="bz-map-row">
+              <label for="m1_map_delivery_status">Delivery status</label>
+              <select id="m1_map_delivery_status" name="column_delivery_status" class="form-select form-select-sm"><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13" selected>DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_planned_delivery_date">Planned delivery date</label>
+              <select id="m1_map_planned_delivery_date" name="column_planned_delivery_date" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_actual_delivery_date">Actual delivery date</label>
+              <select id="m1_map_actual_delivery_date" name="column_actual_delivery_date" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_planned_delivery_at">Planned delivery at</label>
+              <select id="m1_map_planned_delivery_at" name="column_planned_delivery_at" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_actual_delivery_at">Actual delivery at</label>
+              <select id="m1_map_actual_delivery_at" name="column_actual_delivery_at" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_planned_delivery_hours">Planned delivery hours</label>
+              <select id="m1_map_planned_delivery_hours" name="column_planned_delivery_hours" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_actual_delivery_hours">Actual delivery hours</label>
+              <select id="m1_map_actual_delivery_hours" name="column_actual_delivery_hours" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            </div>
+          </details><details class="bz-map-group">
+            <summary><span class="fw-semibold">Contract rates</span> <span class="small bz-text-muted">0 of 3 mapped</span></summary>
+            
+            <div class="bz-map-grid">
+            <div class="bz-map-row">
+              <label for="m1_map_rate_type">Rate type</label>
+              <select id="m1_map_rate_type" name="column_rate_type" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_contract_rate">Contract rate</label>
+              <select id="m1_map_contract_rate" name="column_contract_rate" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_contract_rate_basis">Contract rate basis</label>
+              <select id="m1_map_contract_rate_basis" name="column_contract_rate_basis" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            </div>
+          </details><details class="bz-map-group">
+            <summary><span class="fw-semibold">References and accounting</span> <span class="small bz-text-muted">0 of 3 mapped</span></summary>
+            <p class="small bz-text-muted mb-2">Invoice and payment dates never stand in for the shipment date.</p>
+            <div class="bz-map-grid">
+            <div class="bz-map-row">
+              <label for="m1_map_customer_reference">Customer reference</label>
+              <select id="m1_map_customer_reference" name="column_customer_reference" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_invoice_date">Invoice date</label>
+              <select id="m1_map_invoice_date" name="column_invoice_date" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m1_map_payment_date">Payment date</label>
+              <select id="m1_map_payment_date" name="column_payment_date" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            </div>
+          </details>
+          </section>
+
+          <section class="bz-card p-4 mb-4" aria-labelledby="m1_scopeTitle">
+            <h3 class="h6 mb-3" id="m1_scopeTitle">Confirm what the file means</h3>
+            <div class="row g-3">
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m1_optSourceLabel">Source or export label <span class="bz-chip bz-chip-neutral">Required</span></label>
+                <input type="text" id="m1_optSourceLabel" name="source_label" class="form-control" maxlength="120" required value="" aria-describedby="m1_optSourceLabelHelp">
+                <div class="form-text" id="m1_optSourceLabelHelp">The system or report this export came from.</div>
+              </div>
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m1_optCurrency">Dataset currency <span class="bz-chip bz-chip-neutral">Required</span></label>
+                <select id="m1_optCurrency" name="currency" class="form-select" required aria-describedby="m1_optCurrencyHelp"><option value="" selected>Confirm dataset currency</option><option value="USD">Usd</option><option value="CAD">Cad</option><option value="EUR">Eur</option><option value="GBP">Gbp</option><option value="MXN">Mxn</option><option value="AUD">Aud</option><option value="NZD">Nzd</option><option value="CHF">Chf</option><option value="JPY">Jpy</option><option value="CNY">Cny</option><option value="INR">Inr</option></select>
+                <div class="form-text" id="m1_optCurrencyHelp">A column name such as <code>FreightCost_USD</code> doesn't confirm the currency. One currency per dataset; nothing is converted.</div>
+              </div>
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m1_optPeriodStart">Reporting period start <span class="bz-chip bz-chip-neutral">Required</span></label>
+                <input type="date" id="m1_optPeriodStart" name="period_start" class="form-control" required value="">
+              </div>
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m1_optPeriodEnd">Reporting period end <span class="bz-chip bz-chip-neutral">Required</span></label>
+                <input type="date" id="m1_optPeriodEnd" name="period_end" class="form-control" required value="">
+              </div>
+            </div>
+
+            <fieldset class="mt-4">
+              <legend class="h6">What does the reported freight cost include? <span class="bz-chip bz-chip-neutral">Required</span></legend>
+              <p class="small bz-text-muted">This decides which spend figures the data can support.</p>
+              <div class="bz-choice-list">
+                <label class="bz-choice"><input type="radio" name="charge_basis" value="unknown" class="form-check-input" required> <span><strong>Unknown</strong><span class="d-block small bz-text-muted">The amount is kept as reported, but no all-in spend is produced.</span></span></label><label class="bz-choice"><input type="radio" name="charge_basis" value="inclusive" class="form-check-input" required> <span><strong>Reported charge is all-in</strong><span class="d-block small bz-text-muted">The amount already includes fuel, accessorial and every other charge. It becomes the shipment's total spend.</span></span></label><label class="bz-choice"><input type="radio" name="charge_basis" value="excludes" class="form-check-input" required> <span><strong>Reported charge excludes specified components</strong><span class="d-block small bz-text-muted">The amount is kept as reported, but no all-in spend is produced. Tick what it leaves out.</span></span></label><label class="bz-choice"><input type="radio" name="charge_basis" value="components" class="form-check-input" required> <span><strong>Separate components only</strong><span class="d-block small bz-text-muted">There is no reported total. Only the separately mapped amounts are used, and they are never added up into one.</span></span></label>
+              </div>
+              <fieldset class="mt-3 bz-subfieldset">
+                <legend class="small fw-semibold mb-1">Charges the reported cost leaves out <span class="fw-normal bz-text-muted">(only for “excludes specified components”)</span></legend>
+                <div class="form-check"><input class="form-check-input" type="checkbox" name="excluded_components" value="fuel_surcharge" id="m1_excl_fuel_surcharge"><label class="form-check-label" for="m1_excl_fuel_surcharge">Fuel surcharge</label></div><div class="form-check"><input class="form-check-input" type="checkbox" name="excluded_components" value="accessorial_cost" id="m1_excl_accessorial_cost"><label class="form-check-label" for="m1_excl_accessorial_cost">Accessorial cost</label></div><div class="form-check"><input class="form-check-input" type="checkbox" name="excluded_components" value="other_surcharge" id="m1_excl_other_surcharge"><label class="form-check-label" for="m1_excl_other_surcharge">Other surcharge</label></div>
+              </fieldset>
+              <div class="form-check mt-3">
+                <input class="form-check-input" type="checkbox" name="components_disjoint" id="m1_optDisjoint">
+                <label class="form-check-label" for="m1_optDisjoint">Mapped surcharge and accessorial buckets are distinct charges.</label>
+              </div>
+            </fieldset>
+
+            <h4 class="bz-map-subhead mt-4">How values are written</h4>
+            <div class="row g-3">
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m1_optDateOrder">Date order <span class="bz-chip bz-chip-neutral">Required</span></label>
+                <select id="m1_optDateOrder" name="date_order" class="form-select" required aria-describedby="m1_optDateOrderHelp"><option value="iso" selected>ISO (YYYY-MM-DD)</option><option value="mdy">Month before day</option><option value="dmy">Day before month</option></select>
+                <div class="form-text" id="m1_optDateOrderHelp">With ISO selected, a slash date such as 07/03/2026 is not read: the version can't be finalized until the order is confirmed.</div>
+              </div>
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m1_optDecimal">Number format <span class="bz-chip bz-chip-neutral">Required</span></label>
+                <select id="m1_optDecimal" name="decimal_style" class="form-select" required><option value="dot" selected>Dot decimal, comma grouping</option><option value="comma">Comma decimal, dot grouping</option></select>
+              </div>
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m1_optMode">Mode for the whole file</label>
+                <select id="m1_optMode" name="mode_default" class="form-select" aria-describedby="m1_optModeHelp"><option value="" selected>Not declared</option><option value="truckload">Truckload</option><option value="ltl">Ltl</option><option value="parcel">Parcel</option><option value="air">Air</option><option value="ocean">Ocean</option><option value="rail">Rail</option><option value="intermodal">Intermodal</option><option value="road_other">Road other</option></select>
+                <div class="form-text" id="m1_optModeHelp">Only needed when no mode column is mapped.</div>
+              </div>
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m1_optDistUnit">Distance unit</label>
+                <select id="m1_optDistUnit" name="distance_default" class="form-select"><option value="" selected>Not declared</option><option value="mi">Mi</option><option value="mile">Mile</option><option value="miles">Miles</option><option value="km">Km</option></select>
+              </div>
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m1_optDistBasis">Distance basis <span class="bz-chip bz-chip-neutral">Required</span></label>
+                <select id="m1_optDistBasis" name="distance_basis" class="form-select" required aria-describedby="m1_optDistBasisHelp"><option value="unknown" selected>Unknown</option><option value="actual">Actual</option><option value="planned">Planned</option></select>
+                <div class="form-text" id="m1_optDistBasisHelp">Cost per distance needs an actual or planned basis.</div>
+              </div>
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m1_optWeightUnit">Weight unit</label>
+                <select id="m1_optWeightUnit" name="weight_default" class="form-select"><option value="" selected>Not declared</option><option value="lb">Lb</option><option value="lbs">Lbs</option><option value="pound">Pound</option><option value="kg">Kg</option></select>
+              </div>
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m1_optVolumeUnit">Volume unit</label>
+                <select id="m1_optVolumeUnit" name="volume_default" class="form-select"><option value="" selected>Not declared</option><option value="ft3">Ft3</option><option value="cu ft">Cu ft</option><option value="m3">M3</option></select>
+              </div>
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m1_optClock">Delivery clock <span class="bz-chip bz-chip-neutral">Required</span></label>
+                <select id="m1_optClock" name="delivery_clock" class="form-select" required><option value="none" selected>No comparable pair</option><option value="calendar_date">Comparable local calendar dates</option><option value="timestamp">Comparable ISO timestamps with explicit offsets</option><option value="duration">Durations in hours from the same starting event</option></select>
+              </div>
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m1_optRateBasis">Contract rate basis</label>
+                <select id="m1_optRateBasis" name="contract_basis_default" class="form-select"><option value="" selected>Not declared</option><option value="per_shipment">Per shipment</option><option value="per_mile">Per mile</option><option value="per_km">Per km</option><option value="per_lb">Per lb</option><option value="per_kg">Per kg</option></select>
+              </div>
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m1_optRateCharge">Charge the contract rate applies to <span class="bz-chip bz-chip-neutral">Required</span></label>
+                <select id="m1_optRateCharge" name="contract_charge_basis" class="form-select" required><option value="unknown" selected>Unknown</option><option value="all_in">All in</option><option value="base">Base</option></select>
+              </div>
+            </div>
+
+            <div class="bz-attest mt-4">
+              <div class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" name="shipper_confirmed" id="m1_optShipper" required>
+                <label class="form-check-label" for="m1_optShipper">I confirm this source represents one row per shipment and shipper-paid freight. <span class="bz-chip bz-chip-neutral">Required</span></label>
+              </div>
+            </div>
+          </section>
+
+          <button type="button" class="btn btn-bz-primary" data-bz-view-tab="ingest" data-bz-view-value="pending">Validate data</button>
+        </form>
+      </div>
+
+      <!-- ingestion:mapping, HTTP 400: the bound form keeps the answers and lists non-field errors -->
+      <div data-bz-view-panel="ingest" data-bz-view-value="mapping-error" hidden>
+        <ol class="bz-stepper">
+        <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Upload<span class="visually-hidden"> (done)</span></li>
+        <li class="current" aria-current="step"><span class="bz-step-num" aria-hidden="true">2</span> Confirm mapping</li>
+        <li><span class="bz-step-num" aria-hidden="true">3</span> Validate</li>
+        <li><span class="bz-step-num" aria-hidden="true">4</span> Review</li>
+        <li><span class="bz-step-num" aria-hidden="true">5</span> Ready</li>
+        </ol>
+        <div class="bz-version-head">
+          <div>
+            <p class="bz-version-kicker">Q3 shipments</p>
+            <h2 class="h5 mb-0">Version 2 <span class="bz-chip bz-chip-warning ms-1">Confirm mapping</span></h2>
+          </div>
+          <div class="bz-version-links small">
+            <a href="#dataset" data-bz-view-tab="ingest" data-bz-view-value="dataset">All versions</a>
+            <a href="#">Download original file<span class="visually-hidden"> for version 2</span></a>
+          </div>
+        </div>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="revision" value="">
+          <div class="bz-form-error-summary" role="alert" tabindex="-1">
+            <h3 class="h6 mb-1">Check the mapping before validating</h3>
+            <ul class="small mb-0"><li>A source column may identify only one canonical field.</li><li>Declare specific excluded charges only for an exclusive total.</li></ul>
+          </div>
+          <section class="bz-card p-4 mb-4" aria-labelledby="m2_mapTitle">
+            <h3 class="h6 mb-1" id="m2_mapTitle">Match your columns</h3>
+            <p class="small bz-text-muted mb-3">Suggestions come from column names only, so check what each column really holds. Each source column can identify only one field.</p>
+            <h4 class="bz-map-subhead">Required</h4>
+            <div class="bz-map-grid mb-3">
+            <div class="bz-map-row">
+              <label for="m2_map_shipment_id">Shipment id <span class="bz-chip bz-chip-neutral">Required</span></label>
+              <select id="m2_map_shipment_id" name="column_shipment_id" class="form-select form-select-sm" required><option value="">Unmapped</option><option value="0" selected>ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_shipment_date">Shipment date <span class="bz-chip bz-chip-neutral">Required</span></label>
+              <select id="m2_map_shipment_date" name="column_shipment_date" class="form-select form-select-sm" required><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1" selected>Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_origin_city">Origin city <span class="bz-chip bz-chip-neutral">Required</span></label>
+              <select id="m2_map_origin_city" name="column_origin_city" class="form-select form-select-sm" required><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2" selected>OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_destination_city">Destination city <span class="bz-chip bz-chip-neutral">Required</span></label>
+              <select id="m2_map_destination_city" name="column_destination_city" class="form-select form-select-sm" required><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5" selected>DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            </div>
+          <details class="bz-map-group">
+            <summary><span class="fw-semibold">Route</span> <span class="small bz-text-muted">4 of 6 mapped</span></summary>
+            <p class="small bz-text-muted mb-2">Lane analysis needs a country and a region or postal code at both ends.</p>
+            <div class="bz-map-grid">
+            <div class="bz-map-row">
+              <label for="m2_map_origin_region">Origin region</label>
+              <select id="m2_map_origin_region" name="column_origin_region" class="form-select form-select-sm"><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3" selected>Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_origin_postal">Origin postal</label>
+              <select id="m2_map_origin_postal" name="column_origin_postal" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_origin_country">Origin country</label>
+              <select id="m2_map_origin_country" name="column_origin_country" class="form-select form-select-sm"><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4" selected>Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_destination_region">Destination region</label>
+              <select id="m2_map_destination_region" name="column_destination_region" class="form-select form-select-sm"><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6" selected>Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_destination_postal">Destination postal</label>
+              <select id="m2_map_destination_postal" name="column_destination_postal" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_destination_country">Destination country</label>
+              <select id="m2_map_destination_country" name="column_destination_country" class="form-select form-select-sm"><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7" selected>Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            </div>
+          </details><details class="bz-map-group">
+            <summary><span class="fw-semibold">Carrier and mode</span> <span class="small bz-text-muted">2 of 2 mapped</span></summary>
+            <p class="small bz-text-muted mb-2">Map a mode column, or declare one mode for the file below.</p>
+            <div class="bz-map-grid">
+            <div class="bz-map-row">
+              <label for="m2_map_carrier">Carrier</label>
+              <select id="m2_map_carrier" name="column_carrier" class="form-select form-select-sm"><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8" selected>CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_mode">Mode</label>
+              <select id="m2_map_mode" name="column_mode" class="form-select form-select-sm"><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9" selected>Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            </div>
+          </details><details class="bz-map-group" open>
+            <summary><span class="fw-semibold">Charges</span> <span class="small bz-text-muted">3 of 7 mapped · needs a decision</span></summary>
+            <p class="small bz-text-muted mb-2">Map each amount to what it actually is. A total is never rebuilt by adding components.</p>
+            <div class="bz-map-grid">
+            <div class="bz-map-row">
+              <label for="m2_map_reported_freight_cost">Reported freight cost</label>
+              <select id="m2_map_reported_freight_cost" name="column_reported_freight_cost" class="form-select form-select-sm"><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12" selected>FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_base_freight_cost">Base freight cost</label>
+              <select id="m2_map_base_freight_cost" name="column_base_freight_cost" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_fuel_surcharge">Fuel surcharge</label>
+              <select id="m2_map_fuel_surcharge" name="column_fuel_surcharge" class="form-select form-select-sm" aria-describedby="m2_map_fuel_surchargeHelp"><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14" selected>FuelCost_USD</option></select>
+              <div class="form-text bz-map-ambiguous" id="m2_map_fuel_surchargeHelp">More than one interpretation is possible. Confirm the actual source meaning.</div>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_carrier_fuel_expense">Carrier fuel expense</label>
+              <select id="m2_map_carrier_fuel_expense" name="column_carrier_fuel_expense" class="form-select form-select-sm" aria-describedby="m2_map_carrier_fuel_expenseHelp"><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14" selected>FuelCost_USD</option></select>
+              <div class="form-text bz-map-ambiguous" id="m2_map_carrier_fuel_expenseHelp">More than one interpretation is possible. Confirm the actual source meaning.</div>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_accessorial_cost">Accessorial cost</label>
+              <select id="m2_map_accessorial_cost" name="column_accessorial_cost" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_other_surcharge">Other surcharge</label>
+              <select id="m2_map_other_surcharge" name="column_other_surcharge" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_currency">Currency</label>
+              <select id="m2_map_currency" name="column_currency" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            </div>
+          </details><details class="bz-map-group">
+            <summary><span class="fw-semibold">Distance, weight and load</span> <span class="small bz-text-muted">2 of 9 mapped</span></summary>
+            <p class="small bz-text-muted mb-2">A mapped distance, weight or volume needs a unit column or a file default below.</p>
+            <div class="bz-map-grid">
+            <div class="bz-map-row">
+              <label for="m2_map_distance">Distance</label>
+              <select id="m2_map_distance" name="column_distance" class="form-select form-select-sm"><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10" selected>Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_distance_unit">Distance unit</label>
+              <select id="m2_map_distance_unit" name="column_distance_unit" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_weight">Weight</label>
+              <select id="m2_map_weight" name="column_weight" class="form-select form-select-sm"><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11" selected>LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_weight_unit">Weight unit</label>
+              <select id="m2_map_weight_unit" name="column_weight_unit" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_volume">Volume</label>
+              <select id="m2_map_volume" name="column_volume" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_volume_unit">Volume unit</label>
+              <select id="m2_map_volume_unit" name="column_volume_unit" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_pallet_count">Pallet count</label>
+              <select id="m2_map_pallet_count" name="column_pallet_count" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_load_type">Load type</label>
+              <select id="m2_map_load_type" name="column_load_type" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_commodity">Commodity</label>
+              <select id="m2_map_commodity" name="column_commodity" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            </div>
+          </details><details class="bz-map-group">
+            <summary><span class="fw-semibold">Delivery</span> <span class="small bz-text-muted">1 of 7 mapped</span></summary>
+            <p class="small bz-text-muted mb-2">Completion status and timeliness are separate. Timeliness needs one comparable planned and actual pair and the matching delivery clock below.</p>
+            <div class="bz-map-grid">
+            <div class="bz-map-row">
+              <label for="m2_map_delivery_status">Delivery status</label>
+              <select id="m2_map_delivery_status" name="column_delivery_status" class="form-select form-select-sm"><option value="">Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13" selected>DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_planned_delivery_date">Planned delivery date</label>
+              <select id="m2_map_planned_delivery_date" name="column_planned_delivery_date" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_actual_delivery_date">Actual delivery date</label>
+              <select id="m2_map_actual_delivery_date" name="column_actual_delivery_date" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_planned_delivery_at">Planned delivery at</label>
+              <select id="m2_map_planned_delivery_at" name="column_planned_delivery_at" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_actual_delivery_at">Actual delivery at</label>
+              <select id="m2_map_actual_delivery_at" name="column_actual_delivery_at" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_planned_delivery_hours">Planned delivery hours</label>
+              <select id="m2_map_planned_delivery_hours" name="column_planned_delivery_hours" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_actual_delivery_hours">Actual delivery hours</label>
+              <select id="m2_map_actual_delivery_hours" name="column_actual_delivery_hours" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            </div>
+          </details><details class="bz-map-group">
+            <summary><span class="fw-semibold">Contract rates</span> <span class="small bz-text-muted">0 of 3 mapped</span></summary>
+            
+            <div class="bz-map-grid">
+            <div class="bz-map-row">
+              <label for="m2_map_rate_type">Rate type</label>
+              <select id="m2_map_rate_type" name="column_rate_type" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_contract_rate">Contract rate</label>
+              <select id="m2_map_contract_rate" name="column_contract_rate" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_contract_rate_basis">Contract rate basis</label>
+              <select id="m2_map_contract_rate_basis" name="column_contract_rate_basis" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            </div>
+          </details><details class="bz-map-group">
+            <summary><span class="fw-semibold">References and accounting</span> <span class="small bz-text-muted">0 of 3 mapped</span></summary>
+            <p class="small bz-text-muted mb-2">Invoice and payment dates never stand in for the shipment date.</p>
+            <div class="bz-map-grid">
+            <div class="bz-map-row">
+              <label for="m2_map_customer_reference">Customer reference</label>
+              <select id="m2_map_customer_reference" name="column_customer_reference" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_invoice_date">Invoice date</label>
+              <select id="m2_map_invoice_date" name="column_invoice_date" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            <div class="bz-map-row">
+              <label for="m2_map_payment_date">Payment date</label>
+              <select id="m2_map_payment_date" name="column_payment_date" class="form-select form-select-sm"><option value="" selected>Unmapped</option><option value="0">ShipmentID</option><option value="1">Ship Date</option><option value="2">OriginCity</option><option value="3">Origin State</option><option value="4">Origin Country</option><option value="5">DestinationCity</option><option value="6">Destination State</option><option value="7">Destination Country</option><option value="8">CarrierName</option><option value="9">Shipment Mode</option><option value="10">Miles</option><option value="11">LoadWeight_lbs</option><option value="12">FreightCost_USD</option><option value="13">DeliveryStatus</option><option value="14">FuelCost_USD</option></select>
+            </div>
+            </div>
+          </details>
+          </section>
+
+          <section class="bz-card p-4 mb-4" aria-labelledby="m2_scopeTitle">
+            <h3 class="h6 mb-3" id="m2_scopeTitle">Confirm what the file means</h3>
+            <div class="row g-3">
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m2_optSourceLabel">Source or export label <span class="bz-chip bz-chip-neutral">Required</span></label>
+                <input type="text" id="m2_optSourceLabel" name="source_label" class="form-control" maxlength="120" required value="TMS shipment export" aria-describedby="m2_optSourceLabelHelp">
+                <div class="form-text" id="m2_optSourceLabelHelp">The system or report this export came from.</div>
+              </div>
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m2_optCurrency">Dataset currency <span class="bz-chip bz-chip-neutral">Required</span></label>
+                <select id="m2_optCurrency" name="currency" class="form-select" required aria-describedby="m2_optCurrencyHelp"><option value="">Confirm dataset currency</option><option value="USD" selected>Usd</option><option value="CAD">Cad</option><option value="EUR">Eur</option><option value="GBP">Gbp</option><option value="MXN">Mxn</option><option value="AUD">Aud</option><option value="NZD">Nzd</option><option value="CHF">Chf</option><option value="JPY">Jpy</option><option value="CNY">Cny</option><option value="INR">Inr</option></select>
+                <div class="form-text" id="m2_optCurrencyHelp">A column name such as <code>FreightCost_USD</code> doesn't confirm the currency. One currency per dataset; nothing is converted.</div>
+              </div>
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m2_optPeriodStart">Reporting period start <span class="bz-chip bz-chip-neutral">Required</span></label>
+                <input type="date" id="m2_optPeriodStart" name="period_start" class="form-control" required value="2026-07-01">
+              </div>
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m2_optPeriodEnd">Reporting period end <span class="bz-chip bz-chip-neutral">Required</span></label>
+                <input type="date" id="m2_optPeriodEnd" name="period_end" class="form-control" required value="2026-09-30">
+              </div>
+            </div>
+
+            <fieldset class="mt-4">
+              <legend class="h6">What does the reported freight cost include? <span class="bz-chip bz-chip-neutral">Required</span></legend>
+              <p class="small bz-text-muted">This decides which spend figures the data can support.</p>
+              <div class="bz-choice-list">
+                <label class="bz-choice"><input type="radio" name="charge_basis" value="unknown" class="form-check-input" required> <span><strong>Unknown</strong><span class="d-block small bz-text-muted">The amount is kept as reported, but no all-in spend is produced.</span></span></label><label class="bz-choice"><input type="radio" name="charge_basis" value="inclusive" class="form-check-input" required> <span><strong>Reported charge is all-in</strong><span class="d-block small bz-text-muted">The amount already includes fuel, accessorial and every other charge. It becomes the shipment's total spend.</span></span></label><label class="bz-choice"><input type="radio" name="charge_basis" value="excludes" class="form-check-input" checked required> <span><strong>Reported charge excludes specified components</strong><span class="d-block small bz-text-muted">The amount is kept as reported, but no all-in spend is produced. Tick what it leaves out.</span></span></label><label class="bz-choice"><input type="radio" name="charge_basis" value="components" class="form-check-input" required> <span><strong>Separate components only</strong><span class="d-block small bz-text-muted">There is no reported total. Only the separately mapped amounts are used, and they are never added up into one.</span></span></label>
+              </div>
+              <fieldset class="mt-3 bz-subfieldset">
+                <legend class="small fw-semibold mb-1">Charges the reported cost leaves out <span class="fw-normal bz-text-muted">(only for “excludes specified components”)</span></legend>
+                <div class="form-check"><input class="form-check-input" type="checkbox" name="excluded_components" value="fuel_surcharge" id="m2_excl_fuel_surcharge"><label class="form-check-label" for="m2_excl_fuel_surcharge">Fuel surcharge</label></div><div class="form-check"><input class="form-check-input" type="checkbox" name="excluded_components" value="accessorial_cost" id="m2_excl_accessorial_cost"><label class="form-check-label" for="m2_excl_accessorial_cost">Accessorial cost</label></div><div class="form-check"><input class="form-check-input" type="checkbox" name="excluded_components" value="other_surcharge" id="m2_excl_other_surcharge"><label class="form-check-label" for="m2_excl_other_surcharge">Other surcharge</label></div>
+              </fieldset>
+              <div class="form-check mt-3">
+                <input class="form-check-input" type="checkbox" name="components_disjoint" id="m2_optDisjoint">
+                <label class="form-check-label" for="m2_optDisjoint">Mapped surcharge and accessorial buckets are distinct charges.</label>
+              </div>
+            </fieldset>
+
+            <h4 class="bz-map-subhead mt-4">How values are written</h4>
+            <div class="row g-3">
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m2_optDateOrder">Date order <span class="bz-chip bz-chip-neutral">Required</span></label>
+                <select id="m2_optDateOrder" name="date_order" class="form-select" required aria-describedby="m2_optDateOrderHelp"><option value="iso">ISO (YYYY-MM-DD)</option><option value="mdy" selected>Month before day</option><option value="dmy">Day before month</option></select>
+                <div class="form-text" id="m2_optDateOrderHelp">With ISO selected, a slash date such as 07/03/2026 is not read: the version can't be finalized until the order is confirmed.</div>
+              </div>
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m2_optDecimal">Number format <span class="bz-chip bz-chip-neutral">Required</span></label>
+                <select id="m2_optDecimal" name="decimal_style" class="form-select" required><option value="dot" selected>Dot decimal, comma grouping</option><option value="comma">Comma decimal, dot grouping</option></select>
+              </div>
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m2_optMode">Mode for the whole file</label>
+                <select id="m2_optMode" name="mode_default" class="form-select" aria-describedby="m2_optModeHelp"><option value="" selected>Not declared</option><option value="truckload">Truckload</option><option value="ltl">Ltl</option><option value="parcel">Parcel</option><option value="air">Air</option><option value="ocean">Ocean</option><option value="rail">Rail</option><option value="intermodal">Intermodal</option><option value="road_other">Road other</option></select>
+                <div class="form-text" id="m2_optModeHelp">Only needed when no mode column is mapped.</div>
+              </div>
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m2_optDistUnit">Distance unit</label>
+                <select id="m2_optDistUnit" name="distance_default" class="form-select"><option value="">Not declared</option><option value="mi" selected>Mi</option><option value="mile">Mile</option><option value="miles">Miles</option><option value="km">Km</option></select>
+              </div>
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m2_optDistBasis">Distance basis <span class="bz-chip bz-chip-neutral">Required</span></label>
+                <select id="m2_optDistBasis" name="distance_basis" class="form-select" required aria-describedby="m2_optDistBasisHelp"><option value="unknown">Unknown</option><option value="actual" selected>Actual</option><option value="planned">Planned</option></select>
+                <div class="form-text" id="m2_optDistBasisHelp">Cost per distance needs an actual or planned basis.</div>
+              </div>
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m2_optWeightUnit">Weight unit</label>
+                <select id="m2_optWeightUnit" name="weight_default" class="form-select"><option value="">Not declared</option><option value="lb" selected>Lb</option><option value="lbs">Lbs</option><option value="pound">Pound</option><option value="kg">Kg</option></select>
+              </div>
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m2_optVolumeUnit">Volume unit</label>
+                <select id="m2_optVolumeUnit" name="volume_default" class="form-select"><option value="" selected>Not declared</option><option value="ft3">Ft3</option><option value="cu ft">Cu ft</option><option value="m3">M3</option></select>
+              </div>
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m2_optClock">Delivery clock <span class="bz-chip bz-chip-neutral">Required</span></label>
+                <select id="m2_optClock" name="delivery_clock" class="form-select" required><option value="none" selected>No comparable pair</option><option value="calendar_date">Comparable local calendar dates</option><option value="timestamp">Comparable ISO timestamps with explicit offsets</option><option value="duration">Durations in hours from the same starting event</option></select>
+              </div>
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m2_optRateBasis">Contract rate basis</label>
+                <select id="m2_optRateBasis" name="contract_basis_default" class="form-select"><option value="" selected>Not declared</option><option value="per_shipment">Per shipment</option><option value="per_mile">Per mile</option><option value="per_km">Per km</option><option value="per_lb">Per lb</option><option value="per_kg">Per kg</option></select>
+              </div>
+              <div class="col-md-6 bz-field mb-0">
+                <label for="m2_optRateCharge">Charge the contract rate applies to <span class="bz-chip bz-chip-neutral">Required</span></label>
+                <select id="m2_optRateCharge" name="contract_charge_basis" class="form-select" required><option value="unknown" selected>Unknown</option><option value="all_in">All in</option><option value="base">Base</option></select>
+              </div>
+            </div>
+
+            <div class="bz-attest mt-4">
+              <div class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" name="shipper_confirmed" id="m2_optShipper" required checked>
+                <label class="form-check-label" for="m2_optShipper">I confirm this source represents one row per shipment and shipper-paid freight. <span class="bz-chip bz-chip-neutral">Required</span></label>
+              </div>
+            </div>
+          </section>
+
+          <button type="button" class="btn btn-bz-primary" data-bz-view-tab="ingest" data-bz-view-value="pending">Validate data</button>
+        </form>
+      </div>
+
+      <!-- version, pending -->
+      <div data-bz-view-panel="ingest" data-bz-view-value="pending" hidden>
+        <ol class="bz-stepper">
+        <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Upload<span class="visually-hidden"> (done)</span></li>
+        <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Confirm mapping<span class="visually-hidden"> (done)</span></li>
+        <li class="current" aria-current="step"><span class="bz-step-num" aria-hidden="true">3</span> Validate</li>
+        <li><span class="bz-step-num" aria-hidden="true">4</span> Review</li>
+        <li><span class="bz-step-num" aria-hidden="true">5</span> Ready</li>
+        </ol>
+        <div class="bz-version-head">
+          <div>
+            <p class="bz-version-kicker">Q3 shipments</p>
+            <h2 class="h5 mb-0">Version 2 <span class="bz-chip bz-chip-info ms-1">Validation pending</span></h2>
+          </div>
+          <div class="bz-version-links small">
+            <a href="#dataset" data-bz-view-tab="ingest" data-bz-view-value="dataset">All versions</a>
+            <a href="#">Download original file<span class="visually-hidden"> for version 2</span></a>
+          </div>
+        </div>
+        <div class="bz-card p-4" style="max-width: 36rem;">
+          <div class="d-flex align-items-center gap-3 mb-2">
+            <span class="bz-spinner" aria-hidden="true"></span>
+            <h3 class="h6 mb-0"><span class="t-shimmer" data-text="Validating 1,310 source records">Validating 1,310 source records</span></h3>
+          </div>
+          <p class="small bz-text-muted mb-3">Validation runs in the background. You can leave this page; reload it to see the result.</p>
+          <form method="post">
+            {% csrf_token %}
+            <button type="button" class="btn btn-bz-outline btn-sm" aria-describedby="retryHelp">Retry validation</button>
+            <p class="small bz-text-muted mt-2 mb-0" id="retryHelp">Retry works once validation has failed or has been pending for more than two minutes.</p>
+          </form>
+        </div>
+      </div>
+
+      <!-- version, review (not blocked; records excluded, so acceptance is required) -->
+      <div data-bz-view-panel="ingest" data-bz-view-value="review" hidden>
+        <ol class="bz-stepper">
+        <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Upload<span class="visually-hidden"> (done)</span></li>
+        <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Confirm mapping<span class="visually-hidden"> (done)</span></li>
+        <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Validate<span class="visually-hidden"> (done)</span></li>
+        <li class="current" aria-current="step"><span class="bz-step-num" aria-hidden="true">4</span> Review</li>
+        <li><span class="bz-step-num" aria-hidden="true">5</span> Ready</li>
+        </ol>
+        <div class="bz-version-head">
+          <div>
+            <p class="bz-version-kicker">Q3 shipments</p>
+            <h2 class="h5 mb-0">Version 2 <span class="bz-chip bz-chip-warning ms-1">Review validation</span></h2>
+          </div>
+          <div class="bz-version-links small">
+            <a href="#dataset" data-bz-view-tab="ingest" data-bz-view-value="dataset">All versions</a>
+            <a href="#">Download original file<span class="visually-hidden"> for version 2</span></a>
+          </div>
+        </div>
+        <section class="bz-card p-4 mb-4" aria-labelledby="countsTitle">
+          <h3 class="h6 mb-3" id="countsTitle">Records</h3>
+          <div class="row g-3">
+            <div class="col-sm-4"><div class="bz-kpi"><div class="bz-kpi-label">Source records</div><div class="bz-kpi-value">1,310</div></div></div>
+            <div class="col-sm-4"><div class="bz-kpi"><div class="bz-kpi-label">Accepted</div><div class="bz-kpi-value">1,284</div></div></div>
+            <div class="col-sm-4"><div class="bz-kpi"><div class="bz-kpi-label">Excluded</div><div class="bz-kpi-value">26</div></div></div>
+          </div>
+          <h4 class="bz-map-subhead mt-4">Why records were excluded</h4>
+          <p class="small bz-text-muted">Each excluded record is counted once, under the first reason that applied, so these add up to the excluded total.</p>
+          <table class="table bz-table bz-narrow-table mb-0">
+            <caption class="visually-hidden">Excluded records by reason</caption>
+            <thead><tr><th scope="col">Reason</th><th scope="col" class="text-end">Records</th></tr></thead>
+            <tbody><tr><th scope="row">Shipment ID repeated (every record in the group)<span class="d-block bz-cap-id">duplicate_shipment_id</span></th><td class="text-end">14</td></tr><tr><th scope="row">A required observation is missing or invalid<span class="d-block bz-cap-id">invalid_required_observation</span></th><td class="text-end">12</td></tr></tbody>
+            <tfoot><tr><th scope="row">Excluded</th><td class="text-end">26</td></tr></tfoot>
+          </table>
+        </section>
+        <section class="bz-card p-4 mb-4" aria-labelledby="issuesTitle">
+          <h3 class="h6 mb-1" id="issuesTitle">Validation issues</h3>
+          <p class="small bz-text-muted mb-3">One record can raise several issues, so issue counts overlap and don't add up to the excluded total. Errors exclude the record; warnings, limitations and info keep it.</p>
+          <ul class="bz-issue-list">
+              <li class="bz-issue">
+                <div class="bz-issue-head"><span class="bz-chip bz-chip-danger">Error</span> <strong>A shipment identifier occurs more than once.</strong></div>
+                <p class="small mb-1">Export one record per shipment or explicitly accept excluding the matching group.</p>
+                <p class="small bz-text-muted mb-0">14 records · field <code>shipment_id</code> · rule <code>duplicate_shipment_id</code> · first source rows 118, 119, 402, 403, 977</p>
+              </li>
+              <li class="bz-issue">
+                <div class="bz-issue-head"><span class="bz-chip bz-chip-danger">Error</span> <strong>Repeated shipment IDs have conflicting row values.</strong></div>
+                <p class="small mb-1">Consolidate to one shipment upstream and reconcile charge basis.</p>
+                <p class="small bz-text-muted mb-0">10 records · field <code>shipment_id</code> · rule <code>possible_invoice_line_grain</code> · first source rows 118, 119, 402, 403, 1,201</p>
+              </li>
+              <li class="bz-issue">
+                <div class="bz-issue-head"><span class="bz-chip bz-chip-danger">Error</span> <strong>Two source records contain identical mapped source row values.</strong></div>
+                <p class="small mb-1">Review duplicate exports before accepting partial results.</p>
+                <p class="small bz-text-muted mb-0">4 records · field <code>shipment_id</code> · rule <code>exact_duplicate_row</code> · source rows 977, 978, 1,140, 1,141</p>
+              </li>
+              <li class="bz-issue">
+                <div class="bz-issue-head"><span class="bz-chip bz-chip-danger">Error</span> <strong>The shipment date falls outside the declared period.</strong></div>
+                <p class="small mb-1">Correct the date or widen the declared scope.</p>
+                <p class="small bz-text-muted mb-0">9 records · field <code>shipment_date</code> · rule <code>outside_period</code> · first source rows 1,288, 1,291, 1,299, 1,302, 1,305</p>
+              </li>
+              <li class="bz-issue">
+                <div class="bz-issue-head"><span class="bz-chip bz-chip-danger">Error</span> <strong>A required mapped value is blank.</strong></div>
+                <p class="small mb-1">Supply a value in the source.</p>
+                <p class="small bz-text-muted mb-0">3 records · field <code>shipment_date</code> · rule <code>required_blank</code> · source rows 655, 656, 940</p>
+              </li>
+              <li class="bz-issue">
+                <div class="bz-issue-head"><span class="bz-chip bz-chip-warning">Warning</span> <strong>A negative amount was retained as a possible adjustment.</strong></div>
+                <p class="small mb-1">Confirm adjustment and inclusion semantics before using it in analysis.</p>
+                <p class="small bz-text-muted mb-0">4 records · field <code>reported_freight_cost</code> · rule <code>negative_charge</code> · source rows 5, 211, 618, 1,044</p>
+              </li>
+              <li class="bz-issue">
+                <div class="bz-issue-head"><span class="bz-chip bz-chip-neutral">Info</span> <strong>An explicit zero was retained.</strong></div>
+                <p class="small mb-1">Confirm whether the zero represents a genuine observation.</p>
+                <p class="small bz-text-muted mb-0">2 records · field <code>distance</code> · rule <code>zero_observation</code> · source rows 733, 734</p>
+              </li>
+              <li class="bz-issue">
+                <div class="bz-issue-head"><span class="bz-chip bz-chip-info">Limitation</span> <strong>A carrier label is missing.</strong></div>
+                <p class="small mb-1">Supply carrier identity to enable carrier analysis.</p>
+                <p class="small bz-text-muted mb-0">37 records · field <code>carrier</code> · rule <code>carrier_missing</code> · first source rows 4, 90, 91, 157, 342</p>
+              </li>
+              <li class="bz-issue">
+                <div class="bz-issue-head"><span class="bz-chip bz-chip-info">Limitation</span> <strong>The location lacks distinguishing geography.</strong></div>
+                <p class="small mb-1">Map country and region or postal code.</p>
+                <p class="small bz-text-muted mb-0">64 records · field <code>origin_city</code> · rule <code>location_ambiguous</code> · first source rows 6, 48, 49, 77, 130</p>
+              </li>
+              <li class="bz-issue">
+                <div class="bz-issue-head"><span class="bz-chip bz-chip-info">Limitation</span> <strong>The location lacks distinguishing geography.</strong></div>
+                <p class="small mb-1">Map country and region or postal code.</p>
+                <p class="small bz-text-muted mb-0">48 records · field <code>destination_city</code> · rule <code>location_ambiguous</code> · first source rows 21, 96, 97, 310, 415</p>
+              </li>
+          </ul>
+        </section>
+        <section class="bz-card p-4 mb-4" aria-labelledby="coverageTitle">
+          <h3 class="h6 mb-1" id="coverageTitle">What this data can support</h3>
+          <p class="small bz-text-muted mb-3" id="coverageNote">Coverage counts are out of the 1,284 accepted records. “Not available” means no figure can be produced; it never means zero.</p>
           <div class="table-responsive">
-            <table class="table bz-table align-middle">
-              <thead><tr><th scope="col">Your column</th><th scope="col"></th><th scope="col">BizAnalytic field</th><th scope="col"></th></tr></thead>
+            <table class="table bz-table bz-coverage-table align-middle mb-0" aria-describedby="coverageNote">
+              <thead><tr><th scope="col">Analysis</th><th scope="col">Status</th><th scope="col">Eligible records</th><th scope="col">Requirement or limitation</th></tr></thead>
               <tbody>
-                <tr>
-                  <td>ship_date</td><td aria-hidden="true">→</td>
-                  <td><select class="form-select form-select-sm" aria-label="Map ship_date to field"><option selected>Ship date</option></select></td>
-                  <td><span class="bz-chip bz-chip-success">Mapped</span></td>
-                </tr>
-                <tr>
-                  <td>carrier_name</td><td aria-hidden="true">→</td>
-                  <td><select class="form-select form-select-sm" aria-label="Map carrier_name to field"><option selected>Carrier</option></select></td>
-                  <td><span class="bz-chip bz-chip-success">Mapped</span></td>
-                </tr>
-                <tr>
-                  <td>total_charge</td><td aria-hidden="true">→</td>
-                  <td><select class="form-select form-select-sm" aria-label="Map total_charge to field"><option selected>Total charge</option></select></td>
-                  <td><span class="bz-chip bz-chip-success">Mapped</span></td>
-                </tr>
-                <tr class="table-warning">
-                  <td>fuel_gal</td><td aria-hidden="true">→</td>
-                  <td><select class="form-select form-select-sm" aria-label="Map fuel_gal to field"><option selected disabled>Select field&hellip;</option></select></td>
-                  <td><span class="bz-chip bz-chip-neutral">Skip — optional</span></td>
-                </tr>
+                <tr><th scope="row">Shipment count<span class="d-block bz-cap-id">shipment_count</span></th><td><span class="bz-chip bz-chip-success">Available</span></td><td>1,284 of 1,284<span class="d-block small bz-text-muted">100.0% of accepted</span></td><td class="small"><span class="bz-text-muted">All accepted records</span></td></tr><tr><th scope="row">Total freight spend<span class="d-block bz-cap-id">total_freight_expenditure</span></th><td><span class="bz-chip bz-chip-success">Available</span></td><td>1,280 of 1,284<span class="d-block small bz-text-muted">99.7% of accepted</span></td><td class="small">Use the eligible subset and report its coverage.</td></tr><tr><th scope="row">Cost per shipment<span class="d-block bz-cap-id">cost_per_shipment</span></th><td><span class="bz-chip bz-chip-success">Available</span></td><td>1,280 of 1,284<span class="d-block small bz-text-muted">99.7% of accepted</span></td><td class="small">Use the eligible subset and report its coverage.</td></tr><tr><th scope="row">Spend in the reporting period<span class="d-block bz-cap-id">period_expenditure</span></th><td><span class="bz-chip bz-chip-success">Available</span></td><td>1,280 of 1,284<span class="d-block small bz-text-muted">99.7% of accepted</span></td><td class="small">Use the eligible subset and report its coverage.</td></tr><tr><th scope="row">Cost per distance<span class="d-block bz-cap-id">cost_per_distance</span></th><td><span class="bz-chip bz-chip-success">Available</span></td><td>1,262 of 1,284<span class="d-block small bz-text-muted">98.3% of accepted</span></td><td class="small">Use the eligible subset and report its coverage.</td></tr><tr><th scope="row">Cost per weight<span class="d-block bz-cap-id">cost_per_weight</span></th><td><span class="bz-chip bz-chip-success">Available</span></td><td>1,251 of 1,284<span class="d-block small bz-text-muted">97.4% of accepted</span></td><td class="small">Use the eligible subset and report its coverage.</td></tr><tr><th scope="row">Spend by carrier<span class="d-block bz-cap-id">carrier_expenditure</span></th><td><span class="bz-chip bz-chip-success">Available</span></td><td>1,243 of 1,284<span class="d-block small bz-text-muted">96.8% of accepted</span></td><td class="small">Use the eligible subset and report its coverage.</td></tr><tr><th scope="row">Spend by lane<span class="d-block bz-cap-id">lane_expenditure</span></th><td><span class="bz-chip bz-chip-success">Available</span></td><td>1,168 of 1,284<span class="d-block small bz-text-muted">91.0% of accepted</span></td><td class="small">Use the eligible subset and report its coverage.</td></tr><tr><th scope="row">Delivery completion<span class="d-block bz-cap-id">delivery_performance</span></th><td><span class="bz-chip bz-chip-success">Available</span></td><td>1,201 of 1,284<span class="d-block small bz-text-muted">93.5% of accepted</span></td><td class="small">Use the eligible subset and report its coverage.</td></tr><tr><th scope="row">Anomaly screening<span class="d-block bz-cap-id">anomaly_screening</span></th><td><span class="bz-chip bz-chip-info">Structure only</span></td><td>1,131 of 1,284<span class="d-block small bz-text-muted">structurally eligible</span></td><td class="small">P5B must confirm comparable cohorts, data sufficiency and method thresholds.</td></tr><tr><th scope="row">Carrier optimization<span class="d-block bz-cap-id">carrier_optimization</span></th><td><span class="bz-chip bz-chip-info">Structure only</span></td><td>1,131 of 1,284<span class="d-block small bz-text-muted">structurally eligible</span></td><td class="small">P5C still needs appropriate demand, feasible alternatives, comparable rates, capacities, service and commitments.</td></tr><tr><th scope="row">Base freight spend<span class="d-block bz-cap-id">base_freight_expenditure</span></th><td><span class="bz-chip bz-chip-neutral">Not available</span></td><td><span class="bz-unavailable">Not available</span></td><td class="small">Requires explicitly mapped, nonnegative base charges.</td></tr><tr><th scope="row">On-time delivery<span class="d-block bz-cap-id">delivery_timeliness</span></th><td><span class="bz-chip bz-chip-neutral">Not available</span></td><td><span class="bz-unavailable">Not available</span></td><td class="small">Requires comparable planned and actual observations under the single declared delivery clock.</td></tr><tr><th scope="row">Fuel surcharge exposure<span class="d-block bz-cap-id">fuel_surcharge_exposure</span></th><td><span class="bz-chip bz-chip-neutral">Not available</span></td><td><span class="bz-unavailable">Not available</span></td><td class="small">Requires confirmed distinct shipper fuel surcharges. Carrier fuel expenditure is a separate field.</td></tr><tr><th scope="row">Accessorial exposure<span class="d-block bz-cap-id">accessorial_exposure</span></th><td><span class="bz-chip bz-chip-neutral">Not available</span></td><td><span class="bz-unavailable">Not available</span></td><td class="small">Requires confirmed distinct accessorial charges.</td></tr><tr><th scope="row">Contract rate comparison<span class="d-block bz-cap-id">contract_rate_comparison</span></th><td><span class="bz-chip bz-chip-neutral">Not available</span></td><td><span class="bz-unavailable">Not available</span></td><td class="small">Requires a positive contract rate and matching charge basis and exposure units.</td></tr>
               </tbody>
             </table>
           </div>
-          <div class="bz-form-error-summary d-flex gap-2 align-items-start mt-2" style="background: var(--bz-warning-bg); border-color: var(--bz-warning-600); color: var(--bz-warning-700);">
-            <span aria-hidden="true">⚠</span>
-            <p class="mb-0 small"><strong>Unsupported analytical capability:</strong> <code>fuel_gal</code> isn't mapped. Fuel-efficiency and per-mile fuel-cost metrics will be reported as unavailable, not estimated.</p>
+        </section>
+        <form class="bz-card p-4 mb-4" method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="review_token" value="">
+          <h3 class="h6 mb-2">Finalize version 2</h3>
+          <p class="small mb-3">A finalized version can't be changed. To change it later, reprocess the original file as a new version.</p>
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" name="accept_exclusions" id="acceptExclusions" required aria-describedby="acceptHelp">
+            <label class="form-check-label" for="acceptExclusions">I accept the listed row exclusions and the resulting reduction in coverage. <span class="bz-chip bz-chip-neutral">Required</span></label>
+            <div class="form-text" id="acceptHelp">Required because 26 records are excluded.</div>
           </div>
-          <div class="d-flex gap-3 mt-4">
-            <button type="button" class="btn btn-bz-primary" data-bz-view-tab="ingest" data-bz-view-value="validate">Continue to validation</button>
-            <button type="button" class="btn btn-bz-outline" data-bz-view-tab="ingest" data-bz-view-value="upload">Back</button>
-          </div>
-        </div>
+          <button type="button" class="btn btn-bz-primary" data-bz-view-tab="ingest" data-bz-view-value="ready">Finalize version</button>
+        </form>
+        <a href="#mapping" class="btn btn-bz-outline" data-bz-view-tab="ingest" data-bz-view-value="mapping">Change mapping and validate again</a>
       </div>
 
-      <!-- STEP 3: Validation summary -->
-      <div data-bz-view-panel="ingest" data-bz-view-value="validate" hidden>
+      <!-- version, review with validation.blocked: no finalize_form -->
+      <div data-bz-view-panel="ingest" data-bz-view-value="review-blocked" hidden>
         <ol class="bz-stepper">
-          <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Upload file</li>
-          <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Map columns</li>
-          <li class="current"><span class="bz-step-num">3</span> Validate</li>
-          <li><span class="bz-step-num">4</span> Process</li>
+        <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Upload<span class="visually-hidden"> (done)</span></li>
+        <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Confirm mapping<span class="visually-hidden"> (done)</span></li>
+        <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Validate<span class="visually-hidden"> (done)</span></li>
+        <li class="current" aria-current="step"><span class="bz-step-num" aria-hidden="true">4</span> Review</li>
+        <li><span class="bz-step-num" aria-hidden="true">5</span> Ready</li>
         </ol>
-        <div class="bz-card p-4">
-          <h2 class="h5 mb-3">Validation summary</h2>
-          <div class="row g-3 mb-4">
-            <div class="col-6 col-lg-3"><div class="bz-kpi"><div class="bz-kpi-label">Rows received</div><div class="bz-kpi-value">1,310</div></div></div>
-            <div class="col-6 col-lg-3"><div class="bz-kpi"><div class="bz-kpi-label">Rows valid</div><div class="bz-kpi-value">1,284</div></div></div>
-            <div class="col-6 col-lg-3"><div class="bz-kpi"><div class="bz-kpi-label">Rows excluded</div><div class="bz-kpi-value" style="color:var(--bz-danger-700);">26</div></div></div>
-            <div class="col-6 col-lg-3"><div class="bz-kpi"><div class="bz-kpi-label">Warnings</div><div class="bz-kpi-value" style="color:var(--bz-warning-700);">1</div></div></div>
+        <div class="bz-version-head">
+          <div>
+            <p class="bz-version-kicker">Q3 shipments</p>
+            <h2 class="h5 mb-0">Version 2 <span class="bz-chip bz-chip-warning ms-1">Review validation</span></h2>
           </div>
-          <table class="table bz-table align-middle mb-4">
-            <thead><tr><th scope="col">Issue</th><th scope="col">Rows affected</th><th scope="col">Severity</th></tr></thead>
-            <tbody>
-              <tr><td>Missing required field <code>total_charge</code></td><td>18</td><td><span class="bz-chip bz-chip-danger">Excluded</span></td></tr>
-              <tr><td>Ship date outside file's date range</td><td>8</td><td><span class="bz-chip bz-chip-danger">Excluded</span></td></tr>
-              <tr><td>Fuel volume not provided</td><td>1,284</td><td><span class="bz-chip bz-chip-warning">Limitation</span></td></tr>
-            </tbody>
+          <div class="bz-version-links small">
+            <a href="#dataset" data-bz-view-tab="ingest" data-bz-view-value="dataset">All versions</a>
+            <a href="#">Download original file<span class="visually-hidden"> for version 2</span></a>
+          </div>
+        </div>
+        <div class="bz-form-error-summary" role="alert">
+          <h3 class="h6 mb-1">This version can't be finalized</h3>
+          <p class="small mb-0">Validation found issues that block finalizing. Change the mapping and validate again.</p>
+        </div>
+        <section class="bz-card p-4 mb-4" aria-labelledby="countsTitleB">
+          <h3 class="h6 mb-3" id="countsTitleB">Records</h3>
+          <div class="row g-3">
+            <div class="col-sm-4"><div class="bz-kpi"><div class="bz-kpi-label">Source records</div><div class="bz-kpi-value">1,310</div></div></div>
+            <div class="col-sm-4"><div class="bz-kpi"><div class="bz-kpi-label">Accepted</div><div class="bz-kpi-value">0</div></div></div>
+            <div class="col-sm-4"><div class="bz-kpi"><div class="bz-kpi-label">Excluded</div><div class="bz-kpi-value">1,310</div></div></div>
+          </div>
+          <h4 class="bz-map-subhead mt-4">Why records were excluded</h4>
+          <p class="small bz-text-muted">Each excluded record is counted once, under the first reason that applied, so these add up to the excluded total.</p>
+          <table class="table bz-table bz-narrow-table mb-0">
+            <caption class="visually-hidden">Excluded records by reason</caption>
+            <thead><tr><th scope="col">Reason</th><th scope="col" class="text-end">Records</th></tr></thead>
+            <tbody><tr><th scope="row">Shipment ID repeated (every record in the group)<span class="d-block bz-cap-id">duplicate_shipment_id</span></th><td class="text-end">14</td></tr><tr><th scope="row">A required observation is missing or invalid<span class="d-block bz-cap-id">invalid_required_observation</span></th><td class="text-end">1,296</td></tr></tbody>
+            <tfoot><tr><th scope="row">Excluded</th><td class="text-end">1,310</td></tr></tfoot>
           </table>
-          <div class="d-flex gap-3">
-            <button type="button" class="btn btn-bz-primary" data-bz-view-tab="ingest" data-bz-view-value="processing">Start analysis</button>
-            <button type="button" class="btn btn-bz-outline" data-bz-view-tab="ingest" data-bz-view-value="mapping">Back to mapping</button>
+        </section>
+        <section class="bz-card p-4 mb-4" aria-labelledby="issuesTitleB">
+          <h3 class="h6 mb-1" id="issuesTitleB">Validation issues</h3>
+          <p class="small bz-text-muted mb-3">Blocking issues come first. Issue counts overlap.</p>
+          <ul class="bz-issue-list">
+              <li class="bz-issue">
+                <div class="bz-issue-head"><span class="bz-chip bz-chip-danger">Blocks finalizing</span> <strong>No shipment records meet the required checks.</strong></div>
+                <p class="small mb-1">Correct mapping, data or declared scope and validate again.</p>
+                <p class="small bz-text-muted mb-0">Whole dataset · rule <code>no_accepted_rows</code></p>
+              </li>
+              <li class="bz-issue">
+                <div class="bz-issue-head"><span class="bz-chip bz-chip-danger">Blocks finalizing</span> <strong>A slash-date could be month-first or day-first.</strong></div>
+                <p class="small mb-1">Confirm the date order and validate again.</p>
+                <p class="small bz-text-muted mb-0">506 records · field <code>shipment_date</code> · rule <code>date_format_unconfirmed</code> · first source rows 2, 3, 4, 5, 6</p>
+              </li>
+              <li class="bz-issue">
+                <div class="bz-issue-head"><span class="bz-chip bz-chip-danger">Error</span> <strong>A date is absent from the supported calendar or format.</strong></div>
+                <p class="small mb-1">Use a valid ISO date or confirm the slash-date order.</p>
+                <p class="small bz-text-muted mb-0">787 records · field <code>shipment_date</code> · rule <code>invalid_date</code> · first source rows 14, 15, 16, 17, 18</p>
+              </li>
+              <li class="bz-issue">
+                <div class="bz-issue-head"><span class="bz-chip bz-chip-danger">Error</span> <strong>A shipment identifier occurs more than once.</strong></div>
+                <p class="small mb-1">Export one record per shipment or explicitly accept excluding the matching group.</p>
+                <p class="small bz-text-muted mb-0">14 records · field <code>shipment_id</code> · rule <code>duplicate_shipment_id</code> · first source rows 118, 119, 402, 403, 977</p>
+              </li>
+              <li class="bz-issue">
+                <div class="bz-issue-head"><span class="bz-chip bz-chip-danger">Error</span> <strong>Repeated shipment IDs have conflicting row values.</strong></div>
+                <p class="small mb-1">Consolidate to one shipment upstream and reconcile charge basis.</p>
+                <p class="small bz-text-muted mb-0">10 records · field <code>shipment_id</code> · rule <code>possible_invoice_line_grain</code> · first source rows 118, 119, 402, 403, 1,201</p>
+              </li>
+              <li class="bz-issue">
+                <div class="bz-issue-head"><span class="bz-chip bz-chip-danger">Error</span> <strong>Two source records contain identical mapped source row values.</strong></div>
+                <p class="small mb-1">Review duplicate exports before accepting partial results.</p>
+                <p class="small bz-text-muted mb-0">4 records · field <code>shipment_id</code> · rule <code>exact_duplicate_row</code> · source rows 977, 978, 1,140, 1,141</p>
+              </li>
+              <li class="bz-issue">
+                <div class="bz-issue-head"><span class="bz-chip bz-chip-danger">Error</span> <strong>A required mapped value is blank.</strong></div>
+                <p class="small mb-1">Supply a value in the source.</p>
+                <p class="small bz-text-muted mb-0">3 records · field <code>shipment_date</code> · rule <code>required_blank</code> · source rows 655, 656, 940</p>
+              </li>
+          </ul>
+        </section>
+        <section class="bz-card p-4 mb-4" aria-labelledby="coverageTitleB">
+          <h3 class="h6 mb-1" id="coverageTitleB">What this data can support</h3>
+          <p class="small bz-text-muted mb-3" id="coverageNoteB">Nothing can be assessed until the blocking issues are resolved.</p>
+          <div class="table-responsive">
+            <table class="table bz-table bz-coverage-table align-middle mb-0" aria-describedby="coverageNoteB">
+              <thead><tr><th scope="col">Analysis</th><th scope="col">Status</th><th scope="col">Eligible records</th><th scope="col">Requirement or limitation</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Shipment count<span class="d-block bz-cap-id">shipment_count</span></th><td><span class="bz-chip bz-chip-neutral">Not available</span></td><td><span class="bz-unavailable">Not available</span></td><td class="small">Resolve blocking validation issues before use.</td></tr><tr><th scope="row">Total freight spend<span class="d-block bz-cap-id">total_freight_expenditure</span></th><td><span class="bz-chip bz-chip-neutral">Not available</span></td><td><span class="bz-unavailable">Not available</span></td><td class="small">Resolve blocking validation issues before use.</td></tr><tr><th scope="row">Cost per shipment<span class="d-block bz-cap-id">cost_per_shipment</span></th><td><span class="bz-chip bz-chip-neutral">Not available</span></td><td><span class="bz-unavailable">Not available</span></td><td class="small">Resolve blocking validation issues before use.</td></tr><tr><th scope="row">Spend in the reporting period<span class="d-block bz-cap-id">period_expenditure</span></th><td><span class="bz-chip bz-chip-neutral">Not available</span></td><td><span class="bz-unavailable">Not available</span></td><td class="small">Resolve blocking validation issues before use.</td></tr><tr><th scope="row">Cost per distance<span class="d-block bz-cap-id">cost_per_distance</span></th><td><span class="bz-chip bz-chip-neutral">Not available</span></td><td><span class="bz-unavailable">Not available</span></td><td class="small">Resolve blocking validation issues before use.</td></tr><tr><th scope="row">Cost per weight<span class="d-block bz-cap-id">cost_per_weight</span></th><td><span class="bz-chip bz-chip-neutral">Not available</span></td><td><span class="bz-unavailable">Not available</span></td><td class="small">Resolve blocking validation issues before use.</td></tr><tr><th scope="row">Spend by carrier<span class="d-block bz-cap-id">carrier_expenditure</span></th><td><span class="bz-chip bz-chip-neutral">Not available</span></td><td><span class="bz-unavailable">Not available</span></td><td class="small">Resolve blocking validation issues before use.</td></tr><tr><th scope="row">Spend by lane<span class="d-block bz-cap-id">lane_expenditure</span></th><td><span class="bz-chip bz-chip-neutral">Not available</span></td><td><span class="bz-unavailable">Not available</span></td><td class="small">Resolve blocking validation issues before use.</td></tr><tr><th scope="row">Delivery completion<span class="d-block bz-cap-id">delivery_performance</span></th><td><span class="bz-chip bz-chip-neutral">Not available</span></td><td><span class="bz-unavailable">Not available</span></td><td class="small">Resolve blocking validation issues before use.</td></tr><tr><th scope="row">Anomaly screening<span class="d-block bz-cap-id">anomaly_screening</span></th><td><span class="bz-chip bz-chip-neutral">Not available</span></td><td><span class="bz-unavailable">Not available</span></td><td class="small">Resolve blocking validation issues before use.</td></tr><tr><th scope="row">Carrier optimization<span class="d-block bz-cap-id">carrier_optimization</span></th><td><span class="bz-chip bz-chip-neutral">Not available</span></td><td><span class="bz-unavailable">Not available</span></td><td class="small">Resolve blocking validation issues before use.</td></tr><tr><th scope="row">Base freight spend<span class="d-block bz-cap-id">base_freight_expenditure</span></th><td><span class="bz-chip bz-chip-neutral">Not available</span></td><td><span class="bz-unavailable">Not available</span></td><td class="small">Resolve blocking validation issues before use.</td></tr><tr><th scope="row">On-time delivery<span class="d-block bz-cap-id">delivery_timeliness</span></th><td><span class="bz-chip bz-chip-neutral">Not available</span></td><td><span class="bz-unavailable">Not available</span></td><td class="small">Resolve blocking validation issues before use.</td></tr><tr><th scope="row">Fuel surcharge exposure<span class="d-block bz-cap-id">fuel_surcharge_exposure</span></th><td><span class="bz-chip bz-chip-neutral">Not available</span></td><td><span class="bz-unavailable">Not available</span></td><td class="small">Resolve blocking validation issues before use.</td></tr><tr><th scope="row">Accessorial exposure<span class="d-block bz-cap-id">accessorial_exposure</span></th><td><span class="bz-chip bz-chip-neutral">Not available</span></td><td><span class="bz-unavailable">Not available</span></td><td class="small">Resolve blocking validation issues before use.</td></tr><tr><th scope="row">Contract rate comparison<span class="d-block bz-cap-id">contract_rate_comparison</span></th><td><span class="bz-chip bz-chip-neutral">Not available</span></td><td><span class="bz-unavailable">Not available</span></td><td class="small">Resolve blocking validation issues before use.</td></tr>
+              </tbody>
+            </table>
           </div>
-        </div>
+        </section>
+        <a href="#mapping" class="btn btn-bz-primary" data-bz-view-tab="ingest" data-bz-view-value="mapping">Change mapping and validate again</a>
       </div>
 
-      <!-- STEP 4: Processing in progress -->
-      <div data-bz-view-panel="ingest" data-bz-view-value="processing" hidden>
-        <ol class="bz-stepper">
-          <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Upload file</li>
-          <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Map columns</li>
-          <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Validate</li>
-          <li class="current"><span class="bz-step-num">4</span> Process</li>
-        </ol>
-        <div class="bz-card p-5" style="max-width: 32rem;">
-          <div class="d-flex align-items-center gap-3 mb-3">
-            <span class="bz-spinner" aria-hidden="true"></span>
-            <h2 class="h5 mb-0"><span class="t-shimmer" data-text="Analyzing 1,284 shipments">Analyzing 1,284 shipments</span></h2>
-          </div>
-          <div class="progress mb-2" role="progressbar" aria-label="Analysis progress" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="height: .5rem;">
-            <div class="progress-bar" style="width: 60%; background: var(--bz-blue-600);"></div>
-          </div>
-          <p class="small bz-text-muted mb-0" role="status">Step 3 of 5: computing carrier and lane metrics. You can leave this page; the report appears on your dashboard when it is ready.</p>
-        </div>
-      </div>
-
-      <!-- STEP 4a: Processing success (partial: some rows excluded) -->
-      <div data-bz-view-panel="ingest" data-bz-view-value="success" hidden>
-        <ol class="bz-stepper">
-          <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Upload file</li>
-          <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Map columns</li>
-          <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Validate</li>
-          <li class="current"><span class="bz-step-num">4</span> Process</li>
-        </ol>
-        <div class="bz-card p-5 text-center" style="max-width: 32rem;">
-          <div class="alert alert-success d-flex align-items-center gap-2 justify-content-center mb-4" role="status">
-            <span class="t-success-check t-success-check-sm" data-state="out" aria-hidden="true"><svg viewBox="0 0 48 48" width="18" height="18" fill="none" focusable="false"><path d="M14 25l7 7 13-14" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Processing complete
-          </div>
-          <h2 class="h5">Your diagnostic is ready</h2>
-          <p class="bz-text-muted small">1,284 of 1,310 rows analyzed; 26 were excluded during validation and are listed in the report's data quality section. 7 opportunity candidates identified.</p>
-          <a href="report.html" class="btn btn-bz-primary mt-2">View report</a>
-        </div>
-      </div>
-
-      <!-- STEP 4b: Processing failed -->
+      <!-- version, failed: `failure` is the safe message for version.failure_code -->
       <div data-bz-view-panel="ingest" data-bz-view-value="failed" hidden>
         <ol class="bz-stepper">
-          <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Upload file</li>
-          <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Map columns</li>
-          <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Validate</li>
-          <li><span class="bz-step-num">4</span> Process</li>
+        <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Upload<span class="visually-hidden"> (done)</span></li>
+        <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Confirm mapping<span class="visually-hidden"> (done)</span></li>
+        <li class="current" aria-current="step"><span class="bz-step-num" aria-hidden="true">3</span> Validate</li>
+        <li><span class="bz-step-num" aria-hidden="true">4</span> Review</li>
+        <li><span class="bz-step-num" aria-hidden="true">5</span> Ready</li>
         </ol>
-        <div class="bz-card p-5 text-center" style="max-width: 32rem;" role="alert">
-          <div class="alert alert-danger d-flex align-items-center gap-2 justify-content-center mb-4">
-            <span aria-hidden="true">!</span> Processing failed
+        <div class="bz-version-head">
+          <div>
+            <p class="bz-version-kicker">Parcel test export</p>
+            <h2 class="h5 mb-0">Version 1 <span class="bz-chip bz-chip-danger ms-1">Processing failed</span></h2>
           </div>
-          <h2 class="h5">We couldn't finish analyzing this file</h2>
-          <p class="bz-text-muted small">An internal error interrupted analysis after validation. Your file and mapping were saved — nothing was lost.</p>
-          <div class="d-flex gap-3 justify-content-center mt-2">
-            <button type="button" class="btn btn-bz-primary">Retry analysis</button>
-            <a href="#" class="btn btn-bz-outline">Contact support</a>
+          <div class="bz-version-links small">
+            <a href="#dataset" data-bz-view-tab="ingest" data-bz-view-value="dataset">All versions</a>
+            <a href="#">Download original file<span class="visually-hidden"> for version 1</span></a>
           </div>
         </div>
+        <div class="bz-card p-4" style="max-width: 36rem;">
+          <div class="alert alert-danger" role="alert">Validation could not finish. Retry or contact support.</div>
+          <div class="d-flex flex-wrap gap-2">
+            <form method="post">{% csrf_token %}<button type="button" class="btn btn-bz-primary" data-bz-view-tab="ingest" data-bz-view-value="pending">Retry validation</button></form>
+            <a href="#mapping" class="btn btn-bz-outline" data-bz-view-tab="ingest" data-bz-view-value="mapping">Change mapping</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- version, ready: immutable -->
+      <div data-bz-view-panel="ingest" data-bz-view-value="ready" hidden>
+        <ol class="bz-stepper">
+        <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Upload<span class="visually-hidden"> (done)</span></li>
+        <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Confirm mapping<span class="visually-hidden"> (done)</span></li>
+        <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Validate<span class="visually-hidden"> (done)</span></li>
+        <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Review<span class="visually-hidden"> (done)</span></li>
+        <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Ready<span class="visually-hidden"> (done)</span></li>
+        </ol>
+        <div class="bz-version-head">
+          <div>
+            <p class="bz-version-kicker">Q3 shipments</p>
+            <h2 class="h5 mb-0">Version 2 <span class="bz-chip bz-chip-success ms-1">Ready</span></h2>
+          </div>
+          <div class="bz-version-links small">
+            <a href="#dataset" data-bz-view-tab="ingest" data-bz-view-value="dataset">All versions</a>
+            <a href="#">Download original file<span class="visually-hidden"> for version 2</span></a>
+          </div>
+        </div>
+        <div class="bz-card p-4 mb-4">
+          <div class="alert alert-success d-flex align-items-center gap-2 mb-3" role="status">
+            <span class="t-success-check t-success-check-sm" data-state="out" aria-hidden="true"><svg viewBox="0 0 48 48" width="18" height="18" fill="none" focusable="false"><path d="M14 25l7 7 13-14" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Version 2 is ready
+          </div>
+          <dl class="row small mb-0">
+            <dt class="col-sm-4">Records</dt><dd class="col-sm-8">1,284 accepted of 1,310 source records · 26 excluded, exclusions accepted</dd>
+            <dt class="col-sm-4">Declared scope</dt><dd class="col-sm-8">Jul 1 – Sep 30, 2026 · USD · reported charge is all-in · actual distance · TMS shipment export</dd>
+            <dt class="col-sm-4">Changes</dt><dd class="col-sm-8 mb-0">This version is read-only. Reprocessing creates a new version from the same file.</dd>
+          </dl>
+        </div>
+        <section class="bz-card p-4 mb-4" aria-labelledby="coverageTitleR">
+          <h3 class="h6 mb-1" id="coverageTitleR">What this data can support</h3>
+          <p class="small bz-text-muted mb-3" id="coverageNoteR">Coverage counts are out of the 1,284 accepted records. “Not available” never means zero.</p>
+          <div class="table-responsive">
+            <table class="table bz-table bz-coverage-table align-middle mb-0" aria-describedby="coverageNoteR">
+              <thead><tr><th scope="col">Analysis</th><th scope="col">Status</th><th scope="col">Eligible records</th><th scope="col">Requirement or limitation</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Shipment count<span class="d-block bz-cap-id">shipment_count</span></th><td><span class="bz-chip bz-chip-success">Available</span></td><td>1,284 of 1,284<span class="d-block small bz-text-muted">100.0% of accepted</span></td><td class="small"><span class="bz-text-muted">All accepted records</span></td></tr><tr><th scope="row">Total freight spend<span class="d-block bz-cap-id">total_freight_expenditure</span></th><td><span class="bz-chip bz-chip-success">Available</span></td><td>1,280 of 1,284<span class="d-block small bz-text-muted">99.7% of accepted</span></td><td class="small">Use the eligible subset and report its coverage.</td></tr><tr><th scope="row">Cost per shipment<span class="d-block bz-cap-id">cost_per_shipment</span></th><td><span class="bz-chip bz-chip-success">Available</span></td><td>1,280 of 1,284<span class="d-block small bz-text-muted">99.7% of accepted</span></td><td class="small">Use the eligible subset and report its coverage.</td></tr><tr><th scope="row">Spend in the reporting period<span class="d-block bz-cap-id">period_expenditure</span></th><td><span class="bz-chip bz-chip-success">Available</span></td><td>1,280 of 1,284<span class="d-block small bz-text-muted">99.7% of accepted</span></td><td class="small">Use the eligible subset and report its coverage.</td></tr><tr><th scope="row">Cost per distance<span class="d-block bz-cap-id">cost_per_distance</span></th><td><span class="bz-chip bz-chip-success">Available</span></td><td>1,262 of 1,284<span class="d-block small bz-text-muted">98.3% of accepted</span></td><td class="small">Use the eligible subset and report its coverage.</td></tr><tr><th scope="row">Cost per weight<span class="d-block bz-cap-id">cost_per_weight</span></th><td><span class="bz-chip bz-chip-success">Available</span></td><td>1,251 of 1,284<span class="d-block small bz-text-muted">97.4% of accepted</span></td><td class="small">Use the eligible subset and report its coverage.</td></tr><tr><th scope="row">Spend by carrier<span class="d-block bz-cap-id">carrier_expenditure</span></th><td><span class="bz-chip bz-chip-success">Available</span></td><td>1,243 of 1,284<span class="d-block small bz-text-muted">96.8% of accepted</span></td><td class="small">Use the eligible subset and report its coverage.</td></tr><tr><th scope="row">Spend by lane<span class="d-block bz-cap-id">lane_expenditure</span></th><td><span class="bz-chip bz-chip-success">Available</span></td><td>1,168 of 1,284<span class="d-block small bz-text-muted">91.0% of accepted</span></td><td class="small">Use the eligible subset and report its coverage.</td></tr><tr><th scope="row">Delivery completion<span class="d-block bz-cap-id">delivery_performance</span></th><td><span class="bz-chip bz-chip-success">Available</span></td><td>1,201 of 1,284<span class="d-block small bz-text-muted">93.5% of accepted</span></td><td class="small">Use the eligible subset and report its coverage.</td></tr><tr><th scope="row">Anomaly screening<span class="d-block bz-cap-id">anomaly_screening</span></th><td><span class="bz-chip bz-chip-info">Structure only</span></td><td>1,131 of 1,284<span class="d-block small bz-text-muted">structurally eligible</span></td><td class="small">P5B must confirm comparable cohorts, data sufficiency and method thresholds.</td></tr><tr><th scope="row">Carrier optimization<span class="d-block bz-cap-id">carrier_optimization</span></th><td><span class="bz-chip bz-chip-info">Structure only</span></td><td>1,131 of 1,284<span class="d-block small bz-text-muted">structurally eligible</span></td><td class="small">P5C still needs appropriate demand, feasible alternatives, comparable rates, capacities, service and commitments.</td></tr><tr><th scope="row">Base freight spend<span class="d-block bz-cap-id">base_freight_expenditure</span></th><td><span class="bz-chip bz-chip-neutral">Not available</span></td><td><span class="bz-unavailable">Not available</span></td><td class="small">Requires explicitly mapped, nonnegative base charges.</td></tr><tr><th scope="row">On-time delivery<span class="d-block bz-cap-id">delivery_timeliness</span></th><td><span class="bz-chip bz-chip-neutral">Not available</span></td><td><span class="bz-unavailable">Not available</span></td><td class="small">Requires comparable planned and actual observations under the single declared delivery clock.</td></tr><tr><th scope="row">Fuel surcharge exposure<span class="d-block bz-cap-id">fuel_surcharge_exposure</span></th><td><span class="bz-chip bz-chip-neutral">Not available</span></td><td><span class="bz-unavailable">Not available</span></td><td class="small">Requires confirmed distinct shipper fuel surcharges. Carrier fuel expenditure is a separate field.</td></tr><tr><th scope="row">Accessorial exposure<span class="d-block bz-cap-id">accessorial_exposure</span></th><td><span class="bz-chip bz-chip-neutral">Not available</span></td><td><span class="bz-unavailable">Not available</span></td><td class="small">Requires confirmed distinct accessorial charges.</td></tr><tr><th scope="row">Contract rate comparison<span class="d-block bz-cap-id">contract_rate_comparison</span></th><td><span class="bz-chip bz-chip-neutral">Not available</span></td><td><span class="bz-unavailable">Not available</span></td><td class="small">Requires a positive contract rate and matching charge basis and exposure units.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <form method="post">
+          {% csrf_token %}
+          <button type="button" class="btn btn-bz-outline" data-bz-view-tab="ingest" data-bz-view-value="mapping">Reprocess as a new version</button>
+        </form>
+      </div>
+
+      <!-- HTTP 409 from a version action: `action_error`, then the version's current state below it -->
+      <div data-bz-view-panel="ingest" data-bz-view-value="conflict" hidden>
+        <ol class="bz-stepper">
+        <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Upload<span class="visually-hidden"> (done)</span></li>
+        <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Confirm mapping<span class="visually-hidden"> (done)</span></li>
+        <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Validate<span class="visually-hidden"> (done)</span></li>
+        <li class="current" aria-current="step"><span class="bz-step-num" aria-hidden="true">4</span> Review</li>
+        <li><span class="bz-step-num" aria-hidden="true">5</span> Ready</li>
+        </ol>
+        <div class="bz-version-head">
+          <div>
+            <p class="bz-version-kicker">Q3 shipments</p>
+            <h2 class="h5 mb-0">Version 2 <span class="bz-chip bz-chip-warning ms-1">Review validation</span></h2>
+          </div>
+          <div class="bz-version-links small">
+            <a href="#dataset" data-bz-view-tab="ingest" data-bz-view-value="dataset">All versions</a>
+            <a href="#">Download original file<span class="visually-hidden"> for version 2</span></a>
+          </div>
+        </div>
+        <div class="alert alert-warning" role="alert" style="max-width: 40rem;"><strong>That didn't go through.</strong> Review and explicitly accept the row exclusions.</div>
+        <p class="small bz-text-muted mb-0" style="max-width: 40rem;">The page then shows the version as it is now (here, the review with the acceptance checkbox). Other 409 messages include “Validation changed. Review the latest results before finalizing.” and “This version cannot be remapped.”</p>
       </div>
     </main>
   </div>

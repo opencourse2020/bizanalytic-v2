@@ -86,7 +86,9 @@ Rules from verification:
 
 ## Interaction and motion
 
-- Focus: `:focus-visible` shows `--bz-focus-ring` (3 px blue at 45%). Never removed.
+- Focus: `:focus-visible` shows `--bz-focus-ring`, a solid two-layer ring: a 2 px white gap, then 2 px `--bz-blue-600`. The ring measures 6.05:1 on white and 5.7:1 on gray-50, and the white gap keeps it visible on navy. It is never removed. Bootstrap's own `.form-control`, `.form-select` and `.form-check-input` focus styles are overridden, as is the `summary` element. `--bz-focus-ring-inset` is for overlays that sit flush with their container's edge. This replaced a 45% alpha ring that measured 1.8:1.
+- Form controls: every input, select, checkbox and radio has a resting border of `--bz-control-border` (`--bz-gray-500`), which measures 3.9:1 on white and 3.7:1 on gray-50 (WCAG 1.4.11). The former values, `--bz-gray-300` and Bootstrap's `#dee2e6`, measured 1.8:1 and 1.3:1.
+- Required fields: in a form or flow that mixes required and optional fields (ingestion, advisory inquiry), every required field carries a `.bz-chip.bz-chip-neutral` "Required" chip in its label, or in the legend for a radio group. Optional fields carry no marker. Short forms where every field is required, such as sign-in and password, can omit the chips.
 - Skip link: first focusable element on every page, targets `#main-content`.
 - Motion tokens: `--duration-*`, `--ease-*`, `--distance-*`, `--scale-*` and `--blur-*` in `tokens.css`, named as the transitions.dev skill ships them. Each transition's own variables in `motion.css` point at these tokens.
 - Installed transitions (all in `motion.css`, each with its `prefers-reduced-motion` guard):
@@ -97,7 +99,7 @@ Rules from verification:
   | Learn more hover | Every arrow link (`.bz-link-arrow`), the homepage service index rows and the advisory band links. The chevron shifts 2 px and its arms spread 8°. Keyboard focus gets the same cue. | `.t-learn` on the trigger, `.t-learn-chevron` SVG |
   | Panel reveal | Prototype state switches. The incoming panel rises 8 px out of a 2 px blur over 400 ms; the outgoing panel leaves at once, so the two never overlap. | `app.js` adds `.t-panel-slide` and `data-open`; panels are fully visible without JS |
   | Success check | "Processing complete" (upload) and the advisory inquiry confirmation. Fade, rotate, blur and bob, then the stroke draws. | `.t-success-check[data-state]`; `app.js` measures each path and replays on reveal |
-  | Shimmer text | "Analyzing 1,284 shipments" (upload) and "Preparing your PDF." (report). Base color gray-600 (5.8:1) instead of the shipped #7c7c7c; the duplicate layer has empty alt text for screen readers. | `.t-shimmer[data-text]`, CSS only |
+  | Shimmer text | "Validating 1,310 source records" (ingestion, validation pending) and "Preparing your PDF." (report). Base color gray-600 (5.8:1) instead of the shipped #7c7c7c; the duplicate layer has empty alt text for screen readers. | `.t-shimmer[data-text]`, CSS only |
   | Modal open / close | Bootstrap modals: the dialog scales 0.96 → 1 over 250 ms and back over 150 ms; Bootstrap's backdrop fade then follows, so a close completes in about 300 ms. Values mapped onto Bootstrap's `.modal.fade` / `.show`, since Bootstrap's JS owns the state. | Bootstrap markup unchanged |
 
 - Bootstrap accordion and collapse use 250 ms on `--ease-smooth-out`; off-canvas menus use 350 ms. The report sheet, skeleton and spinner read the tokens too.

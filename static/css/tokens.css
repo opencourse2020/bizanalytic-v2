@@ -101,8 +101,18 @@
   --bz-shadow-md: 0 4px 16px rgba(11, 26, 44, 0.08);
   --bz-shadow-lg: 0 16px 40px rgba(11, 26, 44, 0.14);
 
-  /* ---- Focus ring (accessibility) ---- */
-  --bz-focus-ring: 0 0 0 3px rgba(62, 114, 236, 0.45);
+  /* ---- Form controls ----
+     The boundary of an input, select, checkbox or radio is what identifies it, so it
+     needs 3:1 against the surface (WCAG 1.4.11). gray-500 measures 3.9:1 on white and
+     3.7:1 on gray-50; gray-300 (1.8:1) and Bootstrap's #dee2e6 (1.3:1) do not pass. */
+  --bz-control-border: var(--bz-gray-500);
+
+  /* ---- Focus ring (accessibility) ----
+     Solid, two layers: a 2px white gap, then 2px blue-600 (6.05:1 on white). The white
+     layer keeps the ring visible on navy surfaces. The old 45% alpha ring was 1.8:1.
+     The inset form is for overlays that sit flush with their container's edge. */
+  --bz-focus-ring: 0 0 0 2px var(--bz-white), 0 0 0 4px var(--bz-blue-600);
+  --bz-focus-ring-inset: inset 0 0 0 2px var(--bz-blue-600);
 
   /* ---- Motion (transitions.dev motion-token scale, DS-13) ----
      Names kept exactly as the transitions.dev skill ships them so its snippets and

@@ -396,7 +396,7 @@
 .bz-index-name a { color: var(--bz-navy-950); text-decoration: none; }
 /* The stretched link's overlay makes the whole row clickable; draw the focus ring on that overlay */
 .bz-index-name a:focus-visible { outline: none; box-shadow: none; }
-.bz-index-name a:focus-visible::after { box-shadow: inset var(--bz-focus-ring); border-radius: var(--bz-radius-sm); }
+.bz-index-name a:focus-visible::after { box-shadow: var(--bz-focus-ring-inset); border-radius: var(--bz-radius-sm); }
 .bz-index-tag {
   display: block;
   margin-top: 0.35rem;

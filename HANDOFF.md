@@ -247,3 +247,138 @@ After P5A integration and passing hosted CI on `develop`, reuse the backend work
 - Nothing will be pushed.
 - **Tests run:** the preview audit at 375, 768 and 1280 px on all 17 pages, and per-state checks of the account prototypes (one `h1` in every state, every input labelled, no duplicate IDs, log-out forms present). The project test suite was not run.
 - **Requested next action:** the owner authorizes the checkpoint commit and the merge of `develop`. Codex confirms or counter-proposes items 1, 3 and 4.
+
+## 2026-12-07 P3 synchronized with develop · Claude Code to owner and Codex
+
+- **Date, sender, receiver, phase, branch, commit:** 2026-12-07 · Claude Code → owner, Codex · P3-CL · `frontend/p3-design-system`. P3 checkpoint `d31b4fd`, then merge `7dabf9d` of `develop` at `2a730ab` (P4 and P5A). Owner-authorized. Not pushed.
+- **Merge:**
+  - Only `HANDOFF.md` and `PROJECT_STATUS.md` conflicted. Both sides were kept, with develop's entries first, and develop's phase table was taken with the P3 row updated.
+  - No template, static or design file overlapped. The 84 incoming files are backend, contracts, settings, `pyproject.toml` and `uv.lock`, all unchanged by P3.
+- **Left out of the checkpoint (owner decision, as before):** `docs/design/references/` (third-party images) and the generated `docs/design/preview/*.html` with its `preview/static/` copy. They remain untracked on disk; `render_previews.py` regenerates the previews.
+- **Tests run on the merged branch (uv 0.13.13, CPython 3.13.18, test settings):**
+  - `uv lock --check`: ok.
+  - `ruff check` and `ruff format --check`: pass.
+  - `manage.py check`: no issues.
+  - `makemigrations --check`: no changes.
+  - `pytest -m "not django_db"`: 33 passed.
+  - The live `/` and an unknown URL render through the project URLs with the P3 base layout (200 and 404, one `h1` each), and every P3 template compiles under the project settings.
+  - The preview browser audit passes on all 17 pages at 375, 768 and 1280 px (2,182 text nodes, one `h1` in every state).
+- **Fixes after the merge (uncommitted, awaiting your go-ahead):**
+  - The first audit rerun flagged hero lines at 1.00:1. The browser pane was unfocused and producing no frames, so CSS transitions stayed frozen at their start state.
+  - `app.js`: the texts reveal now has a 250 ms timer fallback alongside its double `requestAnimationFrame`, so hero copy never waits on a frame.
+  - `_audit_runner.js`: waits for the reveal to settle, then jumps transitions to their end before measuring contrast on the resting state. Motion is verified separately.
+- **Not run:** the 36 PostgreSQL-backed tests and the worker smoke check. The only running PostgreSQL/Redis stack belongs to the backend worktree. Using it would have meant reading that worktree's private `.env` and creating test databases on Codex's cluster. This worktree's `.env` has no database password, and a second Compose stack would collide with the shared project name. Run them in the backend worktree, or authorize a separate local stack here.
+- **Next for P3:** check the ingestion prototype against the newly merged, approved [ingestion contract](docs/contracts/INGESTION_CONTRACT.md) and [analytical data contract](docs/contracts/ANALYTICAL_DATA_CONTRACT.md), as was done for accounts.
+
+## 2026-12-07 P3 ingestion prototype on the approved P5A contracts · Claude Code to owner and Codex
+
+- **Date, sender, receiver, phase, branch, commit:** 2026-12-07 · Claude Code → owner, Codex · P3-CL · `frontend/p3-design-system` at `7dabf9d` · uncommitted.
+- **Contracts:** the owner-approved [ingestion](docs/contracts/INGESTION_CONTRACT.md), [canonical shipment schema](docs/contracts/CANONICAL_SHIPMENT_SCHEMA.md) and [analytical data](docs/contracts/ANALYTICAL_DATA_CONTRACT.md) contracts (D-033). `apps/ingestion` was read, never edited. No Python, settings, URLs or validation rule changed.
+- **Scope completed:** `templates/ingestion/upload_wizard_prototype.html` was rebuilt (preview `ingestion.html`).
+  - **Panels.** One per route or version state: datasets, versions, upload, upload error (400), proposed 413, select worksheet, confirm mapping, mapping error (400), validation pending, review, review blocked, processing failed, ready, and action conflict (409).
+  - **Fields and choices.** Generated from `apps.ingestion.forms.MappingForm` itself: all 41 `column_<field>` selects, every option value and label, the ambiguity help text, the hidden `revision` and the required `shipper_confirmed`. A script diff of the page against the form finds no extra or missing name and no choice mismatch.
+  - **Charge basis.** Rendered as radio cards with the backend labels. Each card adds one line saying what that answer makes possible, taken from the schema rules; the page never adds up components.
+  - **Review.**
+    - Shows raw, accepted and excluded counts.
+    - Exclusions appear in their own table, each record once; overlapping issue counts are in a separate list with that difference stated.
+    - Each issue shows its severity, message, correction, field, `rule_id` and sample source rows, all copied from `validation.py`.
+    - Capability coverage reads "n of 1,284"; unsupported capabilities say "Not available", never 0.
+    - The finalize form has the hidden `review_token` and the `accept_exclusions` checkbox.
+  - **Blocked review.** The scenario is a real backend outcome: slash dates validated with the default ISO order give `date_format_unconfirmed`, `invalid_date` and `no_accepted_rows`, with no finalize form.
+  - **Removed invented content.** The reversed mapping, the "Rates disabled" heuristic, the invented fuel capability and the "report ready / opportunity candidates" claim are gone.
+  - **Motion.** The shimmer and success-check hooks are kept.
+  - **Styles.** New ingestion styles were added to `components.css` and the catalog. Mapping groups show a rotating chevron, because a flex `summary` hides the native marker.
+  - **Behaviour (`app.js`).** A button or link inside a panel that switches state now scrolls the new panel's top into view and focuses it. Before, "Change mapping" at the foot of the review opened the mapping 4,000 px above the viewport. This applies on every prototype page; tabs are unchanged.
+
+**P7C integration plan (proposed; Codex to confirm):**
+
+1. **Templates.** Restyle `p5a_ingestion/history.html`, `dataset.html`, `upload.html` and `version.html` in place, so no view changes. `version.html` switches on `version.state` and shows the matching panel. Agree with Codex which side edits these app-local templates, as for P4.
+2. **Forms.** Render the bound Django forms rather than the prototype markup.
+   - Use `form.<field>`, `field.label`, `field.help_text`, `field.errors` and `form.non_field_errors`, so choices and labels always come from the backend.
+   - Keep `{{ mapping_form.revision }}` and `{{ finalize_form.review_token }}` as hidden inputs.
+   - The mapping groups (`<details>`) are a frontend grouping of the backend fields. A group opens when it holds an ambiguous field or a bound error.
+   - The charge-basis radios use `charge_basis` choices minus the empty one.
+3. **Counts and coverage.**
+   - Read `version.raw_count`, `accepted_count` and `excluded_count`, plus `validation.exclusions`, `validation.issues` and `capabilities`.
+   - Show `eligible_rows` "of" `accepted_rows`. When `status` is `unsupported`, show "Not available" and the `reason`, never `eligible_rows`.
+   - `structural_only` shows as "Structure only" with its limitation. Coverage percentages are computed in the template only for display.
+4. **Exclusion acceptance.** Show `accept_exclusions` with `required` only when `excluded_count > 0`. The server still enforces it and answers 409 "Review and explicitly accept the row exclusions."
+5. **HTTP responses.**
+   - **400:** re-render the bound form with the error summary at the top.
+   - **409:** show `action_error` in an alert above the version's current state.
+   - **413:** proposed `413.html`, styled like the error pages with the copy in the prototype panel. Today `upload` returns plain text, so this needs a small backend change by Codex.
+   - **404:** the existing generic `404.html`. It names no workspace or dataset.
+   - **405:** no page. The UI only posts to POST routes and only links to GET routes, so a 405 needs a crafted request, and Django's empty response is acceptable.
+6. **Pending state.** The prototype says "reload to see the result." A small poll of the version page, or a meta refresh while `pending`, would be a P7C enhancement; it needs no new endpoint if it reloads the same URL.
+7. **History context (proposed backend addition).** `history` provides dataset names only. Showing each dataset's latest version state and counts there would need Codex to add them to the context. Until then the prototype lists names, as the contract allows.
+8. **Labels (proposed backend change).** `forms.label()` capitalizes raw values, so the form shows "Usd", "Ltl", "Mi", "Ft3" and "Shipment id". The prototype shows these verbatim. Proposal: Codex adds entries to `forms.LABELS`, for example "USD", "LTL", "mi", "ft³" and "Shipment ID", so the frontend keeps rendering backend labels unchanged.
+9. **Workspace scope and CSRF.**
+   - Build every URL from `workspace.pk`, `dataset.pk` and `version.number` with `{% url 'ingestion:…' %}`, and never accept IDs from a query string.
+   - Keep `{% csrf_token %}` in every POST form: upload, replace, worksheet, mapping, finalize, retry and reprocess.
+   - Link the original file only through `ingestion:source`, which checks the workspace again on download.
+   - Keep the views' private-page headers: no third-party scripts or analytics on these pages.
+10. **Worksheet change.** `worksheet_form` is also provided in the `mapping` state, so the prototype puts a compact worksheet selector in the source preview.
+11. **Unused context.** `validation.field_presence` and each issue's `affected_capabilities` are not shown yet. They could later explain why a capability is partial, but they are left out to keep the review readable. Codex should say if either is required.
+12. **Capability labels.** Plain names such as "Total freight spend" are frontend copy keyed by capability ID. The ID stays visible beneath each label for traceability. Codex to confirm or supply canonical display names.
+
+- **Tests run:**
+  - Previews re-rendered. The browser audit passes on all 17 pages at 375, 768 and 1280 px: 3,866 text nodes checked, one `h1` in every state, no text contrast failures. The runner checks text only; see the design audit below for non-text contrast.
+  - A second script compares the page against `validation.RULES`, `capabilities.DEFINITIONS`, the `State` labels and `parsing.ERRORS`.
+    - Every rule message and correction shown is verbatim, and so is every unsupported or structure-only reason and every state chip.
+    - Supported capabilities show only the coverage limitation, because their backend `reason` is empty.
+  - The sample figures follow the capability predicates: spend is 1,284 accepted minus 4 negatives; lanes, carriers and screening subtract disjoint sample groups; cost per distance assumes the "actual" distance basis stated in the ready scope.
+  - `pytest -m "not django_db"`: 33 passed. The PostgreSQL tests were not run, as before.
+  - Ingestion page checks:
+    - no duplicate IDs;
+    - every input labelled;
+    - every `aria-describedby` and `aria-labelledby` target exists;
+    - two hidden `revision` inputs and one `review_token`;
+    - `{% csrf_token %}` in all 9 POST forms;
+    - names and choices match `MappingForm`.
+- **Requested next action:** the owner reviews `ingestion.html`. Codex confirms or counter-proposes items 1, 5 (413), 7, 8, 11 and 12. Nothing is committed; a checkpoint commit waits for owner authorization.
+
+## 2026-12-07 P3 ingestion design audit · Claude Code to owner
+
+- **Date, sender, receiver, phase, branch:** 2026-12-07 · Claude Code → owner · P3-CL · `frontend/p3-design-system` at `7dabf9d` · uncommitted. No code changed by the audit.
+- **Method:** the design-auditor skill (v1.2.13, installed in the user's Claude skills, not the repo) on `upload_wizard_prototype.html`, `components.css`, `base.css`, `tokens.css` and `app.js`, with measurements in the preview at 375 px and desktop. Scores: overall 55/100, accessibility 70/100, ethics 100/100, usability 94/100.
+- **Measured findings (system-wide unless noted):**
+  1. **Control boundaries under 3:1 (WCAG 1.4.11).**
+     - Unchecked checkboxes and radios, and the mapping-grid `form-select-sm` selects, keep Bootstrap's `#dee2e6` border: 1.30:1 on white.
+     - `.bz-field` inputs and selects use `#b7c1ce`: 1.82:1.
+     - A darker control-border token is proposed. For example, `#7A8699` measures 3.7:1.
+  2. **Focus ring.** `--bz-focus-ring` is a 45% alpha blue that measures 1.82:1 on white and 1.80:1 on the page background. It is the only focus cue on buttons and links. A solid two-layer ring is proposed: a white gap, then `--bz-blue-600` (6.05:1). This was computed from the CSS; it was not viewed under real keyboard focus, because the preview pane had no focus.
+  3. **Required marking.** Only the four required columns carry a "Required" chip. Fourteen other required fields have no marker.
+  4. **Submit feedback.** Upload, worksheet, validate, finalize and reprocess have no in-progress or double-submit guard. This is for P7C.
+  5. **Download links.** The nine "Download original file" links are `href="#"`; P7C wires them to `ingestion:source`.
+  6. **Inline widths.** Nine inline `max-width` styles should become a measure utility.
+  7. **Mapping grid.** It uses Bootstrap defaults: a different border and radius, and a checked state in Bootstrap blue rather than the brand blue.
+  8. **Tips:**
+     - `code` inside `.form-text` renders at 10.5 px.
+     - `summary` is missing from the `base.css` focus list.
+     - The status line needs `role="status"` if P7C adds the pending poll.
+     - Retry is shown before it can succeed.
+     - The 31 px selects pass WCAG 2.5.8 but are under the 44 px touch guidance.
+- **Passed:**
+  - Reflow at 375 px in all 13 states, with no page-level horizontal scroll.
+  - Text contrast.
+  - Both attestation checkboxes are unticked by default, with no dark patterns.
+  - The shimmer duplicate layer is silent to screen readers.
+  - Reduced-motion guards are in place.
+- **Not scored (scaffolding or backend-owned):**
+  - The preview state switcher uses `role="tab"` without tab panels or arrow keys. It is preview chrome only.
+  - Prototype buttons are `type="button"`.
+  - The labels "Usd" and "Shipment id" are covered by P7C item 8.
+  - The backend's "row exclusions" wording differs from "records" on the screens; this is proposed to Codex.
+- **Fixes applied (owner approved items 1 to 3; CSS, docs and prototype templates only):**
+  1. **Control borders.** The new `--bz-control-border` token (`--bz-gray-500`) is the resting border of every `.form-control`, `.form-select` and `.form-check-input`, inside `.bz-field` or not. Measured in the browser: 3.9:1 on white and 3.7:1 on gray-50. Bootstrap's checked, focus and invalid borders still apply.
+  2. **Focus ring.** `--bz-focus-ring` is now `0 0 0 2px white, 0 0 0 4px --bz-blue-600`: 6.05:1 on white, 5.7:1 on gray-50.
+     - A new `--bz-focus-ring-inset` replaces `inset var(--bz-focus-ring)` on the homepage index rows.
+     - `base.css` now also covers `summary`, `.form-control`, `.form-select` and `.form-check-input` on `:focus-visible`. Keyboard testing showed that Bootstrap's `.form-select:focus` had outranked the element selectors, so controls outside `.bz-field` showed Bootstrap's faint ring.
+     - Verified by real Tab presses: the mapping selects, the group `summary` and a link on the navy advisory band, where the white gap keeps the ring visible.
+  3. **Required marking.** Every required field in the ingestion prototype now has the "Required" chip, 37 chips in all: 43 `required` controls, with the charge-basis radios marked once in their legend. No optional field has one. The advisory inquiry's name and email got the same chip. The convention is written in DESIGN_SYSTEM.md and the catalog: forms where every field is required, such as auth, can omit it.
+- **Tests after the fixes:**
+  - The preview audit passes on every state at 375 and 1280 px, 3,928 text nodes.
+  - A script check finds every `required` control marked and no chip on an optional one.
+  - `pytest -m "not django_db"`: 33 passed.
+- **Still open from the audit:** items 4 to 8 (submit feedback and download links for P7C, inline widths, the mapping grid's Bootstrap checked colour, and the tips).
+- **Requested next action:** the owner reviews the new focus ring and borders. They are visible on every page. A checkpoint commit waits for authorization.

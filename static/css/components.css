@@ -346,6 +346,11 @@ button.bz-sidebar-link { width: 100%; background: none; border: 0; text-align: l
 .bz-page-header h1 { margin-bottom: 0.25rem; }
 
 /* ---------- Forms & validation ---------- */
+/* Every control's resting boundary meets 3:1 (WCAG 1.4.11), inside .bz-field or not.
+   Bootstrap's checked, focus and invalid rules are more specific and still apply. */
+.form-control,
+.form-select,
+.form-check-input { border-color: var(--bz-control-border); }
 .bz-field { margin-bottom: var(--bz-space-4); }
 .bz-field label {
   font-weight: 600;
@@ -356,7 +361,7 @@ button.bz-sidebar-link { width: 100%; background: none; border: 0; text-align: l
 }
 .bz-field .form-control,
 .bz-field .form-select {
-  border-color: var(--bz-gray-300);
+  border-color: var(--bz-control-border);
   border-radius: var(--bz-radius-sm);
   padding: 0.55rem 0.75rem;
 }
@@ -850,3 +855,76 @@ button.bz-sidebar-link { width: 100%; background: none; border: 0; text-align: l
   --bs-btn-hover-bg: var(--bz-danger-700); --bs-btn-hover-border-color: var(--bz-danger-700); --bs-btn-hover-color: var(--bz-white);
   --bs-btn-active-bg: var(--bz-danger-700); --bs-btn-active-border-color: var(--bz-danger-700); --bs-btn-active-color: var(--bz-white);
 }
+
+/* ---------- Shipment data ingestion (P5A contract) ---------- */
+.bz-version-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+  gap: var(--bz-space-3); margin-bottom: var(--bz-space-4);
+}
+.bz-version-kicker {
+  margin: 0; font-size: var(--bz-fs-micro); font-weight: 600; letter-spacing: 0.04em;
+  text-transform: uppercase; color: var(--bz-gray-600);
+}
+.bz-version-links { display: flex; flex-wrap: wrap; gap: var(--bz-space-4); }
+.bz-dataset-list { list-style: none; padding: 0; margin: 0; max-width: 36rem; }
+.bz-dataset-list li { border-top: 1px solid var(--bz-gray-200); }
+.bz-dataset-list li:first-child { border-top: 0; }
+.bz-dataset-list a { display: block; padding: var(--bz-space-3) 0; font-weight: 600; }
+.bz-unavailable { color: var(--bz-gray-600); font-style: italic; }
+
+/* Source preview: wide table scrolls inside its own keyboard-focusable region. */
+.bz-preview-scroll { max-height: 22rem; border: 1px solid var(--bz-gray-200); border-radius: var(--bz-radius-md); }
+.bz-preview-scroll:focus-visible { outline: none; box-shadow: var(--bz-focus-ring); }
+.bz-preview-table { font-size: var(--bz-fs-small); white-space: nowrap; }
+.bz-preview-table caption { caption-side: top; padding: var(--bz-space-2) var(--bz-space-3); color: var(--bz-gray-600); }
+.bz-preview-table thead th { position: sticky; top: 0; background: var(--bz-gray-50); }
+.bz-preview-table tbody th { color: var(--bz-gray-600); font-weight: 500; }
+.bz-cell-blank { color: var(--bz-gray-600); font-style: italic; }
+
+/* Column mapping: one canonical field per row, grouped in disclosures. */
+.bz-map-subhead {
+  font-size: var(--bz-fs-small); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--bz-gray-700); margin-bottom: var(--bz-space-2);
+}
+.bz-map-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: var(--bz-space-3) var(--bz-space-4); }
+.bz-map-row label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bz-space-2); font-weight: 600; font-size: var(--bz-fs-small); margin-bottom: var(--bz-space-1); }
+.bz-map-ambiguous { color: var(--bz-warning-700); }
+.bz-map-group { border-top: 1px solid var(--bz-gray-200); padding: var(--bz-space-3) 0; }
+.bz-map-group:last-of-type { padding-bottom: 0; }
+.bz-map-group > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--bz-space-2); min-height: 2.75rem; align-content: center; }
+.bz-map-group[open] > summary { margin-bottom: var(--bz-space-3); }
+
+/* Charge basis: radio cards with the consequence spelled out. */
+.bz-choice-list { display: grid; gap: var(--bz-space-2); }
+.bz-choice {
+  display: flex; gap: var(--bz-space-3); align-items: flex-start; cursor: pointer;
+  padding: var(--bz-space-3); border: 1px solid var(--bz-gray-300); border-radius: var(--bz-radius-md);
+}
+.bz-choice .form-check-input { margin-top: 0.2rem; flex: none; }
+.bz-choice:has(input:checked) { border-color: var(--bz-blue-600); background: var(--bz-blue-50); }
+.bz-choice:has(input:focus-visible) { box-shadow: var(--bz-focus-ring); }
+.bz-subfieldset { padding-left: var(--bz-space-4); border-left: 2px solid var(--bz-gray-200); }
+.bz-attest { padding: var(--bz-space-3); background: var(--bz-gray-50); border-radius: var(--bz-radius-md); }
+
+/* Validation issues and capability coverage. */
+.bz-issue-list { list-style: none; padding: 0; margin: 0; }
+.bz-issue { padding: var(--bz-space-3) 0; border-top: 1px solid var(--bz-gray-200); }
+.bz-issue:first-child { border-top: 0; padding-top: 0; }
+.bz-issue-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bz-space-2); margin-bottom: var(--bz-space-1); }
+.bz-cap-id { font-family: var(--bs-font-monospace); font-size: var(--bz-fs-micro); font-weight: 400; color: var(--bz-gray-600); }
+.bz-coverage-table td:nth-child(3), .bz-coverage-table .bz-chip { white-space: nowrap; }
+.bz-narrow-table { max-width: 32rem; }
+.bz-inline-form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bz-space-2); }
+.bz-inline-form .form-select { width: auto; min-width: 10rem; }
+/* Flex removes the native disclosure marker, so draw a chevron that turns when open. */
+.bz-map-group > summary { list-style: none; }
+.bz-map-group > summary::-webkit-details-marker { display: none; }
+.bz-map-group > summary::before {
+  content: ""; width: 0.5rem; height: 0.5rem; flex: none; align-self: center; margin-right: var(--bz-space-1);
+  border-right: 2px solid var(--bz-gray-700); border-bottom: 2px solid var(--bz-gray-700);
+  transform: rotate(-45deg); transition: transform var(--duration-fast, 250ms) var(--ease-smooth-out, ease);
+}
+.bz-map-group[open] > summary::before { transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { .bz-map-group > summary::before { transition: none; } }
+/* A switched-in state panel takes focus as a landing point only; it is not a control. */
+[data-bz-view-panel]:focus { outline: none; }

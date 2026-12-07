@@ -31,7 +31,11 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
+summary:focus-visible,
 .btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible,
 [tabindex]:focus-visible {
   outline: none;
   box-shadow: var(--bz-focus-ring);

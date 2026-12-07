@@ -19,7 +19,7 @@ python -m http.server 8842 --bind 127.0.0.1
 Open `http://127.0.0.1:8842/docs/design/preview/homepage.html` and follow the links, or open any page below directly.
 
 - `render_previews.py` is standalone. It configures a minimal Django template engine with no builtins (so a missing `{% load static %}` fails as it would in the app), never imports project settings, renders each template with an **empty context** and copies `static/` into `preview/static/`. P3 rendered with Django 5.2.20 (and 4.2.30) in throwaway environments outside the project.
-- Pages with several states show a **state switch** at the top of the relevant area. Add `#<state>` to the URL to open a state directly, e.g. `dashboard.html#payment`, `advisory.html#ecommerce`, `ingestion.html#processing`.
+- Pages with several states show a **state switch** at the top of the relevant area. Add `#<state>` to the URL to open a state directly, e.g. `dashboard.html#payment`, `advisory.html#ecommerce`, `ingestion.html#review`.
 - `preview/_audit.js` and `preview/_audit_runner.js` are the verification helpers described in the [completion report](P3_COMPLETION_REPORT.md).
 
 ## Inventory
@@ -35,7 +35,7 @@ Open `http://127.0.0.1:8842/docs/design/preview/homepage.html` and follow the li
 | `auth.html` | `prototypes/auth_pattern_prototype.html` | Login (failed attempt), register, recover, check email, verify link (password), invalid link |
 | `account-settings.html` | `prototypes/account_settings_prototype.html` | Saved confirmation, profile (first and last name; verified email read-only), password change, close account |
 | `dashboard.html` | `dashboard/dashboard_prototype.html` | Returning, first-time (empty), loading (skeleton), payment issue |
-| `ingestion.html` | `ingestion/upload_wizard_prototype.html` | Upload, choose worksheet, map columns (unsupported capability), validation summary, processing, success (partial), failed |
+| `ingestion.html` | `ingestion/upload_wizard_prototype.html` | Rebuilt on the P5A contract: datasets, versions, upload, upload error (400, proposed 413), select worksheet, confirm mapping, mapping error (400), validation pending, review, review blocked, processing failed, ready, action conflict (409) |
 | `report.html` | `reports/report_prototype.html` | Executive summary, data quality, spend trend, carrier, lane, delivery, charges, anomaly, opportunities, AI (plus unavailable), free-vs-paid example, PDF ready/generating/failed |
 | `opportunities.html` | `opportunities/opportunity_list_prototype.html` | Filters, high/moderate/insufficient cards, pagination, evidence dialogs |
 | `advisory.html` | `advisory/advisory_inquiry_prototype.html` | Freight and e-commerce intake paths, field error, optional sharing consent, confirmation |
@@ -59,16 +59,16 @@ Open `http://127.0.0.1:8842/docs/design/preview/homepage.html` and follow the li
 | Settings | account-settings | Delivered |
 | **Dashboard** first-time | dashboard#first-time | Delivered |
 | Returning | dashboard#returning | Delivered |
-| History | dashboard#returning, "Your datasets & reports" table | **Partial:** a table in the dashboard; no dedicated history page with filters |
+| History | dashboard#returning, "Your datasets & reports" table; ingestion#history and #dataset | Delivered for datasets and versions on the P5A routes. **Partial:** no filters, and the history context lists dataset names only (see HANDOFF, P7C item 7). |
 | Free diagnostic | dashboard card + report free-vs-paid example | **Partial:** no standalone free-diagnostic report view. Owner decision: build it as a second state of the report template (advanced sections replaced by the upgrade prompt) or as its own page. |
 | Purchased report | report | Delivered |
 | Next actions | dashboard#returning | Delivered |
-| **Ingestion** upload | ingestion#upload | Delivered |
-| Worksheet | ingestion#worksheet | Delivered |
-| Mapping | ingestion#mapping | Delivered |
-| Validation | ingestion#validate | Delivered |
-| Unsupported capabilities | ingestion#mapping notice, #worksheet disabled option | Delivered |
-| Processing success / fail | ingestion#processing, #success, #failed | Delivered |
+| **Ingestion** upload | ingestion#upload, #upload-error | Delivered on the P5A contract |
+| Worksheet | ingestion#select-sheet | Delivered |
+| Mapping | ingestion#mapping, #mapping-error | Delivered: all 41 backend fields and choices, semantic confirmations, hidden `revision` |
+| Validation | ingestion#pending, #review, #review-blocked | Delivered: raw, accepted and excluded counts; exclusions apart from overlapping issues; hidden `review_token`; exclusion acceptance |
+| Capability coverage | ingestion#review, #ready | Delivered: supported, structure-only and unavailable, never shown as 0 |
+| Processing fail / ready / conflict | ingestion#failed, #ready, #conflict | Delivered |
 | **Report** executive summary, data quality, KPIs | report | Delivered |
 | Carrier, lane, delivery, charges | report | Delivered |
 | Anomaly | report | Delivered |
@@ -80,10 +80,10 @@ Open `http://127.0.0.1:8842/docs/design/preview/homepage.html` and follow the li
 | **Advisory** inquiry with consent and confirmation | advisory | Delivered |
 | **States** empty | dashboard#first-time | Delivered |
 | Loading | dashboard#loading | Delivered |
-| Progress | ingestion#processing, report#generating | Delivered |
-| Validation | ingestion#validate, advisory email, auth login | Delivered |
-| Partial success | ingestion#success (26 rows excluded) | Delivered |
-| Failure | ingestion#failed, report PDF failed | Delivered |
+| Progress | ingestion#pending, report#generating | Delivered |
+| Validation | ingestion#mapping-error and #review, advisory email, auth login | Delivered |
+| Partial success | ingestion#review and #ready (26 records excluded, acceptance required) | Delivered |
+| Failure | ingestion#failed, #review-blocked, report PDF failed | Delivered |
 | Insufficient data | opportunities card 3, report fuel KPI | Delivered |
 | Access denied | error-403 | **Partial:** root page only. In-app denial follows P4, where signed-in customers without access get a generic 404. |
 | Payment restriction | dashboard#payment | Delivered |
@@ -92,7 +92,7 @@ Open `http://127.0.0.1:8842/docs/design/preview/homepage.html` and follow the li
 
 1. **New prospect:** homepage → LogiFlex → Compare Free and Advanced (`#pricing`) → Start free → auth (register → check email → verify link).
 2. **Cross-sell:** pricing or LogiFlex `#pricing` → "Found an opportunity worth acting on?" → Freight Advisory → `#engagement` → Request a quote → advisory#freight.
-3. **First upload:** dashboard#first-time → ingestion (upload → worksheet → mapping → validation → processing → success) → report.
+3. **First upload:** dashboard#first-time → ingestion (upload → select worksheet → confirm mapping → validation pending → review → ready). Reports come after P5B.
 4. **Returning customer:** dashboard#returning → report → opportunities → evidence dialog → Discuss with Freight Advisory.
 5. **Advisory prospect:** homepage → E-commerce Advisory → Request → advisory#ecommerce → submit → confirmation.
 6. **Something goes wrong:** ingestion#failed, report PDF failed, dashboard#payment, auth#invalid, error-404.

@@ -124,6 +124,45 @@ Pending owner decisions: authorize a P3 checkpoint commit and the merge of `deve
 
 Next authorized action: P3 continues. Synchronization waits for owner authorization. No commit, push or merge has occurred.
 
+## 2026-12-07 P3: synchronized with develop
+Date / agent / phase / branch / commit: 2026-12-07 / Claude Code / P3-CL / `frontend/p3-design-system` / checkpoint `d31b4fd`, merge `7dabf9d` of `develop` `2a730ab` (owner-authorized, not pushed)
+
+Completed and evidence: P3 is committed and merged with the P4 and P5A baselines. Only the two notes files conflicted, and both were resolved by keeping both sides. Reference images and generated previews stay untracked, pending an owner decision.
+
+Tests and actual results: lock check, Ruff, `manage.py check`, the migration check and 33 non-database tests pass. The live homepage and 404 render with the P3 layout. The preview audit passes on all 17 pages. A texts-reveal timer fallback and a resting-state audit fix were added after the merge and are not yet committed. The 36 PostgreSQL tests were not run: the only database stack belongs to the backend worktree (see HANDOFF.md).
+
+Next authorized action: P3 continues. Align the ingestion prototype with the approved P5A contracts. No push is authorized.
+
+## 2026-12-07 P3: ingestion prototype aligned to the approved P5A contracts
+Date / agent / phase / branch / commit: 2026-12-07 / Claude Code / P3-CL / `frontend/p3-design-system` / base `7dabf9d`, uncommitted
+
+Completed and evidence: the ingestion prototype was rebuilt on the P5A contracts (D-033). It has one panel per route and version state, including 400, 409 and a proposed 413. Its field names, choices and labels are generated from `MappingForm`, and the rule, exclusion and capability text is copied from the backend. It shows raw, accepted and excluded counts. Exclusions are kept apart from overlapping issue counts, and unavailable capabilities show "Not available", never 0. The hidden `revision` and `review_token` are present, and exclusion acceptance is required. No ingestion Python changed. The P7C plan is in HANDOFF.md.
+
+Tests and actual results: the preview audit passes on all 17 pages at 375, 768 and 1280 px. On the ingestion page, a form diff, a text diff against the backend rules, capabilities and states, and the accessibility checks all pass. 33 non-database tests pass; the PostgreSQL tests were not run. `app.js` now scrolls to and focuses a panel switched from inside content.
+
+Pending owner decisions: review `ingestion.html`; authorize a checkpoint commit of this and the earlier uncommitted fixes. Codex to answer the 413 page, history context, label and capability-name proposals.
+
+Next authorized action: P3 continues. No commit, push or merge is authorized.
+
+## 2026-12-07 P3: ingestion design audit
+Date / agent / phase / branch / commit: 2026-12-07 / Claude Code / P3-CL / `frontend/p3-design-system` / base `7dabf9d`, uncommitted
+
+Completed and evidence: design-auditor skill audit of the ingestion prototype. Overall 55/100, accessibility 70/100, ethics 100/100, usability 94/100. Findings and fixes are in HANDOFF.md. No code changed.
+
+Tests and actual results: reflow at 375 px passes in all 13 states. Non-text contrast fails. Unchecked checkbox, radio and small-select borders measure 1.30:1, and field borders 1.82:1. The focus ring measures 1.82:1 on white.
+
+Blockers and risks: the earlier preview audit checked text contrast only, so these system-wide control and focus contrast gaps went undetected.
+
+Fixes applied on owner approval:
+- `--bz-control-border` is the resting border of every control; it measures 3.9:1 on white.
+- `--bz-focus-ring` is now a solid ring, a white gap then blue-600, measuring 6.05:1. `base.css` now overrides Bootstrap's control focus styles and covers `summary`.
+- Every required field in the ingestion and advisory prototypes carries the "Required" chip.
+- The preview audit, the required-field check and the 33 non-database tests pass. Focus was verified with real Tab presses, on navy as well.
+
+Pending owner decisions: review the new focus ring and borders, which are visible on every page. Audit items 4 to 8 are still open.
+
+Next authorized action: P3 continues. No commit, push or merge is authorized.
+
 ## Session update template
 Date / agent / phase / branch / commit:
 
