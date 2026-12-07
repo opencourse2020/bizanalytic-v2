@@ -1,6 +1,6 @@
 # P1 completion report
 
-**P1 complete and owner-approved.** P1-S authorized requirements preparation. The starting commit on `docs/p1-product-requirements` was `1291e638dcd4f53228758b66bd9399faa3bb4f03`, the approved P0 consolidation. P2 awaits separate authorization and resolution or explicit deferral of its open product boundaries. [Approved P0 package](../p0-discovery/final/P0_COMPLETION_REPORT.md)
+**P1 complete and owner-approved.** P1-S-FINAL approves all 11 decisions. The approved package is on `docs/p1-product-requirements`, with the prior P1 documentation commit `086bb6f2aaa180a71e2926543bf85790bd698de8`. P2 is authorized after Git integration and creation of the implementation branch. [Approved owner decisions](OWNER_DECISIONS.md)
 
 ## Delivered
 
@@ -11,20 +11,20 @@
 | Customer and staff workflows and frontend product boundaries | [Seven journeys](USER_JOURNEYS.md) · [Frontend brief](FRONTEND_PRODUCT_BRIEF.md) |
 | Data eligibility, Opportunity Intelligence and report products | [Analytics and report products](ANALYTICS_AND_REPORT_PRODUCTS.md) |
 | Pricing structure, entitlements and consulting | [Commercial model](COMMERCIAL_MODEL.md) |
-| Architecture-shaping and later business approvals | [Owner decisions](OWNER_DECISIONS.md) |
+| Owner approvals and deferred details | [Owner decisions](OWNER_DECISIONS.md) |
 
-## Recommendations and trade-offs
+## Approved release and trade-offs
 
-Start with repeat-lane shippers and procurement teams who can provide shipment spend exports. Keep Freight Advisory and E-commerce Advisory as distinct services under BizAnalytic. Use the software for reproducible decisions on supported freight data and send work that requires contracts, parcel characteristics or operational verification through scoped advisory intake.
+LogiFlex targets SMB shippers and procurement teams. Freight Advisory and E-commerce Advisory remain distinct human-managed services with a shared internal workflow and explicit permission before staff receive report context.
 
-Recommend a verified CSV-to-diagnostic journey, a one-time paid report with deeper evidence, and a small list of supported opportunities. CSV and single-owner workspaces constrain the first buyer pool but reduce ambiguity and access complexity. Single-purchase access fits intermittent demand but leaves recurring revenue untested. Free and advanced results share a factual basis, with paid features adding depth and supporting evidence. Detailed team roles, broader input formats, subscriptions, optional narrative, PDF and constrained allocation enter by priority and evidence. Treat realized-savings tracking and alternate profiles as later decisions.
+The release includes CSV and straightforward XLSX, a single-owner workspace, bounded free diagnostic, one-time advanced report purchase, professional advanced PDF, evidence-grounded AI interpretation with deterministic fallback, an evidence-based opportunity register and basic About and blog. XLSX removes a preparation step for customers with spreadsheet exports while limiting complexity to one selected worksheet and header row. Carrier allocation remains a high-priority should-have when the data and operating constraints qualify.
 
 ## Before P2
 
-Approve or explicitly defer the launch buyer and scope, workspace ownership, first file grain and currency/charge basis, analytics and report boundary, commercial/entitlement model, opportunity depth and privacy lifecycle. Confirm the advisory consent boundary. Exact prices, free allowance values, provider choices, solver and detailed formulas, pilot thresholds and future subscription lifecycle can wait until their dependent phase or launch decision.
+The remaining prerequisites for P2 are Git integration and creation of the appropriate implementation branch. Product approval covers the boundaries in PD-01–PD-11. Exact prices, free allowances and refund terms are deferred to P8. Retention periods and legal terms go to the relevant later phases. Numerical commercial targets await representative pilot evidence. Team invitations, complex roles, subscriptions, fleet scoring, driver performance, carrier profitability profiles, advanced statistical methods, forecasting, opportunity execution and realized-savings tracking are outside launch.
 
 Uncertainties include buyer willingness to pay, representative file coverage, renewal cadence, acceptable report cost and support load. Resolve through pilot evidence, using approved test data and measurable acceptance. The prior P0 documents provided enough evidence to draft a coherent plan. Detailed architecture, numerical validation and frontend design belong to their subsequent phases.
 
 ## Documentation verification
 
-PowerShell `Import-Csv -LiteralPath docs/product/FUNCTIONAL_REQUIREMENTS.csv -Encoding utf8` parsed 34 unique requirements in nine fields. Checks passed for 11 owner decision IDs, catalog references, dependency cycles, all 24 must-have rationales, Markdown tables and 48 local links. `git -c core.safecrlf=false diff --check` and a whitespace check on the nine new files passed. `git --no-optional-locks status --short --branch --untracked-files=all` and `git diff --cached --name-only` confirmed a documentation-only working tree and empty staging area, apart from the pre-existing untracked IDE directory. Validation here concerns the product documentation. Application acceptance checks are specified for later execution.
+PowerShell `Import-Csv -LiteralPath docs/product/FUNCTIONAL_REQUIREMENTS.csv -Encoding utf8` and a comparison against the catalog at HEAD verified 34 unchanged requirement IDs. The closeout checks verified all 11 approvals, 28 must-have rationales, dependencies without cycles, 46 local links and Markdown table structure. `git -c core.safecrlf=false diff --check` passed. `git diff --name-only` confirmed the 12-file documentation scope and `git diff --cached --name-only` confirmed an empty staging area. Application acceptance checks belong to implementation phases.

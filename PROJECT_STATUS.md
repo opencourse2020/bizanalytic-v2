@@ -1,15 +1,15 @@
 # Project status
 
-Last updated 2026-12-07. The owner approved the P1 requirements package for a local documentation commit.
+Last updated 2026-12-07. The owner approved all 11 P1 decisions and conditionally authorized P2 in P1-S-FINAL.
 
 Current branch: docs/p1-product-requirements.
-Current phase: P1 complete and owner-approved. P2 is on hold pending separate authorization. See the [P1 completion report](docs/product/P1_COMPLETION_REPORT.md) and [owner decisions](docs/product/OWNER_DECISIONS.md).
+Current phase: P1 complete and owner-approved. P2 is authorized after Git integration and creation of the implementation branch. See the [P1 completion report](docs/product/P1_COMPLETION_REPORT.md) and [approved decisions](docs/product/OWNER_DECISIONS.md).
 
 | Phase | Lead | Status | Gate |
 |---|---|---|---|
 | P0 Knowledge extraction | Codex | Complete and owner-approved | P1 preparation authorized in P1-S |
-| P1 Requirements | Shared | Complete and owner-approved | Resolve or explicitly defer open architecture-shaping choices and authorize P2 separately |
-| P2 Foundation | Codex | Pending | Runnable tested foundation |
+| P1 Requirements | Shared | Closed and owner-approved | All 11 product decisions recorded |
+| P2 Foundation | Codex | Authorized, awaiting Git prerequisites | Complete Git integration and create the implementation branch before starting |
 | P3 Design system | Claude | Pending | Approved prototypes |
 | P4 Accounts and organizations | Codex | Pending | Auth and isolation tests |
 | P5 Ingestion and analytics | Codex | Pending | Independent metric/model validation |
@@ -29,7 +29,7 @@ Current phase: P1 complete and owner-approved. P2 is on hold pending separate au
 
 ## P1 checkpoint
 
-The [approved package](docs/product/PRODUCT_REQUIREMENTS.md) contains nine deliverables. It recommends shipper-first analytics, one-grain CSV intake, free and one-time paid web reports and service-specific advisory follow-up. Individual policy choices remain open until recorded explicitly. P2 awaits separate authorization.
+The [approved package](docs/product/PRODUCT_REQUIREMENTS.md) includes shipment-level CSV and XLSX, advanced AI interpretation and professional PDF, basic About and blog, a one-time advanced purchase and two distinct advisory intakes. All decisions PD-01–PD-11 are recorded. Git integration and branch creation are prerequisites for P2.
 
 ## 2026-12-07 WP2 findings
 

@@ -1,6 +1,6 @@
 # BizAnalytic V2 product requirements
 
-**Owner-approved P1 requirements package.** Individual priorities and commercial choices retain their disposition in the [decision register](OWNER_DECISIONS.md). P2 awaits separate authorization.
+**Owner-approved P1 baseline.** P1-S-FINAL resolves all 11 product decisions. P2 is authorized after Git integration and creation of the implementation branch. [Approved decisions](OWNER_DECISIONS.md)
 
 ## Vision and positioning
 
@@ -34,36 +34,36 @@ An initial procurement buyer gives a clear cost perspective, a recurring decisio
 
 ## Launch scope and requirements
 
-A commercially usable first release includes public acquisition and advisory intake, verified single-owner workspaces, private one-grain CSV intake, reproducible metrics, free and one-time paid web reports, evidence-linked opportunities, entitlement-aware checkout and support. Excel, recurring plans, AI narrative, constrained scenarios and PDF can follow as separately prioritized capabilities. The backlog lists the material reason for each mandatory capability and the sequence. The machine-readable catalog defines observable acceptance per requirement. [Scope and backlog](RELEASE_SCOPE_AND_BACKLOG.md) · [Functional requirements catalog](FUNCTIONAL_REQUIREMENTS.csv) · [Core journeys](USER_JOURNEYS.md)
+Launch includes public offer, methodology, policy and sample pages, basic About and blog, verified single-owner workspaces, private shipment-level CSV and XLSX intake, reproducible shipper metrics, free and one-time paid web reports, evidence-grounded AI interpretation and professional PDF for advanced reports, a basic opportunity register, and two advisory intake paths. Constrained carrier allocation is a high-priority, data-dependent should-have. Subscriptions and team access are deferred. [Scope and backlog](RELEASE_SCOPE_AND_BACKLOG.md) · [Functional requirements catalog](FUNCTIONAL_REQUIREMENTS.csv) · [Core journeys](USER_JOURNEYS.md)
 
 ## Nonfunctional requirements
 
 | Area | Product requirement and release evidence |
 |---|---|
 | Security and customer isolation | Verify identity and permissions at each dataset, report, download and staff action. Test cross-owner access, role revocation and private file handling. Treat uploads and rendered content as untrusted. |
-| Privacy and retention | Collect purpose-limited information, show approved retention/erasure terms and apply them to uploads, results and recovery copies according to policy. Log authorized support actions without unnecessary customer content. |
+| Privacy and retention | Collect purpose-limited information, scope business records to the workspace and support configurable retention and deletion. Apply approved policy to uploads, results and recovery copies. Minimize data sent to external AI providers. Exact retention periods and legal terms are deferred. |
 | Authentication | Verification, recovery, session termination and access denials must behave consistently. Prevent account disclosure in unauthenticated flows and revoke compromised or expired access. |
 | Reliability and errors | Provide visible progress, actionable errors, safe retry and consistent payment, usage and report states. Verify partial failure, duplicate events and interrupted analysis. |
 | Performance and scalability | Test agreed workload bands for file size, concurrency and time to first result. Measure queue and processing time separately. P2 and pilot evidence determine provisional budgets and overload behavior. |
 | Accessibility and responsiveness | Core journeys work on narrow and wide screens and by keyboard. Test focus, semantics, contrast, errors and chart alternatives against the roadmap target of WCAG 2.2 AA. |
 | Maintainability | Version method and report behavior, document changes that alter results and coordinate shared frontend/backend contracts. Design around separate business responsibilities. |
 | Reproducibility | Approved dataset, scope, method version and eligibility produce the same numeric results in business precision. Retain reference examples and trace each report to its evidence. |
-| AI numerical integrity | Derive numbers from validated results. Check optional narrative for evidence consistency, suppress unsupported claims and show the deterministic report during provider or validation failure. |
+| AI numerical integrity | Ground advanced report interpretation in validated evidence. Suppress unsupported claims and preserve access to the deterministic advanced report and PDF if AI is unavailable or fails validation. |
 | Monitoring and operating cost | Track throughput, failure, retry, support load and per-report resource use without retaining unnecessary row contents. Set spending/capacity review thresholds after representative measurements. |
 | Backup, recovery and deployment isolation | Demonstrate restore and authorized rollback in isolated staging. Confirm no shared customer state, credentials, payment modes, queues or public indexing with V1. Measure recovery and agree tolerances before release. |
 
 ## Release acceptance
 
 - **Identity and privacy.** Pilot customer can register, verify, sign in and reset access. Unauthorized users cannot retrieve another customer’s dataset or report by direct link, history or export. Authorized support access is auditable.
-- **Intake.** Supported file proceeds from mapping to validation. An ambiguous mapping, invalid file and duplicate conflict each produce understandable feedback and the correct eligibility outcome.
+- **Intake.** A CSV and a straightforward XLSX with a selected worksheet and one header row reach the same mapping and validation flow. Check normalized units, declared currency, conflicts, unsupported structure and actionable feedback.
 - **Evidence.** Independent expected values match eligible supported metrics. A data-limited run explicitly suppresses unsupported metrics. Rerun with the same dataset, methods and settings yields matching factual content. Report and opportunity figures agree and financial estimates show assumptions, period and uncertainty.
-- **Paid access.** One approved purchase grants the correct advanced report. Pending, failed, repeated and reversed payments reconcile without double grant or charge. Before enabling subscriptions, test renewal, payment lapse, cancellation, entitlement reset and history access.
-- **Consulting.** Both service forms produce confirmed, scoped leads with owner, status and follow-up. No private report data is attached without permission.
+- **Paid access and delivery.** One confirmed purchase grants the correct advanced report. Pending, failed, duplicate and reversed payments reconcile. An entitled customer can obtain evidence-grounded interpretation and a professional PDF. Simulated AI failure preserves the validated web report and PDF.
+- **Consulting.** Separate freight and parcel intakes feed a shared queue. Staff manage qualification through engagement. A referral without explicit permission carries no private report context.
 - **Experience and operations.** Complete core journeys on mobile and desktop, including keyboard and error states. Exercise backup restore and run the product independently on a protected temporary domain with agreed capacity and test-mode payment/email. Promotion requires owner approval.
 
 ## Commercial measurement
 
-Agree the observation window, event definitions and pilot targets before evaluating commercial success. Exclude staff, synthetic and test-mode activity. Measure per-report processing and support burden alongside conversion.
+Measure technical acceptance, upload completion, report delivery, customer usefulness, paid conversion, repeat usage, qualified consulting leads and operational cost. Agree observation windows and set numerical commercial targets after representative pilot evidence. Exclude staff, synthetic and test-mode activity from commercial measures.
 
 | Indicator | Proposed measurement |
 |---|---|
@@ -73,6 +73,8 @@ Agree the observation window, event definitions and pilot targets before evaluat
 | Report generation and time to value | Usable reports delivered divided by eligible run requests. Measure time from registration to first valid report and summarize queue and processing time separately. |
 | Free to paid | Recipients of a usable free diagnostic who make a verified paid purchase within the window divided by diagnostic recipients. Report reversals separately. |
 | Advisory conversion | Qualified leads divided by received leads, then accepted engagements divided by qualified leads. Segment by offer and referral source. |
-| Repeat use and retention | Customers with a later analysis divided by customers with a first valid analysis in a sufficiently observed cohort. Track active customers in the next agreed period. If subscriptions launch, track renewal separately. |
+| Repeat use and retention | Customers with a later analysis divided by customers with a first valid analysis in a sufficiently observed cohort. Track active customers in the next agreed period. |
+| Customer usefulness | Ask report recipients whether the evidence identified a concrete next action. Record the response rate and the share of respondents reporting a useful next action. |
+| Operational cost | Record attributable processing, storage, AI and support effort for delivered and failed reports. Review cost per delivered report by depth. |
 
 [Commercial model](COMMERCIAL_MODEL.md) · [Frontend product brief](FRONTEND_PRODUCT_BRIEF.md)
