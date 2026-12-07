@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.workspaces",
     "apps.ingestion",
+    "apps.analytics",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

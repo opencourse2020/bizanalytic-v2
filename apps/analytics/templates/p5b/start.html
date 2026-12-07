@@ -1,0 +1,4 @@
+{% extends "p5b/base.html" %}
+{% block content %}<h1>{{ version }}</h1>
+<p>{{ version.accepted_count }} accepted shipments. {{ version.excluded_count }} excluded rows.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Start or reopen run</button></form>{% endblock %}
