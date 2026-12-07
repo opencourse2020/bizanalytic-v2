@@ -381,4 +381,61 @@ After P5A integration and passing hosted CI on `develop`, reuse the backend work
   - A script check finds every `required` control marked and no chip on an optional one.
   - `pytest -m "not django_db"`: 33 passed.
 - **Still open from the audit:** items 4 to 8 (submit feedback and download links for P7C, inline widths, the mapping grid's Bootstrap checked colour, and the tips).
-- **Requested next action:** the owner reviews the new focus ring and borders. They are visible on every page. A checkpoint commit waits for authorization.
+- **Requested next action:** the owner reviews the new focus ring and borders. They are visible on every page. Committed in `5cea1f9` on owner authorization; not pushed.
+
+## 2026-12-07 P5B contract review of the analytics prototypes · Claude Code to owner and Codex
+
+- **Date, sender, receiver, phase, branch:** 2026-12-07 · Claude Code → owner, Codex · P3-CL · `frontend/p3-design-system` at `5cea1f9`. Read-only review: no code changed and develop was not merged.
+- **Contracts read:** read from `develop` (`4065611`) with `git show`. They are not yet on this branch: `ANALYTICAL_METRIC_REGISTRY.md` (metrics-1), `ANALYTICAL_EVIDENCE_CONTRACT.md` (evidence-1, screen-1, monthly-1) and `ANALYTICS_INTERFACE_CONTRACT.md` (D-037, D-038).
+- **Scope:** `templates/reports/report_prototype.html` holds most of the gaps. `dashboard_prototype.html` and `opportunity_list_prototype.html` show savings estimates, which belong to P5C/P5D, not P5B.
+
+**Where the report prototype conflicts with P5B (all figures are synthetic; line numbers refer to `5cea1f9`):**
+
+1. **"Total spend" (lines 35, 42).** The registry has no total spend. The figure is `gross_charges`: observed nonnegative inclusive charges with `financial_coverage`, and "No net or completeness claim." It should be labelled as gross observed charges, with eligible / accepted shown.
+2. **"+4.1% vs Q2", "+2.3% vs Q2" (lines 44, 51).** The engine offers no cross-version comparison. `monthly-1` compares adjacent observed months within one version only.
+3. **Invented metrics:**
+   - "Fuel efficiency" and "Fuel volume present" (lines 62–65, 82).
+   - "Avg. transit (days)" (line 157).
+   - "Damage claims" (line 190).
+   
+   None of these are in metrics-1 or shipment-v1.
+4. **Weekly spend against a "Planned budget" (lines 96–128).** Series exist only by shipment date or month (`C`), and no budget exists in the data. A replacement would be monthly `gross_charges`, each month with its coverage.
+5. **Charge components (lines 206–242).**
+   - The four shares add to 100% and the amounts add up to "total spend". The registry forbids adding components to gross.
+   - The available figures are `base_charges`, `fuel_charges`, `accessorial_charges` and `other_charges` as separate sums, plus `fuel_exposure` and `accessorial_exposure` as ratios over the same rows. No base or other exposure is defined.
+6. **Negative adjustments are not shown at all.** The `negative_*_count` / `negative_*_value` pairs must appear separately from gross, and the categories may overlap.
+7. **Carrier and lane tables (lines 131–167).**
+   - The "at least 15 comparable shipments" rule and the "Sufficient / Small sample" chips are invented. The registry minimum is 1, and statistical minimums are per metric.
+   - Missing:
+     - unattributed rows (`carrier_unidentified_*`, `lane_unidentified_*`);
+     - shipment-based concentration (`carrier_hhi`, `carrier_top_share`, labelled "shipment-based HHI");
+     - truncation from `group_coverage` (identified / groups / shown).
+   - A lane key carries country, region or postal code, and city at both ends.
+   - The table must not be summed into a network total.
+8. **Delivery (lines 169–204).**
+   - On-time is shown, but completion (`completion_rate`, `completion_coverage`) is missing. The two need separate labels: completion is not carrier failure, and on-time is not completion.
+   - `status_conflict_count` and the delay metrics are missing.
+9. **"Anomaly evidence" (lines 244–256).**
+   - A red "Observed fact" chip is paired with an accessorial-gap "hypothesis" that implies an unnegotiated schedule.
+   - `screen-1` findings are IQR/MAD flags on inclusive charges within exact peer cohorts. Each needs its method, fences, deviation, cohort size and limitations. They are "Investigate only", never overcharges.
+   - `matched_cost_gap` covers total charges, not accessorials, and is "Descriptive, terms unverified."
+10. **Evidence context missing.** Currency, reporting period, `metrics-1` / `evidence-1` versions, the run's identity and state, and the "Always display limitations" block are absent.
+11. **Processing states missing.** The P5B run lifecycle needs its own states:
+    - start confirmation with the required checkbox;
+    - queued and running, refreshed for status;
+    - failed with the safe codes `queue_unavailable`, `authorization_changed` and `processing_failed`, with no exception text;
+    - resubmit once failed or stalled for 5 minutes.
+12. **Opportunities, savings ranges and AI narrative.** This covers report lines 258–317, the dashboard KPI at lines 71–73 and the opportunity list. They depend on P5C/P5D/P6 contracts that do not exist yet. Under P5B the AI line "Spend grew faster than volume this quarter" is also a cross-period claim with no backing evidence.
+
+**Proposal:** in P3, as was done for P5A, rebuild `report_prototype.html` on metrics-1 and evidence-1.
+- **Labels:** the metric IDs and labels follow the registry, and every shown value carries coverage.
+- **Unavailable values:** shown as "Not available" with a reason, never 0.
+- **States:** the run states are added.
+- **Opportunity section:** marked "awaiting P5C contract" rather than removed.
+
+Frontend never recalculates a KPI. Shares, percentages and coverage are formatted from the backend's decimal strings only. This needs owner authorization, and preferably a sync of `develop` into this branch at the clean `5cea1f9` checkpoint, so the contracts sit beside the templates.
+
+**Questions for Codex:**
+- display names for the 76 metric IDs;
+- whether P7D will receive grouped detail and findings, or network scalars only, as on the temporary page;
+- the top-N projection plan before final report release.

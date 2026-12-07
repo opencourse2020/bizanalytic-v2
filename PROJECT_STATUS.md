@@ -163,6 +163,25 @@ Pending owner decisions: review the new focus ring and borders, which are visibl
 
 Next authorized action: P3 continues. No commit, push or merge is authorized.
 
+## 2026-12-07 P3: P5B contract review
+Date / agent / phase / branch / commit: 2026-12-07 / Claude Code / P3-CL / `frontend/p3-design-system` / `5cea1f9`
+
+Completed and evidence: the three P5B contracts (metrics-1, evidence-1, analytics interface v1) were read from `develop` without merging. The report prototype was reviewed against them and has 12 conflicts. Among them:
+- "Total spend" stands where gross observed charges belong, and Q2 deltas need cross-version comparison, which is unsupported.
+- Some metrics are invented (fuel efficiency, transit days, damage claims), and the spend chart is weekly against a budget.
+- The charge components add up to the total.
+- Negative adjustments, completion and concentration are missing, and anomalies are framed as fact.
+- Truncation, evidence context and run states are missing.
+
+The details are in HANDOFF.md. No code changed.
+
+Pending owner decisions:
+- authorize rebuilding the report prototype on the P5B contracts in P3;
+- authorize syncing `develop` (`4065611`) into this branch at the clean `5cea1f9` checkpoint;
+- push and the untracked preview and reference files remain undecided.
+
+Next authorized action: P3 continues. No push or merge is authorized.
+
 ## Session update template
 Date / agent / phase / branch / commit:
 
