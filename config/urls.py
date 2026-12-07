@@ -3,5 +3,8 @@ from django.urls import include, path
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("account/", include("apps.accounts.urls")),
+    path("workspace/", include("apps.workspaces.urls")),
+    path("workspace/<int:workspace_id>/datasets/", include("apps.ingestion.urls")),
     path("", include("apps.core.urls")),
 ]

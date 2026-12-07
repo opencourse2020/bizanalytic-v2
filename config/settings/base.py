@@ -23,15 +23,19 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "apps.core",
     "apps.accounts",
+    "apps.workspaces",
+    "apps.ingestion",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
+    "apps.ingestion.middleware.IngestionUploadMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "apps.accounts.limits.IdentityRateLimitMiddleware",
 ]
 TEMPLATES = [
     {
@@ -56,6 +60,12 @@ AUTH_PASSWORD_VALIDATORS = [
         "NumericPasswordValidator",
     )
 ]
+LOGIN_URL = "accounts:login"
+LOGIN_REDIRECT_URL = "workspaces:home"
+LOGOUT_REDIRECT_URL = "accounts:login"
+PASSWORD_RESET_TIMEOUT = 60 * 60
+IDENTITY_ORIGIN = "http://127.0.0.1:8000"
+
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 SECURE_CONTENT_TYPE_NOSNIFF = True
@@ -81,6 +91,20 @@ CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TASK_IGNORE_RESULT = True
 CELERY_WORKER_HIJACK_ROOT_LOGGER = False
+
+INGESTION_LIMITS = {
+    field: int(os.environ[env])
+    for field, env in {
+        "bytes": "INGESTION_MAX_BYTES",
+        "rows": "INGESTION_MAX_ROWS",
+        "columns": "INGESTION_MAX_COLUMNS",
+        "sheets": "INGESTION_MAX_SHEETS",
+        "archive_bytes": "INGESTION_MAX_ARCHIVE_BYTES",
+    }.items()
+    if env in os.environ
+}
+if any(value < 1 for value in INGESTION_LIMITS.values()):
+    raise ImproperlyConfigured("Ingestion limits must be positive")
 
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]

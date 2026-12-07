@@ -1,0 +1,15 @@
+{% extends "p5a_ingestion/base.html" %}
+{% block content %}
+<h1>{{ dataset.name }}</h1>
+<a href="{% url 'ingestion:replace' workspace.pk dataset.pk %}">Upload a new version</a>
+<ul>
+{% for version in versions %}
+<li><a href="{% url 'ingestion:version' workspace.pk dataset.pk version.number %}">Version {{ version.number }} · {{ version.get_state_display }}</a></li>
+{% empty %}
+<li>No versions yet.</li>
+{% endfor %}
+</ul>
+{% if versions.has_previous %}<a href="?page={{ versions.previous_page_number }}">Previous page</a>{% endif %}
+{% if versions.has_next %}<a href="?page={{ versions.next_page_number }}">Next page</a>{% endif %}
+<a href="{% url 'ingestion:history' workspace.pk %}">Dataset history</a>
+{% endblock %}

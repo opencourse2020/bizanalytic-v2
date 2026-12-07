@@ -37,6 +37,24 @@ Approved means explicitly directed by the owner. Proposed means not yet authoriz
 
 For deployment, provision the same pinned patch in the dedicated V2 environment and rehearse the locked install, migrations, web and worker checks on the target OS during P10. Track CPython security releases. For each approved patch update, change `.python-version`, confirm managed build availability and lock compatibility, and rerun the foundation suite and target-platform checks before promotion. A change of Python minor series requires a separate compatibility review.
 
+### P4-C · 2026-12-07
+
+| ID | Status | Decision | Consequence |
+|---|---|---|---|
+| D-026 | Owner confirmed | Keep the integrated CPython 3.13.18 baseline for P4. | D-024 runtime and dependency lock remain in force. |
+| D-027 | Implemented for review | Confirm a signed, expiring signup link with the registration password. Rotate links on resend and provision the single private workspace in the verification transaction. | Django continues to hash passwords and drive reset and session logic. PostgreSQL enforces one workspace per owner. |
+| D-028 | Implemented for review | Use PostgreSQL identity attempt counters, local email after commit, scoped private storage and permissioned support actions. Require password confirmation for closure and retain related records. | P9/P10 validate proxy and mail operations. Retention, unverified support recovery and email changes remain open. See the [P4 contract](docs/contracts/ACCOUNTS_WORKSPACE_CONTRACT.md). |
+| D-029 | Approved | P4-C-FINAL accepts P4 and the accounts/workspace contract. The accepted evidence includes CPython 3.13.18, Django 5.2.20, 39 passing tests, PostgreSQL migrations and actual Redis/Celery worker execution. | Integrate P4 into `develop` after hosted CI passes. P5A is authorized after integration and CI and starts with the P5A-C prompt. P3 continues independently. Production email, proxy configuration and operational maintenance go to P9/P10. Retention and deletion policy await approval during launch preparation. |
+
+### P5A-C · 2026-12-07
+
+| ID | Status | Decision | Consequence |
+|---|---|---|---|
+| D-030 | Approved under D-033 | Use relational `shipment-v1`, a private workspace source and an immutable finalized version. Freeze currency for a dataset at first finalization. Require explicit grain, payer, period, mapping and semantic confirmations. | New source or reprocessing creates a draft version. Exclude every member of a duplicate ID group pending explicit partial acceptance and block mixed-currency sources. See the [canonical contract](docs/contracts/CANONICAL_SHIPMENT_SCHEMA.md). |
+| D-031 | Approved under D-033 | Keep reported, inclusive total, base and separate freight charge values distinct. Do not sum components or infer FX. Retain negative adjustments and exclude them from gross charge metrics. Confirmed inclusive charges establish all-in eligibility. Unknown, exclusive and component-only amounts lack all-in eligibility. | P5B consumes eligible observations, publishes coverage and discloses adjustments separately. Gross observed charges must be labeled distinctly from net expenditure. |
+| D-032 | Approved under D-033 | Use the standard CSV parser, openpyxl and defusedxml for bounded workbook ingestion. Validate via the existing Celery/Redis worker with PostgreSQL locking and persisted job identifiers. | No numerical analytics, optimization or UI redesign was introduced. File limits are accepted provisionally until P9/P10 capacity testing. Retention remains open. |
+| D-033 | Approved | P5A-C-FINAL accepts `shipment-v1`, the current currency set and canonical units, immutable finalized versions, explicit acceptance of duplicate exclusions and the strict directed lane eligibility rule. The owner accepts all 69 local tests, PostgreSQL migrations and real Redis/Celery processing. | P5B is authorized after integration into `develop` and successful hosted CI. Begin implementation with the P5B-C prompt. P3 continues independently. |
+
 ### D-012 · Revised P0 strategy
 
 Use V1 as a read-only source of functional, commercial and analytical knowledge. Preserve prior evidence. End exhaustive legacy investigation and exclude legacy remediation. Design and implement V2 independently. Validate new V2 functionality against approved requirements and independent evidence. Detailed architecture belongs to P2, analytical design and validation to P5, AI and reporting validation to P6, and migration planning to P11. See the [approved completion report](docs/p0-discovery/final/P0_COMPLETION_REPORT.md) and the [open launch policies](docs/p0-discovery/final/08_OWNER_DECISIONS.md).

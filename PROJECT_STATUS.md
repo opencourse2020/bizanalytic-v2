@@ -1,18 +1,20 @@
 # Project status
 
-Updated 2026-12-07 on `backend/p2-foundation`. P2 is complete and owner-approved under P2-C-FINAL (D-025).
+Updated 2026-12-07 for P5A-C-FINAL on `backend/p5a-ingestion`. P2, P4 and P5A are complete and owner-approved (D-025, D-029 and D-033). The integrated P4 baseline `bf910d4` passed hosted Foundation CI.
 
 All reported local acceptance checks passed on the approved CPython 3.13.18 baseline. The results include 19 applied migrations, 22 passing PostgreSQL tests, live Redis worker execution, HTTP checks, and local workflow validation. The two documented HSTS warnings carry forward to production-specific verification in P9/P10. [P2 completion report](docs/architecture/P2_COMPLETION_REPORT.md)
 
-Remote GitHub Actions verification of the integrated `develop` revision remains pending. The owner authorizes P3 and P4 once Git integration succeeds and the required CI checks pass there. Claude Code and Codex will use separate Git worktrees and share frontend/backend integration contract v1. [Shared contract](docs/contracts/FRONTEND_BACKEND_CONTRACT.md)
+The integrated P2 revision `f31076d` passed Foundation CI. The owner authorizes P3 and P4 once Git integration succeeds and the required CI checks pass there. Claude Code and Codex will use separate Git worktrees and share frontend/backend integration contract v1. [Shared contract](docs/contracts/FRONTEND_BACKEND_CONTRACT.md)
 
 | Phase | Lead | Status | Gate |
 |---|---|---|---|
 | P0 Knowledge extraction | Codex | Complete and owner-approved | P1 preparation authorized in P1-S |
 | P1 Requirements | Shared | Closed and owner-approved | All 11 product decisions recorded |
 | P2 Foundation | Codex | Complete and owner-approved | Local acceptance checks passed |
-| P3 Design system | Claude | Complete on `frontend/p3-design-system` (uncommitted); awaiting owner review | Phase acceptance requires approved prototypes. [P3 completion report](docs/design/P3_COMPLETION_REPORT.md) |
-| P4 Accounts and workspaces | Codex | Authorized after integration and CI | Start after `develop` passes required CI. Phase acceptance requires auth and isolation tests. |
+| P3 Design system | Claude | In progress on `frontend/p3-design-system` (checkpoint `d31b4fd`, `develop` merged) | Phase acceptance requires approved prototypes. [P3 completion report](docs/design/P3_COMPLETION_REPORT.md) |
+| P4 Accounts and workspaces | Codex | Complete and owner-approved | Integrated into `develop` with passing hosted CI. |
+| P5A Ingestion | Codex | Complete and owner-approved | Integrate into `develop` and verify hosted CI. |
+| P5B Deterministic analytics | Codex | Authorized after P5A integration and CI | Begin with the P5B-C prompt. |
 | P5 Ingestion and analytics | Codex | Pending | Independent metric/model validation |
 | P6 AI and reports | Codex | Pending | Evidence consistency and report tests |
 | P7 Frontend | Claude | Pending | Integrated responsive journeys |
@@ -20,6 +22,16 @@ Remote GitHub Actions verification of the integrated `develop` revision remains 
 | P9 QA and security | Shared | Pending | Release acceptance |
 | P10 Staging and pilot | Codex | Pending | No V1 impact, pilot approval |
 | P11 Migration and cutover | Codex | Pending | Rehearsal and owner authorization |
+
+## P4 closeout
+
+The owner accepted the P4 implementation, local verification and accounts/workspace contract. On CPython 3.13.18 and Django 5.2.20, all 39 tests passed, PostgreSQL migrations were verified, and Redis delivered the smoke task to a real Celery worker. Production email, trusted proxy configuration and rate-bucket maintenance are deferred to P9/P10. Retention and deletion policy await approval during launch preparation. P5A is authorized after P4 integration and successful hosted checks. [P4 completion report](docs/architecture/P4_COMPLETION_REPORT.md)
+
+## P5A closeout
+
+P5A-C-FINAL approves the ingestion implementation and all three contracts. All 69 local tests passed, including 39 regressions. PostgreSQL migrations and validation through actual Redis and Celery passed. The owner approved `shipment-v1`, its supported currencies and canonical units, strict directed lane eligibility, explicit acceptance of duplicate exclusions, and immutable ready versions. File limits are provisional until P9/P10 capacity testing. [P5A completion report](docs/architecture/P5A_COMPLETION_REPORT.md)
+
+P5B may use only confirmed inclusive amounts to establish all-in eligibility. Unknown, exclusive and component-only amounts lack all-in eligibility. Preserve negative adjustments, disclose them separately and exclude them from gross charge metrics. Label gross observed charges accurately and distinguish them from net expenditure. P3 continues independently.
 
 ## P0 checkpoints
 - [x] WP1 baseline, features, business rules, workflows, data contract — owner review before WP2

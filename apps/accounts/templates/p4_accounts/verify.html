@@ -1,0 +1,12 @@
+{% extends "p4_accounts/base.html" %}
+{% block content %}
+{% if invalid %}
+<p>This link or password could not be verified. Request a new link if yours expired.</p>
+<a href="{% url 'accounts:verify_resend' %}">Request a new link</a>
+{% endif %}
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Verify email</button>
+</form>
+{% endblock %}
