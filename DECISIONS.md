@@ -15,6 +15,12 @@ Approved means explicitly directed by the owner. Proposed means not yet authoriz
 | D-009 | Proposed | develop integration branch and phase-specific branches | Confirm before parallel implementation |
 | D-010 | Open | Pricing, entitlements, canonical data schema, analytics methods | Resolve using P0 evidence and P1 approval |
 | D-011 | Open | Migration scope, VPS resources, billing and email isolation | Require evidence and later deployment authorization |
+| D-012 | Approved | Consolidate WP1 and WP2 and conclude P0 with a greenfield product handoff | Owner direction in P0-C-FINAL supersedes D-005's work-package sequence. The P1 owner approval gate remains. |
+| D-013 | Approved | Close P0 and record the approved documentation in a local commit | The owner approved the final P0 package and placed P1 on hold pending separate authorization. |
+
+### D-012 · Revised P0 strategy
+
+Use V1 as a read-only source of functional, commercial and analytical knowledge. Preserve prior evidence. End exhaustive legacy investigation and exclude legacy remediation. Design and implement V2 independently. Validate new V2 functionality against approved requirements and independent evidence. Detailed architecture belongs to P2, analytical design and validation to P5, AI and reporting validation to P6, and migration planning to P11. See the [approved completion report](docs/p0-discovery/final/P0_COMPLETION_REPORT.md) and the [open launch policies](docs/p0-discovery/final/08_OWNER_DECISIONS.md).
 
 ## New decision template
 ID / date / status / owner approval reference:

@@ -1,6 +1,13 @@
 # P0 discovery
 
-The owner approved WP1 in P0-C-WP2. **WP2 is ready for owner review.** Start with the [completion report and decisions](WP2_COMPLETION_REPORT.md). The inspection is pinned to read-only V1 `bbd69e964c2750eab62d614c6d93bcdb5cf5eaf5`. WP3 has not started.
+**P0 is complete and owner-approved.** The owner replaced the planned WP3–WP5 sequence with a greenfield product handoff. P1 awaits separate authorization. The completed WP1 and WP2 evidence is pinned to read-only V1 `bbd69e964c2750eab62d614c6d93bcdb5cf5eaf5`.
+
+## Final package
+
+- [Completion report](final/P0_COMPLETION_REPORT.md)
+- [Functional knowledge](final/01_V2_FUNCTIONAL_KNOWLEDGE_BASE.md), [analytical capabilities](final/02_V2_ANALYTICAL_CAPABILITIES.md), [commercial workflows](final/03_V2_COMMERCIAL_AND_CUSTOMER_WORKFLOWS.md) and [conceptual data](final/04_V2_CONCEPTUAL_DATA_REQUIREMENTS.md)
+- [Claude Code handoff](final/05_CLAUDE_CODE_FRONTEND_HANDOFF.md) and [migration considerations](final/06_V2_MIGRATION_CONSIDERATIONS.md)
+- [P1 requirements seed](final/07_V2_REQUIREMENTS_SEED.md) and [owner decisions](final/08_OWNER_DECISIONS.md)
 
 ## WP1 · Discovery and business knowledge
 

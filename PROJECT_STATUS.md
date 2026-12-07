@@ -1,13 +1,13 @@
 # Project status
 
-Last updated 2026-12-07. The owner approved WP1 and authorized WP2 in the P0-C-WP2 instruction.
+Last updated 2026-12-07. The owner directed the final greenfield consolidation in P0-C-FINAL.
 
 Current branch: docs/p0-knowledge-extraction.
-Current phase: P0-C, WP2 complete for owner review. See the [WP2 completion report](docs/p0-discovery/WP2_COMPLETION_REPORT.md). The [WP1 review](docs/p0-discovery/WP1_QUALITY_REVIEW.md) remains a historical assessment. WP1 approval did not certify correction of each review finding.
+Current phase: P0 complete and approved by the owner. P1 is on hold pending separate authorization. See the [P0 completion report](docs/p0-discovery/final/P0_COMPLETION_REPORT.md).
 
 | Phase | Lead | Status | Gate |
 |---|---|---|---|
-| P0 Knowledge extraction | Codex | WP1 approved, WP2 awaiting review | Owner approval required before WP3 |
+| P0 Knowledge extraction | Codex | Complete and owner-approved | P1 start requires separate authorization |
 | P1 Requirements | Shared | Pending | Approved PRD and scope |
 | P2 Foundation | Codex | Pending | Runnable tested foundation |
 | P3 Design system | Claude | Pending | Approved prototypes |
@@ -22,10 +22,10 @@ Current phase: P0-C, WP2 complete for owner review. See the [WP2 completion repo
 
 ## P0 checkpoints
 - [x] WP1 baseline, features, business rules, workflows, data contract — owner review before WP2
-- [x] WP2 analytics, optimization, AI, reports — assessment delivered, owner approval pending
-- [ ] WP3 data model, migration, frontend, security
-- [ ] WP4 reuse register, fixtures, infrastructure, Claude handoff
-- [ ] WP5 requirements seed, decisions, completion report — owner approval before P1
+- [x] WP2 analytics, optimization, AI, reports — assessment delivered and carried into the final package
+- [x] P0-C-FINAL greenfield consolidation and handoff — replaces the planned WP3–WP5 sequence
+- [x] Owner approval of final P0 package
+- [ ] Separate owner authorization to start P1
 
 ## 2026-12-07 WP2 findings
 
