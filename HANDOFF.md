@@ -55,3 +55,9 @@ After owner authorization Claude Code can acknowledge [contract v1](docs/contrac
 ## 2026-12-07 P2 runtime upgrade · Codex to owner
 
 The runtime pin moved from the original 3.12.0 environment to standard CPython 3.13.18 (D-024). Use uv 0.13.13 and the locked install. The [development guide](docs/architecture/LOCAL_DEVELOPMENT.md) covers the managed interpreter. All 22 tests passed with PostgreSQL and the real Redis worker returned `ok`. The frontend contract still applies. Owner review remains the next gate for P2 finalization and P3/P4.
+
+## 2026-12-07 P2 closeout · Owner to Codex and Claude Code
+
+P2-C-FINAL closes P2. The owner accepts the implementation and the documented local acceptance results, including all 22 tests on CPython 3.13.18. Remote GitHub Actions verification remains pending for the integrated `develop` revision. Production-specific verification is deferred to P9/P10. [P2 completion report](docs/architecture/P2_COMPLETION_REPORT.md)
+
+After successful Git integration and CI verification on `develop`, Claude Code is authorized to begin P3 and Codex is authorized to begin P4. Each agent will use a separate Git worktree from the verified baseline and follow the existing ownership boundaries. Frontend/backend integration contract v1 is the shared development baseline. [Shared contract](docs/contracts/FRONTEND_BACKEND_CONTRACT.md) · [Claude Code P3 handoff](docs/contracts/CLAUDE_P3_HANDOFF.md)

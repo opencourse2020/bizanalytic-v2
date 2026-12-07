@@ -1,18 +1,18 @@
 # Project status
 
-Updated 2026-12-07 on `backend/p2-foundation`. P1 integration and branch creation verified at `2d42372447fde33d5293838f28bcb4d5ea32e69d`. P2-C authorized local implementation. Owner review is pending.
+Updated 2026-12-07 on `backend/p2-foundation`. P2 is complete and owner-approved under P2-C-FINAL (D-025).
 
-The [P2 report](docs/architecture/P2_COMPLETION_REPORT.md) records 19 applied migrations, 22 passing tests, Redis worker success, HTTP checks, local workflow validation and two HSTS warnings. Remote CI is unverified. [Claude Code handoff](docs/contracts/CLAUDE_P3_HANDOFF.md) and P4 ownership guidance are ready for review.
+All reported local acceptance checks passed on the approved CPython 3.13.18 baseline. The results include 19 applied migrations, 22 passing PostgreSQL tests, live Redis worker execution, HTTP checks, and local workflow validation. The two documented HSTS warnings carry forward to production-specific verification in P9/P10. [P2 completion report](docs/architecture/P2_COMPLETION_REPORT.md)
 
-The owner-authorized P2 runtime upgrade pins standard CPython 3.13.18 for local development and CI (D-024). The 22-test PostgreSQL suite, Redis worker smoke test and actionlint passed on the new runtime. P2 finalization and the P3/P4 gate await owner approval.
+Remote GitHub Actions verification of the integrated `develop` revision remains pending. The owner authorizes P3 and P4 once Git integration succeeds and the required CI checks pass there. Claude Code and Codex will use separate Git worktrees and share frontend/backend integration contract v1. [Shared contract](docs/contracts/FRONTEND_BACKEND_CONTRACT.md)
 
 | Phase | Lead | Status | Gate |
 |---|---|---|---|
 | P0 Knowledge extraction | Codex | Complete and owner-approved | P1 preparation authorized in P1-S |
 | P1 Requirements | Shared | Closed and owner-approved | All 11 product decisions recorded |
-| P2 Foundation | Codex | Implemented and locally verified | Owner review before P3 or P4 |
-| P3 Design system | Claude | Pending | Approved prototypes |
-| P4 Accounts and workspaces | Codex | Pending | Auth and isolation tests |
+| P2 Foundation | Codex | Complete and owner-approved | Local acceptance checks passed |
+| P3 Design system | Claude | Authorized after integration and CI | Start after `develop` passes required CI. Phase acceptance requires approved prototypes. |
+| P4 Accounts and workspaces | Codex | Authorized after integration and CI | Start after `develop` passes required CI. Phase acceptance requires auth and isolation tests. |
 | P5 Ingestion and analytics | Codex | Pending | Independent metric/model validation |
 | P6 AI and reports | Codex | Pending | Evidence consistency and report tests |
 | P7 Frontend | Claude | Pending | Integrated responsive journeys |
