@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-12-07 for P5B-C-FINAL on `backend/p5b-analytics`. P2, P4, P5A and P5B are complete and owner-approved (D-025, D-029, D-033 and D-037). The integrated P4 baseline `bf910d4` passed hosted Foundation CI.
+Updated 2026-12-07 for P5C-C-FINAL on `backend/p5c-optimization`. P2, P4, P5A and P5B are complete and owner-approved (D-025, D-029, D-033 and D-037). The integrated P4 baseline `bf910d4` passed hosted Foundation CI.
 
 All reported local acceptance checks passed on the approved CPython 3.13.18 baseline. The results include 19 applied migrations, 22 passing PostgreSQL tests, live Redis worker execution, HTTP checks, and local workflow validation. The two documented HSTS warnings carry forward to production-specific verification in P9/P10. [P2 completion report](docs/architecture/P2_COMPLETION_REPORT.md)
 
@@ -15,7 +15,8 @@ The integrated P2 revision `f31076d` passed Foundation CI. The owner authorizes 
 | P4 Accounts and workspaces | Codex | Complete and owner-approved | Integrated into `develop` with passing hosted CI. |
 | P5A Ingestion | Codex | Complete and owner-approved | Integrated at `2a730ab` with passing hosted CI. |
 | P5B Deterministic analytics | Codex | Complete and owner-approved | [P5B verification](docs/architecture/P5B_COMPLETION_REPORT.md) |
-| P5C Optimization | Codex | Branch preparation authorized after integration and CI | Await P5C-C before implementation. |
+| P5C Optimization | Codex | Complete and owner-approved | [P5C report](docs/architecture/P5C_COMPLETION_REPORT.md) |
+| P5D Opportunity Intelligence | Codex | Branch preparation authorized after integration CI | Await P5D-C. |
 | P5 Ingestion and analytics | Codex | In progress | Independent metric/model validation |
 | P6 AI and reports | Codex | Pending | Evidence consistency and report tests |
 | P7 Frontend | Claude | Pending | Integrated responsive journeys |
@@ -23,6 +24,10 @@ The integrated P2 revision `f31076d` passed Foundation CI. The owner authorizes 
 | P9 QA and security | Shared | Pending | Release acceptance |
 | P10 Staging and pilot | Codex | Pending | No V1 impact, pilot approval |
 | P11 Migration and cutover | Codex | Pending | Rehearsal and owner authorization |
+
+## P5C closeout
+
+The integrated P5B revision `4065611` passed hosted CI. P5C uses PuLP 3.3.2 and CBC 2.10.3 for bounded integer allocations. All 144 tests passed, including 101 regressions and real Redis/Celery execution. Both PostgreSQL migrations, lock, Django and Ruff checks passed. P5C-C-FINAL accepts the four optimization contracts and the 43 new tests. See D-042 and D-043 for provisional limits and release requirements.
 
 ## P5B closeout
 

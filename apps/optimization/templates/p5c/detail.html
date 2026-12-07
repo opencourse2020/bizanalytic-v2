@@ -1,0 +1,17 @@
+{% extends "p5c/base.html" %}{% block content %}
+<h1>{{ job }} · {{ job.state }}</h1>
+<p>{{ job.failure }} {{ evidence.outcome }} {{ evidence.reason }}</p>
+{% if evidence %}<p>Readiness {{ evidence.level|default_if_none:"insufficient historical alternatives" }} · Historical gross {{ evidence.screening.historical_gross|default_if_none:"unavailable" }} {{ evidence.pins.context.options.currency }} · {{ evidence.screening.eligible }} eligible of {{ evidence.screening.accepted }} accepted.</p>
+{% for item in evidence.limitations %}<p>{{ item }}</p>{% endfor %}
+{% if evidence.outcome == "insufficient_evidence" %}<p>Historical screening requires two identified carriers in one exact cohort. A new alternative requires explicit eligibility and comparable cost evidence.</p>{% endif %}
+{% if not evidence.screening.eligible %}<p>Check inclusive costs, strict lanes, equipment, weight, distance basis and carrier identification.</p>{% endif %}
+{% for key,group in groups %}<h2>{{ key }}</h2><pre>{{ group }}</pre>{% endfor %}
+{% if groups.has_previous %}<a href="?page={{ groups.previous_page_number }}">Previous cohorts</a>{% endif %}
+{% if groups.has_next %}<a href="?page={{ groups.next_page_number }}">Next cohorts</a>{% endif %}
+{% for r in evidence.results %}<h2>{% if forloop.first %}Base{% else %}Variation {{ forloop.counter0 }}{% endif %} · {{ r.outcome }}</h2>
+<p>{{ r.diagnostics }} {{ r.comparison }}</p>
+{% if r.verified %}<p>Modeled baseline {{ r.baseline.cost }} · Scenario {{ r.optimized.cost }} · Conditional difference {{ r.difference }} · Percent {{ r.percent|default_if_none:"undefined" }}</p>{% endif %}
+<details><summary>Inputs, allocations and verification</summary><pre>{{ r }}</pre></details>{% endfor %}
+{% else %}<p>Refresh for status. Resubmit failed or stalled requests after reviewing the inputs.</p>{% endif %}
+<a href="{% url 'optimization:create' workspace.pk job.scenario.analysis_id %}">Create scenario</a>
+{% if job.scenario.inputs %}<pre>{{ input_json }}</pre>{% endif %}{% endblock %}

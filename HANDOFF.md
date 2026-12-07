@@ -105,6 +105,22 @@ Preserve the approved financial and weighted aggregation rules, exact matching a
 
 After hosted branch and integration checks pass, publish `backend/p5c-optimization` from the verified develop commit and await P5C-C. Never treat truncated groups as complete optimization inputs. Resolve full authorized observations and independently confirm operational feasibility. Monthly comparisons stay within one immutable version. Contract differences require commercial equivalence.
 
+## 2026-12-07 P5C checkpoint · Codex to owner and Claude Code
+
+The backend worktree uses `backend/p5c-optimization` from the verified P5B integration `4065611`. [P5C verification](docs/architecture/P5C_COMPLETION_REPORT.md) records 144 passing tests, both PostgreSQL migrations, real Redis/Celery and native Windows and Linux CBC results. Review D-040 and D-041. Changes remain local.
+
+For P7D coordinate against the [private interface](docs/contracts/OPTIMIZATION_INTERFACE_CONTRACT.md). For P5D and P6 preserve [evidence](docs/contracts/OPTIMIZATION_EVIDENCE_CONTRACT.md) with its historical coverage, conditional assumptions, baseline violations and solver proof status. Independently supported operational inputs require a separate review record. Await owner approval.
+
+## 2026-12-07 P5C closeout · Owner to Codex and Claude Code
+
+P5C-C-FINAL accepts 144 passing automated tests, including 101 regressions and 43 new tests, both PostgreSQL migrations and actual CBC, Redis and Celery execution. [P5C verification](docs/architecture/P5C_COMPLETION_REPORT.md)
+
+The owner approved allocation-1, scenario-1, optimization-1 and the optimization interface, including integer carrier allocation, independent verification and four-decimal rate precision. PuLP 3.3.2, CBC 2.10.3 and current resource limits are provisional. Linux CI, solver maintenance, licensing and deployment verification remain release requirements. Exact peer matching is approved subject to pilot coverage evaluation.
+
+Level 2 conditional modeling is the normal self-service capability. Level 3 requires independently documented operational evidence. JSON scenario entry is temporary and P7D must provide a guided scenario configuration wizard. Exclude transition costs unless separately supported and preserve unknown implementation costs as unknown. Conditional differences never establish realized savings. Verify hard worker interruption recovery in P9/P10. Production access remains disabled pending approved reporting and entitlement integration.
+
+Prepare `backend/p5d-opportunities` after hosted CI passes on the branch and integrated develop commit. Await P5D-C before implementation.
+
 ## 2026-12-07 P3 · Claude Code to owner and Codex
 
 - **Date, sender, receiver, phase, branch, commit:** 2026-12-07 · Claude Code → owner, Codex · P3-CL · `frontend/p3-design-system` from `f31076d` · uncommitted.
