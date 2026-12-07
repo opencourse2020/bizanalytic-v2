@@ -31,12 +31,12 @@ Open `http://127.0.0.1:8842/docs/design/preview/homepage.html` and follow the li
 | `freight-advisory.html` | `marketing/freight_advisory_prototype.html` | Freight Advisory: hero (who it's for), how an engagement works, `#engagement` (three engagement models, scope, request-a-quote CTA), outcomes |
 | `ecommerce-advisory.html` | `marketing/ecommerce_advisory_prototype.html` | E-commerce Advisory: same structure as Freight Advisory |
 | `pricing.html` (proposed route `/pricing/`) | `marketing/pricing_prototype.html` | Central pricing. Header with two routes; `#self-service` (LogiFlex plans and comparison); `#advisory` (two custom-quote service cards on navy, quote steps); FAQ |
-| `report.html` (public link "Sample report") | `reports/report_prototype.html` | The same synthetic advanced report |
+| `report.html` (public link "Sample report") | `reports/report_prototype.html` | The same freight analysis page (see below) |
 | `auth.html` | `prototypes/auth_pattern_prototype.html` | Login (failed attempt), register, recover, check email, verify link (password), invalid link |
 | `account-settings.html` | `prototypes/account_settings_prototype.html` | Saved confirmation, profile (first and last name; verified email read-only), password change, close account |
 | `dashboard.html` | `dashboard/dashboard_prototype.html` | Returning, first-time (empty), loading (skeleton), payment issue |
 | `ingestion.html` | `ingestion/upload_wizard_prototype.html` | Rebuilt on the P5A contract: datasets, versions, upload, upload error (400, proposed 413), select worksheet, confirm mapping, mapping error (400), validation pending, review, review blocked, processing failed, ready, action conflict (409) |
-| `report.html` | `reports/report_prototype.html` | Executive summary, data quality, spend trend, carrier, lane, delivery, charges, anomaly, opportunities, AI (plus unavailable), free-vs-paid example, PDF ready/generating/failed |
+| `report.html` | `reports/report_prototype.html` | Rebuilt on the P5B contracts (metrics-1, evidence-1, screen-1, monthly-1) from real engine output on synthetic shipments. States: `#history` (finalized versions and runs), `#start` (confirm checkbox), `#start-error` (400), `#queued`, `#running` ("Processing"), `#failed` (safe codes only), `#complete`. Complete shows scope and limitations, charges with negative adjustments kept apart, charges per unit, months and adjacent-month changes, carriers, lanes, delivery (completion is not on-time), peer screening (with a labelled layout example from a separate run), contract rates, and a "not part of this analysis yet" card. Opportunities, AI, PDF and the free-vs-paid example were removed until P5C, P5D and P6. |
 | `opportunities.html` | `opportunities/opportunity_list_prototype.html` | Filters, high/moderate/insufficient cards, pagination, evidence dialogs |
 | `advisory.html` | `advisory/advisory_inquiry_prototype.html` | Freight and e-commerce intake paths, field error, optional sharing consent, confirmation |
 | `error-400/403/404/500.html` | `400.html` … `500.html` | Live root error pages (contract v1: no context) |
@@ -60,7 +60,7 @@ Open `http://127.0.0.1:8842/docs/design/preview/homepage.html` and follow the li
 | **Dashboard** first-time | dashboard#first-time | Delivered |
 | Returning | dashboard#returning | Delivered |
 | History | dashboard#returning, "Your datasets & reports" table; ingestion#history and #dataset | Delivered for datasets and versions on the P5A routes. **Partial:** no filters, and the history context lists dataset names only (see HANDOFF, P7C item 7). |
-| Free diagnostic | dashboard card + report free-vs-paid example | **Partial:** no standalone free-diagnostic report view. Owner decision: build it as a second state of the report template (advanced sections replaced by the upgrade prompt) or as its own page. |
+| Free diagnostic | dashboard card | **Partial:** no free-diagnostic report view. The report's free-vs-paid example was removed in the P5B rebuild, because entitlements are not defined yet. Owner decision: build it as a second state of the report template or as its own page. |
 | Purchased report | report | Delivered |
 | Next actions | dashboard#returning | Delivered |
 | **Ingestion** upload | ingestion#upload, #upload-error | Delivered on the P5A contract |
@@ -69,22 +69,23 @@ Open `http://127.0.0.1:8842/docs/design/preview/homepage.html` and follow the li
 | Validation | ingestion#pending, #review, #review-blocked | Delivered: raw, accepted and excluded counts; exclusions apart from overlapping issues; hidden `review_token`; exclusion acceptance |
 | Capability coverage | ingestion#review, #ready | Delivered: supported, structure-only and unavailable, never shown as 0 |
 | Processing fail / ready / conflict | ingestion#failed, #ready, #conflict | Delivered |
-| **Report** executive summary, data quality, KPIs | report | Delivered |
-| Carrier, lane, delivery, charges | report | Delivered |
-| Anomaly | report | Delivered |
-| Opportunities | report + opportunities | Delivered |
-| AI | report | Delivered, plus the unavailable fallback |
-| Upgrade | report free-vs-paid example, pricing | Delivered |
-| PDF state | report PDF export switch | Delivered (ready, generating, failed) |
+| **Report** scope, limitations, KPIs | report#complete | Delivered on P5B evidence-1 |
+| Carrier, lane, delivery, charges, months | report#complete | Delivered on metrics-1 and monthly-1. Grouped tables show their truncation and an unattributed row; nothing is summed client-side. |
+| Anomaly | report#complete, peer screening | Delivered on screen-1 as observations for investigation, never overcharges |
+| Run states | report#history, #start, #start-error, #queued, #running, #failed | Delivered on the P5B run states and safe failure codes |
+| Opportunities | opportunities | **Waiting for P5C.** Removed from the report; the opportunities page still shows pre-P5B illustrative figures. |
+| AI | none | **Waiting for P5D.** Removed from the report. |
+| Upgrade | pricing | Report example removed until entitlements exist |
+| PDF state | none | **Waiting for P6.** Removed from the report. |
 | **Opportunity intelligence** | opportunities | Delivered |
 | **Advisory** inquiry with consent and confirmation | advisory | Delivered |
 | **States** empty | dashboard#first-time | Delivered |
 | Loading | dashboard#loading | Delivered |
-| Progress | ingestion#pending, report#generating | Delivered |
+| Progress | ingestion#pending, report#queued and #running | Delivered |
 | Validation | ingestion#mapping-error and #review, advisory email, auth login | Delivered |
 | Partial success | ingestion#review and #ready (26 records excluded, acceptance required) | Delivered |
-| Failure | ingestion#failed, #review-blocked, report PDF failed | Delivered |
-| Insufficient data | opportunities card 3, report fuel KPI | Delivered |
+| Failure | ingestion#failed, #review-blocked, report#failed and #start-error | Delivered |
+| Insufficient data | opportunities card 3; report on-time rate, components and screening ("Not available" with the backend reason) | Delivered |
 | Access denied | error-403 | **Partial:** root page only. In-app denial follows P4, where signed-in customers without access get a generic 404. |
 | Payment restriction | dashboard#payment | Delivered |
 
@@ -93,10 +94,12 @@ Open `http://127.0.0.1:8842/docs/design/preview/homepage.html` and follow the li
 1. **New prospect:** homepage → LogiFlex → Compare Free and Advanced (`#pricing`) → Start free → auth (register → check email → verify link).
 2. **Cross-sell:** pricing or LogiFlex `#pricing` → "Found an opportunity worth acting on?" → Freight Advisory → `#engagement` → Request a quote → advisory#freight.
 3. **First upload:** dashboard#first-time → ingestion (upload → select worksheet → confirm mapping → validation pending → review → ready). Reports come after P5B.
-4. **Returning customer:** dashboard#returning → report → opportunities → evidence dialog → Discuss with Freight Advisory.
+4. **Returning customer:** dashboard#returning → report#history → report#complete → opportunities (pre-P5C) → evidence dialog → Discuss with Freight Advisory.
 5. **Advisory prospect:** homepage → E-commerce Advisory → Request → advisory#ecommerce → submit → confirmation.
-6. **Something goes wrong:** ingestion#failed, report PDF failed, dashboard#payment, auth#invalid, error-404.
+6. **Something goes wrong:** ingestion#failed, report#failed, report#start-error, dashboard#payment, auth#invalid, error-404.
 
 ## Synthetic data
 
 One fictional workspace, "Rhodes Freight Co.", with user "Alex Rhodes" and email `alex@rhodesfreight.example` (the reserved `.example` domain). Figures agree across views: 1,310 rows received, 1,284 valid, $1,842,300 spend, seven opportunity candidates with an estimated $118K–$156K annualized. The homepage now draws on the same workspace: opportunity 01 (Chicago → Dallas, $46K–$61K) and opportunity 02 (Carrier B accessorials, $12K–$19K). Each figure carries the synthetic tag. Advisory intake bands are placeholders pending owner approval.
+
+The report is the exception. It is generated from the P5B engine run on synthetic shipments that match the ingestion preview (1,310 rows, 1,284 accepted), so its gross observed charges are $1,169,012.72. The dashboard, homepage and opportunities still show the older $1,842,300 spend and P5C-style savings ranges, and will be brought onto backend figures when those phases are authorized. Generator: [docs/design/tools/p5b_report](tools/p5b_report/README.md).

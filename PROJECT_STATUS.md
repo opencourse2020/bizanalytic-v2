@@ -189,6 +189,41 @@ Pending owner decisions:
 
 Next authorized action: P3 continues. No push or merge is authorized.
 
+## 2026-12-07 P3: report prototype rebuilt on the P5B contracts
+Date / agent / phase / branch / commit: 2026-12-07 / Claude Code / P3-CL / `frontend/p3-design-system` / merge `a529947` of `develop` `4065611` (owner-authorized), rebuild uncommitted
+
+Completed and evidence: the report prototype was rebuilt from real P5B engine output on synthetic shipments that match the ingestion ready state. It has seven run states, and its complete state follows metrics-1, evidence-1, screen-1 and monthly-1. Nothing is recalculated in the frontend, and unavailable values show "Not available" with the backend reason. Opportunities, AI and PDF were removed until P5C, P5D and P6. The reproducible generator is in `docs/design/tools/p5b_report/`. The details and the P7D rendering rules are in HANDOFF.md.
+
+Tests and actual results:
+- The preview audit passes on all 17 pages at three widths, with 0 issues.
+- The report passes reflow at 375 px in all seven states, and its tables fit at 1280 px.
+- There are no duplicate IDs and no unlabelled controls.
+- 55 non-database tests pass. The PostgreSQL tests were not run.
+
+Blockers and risks: the dashboard, homepage and opportunities still show pre-P5B illustrative spend and savings.
+
+Pending owner decisions:
+- review `report.html`;
+- authorize a commit of the rebuild;
+- Codex to answer display names, P7D section scope, source-row display and the top-N plan;
+- push, and the untracked preview and reference files, remain undecided.
+
+Next authorized action: P3 continues. No commit, push or merge is authorized.
+
+## 2026-12-07 P3: P5C contract review
+Date / agent / phase / branch / commit: 2026-12-07 / Claude Code / P3-CL / `frontend/p3-design-system` / merge `a529947`, P5B rebuild still uncommitted
+
+Completed and evidence: the four P5C contracts were read from `develop` `0137d0e` without merging. Annualized savings ranges conflict with allocation-1, which establishes no annualization or realized benefit. They appear on opportunities, the dashboard and the homepage. So do the routing and accessorial opportunity types and the High/Moderate evidence badges. A P7D scenario wizard mapped to scenario-1 and a results layout are proposed in HANDOFF.md. No code changed.
+
+Pending owner decisions:
+- commit the P5B report rebuild;
+- sync `develop` `0137d0e` at that clean checkpoint;
+- authorize a carrier-allocation prototype;
+- homepage savings positioning.
+Codex to answer six questions on the wizard and on P5D linkage.
+
+Next authorized action: P3 continues. No commit, push or merge is authorized.
+
 ## Session update template
 Date / agent / phase / branch / commit:
 

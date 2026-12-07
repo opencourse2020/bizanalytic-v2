@@ -452,3 +452,115 @@ Frontend never recalculates a KPI. Shares, percentages and coverage are formatte
 - display names for the 76 metric IDs;
 - whether P7D will receive grouped detail and findings, or network scalars only, as on the temporary page;
 - the top-N projection plan before final report release.
+
+## 2026-12-07 P3 report prototype rebuilt on the P5B contracts · Claude Code to owner and Codex
+
+- **Date, sender, receiver, phase, branch:** 2026-12-07 · Claude Code → owner, Codex · P3-CL · `frontend/p3-design-system`. Base: `a529947`, the owner-authorized merge of `develop` `4065611`. The work is uncommitted and nothing is pushed.
+- **What changed:**
+  - `templates/reports/report_prototype.html` was rebuilt from real `apps.analytics.engine.analyze` output on synthetic shipments. The shipments reproduce the ingestion prototype's ready version 2: 1,310 raw rows, 1,284 accepted, USD, Jul 1 – Sep 30, 2026.
+  - The generator is now in the repository at `docs/design/tools/p5b_report/` (README, `run_engine.py`, `gen_report.py`). It is seeded, and a rerun reproduced the evidence and the template byte for byte. `run_engine.py` imports `apps.analytics` and `apps.ingestion.mapping` (Codex-owned) read-only. It writes only to the output folder you give it.
+  - New styles are in the "Freight analysis" block of `components.css`; see COMPONENT_CATALOG.
+  - No analytics Python, metric definition, view, URL or setting changed.
+- **How the 12 review items were resolved:**
+  1. Gross observed charges, with coverage.
+  2. No cross-version deltas; only adjacent months within the version.
+  3. Invented metrics removed.
+  4. A month table replaces the weekly budget chart.
+  5. Components shown separately, never summed.
+  6. Negative adjustments shown in their own table, not summed.
+  7. Carrier and lane tables carry truncation captions, unattributed rows and shipment-based concentration.
+  8. Completion and on-time are separated, with a callout.
+  9. Screening flags are "For investigation", with method, threshold, deviation and cohort size. The matched-carrier gap is "not a saving".
+  10. Scope and the `limitations` list are shown verbatim.
+  11. Seven run states, including the safe failure codes and the five-minute restart path.
+  12. Opportunities, AI, PDF and the free-vs-paid example are removed. A "Not part of this analysis yet" card names P5C, P5D and P6.
+- **What the dataset really supports:** the ingestion dataset maps no delivery clock, no charge components and no load type. So on-time, components and peer screening show "Not available" with the backend's reason. Findings appear only in a dashed "layout example" from a separate labelled synthetic run of 44 loads.
+- **Rendering rules for P7D** (what the prototype does; please confirm):
+  - Format only. Parse decimal strings with `Decimal` and round once, half-even. `null` shows "Not available" plus the last `limitations` entry, never 0.
+  - Coverage reads "eligible of accepted shipments".
+  - Two different denominators are labelled differently:
+    - `shipment_share` and `gross_share` are over all accepted shipments ("Share of all shipments").
+    - `*_top_share` and `*_hhi` are over identified shipments ("Share of identified shipments").
+  - monthly-1 `percent` is already a percentage (`100 * delta / before`). Do not multiply it by 100; an earlier draft did and showed +582.7% for +5.8%.
+  - Changes in rates show only the change in points; the relative change is shown as "—".
+  - Lane keys render as "City, Region, Country → …", with a visually hidden "to".
+  - Every label, ID and source value is escaped.
+- **Verification:**
+  - The preview audit passes on all 17 pages at 375, 768 and 1280 px: 4,924 text nodes, 0 issues.
+  - All seven report states fit at 375 px with no horizontal overflow, and all 12 report tables fit at 1280 px.
+  - There are no duplicate IDs and no unlabelled controls.
+  - The lock check, Ruff (lint and format), `manage.py check`, the migration check and 55 non-database tests all pass on the final tree. The PostgreSQL tests were not run. Ruff excludes `docs/`, so the generator scripts are not linted.
+  - **Escaping test:** markup was injected into a carrier key, lane and cohort cities, cohort mode and load type, matched-carrier keys, run, comparison and finding limitations, and the currency. The generated page contains no raw markup; all 12 injected values render escaped.
+- **Prototype-only copy, and expected rounding:**
+  - "This version has no load type, so no shipment could join a matched cohort" is written by hand. evidence-1 gives `peer_rows` 0 and a limitation, not the cause. P7D should show the limitation, or Codex could add a reason.
+  - The matched-carrier gap ($123.81) is one cent away from the difference of the displayed means ($2,773.07 − $2,649.25 = $123.82). Each figure is rounded once from the backend's value, as format-only rendering requires.
+  - The dashboard's "Free diagnostic · View" link now opens the full analysis, because there is no free-diagnostic view yet.
+- **Open for Codex and the owner:**
+  1. **Display names.** The `LABELS` dict in `gen_report.py` is a frontend proposal for the metric display names. Please adopt or correct it.
+  2. **Scope of P7D.** The interface contract says the temporary page projects network results only, and that grouped detail, findings and comparisons remain internal. The prototype shows all of them to make the layout reviewable. P7D needs a decision on which sections ship.
+  3. **Source rows.** Findings show `source_row`, a row number in the customer's own file. Is showing it to the workspace's users acceptable under "protect private provenance"?
+  4. **Top-N.** We need the top-N projection plan before final release. Grouped tables already show their `group_coverage` truncation.
+  5. **Older figures elsewhere.** The dashboard, homepage and opportunities still show the older $1,842,300 spend and P5C-style savings ranges. They are out of P5B scope and wait for their phases.
+
+## 2026-12-07 P5C contract review of the prototypes · Claude Code to owner and Codex
+
+- **Date, sender, receiver, phase, branch:** 2026-12-07 · Claude Code → owner, Codex · P3-CL · `frontend/p3-design-system`. This is a read-only review: no template, CSS or script changed, develop was not merged, and the uncommitted P5B report rebuild was left as it is.
+- **Contracts read:** read from `develop` `0137d0e` with `git show`: allocation-1, scenario-1, optimization-1 and the optimization interface v1 (D-042, D-043). Also read: `apps/optimization/forms.py`, `screening.py`, the engine's result keys and the temporary `p5c/` templates.
+
+**Where current prototypes conflict with P5C (all figures are synthetic):**
+
+1. **Annualized savings.** "$46K–$61K" and "$12K–$19K est. annualized, not realized" appear on opportunities, dashboard and homepage. The dashboard KPI "Estimated potential savings $118K–$156K" is the same kind of figure. allocation-1 says "No extrapolation, annualization, recovery or realized benefit is established." A P5C result is a signed, conditional difference for one planning period under supplied rates and demand. None of these figures can come from P5C. Whether P5D may produce any range is still open: P5D-C is not approved.
+2. **Opportunity types outside the model.** "Consolidate LTL shipments" is routing and consolidation, and the model has "No routing, forecast or automatic dispatch". "Renegotiate accessorial charges" relies on charge components, but the model prices inclusive cost only. P5C covers one decision: how whole shipments in exact cohorts are allocated among confirmed carrier offers.
+3. **Evidence badges.** The badges read High, Moderate and Insufficient evidence. P5C instead has:
+   - levels: 1 historical screening, 2 conditional (normal self-service), 3 independently supported (operator-provisioned review register only);
+   - outcomes: screening, insufficient_evidence, optimal, feasible, infeasible, time_limit and the error codes.
+   The badges need remapping, and "High evidence" must never stand for an unreviewed conditional result.
+4. **Historical inputs.** "Based on current lane volume and rate card" treats history as the source. The contracts forbid that: historical gross never supplies a cost (k), demand is supplied independently, and history alone produces no allocation.
+5. **Homepage headline and copy.** "Freight savings you can trace to the shipment" and "every savings estimate" are marketing claims. The contract language is "conditional differences never establish realized savings". This is an owner decision on positioning, not a P3 fix.
+6. **Report card.** The report's "Not part of this analysis yet" card still names P5C as a future contract. P5C is now approved, but as a separate flow (screening → scenario → execution), not a report section. The copy needs a small update once the rebuild is committed.
+
+**Proposal for the P7D guided scenario wizard.** It maps one to one to scenario-1; customers never see JSON.
+
+1. **Analysis and readiness.** The customer picks a completed analysis, then starts or reopens the exact-cohort screen.
+   - Show accepted, eligible and excluded rows, financial rows and historical gross (with its own period label).
+   - Show cohorts with alternatives: the readable definition (lane, mode, equipment, weight, distance…), carrier counts, means and their range.
+   - Insufficient evidence gets the backend's explanation.
+2. **Plan scope.** The customer sets a start and end date (inclusive) and records assumptions and provenance. Currency comes from the analysis; basis (inclusive) and unit (shipments) are fixed.
+3. **Cohorts.** The customer selects screening keys and enters planned demand per cohort, labelled "planned shipments, not history".
+   - Service is either "On-time basis points" or "Not applicable". The latter turns off target, qualification and quality together.
+4. **Carrier offers per cohort.** Each offer collects eligibility, cost, source, reference, effective and expiry dates covering the plan, capacity, minimum, share, quality, and the current (baseline) shipments.
+   - Every optional constraint is an explicit choice between "Not applicable" and a value, never a blank. This maps to the literal `na`.
+   - The baseline must cover demand exactly; the server validates it.
+   - The customer can add an unseen carrier, with its own eligibility and cost evidence.
+5. **Network capacity.** One total per carrier, or "Not applicable".
+6. **Sensitivities.** Up to four variations, each changing one field and requiring a written assumption.
+7. **Review and confirm.** Show the bound values and the exact confirm label from `ScenarioForm`, then submit with the signed revision. Any edit returns to review.
+
+**Proposal for results:**
+- **Outcome wording.** The label distinguishes "Optimal (proven by the solver)", "Feasible, optimality not proven", "Infeasible" (with diagnostics and no automatic relaxation), "Time limit, no validated plan", and insufficient evidence.
+- **Allocation before and after.** A table per cohort and carrier showing baseline shipments, scenario shipments and the change.
+- **Constraints.** A table for capacity, minimum, share, network use, modeled service against target and demand residual, each with its slack. A negative slack is shown as a breach.
+- **Baseline problems first.** Baseline violations appear prominently before any difference. With `infeasible_baseline`, no equivalent saving is claimed.
+- **Comparison.** Modeled baseline cost, scenario cost, and the conditional difference with its sign kept (negative differences shown as such). The percent is "Not available" when null.
+- **Historical gross.** Always kept apart from the modeled costs, with its own period and population.
+- **Unknown costs.** "Transition and implementation costs: not included, unknown" is always shown.
+- **Sensitivities.** Each appears as its own result, with its change and rationale and no probabilities.
+
+The frontend never solves, recomputes slack or rebuilds evidence; it formats the evidence's decimal strings only.
+
+**Questions for Codex:**
+1. Will the P7D wizard post Django form fields that the backend assembles into scenario-1, or must the frontend build the JSON? We propose server-side assembly, so that there is one validation path and no client-side contract logic.
+2. May inputs be entered as percentages and converted to integer basis points? This would cover share, quality, target and qualification. Exact for up to two decimals; otherwise collect basis points directly.
+3. What is the human-readable cohort label? Screening keys are hashes. Is `definition` (lane, mode and the peer fields) the label to show, and which fields can be null?
+4. What are the allowed values of offer `source` (quote, contract, hypothesis…)?
+5. Can the screening groups and results be paginated or summarized for P7D? The detail view paginates `groups`; we need the plan for 30 cohorts × 200 alternatives.
+6. How should P5D link opportunities to optimization runs? Run ID, version, level, outcome and signed difference are the retained fields.
+
+**Prototype plan, needs owner authorization:** after the P5B rebuild is committed and develop (`0137d0e`) is synced at that clean checkpoint, draw a carrier-allocation prototype with these states:
+- screening, insufficient evidence;
+- wizard steps, validation error (400), review and confirm;
+- queued and running;
+- optimal, feasible, infeasible (including an infeasible baseline), time limit;
+- failed.
+
+Its figures would come from real allocation-1 output on synthetic inputs, as was done for P5B; `tests/test_p5c_math.py` provides worked inputs. Until P5D-C is approved, the opportunities page, the dashboard savings KPI and the homepage savings figures stay as they are, labelled as pre-contract illustrations.

@@ -928,3 +928,39 @@ button.bz-sidebar-link { width: 100%; background: none; border: 0; text-align: l
 @media (prefers-reduced-motion: reduce) { .bz-map-group > summary::before { transition: none; } }
 /* A switched-in state panel takes focus as a landing point only; it is not a control. */
 [data-bz-view-panel]:focus { outline: none; }
+
+/* ---------- Freight analysis (P5B evidence-1, D-037) ---------- */
+/* Metric IDs sit under their label so every figure traces to metrics-1. */
+.bz-metric-table .bz-cap-id,
+.bz-kpi .bz-cap-id,
+.bz-row-unattributed .bz-cap-id { display: block; margin-top: 0.15rem; overflow-wrap: anywhere; }
+.bz-metric-table th[scope="row"] { font-weight: 600; }
+.bz-metric-table .bz-note-cell { min-width: 14rem; }
+/* Shipments with no carrier or lane key: shown, never folded into a group or a total. */
+.bz-row-unattributed > * { background: var(--bz-gray-50); font-style: italic; }
+.bz-row-unattributed th { font-weight: 600; }
+.bz-run-scope dt { font-weight: 600; color: var(--bz-gray-800); }
+.bz-limitations { padding-left: 1.1rem; }
+.bz-limitations li + li { margin-top: 0.35rem; }
+/* A plain-language rule the reader must not miss, e.g. completion is not on-time delivery. */
+.bz-callout {
+  border-left: 3px solid var(--bz-blue-600);
+  background: var(--bz-blue-50);
+  border-radius: 0;
+  padding: var(--bz-space-3) var(--bz-space-4);
+}
+/* Example or placeholder content that is not part of the shown dataset. */
+.bz-layout-example { border-style: dashed; background: var(--bz-gray-50); }
+/* Report data tables: column headers wrap so long measure names do not force
+   sideways scrolling on desktop; the wrapper only ever scrolls horizontally. */
+.table-responsive:has(> .bz-data-table) { overflow-y: hidden; }
+.bz-data-table thead th { white-space: normal; vertical-align: bottom; min-width: 5.5rem; }
+.bz-data-table thead th:first-child { min-width: 9rem; }
+.bz-data-table .bz-lane-cell { min-width: 12rem; }
+/* "Not available" inside a KPI tile stays text-sized, not display-sized. */
+.bz-kpi-value .bz-unavailable { display: block; font-size: var(--bz-fs-body); line-height: 1.5; padding-top: 0.35rem; }
+.bz-method-legend { display: grid; gap: var(--bz-space-1); margin: 0; }
+.bz-method-legend > div { display: flex; gap: var(--bz-space-2); }
+.bz-method-legend dt { font-weight: 600; min-width: 2.5rem; }
+.bz-method-legend dd { margin: 0; color: var(--bz-gray-700); }
+.bz-narrow-table.bz-data-table thead th { min-width: 0; }

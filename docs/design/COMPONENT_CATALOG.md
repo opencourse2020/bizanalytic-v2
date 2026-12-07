@@ -50,19 +50,34 @@ Every component below is CSS in `static/css/` plus markup conventions, usable fr
 
 | Component | Classes | Shown in | Notes |
 |---|---|---|---|
-| KPI tile | `.bz-kpi` > `.bz-kpi-label`, `.bz-kpi-value` | dashboard, report, ingestion | |
-| KPI delta | `.bz-kpi-delta-favorable` / `.bz-kpi-delta-unfavorable` | report | Prefer these to the legacy `-up` / `-down`, which are kept for compatibility |
-| KPI unavailable | `.bz-kpi-unavailable` with `—` value | report (fuel efficiency, not measurable) | Always states the reason |
+| KPI tile | `.bz-kpi` > `.bz-kpi-label`, `.bz-kpi-value` | dashboard, report, ingestion | In the report, a null value renders `.bz-unavailable` at body size inside `.bz-kpi-value`, and tiles stack to one column below 576 px |
+| KPI delta | `.bz-kpi-delta-favorable` / `.bz-kpi-delta-unfavorable` | dashboard | Prefer these to the legacy `-up` / `-down`, which are kept for compatibility |
+| KPI unavailable | `.bz-kpi-unavailable` with `—` value | dashboard | Always states the reason. The P5B report uses `.bz-unavailable` text instead. |
 | Status chip | `.bz-chip` + `-success`, `-warning`, `-danger`, `-info`, `-neutral` | dashboard, ingestion | Text label always present; color is secondary |
-| Evidence badge | `.bz-evidence-badge` + `.bz-evidence-high`, `-moderate`, `-estimated` | opportunities, report | |
+| Evidence badge | `.bz-evidence-badge` + `.bz-evidence-high`, `-moderate`, `-estimated` | opportunities, dashboard, homepage | |
 | Synthetic tag | `.bz-synthetic-tag` | every data-bearing prototype | Required on illustrative figures |
 | Table | `.table .bz-table` inside `.table-responsive` | dashboard, report, ingestion, pricing, offering-detail | Header cells use `scope="col"` |
-| Chart figure | `figure.bz-chart-figure` with inline SVG (`role="img"`, `<title>`, `<desc>`) | report | |
-| Chart → table toggle | `button.bz-chart-alt-toggle[data-bz-toggle=chart-table][aria-controls][aria-expanded][data-show-label][data-hide-label]` + `.bz-chart-alt-table[hidden]` | report (spend, charge components) | Meets the 24 px target size |
-| Opportunity summary card | `.bz-opportunity-card` (navy) with `.bz-figure`, `.bz-figure-caption` | report | Ranges labeled "estimated annualized" |
+| Chart figure | `figure.bz-chart-figure` with inline SVG (`role="img"`, `<title>`, `<desc>`) | unused since the P5B report rebuild | Kept for a later approved chart |
+| Chart → table toggle | `button.bz-chart-alt-toggle[data-bz-toggle=chart-table][aria-controls][aria-expanded][data-show-label][data-hide-label]` + `.bz-chart-alt-table[hidden]` | unused since the P5B report rebuild | Meets the 24 px target size |
+| Opportunity summary card | `.bz-opportunity-card` (navy) with `.bz-figure`, `.bz-figure-caption` | unused since the P5B report rebuild | Ranges labeled "estimated annualized". Opportunities wait for P5C. |
 | Report section | `section.bz-report-section` with `h2` | report | Sections separated by rules |
-| AI panel | `.bz-ai-panel` > `.bz-ai-label` | report | Dashed border; separate from evidence; unavailable variant uses gray |
+| AI panel | `.bz-ai-panel` > `.bz-ai-label` | unused since the P5B report rebuild | Dashed border; separate from evidence; unavailable variant uses gray. AI waits for P5D. |
 | Definition list | Bootstrap `dl.row` | opportunity modals, payment state, account settings | |
+
+## Freight analysis (P5B evidence-1)
+
+The report prototype is built from real `apps.analytics.engine.analyze` output on synthetic shipments. It renders the backend's decimal strings with one half-even rounding and never recalculates a figure. All styles are in the "Freight analysis" block of `components.css`.
+
+| Component | Classes | Notes |
+|---|---|---|
+| Metric table | `table.bz-table.bz-data-table.bz-metric-table` with `th[scope=row]` label, `.bz-cap-id` metric ID, value, coverage ("n of accepted") and `td.bz-note-cell` | One row per metric-1 result. A null value shows `.bz-unavailable` and the backend's reason, never 0. |
+| Data table | `.bz-data-table` on any `.bz-table` | Headers wrap and sit on the baseline, with a 5.5 rem floor (9 rem for the first column) so long measure names don't force sideways scrolling. The wrapper never scrolls vertically. `.bz-narrow-table` drops the floor for three-column tables. `.bz-lane-cell` gives lane names 12 rem. |
+| Unattributed row | `tr.bz-row-unattributed` | The "No carrier label" or "Lane not identified" row under a grouped table. Gray, italic, and never added into the group rows. |
+| Run scope | `dl.row.bz-run-scope` | Currency, period, record counts, charge, distance and clock bases, and definition versions. Named apart from the advisory `.bz-scope`, which is a different component. |
+| Limitations | `ul.bz-limitations` | `evidence.limitations` verbatim, never paraphrased |
+| Callout | `.bz-callout` | A blue rule for one distinction the reader must not miss, such as "Completion is not on-time delivery" |
+| Layout example | `.bz-card.bz-layout-example` | A dashed card for content from a separate synthetic run. Its label says so. |
+| Method legend | `dl.bz-method-legend` | Short definitions of the screening methods (IQR, MAD) under the findings table |
 
 ## Pricing (hybrid architecture, DS-12)
 
