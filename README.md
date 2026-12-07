@@ -2,11 +2,9 @@
 
 > Transform logistics data into financially quantified operational decisions.
 
-**Status:** Pre-development — Phase P0 pending verification  
-**Repository:** `opencourse2020/bizanalytic-v2` (proposed private repository)  
-**Production website (V1):** https://bizanalytic.com  
-**Legacy reference:** https://github.com/opencourse2020/bizanalytic  
-**Proposed staging:** `v2.bizanalytic.com`
+**P2 foundation implemented and awaiting owner approval.** P0 and P1 are approved. Start with the [P2 report](docs/architecture/P2_COMPLETION_REPORT.md), [product requirements](docs/product/PRODUCT_REQUIREMENTS.md) and [local setup](docs/architecture/LOCAL_DEVELOPMENT.md).
+
+Repository · `opencourse2020/bizanalytic-v2`. V1 remains independent.
 
 ## 1. Project overview
 
@@ -18,15 +16,7 @@ The project is led by a domain expert with a PhD in Engineering Science speciali
 
 ## 2. Product vision
 
-The proposed platform combines three complementary offerings:
-
-| Offering | Purpose |
-|---|---|
-| LogiFlex | Self-service freight performance analytics and decision support |
-| Freight Spend Audit | Professional freight cost and operational improvement consulting |
-| E-Commerce Shipping Audit | Parcel and shipping expenditure analysis and consulting |
-
-The initial target market is US logistics SMBs, including carriers, trucking companies, freight brokers, freight forwarders, 3PLs, shippers, distributors, and e-commerce merchants. Final customer segmentation and commercial packages require owner approval in Phase P1.
+LogiFlex serves SMB shippers and procurement teams. Freight Advisory and E-commerce Advisory have distinct intake paths and share one internal lead workflow. The [approved product decisions](docs/product/OWNER_DECISIONS.md) define release boundaries.
 
 ### Proposed value proposition
 
@@ -35,24 +25,9 @@ The initial target market is US logistics SMBs, including carriers, trucking com
 - Quantify potential financial benefits under explicit operational assumptions.
 - Provide consulting-grade reports and a pathway to professional advisory services.
 
-## 3. Proposed release scope
+## 3. Approved release scope
 
-| Capability | Priority |
-|---|---|
-| Public website, blog, methodology and sample reports | Essential |
-| Authentication and organization-based access | Essential |
-| CSV/Excel ingestion, mapping and validation | Essential |
-| Deterministic freight analytics and scorecards | Essential |
-| Constrained carrier allocation and scenario analysis | Essential, subject to data sufficiency |
-| AI-assisted interpretation and report generation | Essential |
-| Free diagnostics and advanced reports | Essential |
-| Customer dashboard and opportunity center | Essential |
-| Stripe billing and report entitlements | Essential |
-| Consulting lead management and administration | Essential |
-| Period comparison and savings realization tracking | Desirable |
-| TMS integrations, forecasting and autonomous agents | Deferred |
-
-All capabilities above are planned, not claims of completed V2 functionality. P1 will establish the approved release scope. A full TMS, freight marketplace, GPS tracking, native mobile apps, and custom-trained LLMs are outside the proposed initial release.
+See the [release backlog](docs/product/RELEASE_SCOPE_AND_BACKLOG.md). The launch plan includes verified single-owner workspaces, shipment-level CSV/XLSX, deterministic analytics, an opportunity register, a free diagnostic, one-time advanced reports with grounded AI and PDF, advisory, About and blog. Carrier allocation depends on sufficient data. Subscriptions, team workflows and realized-savings tracking are deferred.
 
 ## 4. Analytical principles
 
@@ -83,28 +58,9 @@ flowchart TD
 
 The numerical reporting path should remain available when an AI provider is unavailable.
 
-## 5. Proposed technical architecture
+## 5. Technical architecture
 
-A modular Django monolith is the recommended starting architecture. Final dependency versions and module boundaries will be approved during P2.
-
-| Layer | Proposed technology |
-|---|---|
-| Runtime | Python 3.12+ |
-| Backend | Django 5.2 LTS |
-| Frontend | Django templates, Bootstrap 5.3 |
-| Interactivity | HTMX / Alpine.js where justified |
-| Charts | Plotly.js or ApexCharts, selection pending |
-| API | Django REST Framework where needed |
-| Database | PostgreSQL |
-| Background jobs | Celery and Redis |
-| Analytics | Pandas, NumPy, SciPy, scikit-learn where justified |
-| Optimization | PuLP / OR-Tools where justified |
-| AI | Provider abstraction for Anthropic and OpenAI |
-| Payments | Stripe |
-| PDF export | WeasyPrint, subject to compatibility testing |
-| Testing | pytest, pytest-django, Playwright |
-| Deployment | Nginx, Gunicorn, systemd |
-| CI | GitHub Actions |
+The [modular Django monolith](docs/architecture/ARCHITECTURE.md) uses CPython 3.13.18, Django 5.2 LTS, PostgreSQL, Psycopg, Celery and Redis. The [frontend contract](docs/contracts/FRONTEND_BACKEND_CONTRACT.md) covers Django templates and future Bootstrap 5 integration. Consult the [ownership model](docs/architecture/DATA_OWNERSHIP.md) before adding customer data.
 
 ## 6. Development team and ownership
 
@@ -128,11 +84,11 @@ A modular Django monolith is the recommended starting architecture. Final depend
 
 | Phase | Scope | Lead | Acceptance gate | Status |
 |---|---|---|---|---|
-| P0 | V1 knowledge extraction | Codex | Evidence-backed asset register and handoff approved | Pending |
-| P1 | Product requirements and scope | Shared | Release scope and business rules approved | Pending |
-| P2 | Architecture and foundation | Codex | Architecture, contracts and initial CI approved | Pending |
+| P0 | V1 knowledge extraction | Codex | Evidence-backed asset register and handoff approved | Approved |
+| P1 | Product requirements and scope | Shared | Release scope and business rules approved | Approved |
+| P2 | Architecture and foundation | Codex | Architecture, contracts and initial CI approved | Awaiting owner review |
 | P3 | Design system and prototypes | Claude Code | Core page designs approved | Pending |
-| P4 | Accounts and organizations | Codex | Authentication and isolation tests pass | Pending |
+| P4 | Accounts and workspaces | Codex | Authentication and isolation tests pass | Pending |
 | P5 | Ingestion, analytics, optimization and opportunities | Codex | Independent reference calculations pass | Pending |
 | P6 | AI interpretation and reports | Codex | Structured, evidence-consistent reports validated | Pending |
 | P7 | Frontend development and integration | Claude Code | Critical journeys work with real backend data | Pending |
@@ -143,98 +99,29 @@ A modular Django monolith is the recommended starting architecture. Final depend
 
 The indicative schedule is 12 weeks, subject to scope, available time, verification results and infrastructure capacity. Statuses must be updated from actual completion evidence.
 
-## 8. Current phase — P0 knowledge extraction
+## 8. Current phase
 
-Execute Prompt P0-C before application development. V1 is a read-only reference. P0 authorizes documentation and synthetic validation fixtures only, not application scaffolding or production changes.
+P2 provides technical infrastructure, identity and temporary rendering. See [project status](PROJECT_STATUS.md) for phase gates and [P0 closeout](docs/p0-discovery/final/P0_COMPLETION_REPORT.md) for historical evidence.
 
-| Work package | Focus |
-|---|---|
-| WP1 | Repository baseline, features, business rules, workflows and data contracts |
-| WP2 | Metrics, mathematical correctness, optimization, AI and reports |
-| WP3 | Data model, migration, frontend, SEO, security and technical debt |
-| WP4 | Intellectual asset register, reference datasets, infrastructure and Claude Code handoff |
-| WP5 | Requirements seed, owner decisions and completion report |
+## 9. Repository structure
 
-Classify reusable assets as **Retain**, **Refactor**, **Rebuild**, or **Retire**, with provisional decisions where evidence is insufficient. Critical correctness, security, privacy and licensing issues override reuse scores.
+`apps/core` and `apps/accounts` contain the initial Django modules. `config/` holds settings, routes and process entry points. `templates/` and `static/` are the frontend integration directories. `tests/` contains PostgreSQL, security and worker checks. Architecture and contracts live under `docs/`.
 
-Expected key outputs (not yet verified to exist):
+## 10. Local startup
 
-- `docs/p0-discovery/EXECUTIVE_SUMMARY.md`
-- `docs/p0-discovery/05_V1_ANALYTICS_CATALOG.md`
-- `docs/p0-discovery/06_ANALYTICAL_CORRECTNESS_ASSESSMENT.md`
-- `docs/p0-discovery/07_V1_OPTIMIZATION_MODEL_CATALOG.md`
-- `docs/p0-discovery/21_REUSABLE_INTELLECTUAL_ASSETS_REGISTER.md`
-- `docs/p0-discovery/22_V1_REUSE_ASSESSMENT.md`
-- `docs/p0-discovery/25_CLAUDE_CODE_HANDOFF.md`
-- `docs/p0-discovery/26_V2_REQUIREMENTS_SEED.md`
-- `docs/p0-discovery/27_OWNER_DECISION_REGISTER.md`
-- `docs/p0-discovery/P0_COMPLETION_REPORT.md`
-
-Stop after WP1 for owner review if using the approved checkpoint instruction. Do not advance to P1 without owner approval.
-
-## 9. Proposed repository structure
-
-```text
-bizanalytic-v2/
-├── README.md
-├── AGENTS.md
-├── CLAUDE.md
-├── .gitignore
-├── .env.example
-├── pyproject.toml
-├── manage.py
-├── config/
-├── apps/
-│   ├── core/
-│   ├── accounts/
-│   ├── organizations/
-│   ├── ingestion/
-│   ├── analytics/
-│   ├── optimization/
-│   ├── intelligence/
-│   ├── opportunities/
-│   ├── reports/
-│   ├── billing/
-│   ├── consulting/
-│   ├── notifications/
-│   └── marketing/
-├── templates/
-├── static/
-├── tests/
-│   ├── unit/
-│   ├── integration/
-│   ├── e2e/
-│   └── fixtures/
-├── docs/
-│   ├── p0-discovery/
-│   ├── product/
-│   ├── architecture/
-│   ├── contracts/
-│   ├── analytics/
-│   ├── design/
-│   ├── decisions/
-│   └── deployment/
-├── deploy/
-└── .github/workflows/
-```
-
-This is a target structure, not an inventory of existing files. P0 must not create application modules. P2 will finalize the structure.
-
-## 10. Getting started — discovery only
-
-Prerequisites: Git, authorized access to both repositories, and Codex. Create the private V2 repository with an initial README commit before cloning it. The following PowerShell commands assume `C:\Projects` exists and the target clone directories do not already exist.
+Use uv 0.13.13 and local Docker Compose. The runtime is standard CPython 3.13.18, pinned in `.python-version` for development and CI. Set up the interpreter using the [local development guide](docs/architecture/LOCAL_DEVELOPMENT.md). In PowerShell from this checkout, with no inherited deployment settings, run
 
 ```powershell
-Set-Location C:\Projects
-git clone https://github.com/opencourse2020/bizanalytic.git bizanalytic-v1
-git clone https://github.com/opencourse2020/bizanalytic-v2.git bizanalytic-v2
-Set-Location bizanalytic-v2
-git switch -c docs/p0-knowledge-extraction
+uv sync --locked
+if (!(Test-Path .env)) {
+    (Get-Content .env.example -Raw).Replace('POSTGRES_PASSWORD=', 'POSTGRES_PASSWORD='+[guid]::NewGuid().ToString('N')) | Set-Content -NoNewline -Encoding ascii .env
+}
+docker compose up -d --wait
+uv run --locked --env-file .env python manage.py migrate
+uv run --locked --env-file .env python manage.py runserver 127.0.0.1:8000
 ```
 
-Open Codex in the V2 workspace and provide Prompt P0-C with the actual local paths. The V1 clone must remain unchanged; a normal Git clone is not technically read-only, so enforce read-only access where practical and verify its Git status before and after assessment.
-
-No Django installation, database migration, environment initialization or server startup is required for the initial documentation phase. Application setup instructions will be added after P2 establishes the actual dependencies and configuration.
+Open `http://127.0.0.1:8000/health/live/`. Run `uv run --locked --env-file .env pytest -q` in another shell. See [local development](docs/architecture/LOCAL_DEVELOPMENT.md) for optional admin creation, worker startup, verification, shutdown and troubleshooting.
 
 ## 11. Git workflow
 
@@ -250,20 +137,20 @@ Use pull requests, review changes, and require relevant tests before merging. Ne
 
 ### Shared documentation contracts
 
-Planned files include `AGENTS.md`, `CLAUDE.md`, `PRODUCT_REQUIREMENTS.md`, `ARCHITECTURE.md`, `DATA_MODEL.md`, `API_CONTRACTS.md`, `TEMPLATE_CONTRACTS.md`, `DESIGN_SYSTEM.md`, `METRIC_CATALOG.md`, `REPORT_SCHEMA.json`, `DECISIONS.md`, `PROJECT_STATUS.md`, `HANDOFF.md`, and `BACKLOG.md`. Their canonical locations will be established in P2. `CLAUDE.md` should reference shared engineering rules rather than duplicate or contradict them.
+Start with the [frontend contract](docs/contracts/FRONTEND_BACKEND_CONTRACT.md) and [Claude Code handoff](docs/contracts/CLAUDE_P3_HANDOFF.md). Coordinate changes before integration.
 
 ## 12. Testing and quality gates
 
 - Independently calculated synthetic fixtures for material KPIs and optimization scenarios.
 - Unit and integration tests for business rules, ingestion, billing and report generation.
-- Organization-level authorization and private file-access tests.
+- Workspace-level authorization and private file-access tests.
 - AI schema validation, evidence consistency and provider failure handling.
 - Stripe test-mode webhook, idempotency and entitlement tests.
 - Browser tests for critical customer journeys, responsive layouts and accessibility (target WCAG 2.2 AA).
 - Performance tests against agreed resource budgets and representative dataset sizes.
 - Backup restoration and migration rehearsal before release.
 
-No test pass counts or coverage claims are available until tests are actually executed. Release requires owner acceptance and resolution of release-blocking defects.
+See the [P2 verification record](docs/architecture/P2_COMPLETION_REPORT.md) for current test results. Release requires owner acceptance and resolution of release-blocking defects.
 
 ## 13. Security and privacy
 
@@ -298,7 +185,7 @@ Staging must be access-controlled, excluded from search indexing, use safe email
 
 After approval, rehearse and verify data migration, back up V1, reconcile accounts and subscriptions, synchronize authorized data, switch Nginx routing (and DNS only if necessary), enable production integrations, and execute smoke tests. Preserve V1 as a protected rollback environment. Rollback must account for writes and payments created after cutover.
 
-Do not deploy or alter V1 during P0. Actual VPS resources, database location, production settings and active subscriptions remain unverified.
+Deployment requires separate authorization. Actual VPS resources, database location, production settings and active subscriptions remain unverified.
 
 ## 15. Definition of done
 
@@ -310,6 +197,4 @@ This project is intended for private commercial development. No open-source lice
 
 ## 17. Open decisions and limitations
 
-The proposed staging domain, repository name, stack, pricing, target segmentation, organization roles, data contract, optimization constraints, AI providers and migration policy require confirmation at the relevant phase gates. The README is a planning baseline, not a substitute for the approved PRD or an audit of the live system.
-
-**Next action:** Execute P0-C, review WP1, complete the evidence-backed discovery package, and obtain owner approval before P1.
+Prices, detailed data and metric contracts, optimization constraints, provider selection, staging configuration and migration policy remain open. See [decisions](DECISIONS.md). Owner review of P2 is next.
