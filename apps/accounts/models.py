@@ -35,6 +35,11 @@ class User(AbstractUser):
     username = None
     email = models.EmailField(unique=True)
 
+    verified_at = models.DateTimeField(null=True, blank=True, editable=False)
+    verification_sent_at = models.DateTimeField(null=True, blank=True, editable=False)
+    verification_nonce = models.UUIDField(null=True, blank=True, editable=False)
+    closure_requested_at = models.DateTimeField(null=True, blank=True, editable=False)
+
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
     objects = UserManager()
@@ -44,9 +49,29 @@ class User(AbstractUser):
             models.CheckConstraint(
                 condition=models.Q(email=Lower(Trim("email"))) & ~models.Q(email=""),
                 name="accounts_canonical_email",
-            )
+            ),
+            models.CheckConstraint(
+                condition=models.Q(closure_requested_at__isnull=True) | models.Q(is_active=False),
+                name="accounts_closed_is_inactive",
+            ),
         ]
 
     def save(self, *args, **kwargs):
         self.email = UserManager.normalize_email(self.email)
         super().save(*args, **kwargs)
+
+
+class IdentityRateBucket(models.Model):
+    key = models.CharField(max_length=64)
+    window_start = models.DateTimeField(db_index=True)
+    attempts = models.PositiveSmallIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["key", "window_start"], name="accounts_unique_rate_bucket"
+            ),
+        ]
+
+    def __str__(self):
+        return f"Identity attempt bucket {self.pk}"
