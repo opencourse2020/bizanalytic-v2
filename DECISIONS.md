@@ -37,6 +37,15 @@ Approved means explicitly directed by the owner. Proposed means not yet authoriz
 
 For deployment, provision the same pinned patch in the dedicated V2 environment and rehearse the locked install, migrations, web and worker checks on the target OS during P10. Track CPython security releases. For each approved patch update, change `.python-version`, confirm managed build availability and lock compatibility, and rerun the foundation suite and target-platform checks before promotion. A change of Python minor series requires a separate compatibility review.
 
+### P4-C · 2026-12-07
+
+| ID | Status | Decision | Consequence |
+|---|---|---|---|
+| D-026 | Owner confirmed | Keep the integrated CPython 3.13.18 baseline for P4. | D-024 runtime and dependency lock remain in force. |
+| D-027 | Implemented for review | Confirm a signed, expiring signup link with the registration password. Rotate links on resend and provision the single private workspace in the verification transaction. | Django continues to hash passwords and drive reset and session logic. PostgreSQL enforces one workspace per owner. |
+| D-028 | Implemented for review | Use PostgreSQL identity attempt counters, local email after commit, scoped private storage and permissioned support actions. Require password confirmation for closure and retain related records. | P9/P10 validate proxy and mail operations. Retention, unverified support recovery and email changes remain open. See the [P4 contract](docs/contracts/ACCOUNTS_WORKSPACE_CONTRACT.md). |
+| D-029 | Approved | P4-C-FINAL accepts P4 and the accounts/workspace contract. The accepted evidence includes CPython 3.13.18, Django 5.2.20, 39 passing tests, PostgreSQL migrations and actual Redis/Celery worker execution. | Integrate P4 into `develop` after hosted CI passes. P5A is authorized after integration and CI and starts with the P5A-C prompt. P3 continues independently. Production email, proxy configuration and operational maintenance go to P9/P10. Retention and deletion policy await approval during launch preparation. |
+
 ### D-012 · Revised P0 strategy
 
 Use V1 as a read-only source of functional, commercial and analytical knowledge. Preserve prior evidence. End exhaustive legacy investigation and exclude legacy remediation. Design and implement V2 independently. Validate new V2 functionality against approved requirements and independent evidence. Detailed architecture belongs to P2, analytical design and validation to P5, AI and reporting validation to P6, and migration planning to P11. See the [approved completion report](docs/p0-discovery/final/P0_COMPLETION_REPORT.md) and the [open launch policies](docs/p0-discovery/final/08_OWNER_DECISIONS.md).

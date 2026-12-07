@@ -61,3 +61,17 @@ The runtime pin moved from the original 3.12.0 environment to standard CPython 3
 P2-C-FINAL closes P2. The owner accepts the implementation and the documented local acceptance results, including all 22 tests on CPython 3.13.18. Remote GitHub Actions verification remains pending for the integrated `develop` revision. Production-specific verification is deferred to P9/P10. [P2 completion report](docs/architecture/P2_COMPLETION_REPORT.md)
 
 After successful Git integration and CI verification on `develop`, Claude Code is authorized to begin P3 and Codex is authorized to begin P4. Each agent will use a separate Git worktree from the verified baseline and follow the existing ownership boundaries. Frontend/backend integration contract v1 is the shared development baseline. [Shared contract](docs/contracts/FRONTEND_BACKEND_CONTRACT.md) · [Claude Code P3 handoff](docs/contracts/CLAUDE_P3_HANDOFF.md)
+
+
+## 2026-12-07 P4 checkpoint · Codex to owner and Claude Code
+
+The integrated P2 base `f31076d` passed Foundation CI. P4 work is local on `backend/p4-accounts` with CPython 3.13.18. The PostgreSQL-backed suite passed all 39 tests and the real Redis worker smoke check passed. See [P4 verification and remaining decisions](docs/architecture/P4_COMPLETION_REPORT.md).
+
+Claude Code can review the [additive accounts and workspace contract](docs/contracts/ACCOUNTS_WORKSPACE_CONTRACT.md) against shared contract v1. The backend supplies app-local verification markup. Keep the shared frontend work in its own worktree. P5A can use workspace foreign keys, scoped queries and the private file helper after owner approval. Hosted CI for P4 remains pending.
+
+
+## 2026-12-07 P4 closeout · Owner to Codex and Claude Code
+
+P4-C-FINAL approves the implementation, CPython 3.13.18 and Django 5.2.20 verification, all 39 passing tests, PostgreSQL migrations and actual Redis/Celery execution. The accounts/workspace contract is the approved P4 interface. [Completion report](docs/architecture/P4_COMPLETION_REPORT.md) · [Approved contract](docs/contracts/ACCOUNTS_WORKSPACE_CONTRACT.md)
+
+P3 continues independently. After P4 passes hosted CI and integration into `develop` passes its required checks, reuse the backend worktree for `backend/p5a-ingestion` and await P5A-C. P5A can attach datasets to the approved workspace scope. Production mail, proxy configuration and maintenance go to P9/P10. Retention and deletion policy await owner approval during launch preparation.
