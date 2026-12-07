@@ -1,0 +1,254 @@
+{
+  "schema_version": "WP2-1",
+  "synthetic": true,
+  "carrier_order": [
+    "A",
+    "B"
+  ],
+  "cases": [
+    {
+      "id": "LP01",
+      "purpose": "Cheaper A at the portfolio cap",
+      "demand": 10,
+      "cost_usd": [
+        100,
+        140
+      ],
+      "service_rates": [
+        0.9,
+        0.8
+      ],
+      "min_service": 0.45,
+      "max_share": 0.7,
+      "current_count_A": 5,
+      "capacities": null
+    },
+    {
+      "id": "LP02",
+      "purpose": "Service threshold impossible",
+      "demand": 10,
+      "cost_usd": [
+        100,
+        140
+      ],
+      "service_rates": [
+        0.6,
+        0.7
+      ],
+      "min_service": 0.9,
+      "max_share": 0.7,
+      "current_count_A": 5,
+      "capacities": null
+    },
+    {
+      "id": "LP03",
+      "purpose": "External capacity binds",
+      "demand": 10,
+      "cost_usd": [
+        100,
+        140
+      ],
+      "service_rates": [
+        0.9,
+        0.9
+      ],
+      "min_service": 0.8,
+      "max_share": 1,
+      "current_count_A": 2,
+      "capacities": [
+        4,
+        8
+      ]
+    },
+    {
+      "id": "LP04",
+      "purpose": "Service binds",
+      "demand": 10,
+      "cost_usd": [
+        100,
+        140
+      ],
+      "service_rates": [
+        0.6,
+        1
+      ],
+      "min_service": 0.8,
+      "max_share": 0.7,
+      "current_count_A": 4,
+      "capacities": null
+    },
+    {
+      "id": "LP05",
+      "purpose": "Missing cost",
+      "demand": 10,
+      "cost_usd": [
+        null,
+        140
+      ],
+      "service_rates": [
+        0.9,
+        0.8
+      ],
+      "min_service": 0.45,
+      "max_share": 0.7,
+      "current_count_A": 5,
+      "capacities": null
+    },
+    {
+      "id": "LP06",
+      "purpose": "Equivalent costs",
+      "demand": 10,
+      "cost_usd": [
+        110,
+        110
+      ],
+      "service_rates": [
+        0.9,
+        0.9
+      ],
+      "min_service": 0.45,
+      "max_share": 0.7,
+      "current_count_A": 5,
+      "capacities": null
+    },
+    {
+      "id": "LP07",
+      "purpose": "Current allocation optimal",
+      "demand": 10,
+      "cost_usd": [
+        100,
+        140
+      ],
+      "service_rates": [
+        0.9,
+        0.8
+      ],
+      "min_service": 0.45,
+      "max_share": 0.7,
+      "current_count_A": 7,
+      "capacities": null
+    },
+    {
+      "id": "LP08",
+      "purpose": "Case mismatch after normalization",
+      "demand": 20,
+      "cost_usd": [
+        180,
+        378
+      ],
+      "service_rates": [
+        0,
+        0
+      ],
+      "min_service": 0.45,
+      "max_share": 0.7,
+      "current_count_A": 10,
+      "capacities": null
+    },
+    {
+      "id": "LP09",
+      "purpose": "Hold portfolio service rates to measured fixture",
+      "demand": 20,
+      "cost_usd": [
+        180,
+        378
+      ],
+      "service_rates": [
+        0.7,
+        0.4
+      ],
+      "min_service": 0.45,
+      "max_share": 0.7,
+      "current_count_A": 10,
+      "capacities": null
+    },
+    {
+      "id": "LP10",
+      "purpose": "Incompatible mode or equipment for A",
+      "demand": 10,
+      "cost_usd": [
+        100,
+        140
+      ],
+      "service_rates": [
+        0.9,
+        0.8
+      ],
+      "min_service": 0.45,
+      "max_share": 1,
+      "current_count_A": 0,
+      "capacities": [
+        0,
+        10
+      ]
+    },
+    {
+      "id": "LP11",
+      "purpose": "Fractional shipment relaxation",
+      "demand": 3,
+      "cost_usd": [
+        100,
+        140
+      ],
+      "service_rates": [
+        0.9,
+        0.8
+      ],
+      "min_service": 0.45,
+      "max_share": 0.7,
+      "current_count_A": 1,
+      "capacities": null
+    },
+    {
+      "id": "LP12",
+      "purpose": "Positive gain below business cutoff",
+      "demand": 10,
+      "cost_usd": [
+        100,
+        102
+      ],
+      "service_rates": [
+        0.9,
+        0.8
+      ],
+      "min_service": 0.45,
+      "max_share": 0.7,
+      "current_count_A": 5,
+      "capacities": null
+    },
+    {
+      "id": "LP13",
+      "purpose": "Tiny share lost on output",
+      "demand": 100,
+      "cost_usd": [
+        100,
+        140
+      ],
+      "service_rates": [
+        0.9,
+        0.9
+      ],
+      "min_service": 0.45,
+      "max_share": 0.99,
+      "current_count_A": 50,
+      "capacities": null
+    },
+    {
+      "id": "LP14",
+      "purpose": "Mandatory service improvement costs money",
+      "demand": 10,
+      "cost_usd": [
+        100,
+        140
+      ],
+      "service_rates": [
+        0.6,
+        1
+      ],
+      "min_service": 0.84,
+      "max_share": 0.7,
+      "current_count_A": 7,
+      "capacities": null
+    }
+  ]
+}
