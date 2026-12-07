@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-12-07 for P4-C-FINAL. P2 and P4 are complete and owner-approved (D-025 and D-029).
+Updated 2026-12-07 for P5A-C-FINAL on `backend/p5a-ingestion`. P2, P4 and P5A are complete and owner-approved (D-025, D-029 and D-033). The integrated P4 baseline `bf910d4` passed hosted Foundation CI.
 
 All reported local acceptance checks passed on the approved CPython 3.13.18 baseline. The results include 19 applied migrations, 22 passing PostgreSQL tests, live Redis worker execution, HTTP checks, and local workflow validation. The two documented HSTS warnings carry forward to production-specific verification in P9/P10. [P2 completion report](docs/architecture/P2_COMPLETION_REPORT.md)
 
@@ -12,8 +12,9 @@ The integrated P2 revision `f31076d` passed Foundation CI. The owner authorizes 
 | P1 Requirements | Shared | Closed and owner-approved | All 11 product decisions recorded |
 | P2 Foundation | Codex | Complete and owner-approved | Local acceptance checks passed |
 | P3 Design system | Claude | In progress independently | Phase acceptance requires approved prototypes. |
-| P4 Accounts and workspaces | Codex | Complete and owner-approved | Integrate into `develop` and verify hosted CI. |
-| P5A Ingestion | Codex | Authorized after P4 integration and CI | Begin when the owner sends P5A-C. |
+| P4 Accounts and workspaces | Codex | Complete and owner-approved | Integrated into `develop` with passing hosted CI. |
+| P5A Ingestion | Codex | Complete and owner-approved | Integrate into `develop` and verify hosted CI. |
+| P5B Deterministic analytics | Codex | Authorized after P5A integration and CI | Begin with the P5B-C prompt. |
 | P5 Ingestion and analytics | Codex | Pending | Independent metric/model validation |
 | P6 AI and reports | Codex | Pending | Evidence consistency and report tests |
 | P7 Frontend | Claude | Pending | Integrated responsive journeys |
@@ -25,6 +26,12 @@ The integrated P2 revision `f31076d` passed Foundation CI. The owner authorizes 
 ## P4 closeout
 
 The owner accepted the P4 implementation, local verification and accounts/workspace contract. On CPython 3.13.18 and Django 5.2.20, all 39 tests passed, PostgreSQL migrations were verified, and Redis delivered the smoke task to a real Celery worker. Production email, trusted proxy configuration and rate-bucket maintenance are deferred to P9/P10. Retention and deletion policy await approval during launch preparation. P5A is authorized after P4 integration and successful hosted checks. [P4 completion report](docs/architecture/P4_COMPLETION_REPORT.md)
+
+## P5A closeout
+
+P5A-C-FINAL approves the ingestion implementation and all three contracts. All 69 local tests passed, including 39 regressions. PostgreSQL migrations and validation through actual Redis and Celery passed. The owner approved `shipment-v1`, its supported currencies and canonical units, strict directed lane eligibility, explicit acceptance of duplicate exclusions, and immutable ready versions. File limits are provisional until P9/P10 capacity testing. [P5A completion report](docs/architecture/P5A_COMPLETION_REPORT.md)
+
+P5B may use only confirmed inclusive amounts to establish all-in eligibility. Unknown, exclusive and component-only amounts lack all-in eligibility. Preserve negative adjustments, disclose them separately and exclude them from gross charge metrics. Label gross observed charges accurately and distinguish them from net expenditure. P3 continues independently.
 
 ## P0 checkpoints
 - [x] WP1 baseline, features, business rules, workflows, data contract — owner review before WP2

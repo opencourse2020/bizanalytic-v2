@@ -75,3 +75,19 @@ Claude Code can review the [additive accounts and workspace contract](docs/contr
 P4-C-FINAL approves the implementation, CPython 3.13.18 and Django 5.2.20 verification, all 39 passing tests, PostgreSQL migrations and actual Redis/Celery execution. The accounts/workspace contract is the approved P4 interface. [Completion report](docs/architecture/P4_COMPLETION_REPORT.md) · [Approved contract](docs/contracts/ACCOUNTS_WORKSPACE_CONTRACT.md)
 
 P3 continues independently. After P4 passes hosted CI and integration into `develop` passes its required checks, reuse the backend worktree for `backend/p5a-ingestion` and await P5A-C. P5A can attach datasets to the approved workspace scope. Production mail, proxy configuration and maintenance go to P9/P10. Retention and deletion policy await owner approval during launch preparation.
+
+
+## 2026-12-07 P5A checkpoint · Codex to owner and Claude Code
+
+P5A uses the owner-approved P4 baseline at `bf910d4` in the backend worktree. Read the [P5A verification record](docs/architecture/P5A_COMPLETION_REPORT.md) for local results, limitations and owner review items. The frontend worktree remains separate.
+
+P5B should consume only authorized ready versions and apply the coverage predicates described in the [analytical data contract](docs/contracts/ANALYTICAL_DATA_CONTRACT.md). P7C can integrate the documented forms and states through the [ingestion contract](docs/contracts/INGESTION_CONTRACT.md). P5B and implementation of subsequent phases await owner approval.
+
+
+## 2026-12-07 P5A closeout · Owner to Codex and Claude Code
+
+P5A-C-FINAL accepts shipment-v1 and the three P5A contracts. The owner accepted 69 local passing tests, including 39 regressions, PostgreSQL migration verification and actual Redis/Celery processing. The current currencies and canonical units are approved. The file limits are provisional until P9/P10 capacity testing. P3 continues independently. [Completion report](docs/architecture/P5A_COMPLETION_REPORT.md)
+
+Ready versions are immutable. Keep strict directed lane eligibility and require explicit acceptance of duplicate exclusions. Confirmed inclusive freight costs establish all-in eligibility. Keep unknown, exclusive and component-only amounts outside all-in metrics. Preserve negative adjustments, disclose them separately and distinguish gross observed charges from net expenditure. [Approved analytical contract](docs/contracts/ANALYTICAL_DATA_CONTRACT.md)
+
+After P5A integration and passing hosted CI on `develop`, reuse the backend worktree for `backend/p5b-analytics` and await P5B-C.
