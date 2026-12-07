@@ -1,0 +1,218 @@
+{
+  "schema_version": "WP2-1",
+  "synthetic": true,
+  "shipments_20": {
+    "lane_screen_median": 1.01,
+    "lane_screen_gap": 70.0,
+    "rows": 20,
+    "valid_rows": 20,
+    "invalid_rows": 0,
+    "on_time": 11,
+    "completed": 20,
+    "on_time_pct": 55.0,
+    "period_start": "2026-01-01",
+    "period_end": "2026-01-20",
+    "base": 5580,
+    "fuel_surcharge": 1200,
+    "accessorial": 200,
+    "separate_charge_total": 6980,
+    "miles": 6000,
+    "pounds": 30000,
+    "base_per_shipment": 279,
+    "base_per_mile": 0.93,
+    "row_mean_base_per_mile": 0.95,
+    "mean_row_base_per_pound": 0.164,
+    "base_per_pound": 0.186,
+    "all_in_per_mile": 1.16333333,
+    "base_plus_accessorial": 5780,
+    "fuel_surcharge_per_mile": 0.2,
+    "segments": {
+      "A": {
+        "Near": {
+          "rows": 8,
+          "on_time": 7,
+          "mean_base_usd": 100
+        },
+        "Far": {
+          "rows": 2,
+          "on_time": 0,
+          "mean_base_usd": 500
+        },
+        "all": {
+          "rows": 10,
+          "on_time": 7,
+          "mean_base_usd": 180
+        }
+      },
+      "B": {
+        "Near": {
+          "rows": 2,
+          "on_time": 2,
+          "mean_base_usd": 90
+        },
+        "Far": {
+          "rows": 8,
+          "on_time": 2,
+          "mean_base_usd": 450
+        },
+        "all": {
+          "rows": 10,
+          "on_time": 4,
+          "mean_base_usd": 378
+        }
+      }
+    },
+    "iqr_high": []
+  },
+  "shipments_200": {
+    "lane_screen_median": 1.3499999999999999,
+    "lane_screen_gap": 8500.0,
+    "rows": 200,
+    "valid_rows": 200,
+    "invalid_rows": 0,
+    "on_time": 160,
+    "completed": 200,
+    "on_time_pct": 80.0,
+    "period_start": "2026-01-01",
+    "period_end": "2026-01-28",
+    "base": 52500,
+    "fuel_surcharge": 12000,
+    "accessorial": 1000,
+    "separate_charge_total": 65500,
+    "miles": 60000,
+    "pounds": 300000,
+    "base_per_shipment": 262.5,
+    "base_per_mile": 0.875,
+    "row_mean_base_per_mile": 1.385,
+    "mean_row_base_per_pound": 0.185,
+    "base_per_pound": 0.175,
+    "all_in_per_mile": 1.09166667,
+    "base_plus_accessorial": 53500,
+    "fuel_surcharge_per_mile": 0.2,
+    "segments": {
+      "A": {
+        "Near": {
+          "rows": 50,
+          "on_time": 40,
+          "mean_base_usd": 210
+        },
+        "Far": {
+          "rows": 50,
+          "on_time": 40,
+          "mean_base_usd": 300
+        },
+        "all": {
+          "rows": 100,
+          "on_time": 80,
+          "mean_base_usd": 255
+        }
+      },
+      "B": {
+        "Near": {
+          "rows": 50,
+          "on_time": 40,
+          "mean_base_usd": 220
+        },
+        "Far": {
+          "rows": 50,
+          "on_time": 40,
+          "mean_base_usd": 320
+        },
+        "all": {
+          "rows": 100,
+          "on_time": 80,
+          "mean_base_usd": 270
+        }
+      }
+    },
+    "iqr_high": [
+      {
+        "id": "T060",
+        "amount": 725,
+        "median": 225.0,
+        "difference": 500.0
+      }
+    ]
+  },
+  "exceptions": {
+    "group_rows": {
+      "identity": 4,
+      "exposure": 5,
+      "invalid": 6,
+      "bad_dates": 2,
+      "fences": 7,
+      "drivers": 25
+    },
+    "identity": {
+      "eligible_before_review": 0,
+      "conflict_rows": 2,
+      "missing_key_rows": 2
+    },
+    "exposure": {
+      "known_total_status_timely_denominator": 2,
+      "on_time": 1,
+      "in_transit_base": 700,
+      "unknown_status_rows": 1,
+      "missing_base_rows": 1,
+      "observed_base_mean_all_statuses": 450
+    },
+    "invalid": {
+      "rows_requiring_review": 6,
+      "pool_costs": false
+    },
+    "bad_dates": {
+      "eligible_for_period": 0
+    },
+    "fences": {
+      "q1": 130.0,
+      "median": 130.0,
+      "q3": 130.0,
+      "low_count": 1,
+      "high_count": 1,
+      "high_gap_usd": 170.0,
+      "verified_refund": null
+    },
+    "drivers": {
+      "driver_means": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        3.0
+      ],
+      "mean": 1.4,
+      "sample_sd": 0.89442719,
+      "upper_1_5_sigma": 2.74164079,
+      "screened": [
+        "D5"
+      ],
+      "estimated_gap_if_equal_mix_usd": 800.0,
+      "causal_savings": null
+    }
+  },
+  "counterexamples": {
+    "odds_ratio": 6.0,
+    "risk_ratio": 2.0,
+    "two_sided_fisher": 0.16980233,
+    "variability_sample_sd": {
+      "X": 4.0,
+      "Y": 1.0
+    },
+    "net_period_usd": 110,
+    "distinct_recurring_period_gross": 100,
+    "refund_once": 40,
+    "annualized_net": null,
+    "measured_mpg": null,
+    "direct_score_reproduction": {
+      "status_only": 92,
+      "no_dimensions": "Insufficient data",
+      "four_available_dimensions": [
+        92.4,
+        40.0,
+        63.3,
+        4.8
+      ],
+      "renormalized_composite": 57
+    }
+  }
+}

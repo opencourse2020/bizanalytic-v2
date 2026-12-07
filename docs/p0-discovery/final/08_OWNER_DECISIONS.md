@@ -1,0 +1,18 @@
+# Owner decisions for Phase P1
+
+The revised P0 strategy is approved. The following product choices remain open. A gate indicates the first affected downstream scope decision or phase. Owner approval to start P1 is a separate gate.
+
+| ID | Decision and why it matters | Alternatives and recommendation | Blocks development? |
+|---|---|---|---|
+| P1-D01 | Positioning and target buyer determine evidence, terminology and acquisition | Compare broad logistics SMBs, repeat-lane shippers and merchant-first analytics. Recommend shipper procurement/operations first, with separate parcel and freight audit offers. | Yes, P1 scope approval |
+| P1-D02 | Launch slice and primary journey determine what must work end to end | Compare full roadmap, consulting-first or upload-to-diagnostic plus one deeper path. Recommend the third to prove customer value at manageable scope. | Yes, P1 scope approval |
+| P1-D03 | Account and organization structure determines ownership and delegation | Individual workspace, team organization or individual ownership with an upgrade path. Recommend one owning customer scope with teams only if pilot buyers require sharing. | Yes, P2/P4 boundary |
+| P1-D04 | Initial dataset contract controls eligibility and onboarding | One shipment grain, separate invoice/leg imports or broad mapping. Recommend declared shipment grain and currency, limited formats, explicit charges and published exception policy for first launch. Owner decides retention and allowed partial intake. | Yes, P2/P5 contracts |
+| P1-D05 | Core analytical scope sets evidence and validation costs | Essential cost, service, matched cohorts and flags versus adding scored grades, process limits and allocation. Recommend first group, with conditional constrained scenarios only when pilot data supports them. | Yes, P5 scope |
+| P1-D06 | Report types and narrative promises set effort and value boundary | Single expandable report, separate diagnostic/full views or expert report. Recommend common factual basis with two depths and deterministic fallback. Decide whether AI is in the first launch. | Yes, P6/P7 scope |
+| P1-D07 | Opportunity Intelligence depth determines whether users can act or track realization | Candidate list, reviewer workflow or complete realization ledger. Recommend evidence-linked candidates and manual follow-up first. | Yes for affected P5/P7 scope |
+| P1-D08 | Pricing and usage rules determine what customers can buy and access | Free diagnostic plus subscription, one-off reports or manual pilot. Recommend testing manual pilot packaging before fixing price and quotas. Approve debit timing, failure recovery, plan changes and cancellation. | Yes before paid rollout in P8 |
+| P1-D09 | Consulting integration sets referral, service qualification and follow-up ownership | Simple contact, contextual referral with explicit consent or automated proposal flow. Recommend two service-specific journeys with human qualification. | Yes before consulting launch |
+| P1-D10 | Success criteria determine whether the pilot earns expansion | Sales or engagement alone versus balanced first-value, reliability and conversion. Recommend completion/time to first valid report, independent KPI acceptance, reviewable opportunities and qualified leads. Set numeric targets from agreed pilot baseline. | Yes before pilot acceptance |
+
+Select the minimum product policy in P1. Architecture, provider, framework, solver, schema internals and operational migration details are assigned to later phases. [Requirements seed](07_V2_REQUIREMENTS_SEED.md) · [Project decision register](../../../DECISIONS.md)

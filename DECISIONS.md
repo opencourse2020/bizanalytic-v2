@@ -8,13 +8,19 @@ Approved means explicitly directed by the owner. Proposed means not yet authoriz
 | D-002 | Approved | Codex backend/deployment; Claude Code frontend | Separate responsibilities and coordinate contracts |
 | D-003 | Approved | Test V2 on same VPS under temporary domain, then switch after approval | Capacity and isolation assessment required before deployment |
 | D-004 | Owner-reported | main and docs/p0-knowledge-extraction branches established | Verify local and remote state |
-| D-005 | Proposed | P0 read-only extraction with WP1 review and final approval gate | Validate knowledge before building |
+| D-005 | Approved | P0 read-only extraction with WP1 review and final approval gate | Owner directed WP1 only and expressly requires approval before WP2. AGENTS.md requires approval before P1. |
 | D-006 | Proposed | Django modular monolith, Bootstrap 5, PostgreSQL, Redis, Celery | Confirm in P2 |
 | D-007 | Proposed | Organization-based accounts and structured opportunity intelligence | Validate in P1 |
 | D-008 | Proposed | v2.bizanalytic.com staging address | Owner to confirm temporary domain |
 | D-009 | Proposed | develop integration branch and phase-specific branches | Confirm before parallel implementation |
 | D-010 | Open | Pricing, entitlements, canonical data schema, analytics methods | Resolve using P0 evidence and P1 approval |
 | D-011 | Open | Migration scope, VPS resources, billing and email isolation | Require evidence and later deployment authorization |
+| D-012 | Approved | Consolidate WP1 and WP2 and conclude P0 with a greenfield product handoff | Owner direction in P0-C-FINAL supersedes D-005's work-package sequence. The P1 owner approval gate remains. |
+| D-013 | Approved | Close P0 and record the approved documentation in a local commit | The owner approved the final P0 package and placed P1 on hold pending separate authorization. |
+
+### D-012 · Revised P0 strategy
+
+Use V1 as a read-only source of functional, commercial and analytical knowledge. Preserve prior evidence. End exhaustive legacy investigation and exclude legacy remediation. Design and implement V2 independently. Validate new V2 functionality against approved requirements and independent evidence. Detailed architecture belongs to P2, analytical design and validation to P5, AI and reporting validation to P6, and migration planning to P11. See the [approved completion report](docs/p0-discovery/final/P0_COMPLETION_REPORT.md) and the [open launch policies](docs/p0-discovery/final/08_OWNER_DECISIONS.md).
 
 ## New decision template
 ID / date / status / owner approval reference:

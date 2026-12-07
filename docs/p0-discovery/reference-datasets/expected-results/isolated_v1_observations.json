@@ -1,0 +1,490 @@
+{
+  "synthetic": true,
+  "revision": "bbd69e964c2750eab62d614c6d93bcdb5cf5eaf5",
+  "isolated_only": true,
+  "python": "3.12.16",
+  "pandas": "3.0.1",
+  "numpy": "2.3.5",
+  "20_clean": {
+    "observed": [
+      20,
+      0,
+      0
+    ],
+    "warnings": {
+      "ChainedAssignmentError": 7
+    }
+  },
+  "20_local": {
+    "observed": {
+      "A": {
+        "OnTimeRate": 0.0,
+        "AvgFreightCost": 180.0,
+        "MedianDistance": 100.0,
+        "AvgCostPerMile": 0.2,
+        "AvgCostPerPound": 0.13,
+        "TotalShipments": 10
+      },
+      "B": {
+        "OnTimeRate": 0.0,
+        "AvgFreightCost": 378.0,
+        "MedianDistance": 500.0,
+        "AvgCostPerMile": 0.2,
+        "AvgCostPerPound": 0.198,
+        "TotalShipments": 10
+      }
+    }
+  },
+  "20_carrier": {
+    "observed": 55.0
+  },
+  "20_driver": {
+    "observed": 55.0
+  },
+  "20_route": {
+    "observed": [
+      0.95,
+      0.95
+    ]
+  },
+  "20_lanes": {
+    "observed": [
+      5780,
+      1.01,
+      70.0,
+      840.0,
+      {
+        "has_fuel_data": "False",
+        "has_accessorial_data": "True",
+        "has_weight_data": "True",
+        "has_distance_data": "True"
+      }
+    ]
+  },
+  "20_spc": {
+    "observed": [
+      {
+        "total_drivers": 4,
+        "out_of_control_count": 0,
+        "in_control_count": 4,
+        "fleet_avg_ontime": 0.0
+      },
+      1.5,
+      [],
+      4,
+      0.0,
+      0.0
+    ]
+  },
+  "20_iqr": {
+    "observed": [
+      0,
+      0.0,
+      0,
+      0,
+      []
+    ]
+  },
+  "20_score": {
+    "observed": [
+      41,
+      "Needs work",
+      [
+        0.1,
+        20.0,
+        78.3,
+        67.0,
+        100.0
+      ],
+      {
+        "dimension": "On-time delivery",
+        "current_score": 0.1,
+        "improved_to": 75,
+        "current_fleet_score": 41,
+        "projected_fleet_score": 63,
+        "point_gain": 22
+      }
+    ]
+  },
+  "20_no_screen": {
+    "observed": [
+      41,
+      "Needs work",
+      [
+        0.1,
+        20.0,
+        78.3,
+        67.0,
+        100.0
+      ],
+      {
+        "dimension": "On-time delivery",
+        "current_score": 0.1,
+        "improved_to": 75,
+        "current_fleet_score": 41,
+        "projected_fleet_score": 63,
+        "point_gain": 22
+      }
+    ]
+  },
+  "20_report_carriers": {
+    "observed": [
+      {
+        "carrier_name": "A",
+        "avg_freight_cost": 180.0,
+        "total_freight_cost": 1800,
+        "ontime_rate": 70.0,
+        "avg_cost_per_mile": 1.0,
+        "avg_cost_per_pound": 0.15,
+        "cost_cv": 0.937
+      },
+      {
+        "carrier_name": "B",
+        "avg_freight_cost": 378.0,
+        "total_freight_cost": 3780,
+        "ontime_rate": 40.0,
+        "avg_cost_per_mile": 0.9,
+        "avg_cost_per_pound": 0.21,
+        "cost_cv": 0.402
+      }
+    ]
+  },
+  "legacy_tuple": {
+    "exception": "TypeError",
+    "message": "tuple indices must be integers or slices, not str",
+    "warnings": {
+      "ChainedAssignmentError": 7
+    }
+  },
+  "local_first": {
+    "observed": {
+      "CostPerMile": 0.2,
+      "TotalCostPerMile": 1.0,
+      "CostPerPound": 0.1,
+      "FuelEfficiency": 20.0,
+      "OnTime": 0,
+      "Speed": 33.333333333333336,
+      "StopsPerDay": 8.0
+    }
+  },
+  "fallback": {
+    "observed": {
+      "model_status": "heuristic",
+      "message": "PuLP not available. Using efficiency-score heuristic.",
+      "recommendations": [
+        {
+          "carrier": "A",
+          "current_share": 50.0,
+          "optimal_share": 75.4,
+          "direction": "increase",
+          "shipment_change": 5,
+          "avg_cost": 180.0,
+          "ontime_rate": 70.0
+        },
+        {
+          "carrier": "B",
+          "current_share": 50.0,
+          "optimal_share": 24.6,
+          "direction": "decrease",
+          "shipment_change": 5,
+          "avg_cost": 378.0,
+          "ontime_rate": 40.0
+        }
+      ],
+      "total_shipments_analyzed": 20
+    }
+  },
+  "local_route": {
+    "observed": [
+      {
+        "AvgDistance": 500.0,
+        "AvgCostPerMile": 0.2,
+        "CostPerMile_StDev": 0.0,
+        "AvgCostPerPoundMile": 0.0,
+        "MedianSpeed": 41.67,
+        "OnTimeRate": 0.0,
+        "ShipmentCount": 10
+      },
+      {
+        "AvgDistance": 100.0,
+        "AvgCostPerMile": 0.2,
+        "CostPerMile_StDev": 0.0,
+        "AvgCostPerPoundMile": 0.0,
+        "MedianSpeed": 33.33,
+        "OnTimeRate": 0.0,
+        "ShipmentCount": 10
+      }
+    ]
+  },
+  "local_driver": {
+    "observed": [
+      {
+        "TotalMiles": 1700,
+        "AvgTripLength": 340.0,
+        "MedianSpeed": 41.67,
+        "MedianStopsPerDay": 2.67,
+        "MedianMPG": 20.0,
+        "OnTimeRate": 0.0,
+        "TripCount": 5
+      }
+    ]
+  },
+  "200_clean": {
+    "observed": [
+      200,
+      0,
+      0
+    ],
+    "warnings": {
+      "ChainedAssignmentError": 7
+    }
+  },
+  "200_local": {
+    "observed": {
+      "A": {
+        "OnTimeRate": 0.0,
+        "AvgFreightCost": 255.0,
+        "MedianDistance": 300.0,
+        "AvgCostPerMile": 0.2,
+        "AvgCostPerPound": 0.18,
+        "TotalShipments": 100
+      },
+      "B": {
+        "OnTimeRate": 0.0,
+        "AvgFreightCost": 270.0,
+        "MedianDistance": 300.0,
+        "AvgCostPerMile": 0.2,
+        "AvgCostPerPound": 0.19,
+        "TotalShipments": 100
+      }
+    }
+  },
+  "200_carrier": {
+    "observed": 80.0
+  },
+  "200_driver": {
+    "observed": 80.0
+  },
+  "200_route": {
+    "observed": [
+      1.385,
+      1.32
+    ]
+  },
+  "200_lanes": {
+    "observed": [
+      53500,
+      1.35,
+      8500.0,
+      102000.0,
+      {
+        "has_fuel_data": "False",
+        "has_accessorial_data": "True",
+        "has_weight_data": "True",
+        "has_distance_data": "True"
+      }
+    ]
+  },
+  "200_spc": {
+    "observed": [
+      {
+        "total_drivers": 10,
+        "out_of_control_count": 1,
+        "in_control_count": 9,
+        "fleet_avg_ontime": 0.0
+      },
+      1.5,
+      [
+        "D1"
+      ],
+      10,
+      0.0,
+      0.0
+    ]
+  },
+  "200_iqr": {
+    "observed": [
+      1,
+      0.5,
+      500.0,
+      6000.0,
+      [
+        "T060"
+      ]
+    ]
+  },
+  "200_score": {
+    "observed": [
+      40,
+      "Needs work",
+      [
+        0.1,
+        20.0,
+        78.3,
+        70.0,
+        92.6
+      ],
+      {
+        "dimension": "On-time delivery",
+        "current_score": 0.1,
+        "improved_to": 75,
+        "current_fleet_score": 40,
+        "projected_fleet_score": 62,
+        "point_gain": 22
+      }
+    ]
+  },
+  "200_no_screen": {
+    "observed": [
+      41,
+      "Needs work",
+      [
+        0.1,
+        20.0,
+        78.3,
+        70.0,
+        94.1
+      ],
+      {
+        "dimension": "On-time delivery",
+        "current_score": 0.1,
+        "improved_to": 75,
+        "current_fleet_score": 41,
+        "projected_fleet_score": 63,
+        "point_gain": 22
+      }
+    ]
+  },
+  "200_report_carriers": {
+    "observed": [
+      {
+        "carrier_name": "A",
+        "avg_freight_cost": 255.0,
+        "total_freight_cost": 25500,
+        "ontime_rate": 80.0,
+        "avg_cost_per_mile": 1.35,
+        "avg_cost_per_pound": 0.17,
+        "cost_cv": 0.264
+      },
+      {
+        "carrier_name": "B",
+        "avg_freight_cost": 270.0,
+        "total_freight_cost": 27000,
+        "ontime_rate": 80.0,
+        "avg_cost_per_mile": 1.42,
+        "avg_cost_per_pound": 0.18,
+        "cost_cv": 0.186
+      }
+    ]
+  },
+  "fences": {
+    "observed": [
+      2,
+      28.6,
+      170.0,
+      2040.0,
+      [
+        "Q7",
+        "Q1"
+      ]
+    ]
+  },
+  "drivers": {
+    "observed": [
+      {
+        "total_drivers": 5,
+        "out_of_control_count": 1,
+        "in_control_count": 4,
+        "fleet_avg_ontime": 100.0
+      },
+      1.5,
+      [
+        "D5"
+      ],
+      5,
+      800.0,
+      9600.0
+    ]
+  },
+  "identity": {
+    "observed": 2,
+    "warnings": {
+      "ChainedAssignmentError": 7
+    }
+  },
+  "bad_dates": {
+    "exception": "KeyError",
+    "message": "0",
+    "warnings": {
+      "ChainedAssignmentError": 6
+    }
+  },
+  "exposure": {
+    "observed": [
+      3,
+      1,
+      1,
+      66.7,
+      1,
+      700.0
+    ],
+    "warnings": {
+      "ChainedAssignmentError": 7
+    }
+  },
+  "invalid": {
+    "observed": [
+      6,
+      1,
+      1
+    ],
+    "warnings": {
+      "ChainedAssignmentError": 7
+    }
+  },
+  "status_only": {
+    "observed": [
+      92,
+      "Elite",
+      [
+        92.4
+      ],
+      {
+        "dimension": "On-time delivery",
+        "current_score": 92.4,
+        "improved_to": 75,
+        "current_fleet_score": 92,
+        "projected_fleet_score": 75,
+        "point_gain": -17
+      }
+    ]
+  },
+  "empty_dimensions": {
+    "observed": [
+      0,
+      "Insufficient data",
+      [],
+      null
+    ]
+  },
+  "one_row": {
+    "observed": [
+      57,
+      "Needs work",
+      [
+        92.4,
+        40.0,
+        63.3,
+        4.8
+      ],
+      {
+        "dimension": "Cost efficiency",
+        "current_score": 40.0,
+        "improved_to": 75,
+        "current_fleet_score": 57,
+        "projected_fleet_score": 67,
+        "point_gain": 10
+      }
+    ]
+  }
+}
