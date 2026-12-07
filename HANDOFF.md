@@ -91,3 +91,17 @@ P5A-C-FINAL accepts shipment-v1 and the three P5A contracts. The owner accepted 
 Ready versions are immutable. Keep strict directed lane eligibility and require explicit acceptance of duplicate exclusions. Confirmed inclusive freight costs establish all-in eligibility. Keep unknown, exclusive and component-only amounts outside all-in metrics. Preserve negative adjustments, disclose them separately and distinguish gross observed charges from net expenditure. [Approved analytical contract](docs/contracts/ANALYTICAL_DATA_CONTRACT.md)
 
 After P5A integration and passing hosted CI on `develop`, reuse the backend worktree for `backend/p5b-analytics` and await P5B-C.
+
+## 2026-12-07 P5B checkpoint · Codex to owner and Claude Code
+
+P5B-C started from the approved, CI-verified P5A merge `2a730ab`. The local backend branch `backend/p5b-analytics` has [101 passing tests and real Redis worker evidence](docs/architecture/P5B_COMPLETION_REPORT.md). Review D-035 and D-036 before accepting P5B. No commit, push or merge was made.
+
+P5C, P5D and P6 should consume [evidence-1](docs/contracts/ANALYTICAL_EVIDENCE_CONTRACT.md) with [metrics-1](docs/contracts/ANALYTICAL_METRIC_REGISTRY.md) after phase authorization. Review peer restrictions, provisional statistical thresholds, monthly comparisons and truncation. P7D can coordinate against [analytics interface v1](docs/contracts/ANALYTICS_INTERFACE_CONTRACT.md). Keep final frontend work separate and deployed access closed pending entitlement controls. Await owner approval.
+
+## 2026-12-07 P5B closeout · Owner to Codex and Claude Code
+
+P5B-C-FINAL accepts [metrics-1](docs/contracts/ANALYTICAL_METRIC_REGISTRY.md), [evidence-1](docs/contracts/ANALYTICAL_EVIDENCE_CONTRACT.md) and [analytics interface v1](docs/contracts/ANALYTICS_INTERFACE_CONTRACT.md). The owner accepted 76 definitions, 101 passing tests including 69 regressions, successful PostgreSQL migrations, database protection of completed evidence and actual Redis/Celery execution. No dependencies were added. [Verification and benchmark scope](docs/architecture/P5B_COMPLETION_REPORT.md)
+
+Preserve the approved financial and weighted aggregation rules, exact matching and provisional screening thresholds. Assess anomaly coverage during the pilot. Explicitly label shipment-based HHI. Expenditure-based HHI remains optional future work. Completion rate does not measure carrier failure. Address commercially prioritized top-N projections before final report release. Keep production access disabled pending approved reporting and entitlement integration.
+
+After hosted branch and integration checks pass, publish `backend/p5c-optimization` from the verified develop commit and await P5C-C. Never treat truncated groups as complete optimization inputs. Resolve full authorized observations and independently confirm operational feasibility. Monthly comparisons stay within one immutable version. Contract differences require commercial equivalence.
