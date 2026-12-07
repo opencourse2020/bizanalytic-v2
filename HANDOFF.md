@@ -39,3 +39,7 @@ Codex to project owner on `docs/p0-knowledge-extraction`. The owner explicitly a
 ## 2026-12-07 P0 final checkpoint
 
 The owner replaced the planned WP3–WP5 sequence with a concise greenfield handoff in P0-C-FINAL and approved the final P0 package. See the [P0 completion report](docs/p0-discovery/final/P0_COMPLETION_REPORT.md), [requirements seed](docs/p0-discovery/final/07_V2_REQUIREMENTS_SEED.md) and [owner decisions](docs/p0-discovery/final/08_OWNER_DECISIONS.md). Existing WP1 and WP2 assessments remain historical evidence. Codex and Claude Code should coordinate shared contracts once implementation is authorized. P1 remains on hold pending a separate owner instruction.
+
+## 2026-12-07 P1 requirements checkpoint
+
+The owner authorized P1 requirements preparation through P1-S and approved the finished package for a local commit. The package is on `docs/p1-product-requirements` from approved P0 commit `1291e638dcd4f53228758b66bd9399faa3bb4f03`. See the [PRD](docs/product/PRODUCT_REQUIREMENTS.md), [Claude Code brief](docs/product/FRONTEND_PRODUCT_BRIEF.md) and [completion report](docs/product/P1_COMPLETION_REPORT.md). Resolve or explicitly defer the open P2 gates in the [owner register](docs/product/OWNER_DECISIONS.md) before architecture. P2 awaits separate authorization.

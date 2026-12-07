@@ -1,14 +1,14 @@
 # Project status
 
-Last updated 2026-12-07. The owner directed the final greenfield consolidation in P0-C-FINAL.
+Last updated 2026-12-07. The owner approved the P1 requirements package for a local documentation commit.
 
-Current branch: docs/p0-knowledge-extraction.
-Current phase: P0 complete and approved by the owner. P1 is on hold pending separate authorization. See the [P0 completion report](docs/p0-discovery/final/P0_COMPLETION_REPORT.md).
+Current branch: docs/p1-product-requirements.
+Current phase: P1 complete and owner-approved. P2 is on hold pending separate authorization. See the [P1 completion report](docs/product/P1_COMPLETION_REPORT.md) and [owner decisions](docs/product/OWNER_DECISIONS.md).
 
 | Phase | Lead | Status | Gate |
 |---|---|---|---|
-| P0 Knowledge extraction | Codex | Complete and owner-approved | P1 start requires separate authorization |
-| P1 Requirements | Shared | Pending | Approved PRD and scope |
+| P0 Knowledge extraction | Codex | Complete and owner-approved | P1 preparation authorized in P1-S |
+| P1 Requirements | Shared | Complete and owner-approved | Resolve or explicitly defer open architecture-shaping choices and authorize P2 separately |
 | P2 Foundation | Codex | Pending | Runnable tested foundation |
 | P3 Design system | Claude | Pending | Approved prototypes |
 | P4 Accounts and organizations | Codex | Pending | Auth and isolation tests |
@@ -25,7 +25,11 @@ Current phase: P0 complete and approved by the owner. P1 is on hold pending sepa
 - [x] WP2 analytics, optimization, AI, reports — assessment delivered and carried into the final package
 - [x] P0-C-FINAL greenfield consolidation and handoff — replaces the planned WP3–WP5 sequence
 - [x] Owner approval of final P0 package
-- [ ] Separate owner authorization to start P1
+- [x] Separate owner authorization for P1 requirements preparation
+
+## P1 checkpoint
+
+The [approved package](docs/product/PRODUCT_REQUIREMENTS.md) contains nine deliverables. It recommends shipper-first analytics, one-grain CSV intake, free and one-time paid web reports and service-specific advisory follow-up. Individual policy choices remain open until recorded explicitly. P2 awaits separate authorization.
 
 ## 2026-12-07 WP2 findings
 

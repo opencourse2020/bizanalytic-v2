@@ -17,6 +17,9 @@ Approved means explicitly directed by the owner. Proposed means not yet authoriz
 | D-011 | Open | Migration scope, VPS resources, billing and email isolation | Require evidence and later deployment authorization |
 | D-012 | Approved | Consolidate WP1 and WP2 and conclude P0 with a greenfield product handoff | Owner direction in P0-C-FINAL supersedes D-005's work-package sequence. The P1 owner approval gate remains. |
 | D-013 | Approved | Close P0 and record the approved documentation in a local commit | The owner approved the final P0 package and placed P1 on hold pending separate authorization. |
+| D-014 | Approved | Prepare the P1-S product requirements and scope package | The attached owner brief authorizes documentation. P1 product approval and P2 authorization are separate. |
+| D-015 | Proposed | Shipper-first LogiFlex with a free diagnostic, one-time advanced report and two scoped advisory offerings | Confirm launch scope, ownership, ingestion and pricing boundaries through the [P1 owner decisions](docs/product/OWNER_DECISIONS.md). |
+| D-016 | Approved | Close P1 and record the approved requirements package in a local commit | The owner approved the package. Individual open decisions and P2 authorization remain separate. |
 
 ### D-012 · Revised P0 strategy
 
