@@ -1,0 +1,264 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% block title %}BizAnalytic — Freight savings you can trace to the shipment{% endblock %}
+{% block meta_description %}BizAnalytic checks your shipment data, breaks spend down by carrier, lane and charge, and shows every savings estimate next to the shipments behind it.{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/home.css' %}">{% endblock %}
+
+{% block content %}
+{% include "components/public_nav.html" %}
+
+<main id="main-content" class="bz-home">
+
+  <!-- Hero: a real report excerpt instead of a feature checklist -->
+  <section class="bz-home-hero" aria-labelledby="homeHeading">
+    <div class="bz-container">
+      <div class="row align-items-center gy-5 gx-lg-5">
+        <div class="col-lg-6 t-stagger">
+          <p class="bz-kicker mb-4 t-stagger-line t-stagger-line--1">Freight cost analytics &amp; advisory</p>
+          <h1 id="homeHeading" class="bz-home-title mb-4 t-stagger-line t-stagger-line--2">Freight savings you can trace to the <span class="bz-accent-serif">shipment</span>.</h1>
+          <p class="bz-home-lead mb-4 t-stagger-line t-stagger-line--3">Upload a shipment export. BizAnalytic checks it, breaks spend down by carrier, lane and charge, and shows every savings estimate next to the shipments behind it.</p>
+          <div class="d-flex flex-wrap align-items-center gap-4 mb-4 t-stagger-line t-stagger-line--4">
+            <a href="auth.html" class="btn btn-bz-primary btn-lg">Start free diagnostic</a>
+            <a href="report.html" class="t-learn bz-link-arrow">See a sample report <span class="t-learn-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" focusable="false"><path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/><path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/></svg></span></a>
+          </div>
+          <ul class="bz-proof-line t-stagger-line t-stagger-line--5" aria-label="Terms">
+            <li>Free diagnostic</li>
+            <li>One-time advanced report</li>
+            <li>No subscription</li>
+          </ul>
+        </div>
+
+        <div class="col-lg-6">
+          <figure class="bz-sheet-stack mb-0" aria-labelledby="heroSheetTitle">
+            <article class="bz-sheet">
+              <header class="bz-sheet-head">
+                <span class="bz-sheet-ref">Opportunity 01 of 07</span>
+                <span class="bz-evidence-badge bz-evidence-high">High evidence</span>
+              </header>
+              <h2 id="heroSheetTitle" class="bz-sheet-title">Consolidate LTL on Chicago → Dallas</h2>
+              <p class="bz-ledger-figure mb-0">$46K<span class="bz-ledger-dash">–</span>$61K</p>
+              <p class="bz-sheet-caption">Estimated annualized · not realized</p>
+
+              <svg class="bz-sheet-chart" viewBox="0 0 260 64" role="img" aria-labelledby="heroChartTitle heroChartDesc">
+                <title id="heroChartTitle">Weekly partial-load shipments on Chicago to Dallas</title>
+                <desc id="heroChartDesc">Thirteen weeks of synthetic data, between 9 and 13 partial loads each week, 142 in total.</desc>
+                <line x1="0" y1="60" x2="260" y2="60" class="bz-chart-base"/>
+                <g class="bz-chart-bars">
+                  <rect x="5"   y="24" width="8" height="36"/><rect x="25"  y="12" width="8" height="48"/>
+                  <rect x="45"  y="20" width="8" height="40"/><rect x="65"  y="16" width="8" height="44"/>
+                  <rect x="85"  y="8"  width="8" height="52"/><rect x="105" y="20" width="8" height="40"/>
+                  <rect x="125" y="12" width="8" height="48"/><rect x="145" y="16" width="8" height="44"/>
+                  <rect x="165" y="24" width="8" height="36"/><rect x="185" y="12" width="8" height="48"/>
+                  <rect x="205" y="16" width="8" height="44"/><rect x="225" y="20" width="8" height="40"/>
+                  <rect x="245" y="12" width="8" height="48"/>
+                </g>
+                <line x1="0" y1="16.3" x2="260" y2="16.3" class="bz-chart-avg"/>
+              </svg>
+              <p class="bz-sheet-axis">Partial loads per week · 13 weeks · dashed line: 10.9 average</p>
+
+              <dl class="bz-ledger">
+                <div><dt>Shipments</dt><dd>142</dd></div>
+                <div><dt>Period</dt><dd>90 days</dd></div>
+                <div><dt>Basis</dt><dd>Observed</dd></div>
+              </dl>
+              <footer class="bz-sheet-foot">
+                <span class="bz-synthetic-tag">Synthetic example</span>
+                <span>Rhodes Freight Co. · Q3</span>
+              </footer>
+            </article>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- From file to finding: concrete artifacts instead of generic step icons -->
+  <section class="bz-home-section" aria-labelledby="pipelineHeading">
+    <div class="bz-container">
+      <div class="bz-home-heading">
+        <p class="bz-kicker">From file to finding</p>
+        <h2 id="pipelineHeading">What happens to your file</h2>
+        <span class="bz-synthetic-tag">Synthetic example data</span>
+      </div>
+      <ol class="bz-pipeline">
+        <li>
+          <span class="bz-pipeline-step">01 · Read</span>
+          <p class="bz-pipeline-value"><code>q3_shipments.xlsx</code></p>
+          <p>1,310 rows across 14 columns, mapped to shipment fields you confirm.</p>
+        </li>
+        <li>
+          <span class="bz-pipeline-step">02 · Check</span>
+          <p class="bz-pipeline-value">26 rows set aside</p>
+          <p>Each excluded row keeps a reason you can review, such as a missing charge.</p>
+        </li>
+        <li>
+          <span class="bz-pipeline-step">03 · Measure</span>
+          <p class="bz-pipeline-value">$1.84M in spend</p>
+          <p>Broken down by carrier, lane, service level and charge component.</p>
+        </li>
+        <li>
+          <span class="bz-pipeline-step">04 · Rank</span>
+          <p class="bz-pipeline-value">7 candidates</p>
+          <p>Ordered by strength of evidence, each with a range instead of a promise.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Anatomy of an estimate: shows the method, replaces the generic "why trust us" grid -->
+  <section id="sample-report" class="bz-home-section bz-home-section-white" aria-labelledby="anatomyHeading">
+    <div class="bz-container">
+      <div class="row gy-5 gx-lg-5 align-items-start">
+        <div class="col-lg-5">
+          <p class="bz-kicker">Anatomy of an estimate</p>
+          <h2 id="anatomyHeading" class="bz-home-h2 mb-3">Every number shows its <span class="bz-accent-serif">working</span>.</h2>
+          <p class="bz-home-body mb-4">This is how one opportunity reads in a report. The figure never travels without the evidence, the sample and the limits beside it.</p>
+          <h3 class="bz-rules-title">House rules</h3>
+          <ul class="bz-rules">
+            <li>No estimate without the shipments behind it.</li>
+            <li>Ranges, not single-point promises.</li>
+            <li>Missing data is reported as missing, never filled in.</li>
+            <li>AI can explain a figure. It never creates one.</li>
+          </ul>
+          <a href="report.html" class="t-learn bz-link-arrow mt-2">Open the full sample report <span class="t-learn-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" focusable="false"><path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/><path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/></svg></span></a>
+        </div>
+
+        <div class="col-lg-7">
+          <article class="bz-anatomy" aria-labelledby="anatomyCardTitle">
+            <header class="bz-sheet-head">
+              <span class="bz-sheet-ref">Opportunity 02 of 07</span>
+              <span class="bz-evidence-badge bz-evidence-moderate">Moderate evidence</span>
+            </header>
+            <h3 id="anatomyCardTitle" class="bz-sheet-title">Renegotiate accessorial charges with Carrier B</h3>
+            <p class="bz-ledger-figure mb-0">$12K<span class="bz-ledger-dash">–</span>$19K</p>
+            <p class="bz-sheet-caption">Estimated annualized · not realized</p>
+
+            <div class="bz-compare" aria-label="Average accessorial charge per shipment, same lane and service level">
+              <div class="bz-compare-row">
+                <span class="bz-compare-label">Carrier B</span>
+                <span class="bz-compare-track"><span class="bz-compare-bar bz-compare-bar-b" style="width:100%"></span></span>
+                <span class="bz-compare-value">$212</span>
+              </div>
+              <div class="bz-compare-row">
+                <span class="bz-compare-label">Carrier A</span>
+                <span class="bz-compare-track"><span class="bz-compare-bar" style="width:63%"></span></span>
+                <span class="bz-compare-value">$134</span>
+              </div>
+              <p class="bz-sheet-axis mb-0">Average accessorial charge per shipment · same lane and service level</p>
+            </div>
+
+            <ol class="bz-annotations">
+              <li><strong>Evidence.</strong> Carrier B charges $78 more per shipment in accessorials than Carrier A on the same lane.</li>
+              <li><strong>Sample.</strong> 118 shipments on one lane. Enough to estimate, not enough for high evidence.</li>
+              <li><strong>Assumption.</strong> Comparable service terms. A negotiated rate may land elsewhere.</li>
+              <li><strong>Limit.</strong> Not yet confirmed across Carrier B's wider network.</li>
+            </ol>
+            <footer class="bz-sheet-foot">
+              <span class="bz-synthetic-tag">Synthetic example</span>
+              <span>Rhodes Freight Co. · Q3</span>
+            </footer>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ways to work with us: editorial index instead of three identical icon cards -->
+  <section id="offerings" class="bz-home-section" aria-labelledby="offeringsHeading">
+    <div class="bz-container">
+      <div class="bz-home-heading">
+        <p class="bz-kicker">Ways to work with us</p>
+        <h2 id="offeringsHeading">Start with the data. Add people when it matters.</h2>
+      </div>
+      <ul class="bz-index">
+        <li class="bz-index-row t-learn">
+          <span class="bz-index-num" aria-hidden="true">01</span>
+          <div class="bz-index-name">
+            <h3><a href="offering-detail.html" class="stretched-link">LogiFlex</a></h3>
+            <span class="bz-index-tag">Self-service analytics</span>
+          </div>
+          <p class="bz-index-desc">For shippers who want the numbers first: a free diagnostic, then a one-time advanced report for each dataset.</p>
+          <span class="bz-index-arrow t-learn-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" focusable="false"><path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/><path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/></svg></span>
+        </li>
+        <li class="bz-index-row t-learn">
+          <span class="bz-index-num" aria-hidden="true">02</span>
+          <div class="bz-index-name">
+            <h3><a href="freight-advisory.html" class="stretched-link">Freight Advisory</a></h3>
+            <span class="bz-index-tag">Human-managed</span>
+          </div>
+          <p class="bz-index-desc">Carrier mix, rates, lanes and network decisions, reviewed by specialists who start from your shipment data.</p>
+          <span class="bz-index-arrow t-learn-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" focusable="false"><path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/><path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/></svg></span>
+        </li>
+        <li class="bz-index-row t-learn">
+          <span class="bz-index-num" aria-hidden="true">03</span>
+          <div class="bz-index-name">
+            <h3><a href="ecommerce-advisory.html" class="stretched-link">E-commerce Advisory</a></h3>
+            <span class="bz-index-tag">Human-managed</span>
+          </div>
+          <p class="bz-index-desc">Parcel rates, surcharges, fulfillment partners and delivery promises for growing online sellers.</p>
+          <span class="bz-index-arrow t-learn-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" focusable="false"><path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/><path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/></svg></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Advisory band: split layout instead of a centered CTA block -->
+  <section class="bz-home-band" aria-labelledby="advisoryHeading">
+    <div class="bz-container">
+      <div class="row gy-4 gx-lg-5 align-items-center">
+        <div class="col-lg-6">
+          <h2 id="advisoryHeading" class="bz-home-h2 text-white mb-3">When the data raises a question, ask a <span class="bz-accent-serif">person</span>.</h2>
+          <p class="mb-0">Advisory specialists can work from your diagnostic or advanced report. Sharing it is your choice, and nothing is shared without your permission.</p>
+        </div>
+        <div class="col-lg-6">
+          <ul class="bz-band-links">
+            <li><a class="t-learn" href="advisory.html#freight"><span>Request Freight Advisory</span><span class="t-learn-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" focusable="false"><path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/><path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/></svg></span></a></li>
+            <li><a class="t-learn" href="advisory.html#ecommerce"><span>Request E-commerce Advisory</span><span class="t-learn-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" focusable="false"><path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/><path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/></svg></span></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="bz-footer">
+  <div class="bz-container">
+    <div class="row g-4 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="d-flex align-items-center gap-2 text-white fw-bold mb-3">
+          <img src="{% static 'images/favicon.svg' %}" alt="" width="22" height="22"> BizAnalytic
+        </div>
+        <p class="small">Freight cost analytics and professional advisory.</p>
+      </div>
+      <div class="col-6 col-lg-3">
+        <h2 class="bz-footer-title">Product</h2>
+        <ul class="list-unstyled small d-flex flex-column gap-2">
+          <li><a href="offering-detail.html">LogiFlex</a></li>
+          <li><a href="freight-advisory.html">Freight Advisory</a></li>
+          <li><a href="ecommerce-advisory.html">E-commerce Advisory</a></li>
+          <li><a href="pricing.html">Pricing</a></li>
+          <li><a href="report.html">Sample report</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-3">
+        <h2 class="bz-footer-title">Company</h2>
+        <ul class="list-unstyled small d-flex flex-column gap-2">
+          <li><a href="#">About</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-3">
+        <h2 class="bz-footer-title">Legal</h2>
+        <ul class="list-unstyled small d-flex flex-column gap-2">
+          <li><a href="#">Privacy</a></li>
+          <li><a href="#">Terms</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr style="border-color: var(--bz-navy-700);">
+    <p class="small mb-0">&copy; 2026 BizAnalytic. Prototype content for design review — not a live product.</p>
+  </div>
+</footer>
+{% endblock %}

@@ -1,0 +1,364 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% block title %}Advanced report — Q3 shipments — BizAnalytic{% endblock %}
+
+{% block content %}
+<div class="bz-app-shell">
+  {% include "components/app_sidebar.html" with active="reports" %}
+
+  <div class="bz-main">
+    <header class="bz-topbar flex-wrap gap-2">
+      <div class="d-flex align-items-center gap-3 min-w-0">
+        {% include "components/app_menu_button.html" %}
+        <nav class="bz-breadcrumb text-truncate" aria-label="Breadcrumb">
+          <a href="#" class="d-none d-sm-inline">Dashboard</a><span aria-hidden="true" class="d-none d-sm-inline"> / </span>
+          <a href="#">Datasets &amp; reports</a> <span aria-hidden="true">/</span>
+          <span aria-current="page">Q3 shipments</span>
+        </nav>
+      </div>
+      <button class="btn btn-bz-primary btn-sm flex-shrink-0" type="button">Download PDF</button>
+    </header>
+
+    <main id="main-content" class="p-4 p-lg-5">
+      <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-2">
+        <div>
+          <span class="bz-synthetic-tag mb-2 d-inline-flex">Synthetic example data</span>
+          <h1 class="bz-h1">Q3 Shipments — Advanced Report</h1>
+          <p class="bz-text-muted mb-0">Rhodes Freight Co. &middot; Jul 1 &ndash; Sep 30, 2026 &middot; 1,284 shipments analyzed</p>
+        </div>
+        <span class="bz-chip bz-chip-success">Advanced report — paid content</span>
+      </div>
+
+      <!-- Executive summary -->
+      <section class="bz-report-section mt-4">
+        <h2>Executive summary</h2>
+        <p>Total freight spend for the period was <strong>$1,842,300</strong> across 1,284 shipments on 6 carriers and 34 lanes.
+          Analysis identified <strong>7 evidence-backed opportunities</strong> with a combined estimated annualized impact of
+          <strong>$118K&ndash;$156K</strong>. Two opportunities have high-confidence evidence; the remainder rely on moderate
+          sample sizes and are labeled accordingly below.</p>
+        <div class="row g-3 mt-2">
+          <div class="col-6 col-lg-3">
+            <div class="bz-kpi">
+              <div class="bz-kpi-label">Total spend</div>
+              <div class="bz-kpi-value">$1.84M</div>
+              <div class="bz-kpi-delta-unfavorable">+4.1% vs Q2</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="bz-kpi">
+              <div class="bz-kpi-label">Cost per shipment</div>
+              <div class="bz-kpi-value">$1,435</div>
+              <div class="bz-kpi-delta-unfavorable">+2.3% vs Q2</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="bz-kpi">
+              <div class="bz-kpi-label">On-time delivery</div>
+              <div class="bz-kpi-value">91.2%</div>
+              <div class="bz-text-muted small">of 1,194 with delivery timestamps</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="bz-kpi">
+              <div class="bz-kpi-label">Fuel efficiency</div>
+              <div class="bz-kpi-value">&mdash;</div>
+              <div class="bz-kpi-unavailable">Unavailable — no fuel volume data</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Data quality -->
+      <section class="bz-report-section">
+        <h2>Data quality assessment</h2>
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <table class="table bz-table small mb-0">
+              <tbody>
+                <tr><th scope="row">Rows received</th><td>1,310</td></tr>
+                <tr><th scope="row">Rows analyzed</th><td>1,284 (98.0%)</td></tr>
+                <tr><th scope="row">Rows excluded</th><td>26 — missing required fields</td></tr>
+                <tr><th scope="row">Delivery timestamps present</th><td>1,194 of 1,284 (93.0%)</td></tr>
+                <tr><th scope="row">Fuel volume present</th><td>0 of 1,284 (0%)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="col-lg-7">
+            <div class="bz-chip bz-chip-warning mb-2">Limitation</div>
+            <p class="small bz-text-muted mb-0">No fuel volume field was present in the uploaded file, so fuel-efficiency and
+              per-mile fuel cost metrics are not computed. This is reported as an explicit data gap rather than estimated or
+              assumed. Carrier comparisons below are limited to lane/mode combinations with at least 15 comparable shipments.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Spend trend -->
+      <section class="bz-report-section">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+          <h2 class="mb-0">Spend &amp; cost trend</h2>
+          <button type="button" class="bz-chart-alt-toggle" data-bz-toggle="chart-table" aria-controls="spend-trend-table" aria-expanded="false" data-show-label="Show data as table" data-hide-label="Hide data table">Show data as table</button>
+        </div>
+        <figure class="bz-chart-figure mt-3 mb-0">
+          <svg viewBox="0 0 640 220" role="img" aria-labelledby="spendTrendTitle spendTrendDesc" class="w-100" style="max-height: 260px;">
+            <title id="spendTrendTitle">Weekly freight spend, July to September 2026</title>
+            <desc id="spendTrendDesc">Line chart of actual weekly spend compared to planned budget, trending from about $130,000 to $152,000 per week with two visible peaks in mid-August.</desc>
+            <polyline fill="none" stroke="var(--bz-blue-600)" stroke-width="3" points="10,160 90,140 170,150 250,90 330,110 410,70 490,100 570,80 630,95" />
+            <polyline fill="none" stroke="var(--bz-gray-400)" stroke-width="2" stroke-dasharray="5,5" points="10,170 90,165 170,160 250,150 330,145 410,135 490,130 570,125 630,120" />
+            <g font-size="11" fill="var(--bz-gray-600)">
+              <text x="10" y="210">Jul</text><text x="170" y="210">Aug</text><text x="330" y="210">Aug</text><text x="490" y="210">Sep</text><text x="610" y="210">Sep</text>
+            </g>
+          </svg>
+          <figcaption>
+            <span class="d-inline-flex align-items-center gap-1"><span style="width:10px;height:10px;background:var(--bz-blue-600);display:inline-block;border-radius:2px;"></span> Actual spend</span>
+            &nbsp;&nbsp;
+            <span class="d-inline-flex align-items-center gap-1"><span style="width:10px;height:2px;background:var(--bz-gray-400);display:inline-block;"></span> Planned budget</span>
+          </figcaption>
+        </figure>
+        <div id="spend-trend-table" class="bz-chart-alt-table" hidden>
+          <table class="table bz-table small">
+            <thead><tr><th scope="col">Week of</th><th scope="col">Actual spend</th><th scope="col">Planned budget</th></tr></thead>
+            <tbody>
+              <tr><td>Jul 6</td><td>$131,400</td><td>$128,000</td></tr>
+              <tr><td>Jul 27</td><td>$138,900</td><td>$132,000</td></tr>
+              <tr><td>Aug 17</td><td>$151,200</td><td>$138,500</td></tr>
+              <tr><td>Sep 7</td><td>$146,800</td><td>$142,000</td></tr>
+              <tr><td>Sep 28</td><td>$149,500</td><td>$147,000</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Carrier analysis -->
+      <section class="bz-report-section">
+        <h2>Carrier analysis</h2>
+        <p class="small bz-text-muted">Limited to carriers with at least 15 shipments on comparable lanes and service levels.</p>
+        <div class="table-responsive">
+          <table class="table bz-table align-middle">
+            <thead>
+              <tr><th scope="col">Carrier</th><th scope="col">Shipments</th><th scope="col">Spend</th><th scope="col">On-time %</th><th scope="col">Cost / shipment</th><th scope="col">Sample</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Carrier A</td><td>412</td><td>$589,200</td><td>94.1%</td><td>$1,430</td><td><span class="bz-chip bz-chip-success">Sufficient</span></td></tr>
+              <tr><td>Carrier B</td><td>301</td><td>$471,600</td><td>88.4%</td><td>$1,567</td><td><span class="bz-chip bz-chip-success">Sufficient</span></td></tr>
+              <tr><td>Carrier C</td><td>206</td><td>$298,100</td><td>90.0%</td><td>$1,447</td><td><span class="bz-chip bz-chip-success">Sufficient</span></td></tr>
+              <tr><td>Carrier D</td><td>18</td><td>$31,900</td><td>83.3%</td><td>$1,772</td><td><span class="bz-chip bz-chip-warning">Small sample</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Lane analysis -->
+      <section class="bz-report-section">
+        <h2>Lane analysis</h2>
+        <p class="small bz-text-muted">Top lanes by spend, limited to combinations with at least 15 comparable shipments.</p>
+        <div class="table-responsive">
+          <table class="table bz-table align-middle">
+            <thead>
+              <tr><th scope="col">Lane</th><th scope="col">Mode</th><th scope="col">Shipments</th><th scope="col">Spend</th><th scope="col">Avg. transit (days)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Chicago &rarr; Dallas</td><td>LTL</td><td>214</td><td>$312,400</td><td>2.8</td></tr>
+              <tr><td>Atlanta &rarr; Miami</td><td>LTL</td><td>176</td><td>$241,900</td><td>1.6</td></tr>
+              <tr><td>Los Angeles &rarr; Phoenix</td><td>Truckload</td><td>98</td><td>$198,300</td><td>1.2</td></tr>
+              <tr><td>Newark &rarr; Boston</td><td>LTL</td><td>87</td><td>$121,600</td><td>1.1</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Delivery performance -->
+      <section class="bz-report-section">
+        <h2>Delivery performance</h2>
+        <p class="small bz-text-muted">Measured only where both the promised and actual delivery dates are present. Shipments without them are excluded, not counted as on time or late.</p>
+        <div class="row g-3">
+          <div class="col-6 col-lg-3">
+            <div class="bz-kpi">
+              <div class="bz-kpi-label">On time</div>
+              <div class="bz-kpi-value">91.2%</div>
+              <div class="small bz-text-muted">Observed &middot; 1,194 shipments</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="bz-kpi">
+              <div class="bz-kpi-label">Late deliveries</div>
+              <div class="bz-kpi-value">105</div>
+              <div class="small bz-text-muted">Observed &middot; 8.8% of measured</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="bz-kpi">
+              <div class="bz-kpi-label">Damage claims</div>
+              <div class="bz-kpi-value">0</div>
+              <div class="small bz-text-muted">Observed &middot; claims column present, none recorded</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="bz-kpi">
+              <div class="bz-kpi-label">Not measurable</div>
+              <div class="bz-kpi-value">90</div>
+              <div class="bz-kpi-unavailable">Missing delivery dates; excluded</div>
+            </div>
+          </div>
+        </div>
+        <p class="small bz-text-muted mt-3 mb-0">Zero versus unavailable: "0 damage claims" means the column was supplied and empty of claims. A missing column would show as unavailable instead.</p>
+      </section>
+
+      <!-- Charge components -->
+      <section class="bz-report-section">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+          <h2 class="mb-0">Charge components</h2>
+          <button type="button" class="bz-chart-alt-toggle" data-bz-toggle="chart-table" aria-controls="charge-components-table" aria-expanded="false" data-show-label="Show data as table" data-hide-label="Hide data table">Show data as table</button>
+        </div>
+        <p class="small bz-text-muted">How total spend breaks down by charge type, across all analyzed shipments.</p>
+        <div class="d-flex flex-column gap-2 mt-3" style="max-width: 36rem;" aria-hidden="true">
+          <div>
+            <div class="d-flex justify-content-between small mb-1"><span>Freight base</span><span class="fw-semibold">68% &middot; $1,252,764</span></div>
+            <div class="progress" style="height:10px;"><div class="progress-bar" style="width:68%;background:var(--bz-chart-1);"></div></div>
+          </div>
+          <div>
+            <div class="d-flex justify-content-between small mb-1"><span>Fuel surcharge</span><span class="fw-semibold">18% &middot; $331,614</span></div>
+            <div class="progress" style="height:10px;"><div class="progress-bar" style="width:18%;background:var(--bz-chart-2);"></div></div>
+          </div>
+          <div>
+            <div class="d-flex justify-content-between small mb-1"><span>Accessorials</span><span class="fw-semibold">11% &middot; $202,653</span></div>
+            <div class="progress" style="height:10px;"><div class="progress-bar" style="width:11%;background:var(--bz-chart-3);"></div></div>
+          </div>
+          <div>
+            <div class="d-flex justify-content-between small mb-1"><span>Other</span><span class="fw-semibold">3% &middot; $55,269</span></div>
+            <div class="progress" style="height:10px;"><div class="progress-bar" style="width:3%;background:var(--bz-chart-5);"></div></div>
+          </div>
+        </div>
+        <div id="charge-components-table" class="bz-chart-alt-table" hidden>
+          <table class="table bz-table small">
+            <thead><tr><th scope="col">Charge type</th><th scope="col">Share of spend</th><th scope="col">Amount</th></tr></thead>
+            <tbody>
+              <tr><td>Freight base</td><td>68%</td><td>$1,252,764</td></tr>
+              <tr><td>Fuel surcharge</td><td>18%</td><td>$331,614</td></tr>
+              <tr><td>Accessorials</td><td>11%</td><td>$202,653</td></tr>
+              <tr><td>Other</td><td>3%</td><td>$55,269</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Anomaly evidence -->
+      <section class="bz-report-section">
+        <h2>Anomaly evidence</h2>
+        <div class="d-flex gap-3 align-items-start">
+          <span class="bz-chip bz-chip-danger flex-shrink-0">Observed fact</span>
+          <p class="mb-0 small">Carrier B's accessorial charges on the Chicago&ndash;Dallas lane average <strong>$212/shipment</strong>,
+            versus <strong>$134/shipment</strong> for Carrier A on the same lane and service level (118 vs 96 shipments).</p>
+        </div>
+        <div class="d-flex gap-3 align-items-start mt-2">
+          <span class="bz-chip bz-chip-neutral flex-shrink-0">Hypothesis</span>
+          <p class="mb-0 small">The gap is consistent with a non-negotiated accessorial schedule rather than service differences, pending contract review.</p>
+        </div>
+      </section>
+
+      <!-- Financial opportunities -->
+      <section class="mt-4">
+        <h2 class="h4 mb-3">Financial opportunities</h2>
+        <div class="bz-opportunity-card mb-4">
+          <p class="bz-kpi-label mb-2">Total estimated potential — this report</p>
+          <div class="row g-3">
+            <div class="col-4"><div class="bz-figure">$118K&ndash;$156K</div><div class="bz-figure-caption">Estimated annualized range</div></div>
+            <div class="col-4"><div class="bz-figure">7</div><div class="bz-figure-caption">Opportunities identified</div></div>
+            <div class="col-4"><div class="bz-figure">2</div><div class="bz-figure-caption">High-evidence items</div></div>
+          </div>
+        </div>
+
+        <div class="bz-card p-4 mb-3">
+          <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
+            <span class="bz-evidence-badge bz-evidence-high">High evidence</span>
+            <span class="bz-chip bz-chip-neutral">Priority: High &middot; Effort: Medium</span>
+          </div>
+          <h3 class="h6">Consolidate LTL shipments on the Chicago&ndash;Dallas lane</h3>
+          <dl class="row small mb-0">
+            <dt class="col-sm-3">Evidence</dt><dd class="col-sm-9">142 shipments over 90 days show recurring partial-load patterns eligible for consolidation.</dd>
+            <dt class="col-sm-3">Recommended action</dt><dd class="col-sm-9">Shift eligible partial loads to twice-weekly consolidated shipments.</dd>
+            <dt class="col-sm-3">Estimated impact</dt><dd class="col-sm-9">$46,000&ndash;$61,000 annualized, based on current lane volume and rate card.</dd>
+            <dt class="col-sm-3">Assumptions</dt><dd class="col-sm-9">Volume and rates remain stable; excludes implementation cost of route re-planning.</dd>
+            <dt class="col-sm-3">Limitations</dt><dd class="col-9 col-sm-9">Does not account for service-level changes customers may notice from consolidation.</dd>
+          </dl>
+        </div>
+
+        <div class="bz-card p-4">
+          <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
+            <span class="bz-evidence-badge bz-evidence-moderate">Moderate evidence</span>
+            <span class="bz-chip bz-chip-neutral">Priority: Medium &middot; Effort: Low</span>
+          </div>
+          <h3 class="h6">Renegotiate accessorial charges with Carrier B</h3>
+          <dl class="row small mb-0">
+            <dt class="col-sm-3">Evidence</dt><dd class="col-sm-9">See anomaly evidence above; sample size is moderate (118 shipments, one lane).</dd>
+            <dt class="col-sm-3">Recommended action</dt><dd class="col-sm-9">Request Carrier B align accessorial pricing to the Carrier A benchmark on this lane.</dd>
+            <dt class="col-sm-3">Estimated impact</dt><dd class="col-sm-9">$12,000&ndash;$19,000 annualized if accessorial rates converge.</dd>
+            <dt class="col-sm-3">Assumptions</dt><dd class="col-sm-9">Assumes comparable service terms; actual negotiated rate may differ.</dd>
+            <dt class="col-sm-3">Limitations</dt><dd class="col-sm-9">Single-lane evidence; not yet confirmed across Carrier B's full network.</dd>
+          </dl>
+        </div>
+      </section>
+
+      <!-- AI-assisted interpretation -->
+      <section class="bz-report-section mt-4">
+        <h2>AI-assisted interpretation</h2>
+        <div class="bz-ai-panel mb-3">
+          <p class="bz-ai-label mb-2">AI-generated interpretation — validate against the evidence above</p>
+          <p class="small mb-0">"Spend grew faster than volume this quarter, concentrated in accessorial charges on one lane with Carrier B.
+            The Chicago&ndash;Dallas consolidation opportunity offers the clearest near-term lever; the Carrier B renegotiation
+            is reasonable to pursue but rests on a smaller evidence base." This narrative was checked against the structured
+            evidence package above and did not introduce figures not already present in that evidence.</p>
+        </div>
+        <div class="bz-ai-panel" style="border-color: var(--bz-gray-400); background: var(--bz-gray-100);">
+          <p class="bz-ai-label mb-2" style="color: var(--bz-gray-700);">Example: AI interpretation unavailable</p>
+          <p class="small mb-0">When the AI provider is unavailable, this section is replaced by the numerical evidence
+            package above with no interpretive narrative — the report never substitutes AI output for validated analytics,
+            and the gap is disclosed rather than hidden.</p>
+        </div>
+      </section>
+
+      <div class="bz-card p-4 mt-4" style="background: var(--bz-gray-100); border-style: dashed;">
+        <p class="bz-section-label mb-2">Example: what the free diagnostic shows instead</p>
+        <p class="small bz-text-muted mb-2">This advanced report is fully unlocked. A free diagnostic on the same data would show the same facts
+          (summary, coverage, highlights and an opportunity candidate summary); deeper comparisons, prioritized impact estimates and AI interpretation are replaced by an upgrade prompt:</p>
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 bz-card p-3" style="background: var(--bz-white);">
+          <span class="small fw-semibold">Unlock matched comparisons, prioritized opportunities with estimated impact, AI interpretation and PDF</span>
+          <a href="pricing.html" class="btn btn-bz-primary btn-sm">Compare plans</a>
+        </div>
+      </div>
+
+      <!-- PDF export states -->
+      <section class="bz-report-section mt-4" aria-labelledby="pdfExportHeading">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <h2 id="pdfExportHeading" class="mb-0">PDF export</h2>
+          <div class="bz-state-switch" role="tablist" aria-label="Preview PDF export state">
+            <button type="button" class="btn btn-bz-outline btn-sm active" role="tab" aria-selected="true" data-bz-view-tab="pdf" data-bz-view-value="ready">Ready</button>
+            <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="pdf" data-bz-view-value="generating">Generating</button>
+            <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="pdf" data-bz-view-value="failed">Failed</button>
+          </div>
+        </div>
+        <div data-bz-view-panel="pdf" data-bz-view-value="ready">
+          <p class="small mb-3">Your PDF matches this web report version (Q3 shipments, validated dataset v2).</p>
+          <button type="button" class="btn btn-bz-primary">Download PDF</button>
+        </div>
+        <div data-bz-view-panel="pdf" data-bz-view-value="generating" hidden>
+          <div class="d-flex align-items-center gap-3" role="status">
+            <span class="bz-spinner" aria-hidden="true"></span>
+            <p class="small mb-0"><span class="t-shimmer" data-text="Preparing your PDF.">Preparing your PDF.</span> You can keep reading the web report; the download appears here when it is ready.</p>
+          </div>
+        </div>
+        <div data-bz-view-panel="pdf" data-bz-view-value="failed" hidden>
+          <div class="alert alert-danger mb-3" role="alert">
+            <strong>PDF could not be generated.</strong> Your web report and its figures are unaffected. Try again, or contact support if it keeps failing.
+          </div>
+          <button type="button" class="btn btn-bz-outline">Try again</button>
+        </div>
+      </section>
+
+      <div class="d-flex flex-wrap gap-3 mt-4 mb-2">
+        <a href="advisory.html" class="btn btn-bz-outline">Request Freight Advisory on this data</a>
+      </div>
+      <p class="small bz-text-muted">All figures on this page use synthetic example data for design review and are not real customer results.</p>
+    </main>
+  </div>
+</div>
+{% endblock %}

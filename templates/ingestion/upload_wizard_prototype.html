@@ -1,0 +1,232 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% block title %}Upload shipment data — BizAnalytic{% endblock %}
+
+{% block content %}
+<div class="bz-app-shell">
+  {% include "components/app_sidebar.html" with active="reports" %}
+
+  <div class="bz-main">
+    <header class="bz-topbar">
+      <div class="d-flex align-items-center gap-3 min-w-0">
+        {% include "components/app_menu_button.html" %}
+        <nav class="bz-breadcrumb" aria-label="Breadcrumb">
+          <a href="dashboard.html">Dashboard</a> <span aria-hidden="true">/</span>
+          <a href="#">Datasets &amp; reports</a> <span aria-hidden="true">/</span>
+          <span aria-current="page">Upload</span>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="p-4 p-lg-5">
+      <div class="bz-page-header">
+        <h1>Upload shipment data</h1>
+        <p class="bz-text-muted mb-2">CSV or XLSX. We validate before anything is analyzed.</p>
+        <span class="bz-synthetic-tag">Synthetic example data</span>
+      </div>
+
+      <div class="bz-state-switch mb-4" role="tablist" aria-label="Preview wizard state">
+        <button type="button" class="btn btn-bz-outline btn-sm active" role="tab" aria-selected="true" data-bz-view-tab="ingest" data-bz-view-value="upload">1. Upload</button>
+        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="ingest" data-bz-view-value="worksheet">1b. Choose worksheet</button>
+        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="ingest" data-bz-view-value="mapping">2. Map columns</button>
+        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="ingest" data-bz-view-value="validate">3. Validation summary</button>
+        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="ingest" data-bz-view-value="processing">4. Processing</button>
+        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="ingest" data-bz-view-value="success">4a. Processing — success</button>
+        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="ingest" data-bz-view-value="failed">4b. Processing — failed</button>
+      </div>
+
+      <!-- STEP 1: Upload -->
+      <div data-bz-view-panel="ingest" data-bz-view-value="upload">
+        <ol class="bz-stepper">
+          <li class="current"><span class="bz-step-num">1</span> Upload file</li>
+          <li><span class="bz-step-num">2</span> Map columns</li>
+          <li><span class="bz-step-num">3</span> Validate</li>
+          <li><span class="bz-step-num">4</span> Process</li>
+        </ol>
+        <div class="bz-card p-5 text-center" style="max-width: 36rem; border: 2px dashed var(--bz-gray-300);">
+          <div class="mx-auto mb-3 rounded-circle d-flex align-items-center justify-content-center" style="width:3.5rem;height:3.5rem;background:var(--bz-blue-100);color:var(--bz-blue-700);" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 4v12m0-12l-5 5m5-5l5 5M5 20h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h2 class="h5">Drag and drop your file here</h2>
+          <p class="bz-text-muted small">or</p>
+          <label class="btn btn-bz-primary mb-3" for="bzFileInput">Browse files</label>
+          <input type="file" id="bzFileInput" class="visually-hidden" accept=".csv,.xlsx">
+          <p class="small bz-text-muted mb-0">Accepted formats: CSV, XLSX &middot; One row per shipment</p>
+        </div>
+      </div>
+
+      <!-- STEP 1b: Choose worksheet (XLSX with several sheets) -->
+      <div data-bz-view-panel="ingest" data-bz-view-value="worksheet" hidden>
+        <ol class="bz-stepper">
+          <li class="current"><span class="bz-step-num">1</span> Upload file</li>
+          <li><span class="bz-step-num">2</span> Map columns</li>
+          <li><span class="bz-step-num">3</span> Validate</li>
+          <li><span class="bz-step-num">4</span> Process</li>
+        </ol>
+        <form class="bz-card p-4" style="max-width: 40rem;" novalidate>
+          <h2 class="h5 mb-1">Choose the worksheet to analyze</h2>
+          <p class="bz-text-muted small mb-3"><code>q3_shipments.xlsx</code> has 3 worksheets. Pick the one with one row per shipment.</p>
+          <fieldset>
+            <legend class="visually-hidden">Worksheet</legend>
+            <div class="form-check bz-card p-3 mb-2 ps-5">
+              <input class="form-check-input" type="radio" name="sheet" id="sheetShipments" checked>
+              <label class="form-check-label" for="sheetShipments"><strong>Shipments</strong> <span class="bz-text-muted small">&middot; 1,310 rows &middot; 14 columns</span></label>
+            </div>
+            <div class="form-check bz-card p-3 mb-2 ps-5">
+              <input class="form-check-input" type="radio" name="sheet" id="sheetSummary">
+              <label class="form-check-label" for="sheetSummary"><strong>Summary</strong> <span class="bz-text-muted small">&middot; 12 rows &middot; looks like totals, not shipments</span></label>
+            </div>
+            <div class="form-check bz-card p-3 mb-3 ps-5">
+              <input class="form-check-input" type="radio" name="sheet" id="sheetRates" disabled aria-describedby="sheetRatesNote">
+              <label class="form-check-label" for="sheetRates"><strong>Rates</strong> <span id="sheetRatesNote" class="bz-text-muted small">&middot; Rate tables aren't a supported input yet</span></label>
+            </div>
+          </fieldset>
+          <div class="d-flex gap-3">
+            <button type="button" class="btn btn-bz-primary" data-bz-view-tab="ingest" data-bz-view-value="mapping">Continue to mapping</button>
+            <button type="button" class="btn btn-bz-outline" data-bz-view-tab="ingest" data-bz-view-value="upload">Choose another file</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- STEP 2: Mapping -->
+      <div data-bz-view-panel="ingest" data-bz-view-value="mapping" hidden>
+        <ol class="bz-stepper">
+          <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Upload file</li>
+          <li class="current"><span class="bz-step-num">2</span> Map columns</li>
+          <li><span class="bz-step-num">3</span> Validate</li>
+          <li><span class="bz-step-num">4</span> Process</li>
+        </ol>
+        <div class="bz-card p-4">
+          <h2 class="h5 mb-1">Map your columns to our schema</h2>
+          <p class="bz-text-muted small mb-4">Each column in your file maps to a field BizAnalytic understands. Required fields must be mapped to continue.</p>
+          <div class="table-responsive">
+            <table class="table bz-table align-middle">
+              <thead><tr><th scope="col">Your column</th><th scope="col"></th><th scope="col">BizAnalytic field</th><th scope="col"></th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>ship_date</td><td aria-hidden="true">→</td>
+                  <td><select class="form-select form-select-sm" aria-label="Map ship_date to field"><option selected>Ship date</option></select></td>
+                  <td><span class="bz-chip bz-chip-success">Mapped</span></td>
+                </tr>
+                <tr>
+                  <td>carrier_name</td><td aria-hidden="true">→</td>
+                  <td><select class="form-select form-select-sm" aria-label="Map carrier_name to field"><option selected>Carrier</option></select></td>
+                  <td><span class="bz-chip bz-chip-success">Mapped</span></td>
+                </tr>
+                <tr>
+                  <td>total_charge</td><td aria-hidden="true">→</td>
+                  <td><select class="form-select form-select-sm" aria-label="Map total_charge to field"><option selected>Total charge</option></select></td>
+                  <td><span class="bz-chip bz-chip-success">Mapped</span></td>
+                </tr>
+                <tr class="table-warning">
+                  <td>fuel_gal</td><td aria-hidden="true">→</td>
+                  <td><select class="form-select form-select-sm" aria-label="Map fuel_gal to field"><option selected disabled>Select field&hellip;</option></select></td>
+                  <td><span class="bz-chip bz-chip-neutral">Skip — optional</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="bz-form-error-summary d-flex gap-2 align-items-start mt-2" style="background: var(--bz-warning-bg); border-color: var(--bz-warning-600); color: var(--bz-warning-700);">
+            <span aria-hidden="true">⚠</span>
+            <p class="mb-0 small"><strong>Unsupported analytical capability:</strong> <code>fuel_gal</code> isn't mapped. Fuel-efficiency and per-mile fuel-cost metrics will be reported as unavailable, not estimated.</p>
+          </div>
+          <div class="d-flex gap-3 mt-4">
+            <button type="button" class="btn btn-bz-primary" data-bz-view-tab="ingest" data-bz-view-value="validate">Continue to validation</button>
+            <button type="button" class="btn btn-bz-outline" data-bz-view-tab="ingest" data-bz-view-value="upload">Back</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: Validation summary -->
+      <div data-bz-view-panel="ingest" data-bz-view-value="validate" hidden>
+        <ol class="bz-stepper">
+          <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Upload file</li>
+          <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Map columns</li>
+          <li class="current"><span class="bz-step-num">3</span> Validate</li>
+          <li><span class="bz-step-num">4</span> Process</li>
+        </ol>
+        <div class="bz-card p-4">
+          <h2 class="h5 mb-3">Validation summary</h2>
+          <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3"><div class="bz-kpi"><div class="bz-kpi-label">Rows received</div><div class="bz-kpi-value">1,310</div></div></div>
+            <div class="col-6 col-lg-3"><div class="bz-kpi"><div class="bz-kpi-label">Rows valid</div><div class="bz-kpi-value">1,284</div></div></div>
+            <div class="col-6 col-lg-3"><div class="bz-kpi"><div class="bz-kpi-label">Rows excluded</div><div class="bz-kpi-value" style="color:var(--bz-danger-700);">26</div></div></div>
+            <div class="col-6 col-lg-3"><div class="bz-kpi"><div class="bz-kpi-label">Warnings</div><div class="bz-kpi-value" style="color:var(--bz-warning-700);">1</div></div></div>
+          </div>
+          <table class="table bz-table align-middle mb-4">
+            <thead><tr><th scope="col">Issue</th><th scope="col">Rows affected</th><th scope="col">Severity</th></tr></thead>
+            <tbody>
+              <tr><td>Missing required field <code>total_charge</code></td><td>18</td><td><span class="bz-chip bz-chip-danger">Excluded</span></td></tr>
+              <tr><td>Ship date outside file's date range</td><td>8</td><td><span class="bz-chip bz-chip-danger">Excluded</span></td></tr>
+              <tr><td>Fuel volume not provided</td><td>1,284</td><td><span class="bz-chip bz-chip-warning">Limitation</span></td></tr>
+            </tbody>
+          </table>
+          <div class="d-flex gap-3">
+            <button type="button" class="btn btn-bz-primary" data-bz-view-tab="ingest" data-bz-view-value="processing">Start analysis</button>
+            <button type="button" class="btn btn-bz-outline" data-bz-view-tab="ingest" data-bz-view-value="mapping">Back to mapping</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 4: Processing in progress -->
+      <div data-bz-view-panel="ingest" data-bz-view-value="processing" hidden>
+        <ol class="bz-stepper">
+          <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Upload file</li>
+          <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Map columns</li>
+          <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Validate</li>
+          <li class="current"><span class="bz-step-num">4</span> Process</li>
+        </ol>
+        <div class="bz-card p-5" style="max-width: 32rem;">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="bz-spinner" aria-hidden="true"></span>
+            <h2 class="h5 mb-0"><span class="t-shimmer" data-text="Analyzing 1,284 shipments">Analyzing 1,284 shipments</span></h2>
+          </div>
+          <div class="progress mb-2" role="progressbar" aria-label="Analysis progress" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="height: .5rem;">
+            <div class="progress-bar" style="width: 60%; background: var(--bz-blue-600);"></div>
+          </div>
+          <p class="small bz-text-muted mb-0" role="status">Step 3 of 5: computing carrier and lane metrics. You can leave this page; the report appears on your dashboard when it is ready.</p>
+        </div>
+      </div>
+
+      <!-- STEP 4a: Processing success (partial: some rows excluded) -->
+      <div data-bz-view-panel="ingest" data-bz-view-value="success" hidden>
+        <ol class="bz-stepper">
+          <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Upload file</li>
+          <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Map columns</li>
+          <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Validate</li>
+          <li class="current"><span class="bz-step-num">4</span> Process</li>
+        </ol>
+        <div class="bz-card p-5 text-center" style="max-width: 32rem;">
+          <div class="alert alert-success d-flex align-items-center gap-2 justify-content-center mb-4" role="status">
+            <span class="t-success-check t-success-check-sm" data-state="out" aria-hidden="true"><svg viewBox="0 0 48 48" width="18" height="18" fill="none" focusable="false"><path d="M14 25l7 7 13-14" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Processing complete
+          </div>
+          <h2 class="h5">Your diagnostic is ready</h2>
+          <p class="bz-text-muted small">1,284 of 1,310 rows analyzed; 26 were excluded during validation and are listed in the report's data quality section. 7 opportunity candidates identified.</p>
+          <a href="report.html" class="btn btn-bz-primary mt-2">View report</a>
+        </div>
+      </div>
+
+      <!-- STEP 4b: Processing failed -->
+      <div data-bz-view-panel="ingest" data-bz-view-value="failed" hidden>
+        <ol class="bz-stepper">
+          <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Upload file</li>
+          <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Map columns</li>
+          <li class="done"><span class="bz-step-num" aria-hidden="true">✓</span> Validate</li>
+          <li><span class="bz-step-num">4</span> Process</li>
+        </ol>
+        <div class="bz-card p-5 text-center" style="max-width: 32rem;" role="alert">
+          <div class="alert alert-danger d-flex align-items-center gap-2 justify-content-center mb-4">
+            <span aria-hidden="true">!</span> Processing failed
+          </div>
+          <h2 class="h5">We couldn't finish analyzing this file</h2>
+          <p class="bz-text-muted small">An internal error interrupted analysis after validation. Your file and mapping were saved — nothing was lost.</p>
+          <div class="d-flex gap-3 justify-content-center mt-2">
+            <button type="button" class="btn btn-bz-primary">Retry analysis</button>
+            <a href="#" class="btn btn-bz-outline">Contact support</a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+{% endblock %}

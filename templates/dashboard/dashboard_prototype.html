@@ -1,0 +1,237 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% block title %}Dashboard — BizAnalytic{% endblock %}
+
+{% block content %}
+<div class="bz-app-shell">
+  {% include "components/app_sidebar.html" with active="dashboard" %}
+
+  <div class="bz-main">
+    <header class="bz-topbar">
+      <div class="d-flex align-items-center gap-3">
+        {% include "components/app_menu_button.html" %}
+        <nav class="bz-breadcrumb d-none d-sm-block" aria-label="Breadcrumb">
+          <a href="#">BizAnalytic</a> <span aria-hidden="true">/</span> <span aria-current="page">Dashboard</span>
+        </nav>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-bz-ghost p-1" type="button" aria-label="Notifications">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 22a2 2 0 002-2h-4a2 2 0 002 2zm6-6v-5a6 6 0 10-12 0v5l-2 2v1h16v-1l-2-2z" stroke="currentColor" stroke-width="1.6"/></svg>
+        </button>
+        <div class="dropdown">
+          <button class="btn btn-bz-ghost dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <span class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold" style="width:2rem;height:2rem;background:var(--bz-blue-100);color:var(--bz-blue-700);">AR</span>
+            <span class="d-none d-sm-inline">Alex Rhodes</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="account-settings.html">Account settings</a></li>
+            <li><a class="dropdown-item" href="#">Billing</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><form class="bz-logout-form" method="post" action="auth.html" data-bz-prototype-get>{% csrf_token %}<button type="submit" class="dropdown-item">Log out</button></form></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="p-4 p-lg-5">
+      <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+        <div>
+          <h1 class="bz-h1">Welcome back, Alex</h1>
+          <p class="bz-text-muted mb-0">Workspace: <strong>Rhodes Freight Co.</strong> (synthetic example workspace)</p>
+        </div>
+        <div class="bz-state-switch" role="tablist" aria-label="Preview dashboard state">
+          <button type="button" class="btn btn-bz-outline btn-sm active" role="tab" aria-selected="true" data-bz-view-tab="dashboard" data-bz-view-value="returning">Returning customer</button>
+          <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="dashboard" data-bz-view-value="first-time">First-time customer</button>
+          <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="dashboard" data-bz-view-value="loading">Loading</button>
+          <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="dashboard" data-bz-view-value="payment">Payment issue</button>
+        </div>
+      </div>
+
+      <!-- RETURNING CUSTOMER PANEL -->
+      <div data-bz-view-panel="dashboard" data-bz-view-value="returning">
+        <span class="bz-synthetic-tag mb-3 d-inline-flex">Synthetic example data</span>
+
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-lg-3">
+            <div class="bz-kpi">
+              <div class="bz-kpi-label">Active datasets</div>
+              <div class="bz-kpi-value">3</div>
+              <div class="bz-kpi-delta-up">+1 this month</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="bz-kpi">
+              <div class="bz-kpi-label">Diagnostic reports</div>
+              <div class="bz-kpi-value">5</div>
+              <div class="bz-text-muted small">2 free · 3 advanced</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="bz-kpi">
+              <div class="bz-kpi-label">Estimated potential savings</div>
+              <div class="bz-kpi-value">$118K&ndash;$156K</div>
+              <div class="bz-kpi-unavailable">Estimated, not realized</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="bz-kpi">
+              <div class="bz-kpi-label">Open opportunities</div>
+              <div class="bz-kpi-value">7</div>
+              <div class="bz-text-muted small">2 high-evidence</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="bz-card p-4 mb-4">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h5 mb-0">Your datasets &amp; reports</h2>
+                <a href="#" class="small fw-semibold text-decoration-none">See all</a>
+              </div>
+              <div class="table-responsive">
+                <table class="table bz-table align-middle mb-0">
+                  <caption class="bz-table-responsive-note px-0">Scroll horizontally on narrow screens to see all columns.</caption>
+                  <thead>
+                    <tr><th scope="col">Dataset</th><th scope="col">Uploaded</th><th scope="col">Status</th><th scope="col">Report</th><th scope="col"></th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Q3 shipments — all carriers</td>
+                      <td class="text-nowrap">Nov 02, 2026</td>
+                      <td><span class="bz-chip bz-chip-success">Processed</span></td>
+                      <td class="text-nowrap">Advanced</td>
+                      <td class="text-nowrap"><a href="report.html" class="small fw-semibold text-decoration-none">View report</a></td>
+                    </tr>
+                    <tr>
+                      <td>October LTL shipments</td>
+                      <td class="text-nowrap">Oct 14, 2026</td>
+                      <td><span class="bz-chip bz-chip-success">Processed</span></td>
+                      <td class="text-nowrap">Free diagnostic</td>
+                      <td class="text-nowrap"><a href="report.html" class="small fw-semibold text-decoration-none">View report</a></td>
+                    </tr>
+                    <tr>
+                      <td>September parcel export</td>
+                      <td class="text-nowrap">Sep 29, 2026</td>
+                      <td><span class="bz-chip bz-chip-warning">Needs mapping</span></td>
+                      <td class="text-nowrap">&mdash;</td>
+                      <td class="text-nowrap"><a href="ingestion.html" class="small fw-semibold text-decoration-none">Resume</a></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="bz-card p-4">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h5 mb-0">Opportunity intelligence</h2>
+                <a href="opportunities.html" class="small fw-semibold text-decoration-none">See all opportunities</a>
+              </div>
+              <div class="d-flex flex-column gap-3">
+                <div class="border rounded-3 p-3" style="border-color: var(--bz-gray-200) !important;">
+                  <div class="d-flex justify-content-between align-items-start gap-3">
+                    <div>
+                      <span class="bz-evidence-badge bz-evidence-high mb-2 d-inline-flex">High evidence</span>
+                      <h3 class="h6 mb-1">Consolidate LTL shipments on the Chicago–Dallas lane</h3>
+                      <p class="bz-text-muted small mb-0">Based on 142 shipments over 90 days with consistent partial-load patterns.</p>
+                    </div>
+                    <div class="text-end flex-shrink-0">
+                      <div class="fw-bold" style="color:var(--bz-gold-700);">$46K&ndash;$61K</div>
+                      <div class="small bz-text-muted">est. annualized</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="border rounded-3 p-3" style="border-color: var(--bz-gray-200) !important;">
+                  <div class="d-flex justify-content-between align-items-start gap-3">
+                    <div>
+                      <span class="bz-evidence-badge bz-evidence-moderate mb-2 d-inline-flex">Moderate evidence</span>
+                      <h3 class="h6 mb-1">Renegotiate accessorial charges with Carrier B</h3>
+                      <p class="bz-text-muted small mb-0">Charge composition differs from comparable lanes; limited sample size.</p>
+                    </div>
+                    <div class="text-end flex-shrink-0">
+                      <div class="fw-bold" style="color:var(--bz-gold-700);">$12K&ndash;$19K</div>
+                      <div class="small bz-text-muted">est. annualized</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="bz-card p-4 mb-4">
+              <h2 class="h6 mb-3">Next actions</h2>
+              <ul class="list-unstyled d-flex flex-column gap-3 mb-0 small">
+                <li class="d-flex gap-2"><span aria-hidden="true">1.</span> Finish column mapping for <strong>September parcel export</strong></li>
+                <li class="d-flex gap-2"><span aria-hidden="true">2.</span> Review the 2 high-evidence opportunities above</li>
+                <li class="d-flex gap-2"><span aria-hidden="true">3.</span> Consider an advanced report for Q3 shipments</li>
+              </ul>
+            </div>
+            <div class="bz-card p-4">
+              <h2 class="h6 mb-2">Free diagnostic available</h2>
+              <p class="small bz-text-muted">Your remaining free allowance will show here. The allowance is set before launch.</p>
+              <a href="ingestion.html" class="btn btn-bz-primary btn-sm w-100">Upload a new dataset</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FIRST-TIME CUSTOMER PANEL (empty state) -->
+      <div data-bz-view-panel="dashboard" data-bz-view-value="first-time" hidden>
+        <div class="bz-card p-5 text-center" style="max-width: 36rem; margin-inline: auto;">
+          <div class="mx-auto mb-3 rounded-circle d-flex align-items-center justify-content-center" style="width:3.5rem;height:3.5rem;background:var(--bz-blue-100);color:var(--bz-blue-700);" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 4v12m0-12l-5 5m5-5l5 5M5 20h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h2 class="h5">Upload your first shipment file</h2>
+          <p class="bz-text-muted">CSV or XLSX. We'll walk you through column mapping and validation before anything is analyzed.</p>
+          <a href="ingestion.html" class="btn btn-bz-primary mb-4">Upload shipment data</a>
+          <ul class="list-unstyled small text-start d-flex flex-column gap-2 mb-0" style="max-width: 26rem; margin-inline: auto;">
+            <li class="d-flex gap-2"><span aria-hidden="true">✓</span> Free diagnostic included — no cost to start</li>
+            <li class="d-flex gap-2"><span aria-hidden="true">✓</span> Your file stays private to this workspace</li>
+            <li class="d-flex gap-2"><span aria-hidden="true">✓</span> Nothing is analyzed until you confirm the mapping</li>
+          </ul>
+        </div>
+      </div>
+      <!-- LOADING STATE (skeletons; announced once for assistive tech) -->
+      <div data-bz-view-panel="dashboard" data-bz-view-value="loading" hidden>
+        <p class="visually-hidden" role="status">Loading your dashboard…</p>
+        <div class="row g-3 mb-4" aria-hidden="true">
+          <div class="col-6 col-lg-3"><div class="bz-kpi"><div class="bz-skeleton" style="height:.75rem;width:60%;"></div><div class="mt-2"><div class="bz-skeleton" style="height:1.75rem;width:45%;"></div></div></div></div>
+          <div class="col-6 col-lg-3"><div class="bz-kpi"><div class="bz-skeleton" style="height:.75rem;width:60%;"></div><div class="mt-2"><div class="bz-skeleton" style="height:1.75rem;width:45%;"></div></div></div></div>
+          <div class="col-6 col-lg-3"><div class="bz-kpi"><div class="bz-skeleton" style="height:.75rem;width:60%;"></div><div class="mt-2"><div class="bz-skeleton" style="height:1.75rem;width:45%;"></div></div></div></div>
+          <div class="col-6 col-lg-3"><div class="bz-kpi"><div class="bz-skeleton" style="height:.75rem;width:60%;"></div><div class="mt-2"><div class="bz-skeleton" style="height:1.75rem;width:45%;"></div></div></div></div>
+        </div>
+        <div class="bz-card p-4" aria-hidden="true">
+          <div class="bz-skeleton" style="height:1rem;width:30%;"></div>
+          <div class="d-flex flex-column gap-3 mt-4">
+            <div class="bz-skeleton" style="height:1.25rem;width:100%;"></div>
+            <div class="bz-skeleton" style="height:1.25rem;width:100%;"></div>
+            <div class="bz-skeleton" style="height:1.25rem;width:80%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAYMENT RESTRICTION STATE -->
+      <div data-bz-view-panel="dashboard" data-bz-view-value="payment" hidden>
+        <span class="bz-synthetic-tag mb-3 d-inline-flex">Synthetic example data</span>
+        <div class="alert alert-warning d-flex gap-3 align-items-start" role="alert">
+          <span aria-hidden="true" class="fw-bold">!</span>
+          <div>
+            <p class="fw-semibold mb-1">Your payment for the advanced report on "October LTL shipments" didn't go through</p>
+            <p class="small mb-2">The advanced report stays locked until payment is confirmed. Your free diagnostic and existing reports are still available.</p>
+            <a href="#" class="btn btn-bz-primary btn-sm">Review payment</a>
+            <a href="pricing.html" class="btn btn-bz-ghost btn-sm">What's included</a>
+          </div>
+        </div>
+        <div class="bz-card p-4">
+          <h2 class="h5 mb-3">October LTL shipments</h2>
+          <dl class="row small mb-0">
+            <dt class="col-sm-4">Free diagnostic</dt><dd class="col-sm-8"><span class="bz-chip bz-chip-success">Available</span> <a href="report.html">View</a></dd>
+            <dt class="col-sm-4">Advanced report</dt><dd class="col-sm-8 mb-0"><span class="bz-chip bz-chip-warning">Payment required</span></dd>
+          </dl>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+{% endblock %}

@@ -11,7 +11,7 @@ Remote GitHub Actions verification of the integrated `develop` revision remains 
 | P0 Knowledge extraction | Codex | Complete and owner-approved | P1 preparation authorized in P1-S |
 | P1 Requirements | Shared | Closed and owner-approved | All 11 product decisions recorded |
 | P2 Foundation | Codex | Complete and owner-approved | Local acceptance checks passed |
-| P3 Design system | Claude | Authorized after integration and CI | Start after `develop` passes required CI. Phase acceptance requires approved prototypes. |
+| P3 Design system | Claude | Complete on `frontend/p3-design-system` (uncommitted); awaiting owner review | Phase acceptance requires approved prototypes. [P3 completion report](docs/design/P3_COMPLETION_REPORT.md) |
 | P4 Accounts and workspaces | Codex | Authorized after integration and CI | Start after `develop` passes required CI. Phase acceptance requires auth and isolation tests. |
 | P5 Ingestion and analytics | Codex | Pending | Independent metric/model validation |
 | P6 AI and reports | Codex | Pending | Evidence consistency and report tests |
@@ -37,6 +37,80 @@ The [approved package](docs/product/PRODUCT_REQUIREMENTS.md) includes shipment-l
 The assessment used read-only V1 main at `bbd69e964c2750eab62d614c6d93bcdb5cf5eaf5` and started from V2 `adeb34e28c983a308239787b4d0db8e734c0a13f`. Independent calculations and isolated source probes expose conflicting service rates, pooled carrier mix bias, unsupported annualization and schema drift. The three recorded test outputs reproduced exactly. End-to-end reports, CBC, production and external AI remain unverified.
 
 The owner must review eligibility, cost basis, compatible demand, scoring, financial evidence and report safeguards. All V2 recommendations remain proposals. Stop here. WP3 and implementation have not begun.
+
+## 2026-12-07 P3 session update
+Date / agent / phase / branch / commit: 2026-12-07 / Claude Code / P3-CL / `frontend/p3-design-system` / base `f31076d`, uncommitted
+
+Completed and evidence: design tokens, component library, 17 prototype pages and design documentation. See the [completion report](docs/design/P3_COMPLETION_REPORT.md).
+
+Tests and actual results: templates render on Django 5.2.20. Browser structure, contrast (all states), keyboard and responsive checks at 375, 768 and 1280 px pass after fixes. The project pytest suite was not run.
+
+Blockers and risks: none blocking. The account templates depend on the unmerged P4 draft contract. Some report and ingestion fields are assumptions pending P5/P6.
+
+Pending owner decisions: approve P3; how to present the standalone free diagnostic; whether to commit `docs/design/references/` and the rendered `docs/design/preview/`; the advisory intake bands.
+
+Next authorized action: owner review. No commit, push or merge is authorized.
+
+## 2026-12-07 P3 revision: homepage
+Date / agent / phase / branch / commit: 2026-12-07 / Claude Code / P3-CL revision / `frontend/p3-design-system` / base `f31076d`, uncommitted
+
+Completed and evidence: the owner requested changes because the homepage looked AI-generated. `templates/marketing/homepage_prototype.html` was redesigned and `static/css/pages/home.css` added. Palette, light theme, fonts and synthetic data are unchanged. Decisions DS-10 and DS-11 are in `docs/design/DESIGN_SYSTEM.md`.
+
+Tests and actual results: re-rendered on Django 5.2.20. Visual, overflow, keyboard-focus and contrast checks at 375, 768 and 1280 px pass. The audit runner's 1.00:1 reading on the hero sheet is a timing artifact of its fade-in; measured after the animation, the lowest ratio is 4.52:1.
+
+Pending owner decisions: approve the revised homepage; whether to carry the same art direction to LogiFlex, pricing and the advisory pages.
+
+Next authorized action: owner review. No commit, push or merge is authorized.
+
+## 2026-12-07 P3 revision: pricing architecture
+Date / agent / phase / branch / commit: 2026-12-07 / Claude Code / P3-CL pricing clarification / `frontend/p3-design-system` / base `f31076d`, uncommitted
+
+Completed and evidence: the hybrid pricing architecture is in place (DS-12):
+- The central pricing page has a self-service section and an advisory section.
+- LogiFlex `#pricing` and the advisory `#engagement` sections reuse three new shared components.
+- $49 is marked as a prototype price.
+- No billing, route or entitlement change. Route and P8 context proposals are in HANDOFF.md.
+
+Tests and actual results: re-rendered on Django 5.2.20. No horizontal overflow at 375, 768 or 1280 px on the public pages. One `h1` per page and no duplicate IDs. Contrast audit across all states passes, apart from the known homepage animation artifact. A pre-existing 8 px mobile overflow from `.row.g-5` was fixed in `base.css`. The project pytest suite was not run.
+
+Pending owner decisions: final Advanced Analysis price; free allowance wording; advisory engagement models, quote bases and scope boundaries.
+
+Next authorized action: owner review; Codex to acknowledge the `/pricing/` route and P8 pricing-context proposals. No commit, push or merge is authorized.
+
+## 2026-12-07 P3 revision: motion and compact pricing cards
+Date / agent / phase / branch / commit: 2026-12-07 / Claude Code / P3-CL motion pass / `frontend/p3-design-system` / base `f31076d`, uncommitted
+
+Completed and evidence:
+- Six transitions from the transitions.dev skill are installed (DS-13): texts reveal, learn-more hover, panel reveal, success check, shimmer, and modal timing. Accordion and off-canvas timing use the shared motion tokens.
+- New files: `static/css/motion.css` and the motion tokens in `tokens.css`. The orchestration is in `app.js`.
+- Pricing cards are shorter, with the same content. At 1280 px, plan cards went from 691 to 569 px and service cards from 714 to 582 px.
+
+Tests and actual results:
+- The preview audit at 375, 768 and 1280 px on all 17 pages finds no overflow, heading, landmark or contrast failures. The earlier homepage animation artifact is gone now that the audit waits 800 ms.
+- Browser timing samples confirm each transition. The modal keeps focus.
+- Reduced motion was reviewed in the code only.
+- The project pytest suite was not run.
+
+Owner decision (2026-12-07): the motion set and the compact card heights are approved.
+
+Next authorized action: none pending for this revision. No commit, push or merge is authorized.
+
+## 2026-12-07 P3: account prototypes aligned to the approved P4 contract
+Date / agent / phase / branch / commit: 2026-12-07 / Claude Code / P3-CL / `frontend/p3-design-system` / base `f31076d`, uncommitted; `develop` is at `bf910d4` and not yet synchronized
+
+Completed and evidence:
+- The auth and account-settings prototypes now cover every route and state in the approved accounts and workspace contract (D-029), with its exact field names, POST and CSRF forms, and generic copy.
+- Log out is a POST form across the app shell.
+- Settings no longer shows workspace data.
+- A styled 429 page is proposed.
+- The P7 integration plan and the sync steps are in HANDOFF.md.
+- No Python, authentication or workspace authorization code changed, and no live account workflow was wired.
+
+Tests and actual results: the preview audit passes on all 17 pages at 375, 768 and 1280 px. Every account state has one `h1` and labelled inputs. The project test suite was not run.
+
+Pending owner decisions: authorize a P3 checkpoint commit and the merge of `develop` (only HANDOFF.md and PROJECT_STATUS.md overlap). Codex to confirm the template ownership, heading copy and 429 proposals.
+
+Next authorized action: P3 continues. Synchronization waits for owner authorization. No commit, push or merge has occurred.
 
 ## Session update template
 Date / agent / phase / branch / commit:

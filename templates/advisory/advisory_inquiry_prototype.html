@@ -1,0 +1,109 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% block title %}Request advisory — BizAnalytic{% endblock %}
+
+{% block content %}
+{% include "components/public_nav.html" %}
+
+<main id="main-content" class="py-6">
+  <div class="bz-container" style="max-width: 46rem;">
+
+    <div data-bz-view-panel="advisory" data-bz-view-value="form">
+      <p class="bz-eyebrow mb-2">Advisory inquiry</p>
+      <h1 class="mb-2 bz-h1">Tell us about your situation</h1>
+      <p class="bz-text-muted mb-4">A specialist will review your inquiry and, if there's a fit, follow up to scope an engagement. No commitment yet.</p>
+
+      {% comment %}PD-09: two distinct intake paths. The switch below is a prototype device only;
+         production should expose each path at its own route (proposed in HANDOFF.md).{% endcomment %}
+      <p class="small bz-text-muted mb-2">Prototype: preview each intake path</p>
+      <div class="bz-state-switch mb-4" role="tablist" aria-label="Preview advisory intake path">
+        <button type="button" class="btn btn-bz-outline btn-sm active" role="tab" aria-selected="true" data-bz-view-tab="service" data-bz-view-value="freight">Freight Advisory</button>
+        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="service" data-bz-view-value="ecommerce">E-commerce Advisory</button>
+      </div>
+
+      <div data-bz-view-panel="service" data-bz-view-value="freight" class="bz-card p-3 mb-4" style="background: var(--bz-blue-50); border-color: var(--bz-blue-100);">
+        <p class="small mb-0"><strong>Freight Advisory</strong> — professional consulting on freight expenditure and network optimization, grounded in your own shipment data.</p>
+      </div>
+      <div data-bz-view-panel="service" data-bz-view-value="ecommerce" class="bz-card p-3 mb-4" style="background: var(--bz-blue-50); border-color: var(--bz-blue-100);" hidden>
+        <p class="small mb-0"><strong>E-commerce Advisory</strong> — professional consulting on parcel and fulfillment costs for growing e-commerce operations.</p>
+      </div>
+
+      <form class="bz-card p-4" novalidate>
+        <div class="bz-field">
+          <label for="invName">Full name</label>
+          <input type="text" id="invName" class="form-control" required>
+        </div>
+        <div class="bz-field has-error">
+          <label for="invEmail">Work email</label>
+          <input type="email" id="invEmail" class="form-control is-invalid" aria-invalid="true" aria-describedby="invEmailError" required>
+          <div id="invEmailError" class="invalid-feedback">Enter a valid email address so we can respond.</div>
+        </div>
+        <div class="bz-field">
+          <label for="invCompany">Company</label>
+          <input type="text" id="invCompany" class="form-control">
+        </div>
+        <fieldset class="mb-2" data-bz-view-panel="service" data-bz-view-value="freight">
+          <legend class="h6">About your freight</legend>
+          <div class="bz-field">
+            <label for="frModes">Main shipping modes</label>
+            <select id="frModes" class="form-select">
+              <option value="">Select…</option>
+              <option>LTL</option><option>FTL / truckload</option><option>Mixed LTL and FTL</option><option>Intermodal or other</option>
+            </select>
+          </div>
+          <div class="bz-field">
+            <label for="frSpend">Approximate annual freight spend</label>
+            <select id="frSpend" class="form-select" aria-describedby="frSpendHelp">
+              <option value="">Prefer not to say</option>
+              <option>Under $250K</option><option>$250K–$1M</option><option>$1M–$5M</option><option>Over $5M</option>
+            </select>
+            <div id="frSpendHelp" class="form-text">Optional. Bands are placeholders pending owner approval.</div>
+          </div>
+        </fieldset>
+        <fieldset class="mb-2" data-bz-view-panel="service" data-bz-view-value="ecommerce" hidden>
+          <legend class="h6">About your e-commerce operation</legend>
+          <div class="bz-field">
+            <label for="ecOrders">Approximate monthly orders shipped</label>
+            <select id="ecOrders" class="form-select">
+              <option value="">Prefer not to say</option>
+              <option>Under 1,000</option><option>1,000–10,000</option><option>10,000–50,000</option><option>Over 50,000</option>
+            </select>
+          </div>
+          <div class="bz-field">
+            <label for="ecCarriers">Parcel carriers or fulfillment partners you use</label>
+            <input type="text" id="ecCarriers" class="form-control" aria-describedby="ecCarriersHelp">
+            <div id="ecCarriersHelp" class="form-text">Optional. Order bands above are placeholders pending owner approval.</div>
+          </div>
+        </fieldset>
+        <div class="bz-field">
+          <label for="invDetails">What would you like help with?</label>
+          <textarea id="invDetails" class="form-control" rows="4"></textarea>
+          <div class="form-text">A short description is enough — a specialist will follow up with questions.</div>
+        </div>
+        <div class="form-check mb-4">
+          <input class="form-check-input" type="checkbox" id="invConsent">
+          <label class="form-check-label small" for="invConsent">
+            Share my most recent diagnostic or report with the advisory specialist reviewing this inquiry. Optional: you can decline and still submit, and nothing is shared unless you tick this box.
+          </label>
+        </div>
+        <button type="button" class="btn btn-bz-primary" data-bz-view-tab="advisory" data-bz-view-value="confirmation">Submit inquiry</button>
+      </form>
+    </div>
+
+    <div data-bz-view-panel="advisory" data-bz-view-value="confirmation" hidden>
+      <div class="bz-card p-5 text-center" role="status">
+        <div class="bz-success-mark mx-auto mb-3" aria-hidden="true"><span class="t-success-check" data-state="out"><svg viewBox="0 0 48 48" width="28" height="28" fill="none" focusable="false"><path d="M14 25l7 7 13-14" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <h1 class="h4">Thanks — your inquiry is in</h1>
+        <p class="bz-text-muted">A BizAnalytic advisory specialist will review your submission and reply by email. Your report is shared with them only if you ticked the sharing box.</p>
+        <a href="dashboard.html" class="btn btn-bz-primary mt-2">Back to dashboard</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="bz-footer">
+  <div class="bz-container text-center small">
+    <p class="mb-0">&copy; 2026 BizAnalytic. Prototype content for design review — not a live product.</p>
+  </div>
+</footer>
+{% endblock %}

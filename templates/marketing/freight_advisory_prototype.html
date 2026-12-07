@@ -1,0 +1,8 @@
+{% extends "layouts/base.html" %}
+{% block title %}Freight Advisory — BizAnalytic{% endblock %}
+
+{% block content %}
+{% include "components/public_nav.html" with active="freight" %}
+{% include "components/advisory_service_page.html" with service="freight" %}
+{% include "components/public_footer.html" %}
+{% endblock %}
