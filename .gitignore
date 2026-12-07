@@ -22,6 +22,7 @@ dist/
 *.sqlite3-*
 local_settings.py
 # Runtime and private data
+/.runtime/
 /media/
 /private_media/
 /uploads/

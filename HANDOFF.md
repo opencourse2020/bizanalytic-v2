@@ -45,3 +45,9 @@ The owner replaced the planned WP3–WP5 sequence with a concise greenfield hand
 The owner approved the P1 package and all 11 product decisions in P1-S-FINAL. Use the [approved PRD](docs/product/PRODUCT_REQUIREMENTS.md), [Claude Code brief](docs/product/FRONTEND_PRODUCT_BRIEF.md) and [decision register](docs/product/OWNER_DECISIONS.md). Preserve IDs and apply the approved priorities for CSV/XLSX, advanced AI interpretation with deterministic fallback, professional advanced PDF, and basic About and blog.
 
 P2 is authorized after Git integration and creation of the appropriate implementation branch. This closeout prepares the P1 documentation for a separate commit authorization. Git integration and branch creation remain pending.
+
+## 2026-12-07 P2-C · Codex to owner
+
+P1 integration and branch creation are complete. Work is local on `backend/p2-foundation` from `2d42372`. Review the [completion report](docs/architecture/P2_COMPLETION_REPORT.md) and D-019–D-023. PostgreSQL migrations, 22 tests, real Redis worker, local HTTP checks, Ruff and actionlint passed. HSTS scope and preload remain open. Remote CI has not run here.
+
+After owner authorization Claude Code can acknowledge [contract v1](docs/contracts/FRONTEND_BACKEND_CONTRACT.md) and follow the [P3 brief](docs/contracts/CLAUDE_P3_HANDOFF.md). P4 should build verified accounts, recovery and workspace isolation against the [ownership boundary](docs/architecture/DATA_OWNERSHIP.md). No new phase or Git publication is authorized by this handoff.

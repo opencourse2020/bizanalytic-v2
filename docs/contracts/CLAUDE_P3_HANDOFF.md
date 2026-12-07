@@ -1,0 +1,9 @@
+# Claude Code · P3 handoff
+
+Await explicit owner authorization and work from the integrated P2 baseline in a separate branch or worktree. Review the [product brief](../product/FRONTEND_PRODUCT_BRIEF.md), [journeys](../product/USER_JOURNEYS.md), [decisions](../product/OWNER_DECISIONS.md), [analytics and report products](../product/ANALYTICS_AND_REPORT_PRODUCTS.md) and [v1 integration contract](FRONTEND_BACKEND_CONTRACT.md). Acknowledge the version and record proposed changes in HANDOFF.md.
+
+Follow [local setup](../architecture/LOCAL_DEVELOPMENT.md). Django serves a temporary `templates/core/home.html`, four root error pages and standard admin. The only product identity field for login is email. No customer dashboard, workspace, dataset or commercial context exists yet.
+
+Once authorized, own `templates/`, `static/css/`, `static/js/`, `static/images/`, `docs/design/` and coordinated frontend tests. Deliver original visual identity, Bootstrap 5 tokens, responsive base and navigation, reusable form, feedback, table and evidence patterns, and representative prototypes for public offers, account, upload, report, opportunities and advisory journeys. Cover mobile, keyboard, contrast, loading, empty, partial, denied, locked and failed states. Include accessible alternatives to charts and document browser checks.
+
+Label examples synthetic and keep them outside production paths. Distinguish unavailable evidence from zero, AI failure from report failure and estimated benefit from recovery. Use the two advisory paths and a one-time purchase. Coordinate any new context, route, state or form with Codex. Leave Python, admin behavior, settings, dependencies, CI, customer data and infrastructure to Codex. Submit design and integration evidence for owner review. P7 covers live frontend integration.
