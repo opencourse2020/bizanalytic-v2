@@ -1,0 +1,75 @@
+{% extends "p5a_ingestion/base.html" %}
+{% block content %}
+<h1>{{ dataset.name }} · Version {{ version.number }}</h1>
+<p role="status">{{ version.get_state_display }}</p>
+{% if failure %}<p role="alert">{{ failure }}</p>{% endif %}
+{% if action_error %}<p role="alert">{{ action_error }}</p>{% endif %}
+<a href="{% url 'ingestion:dataset' workspace.pk dataset.pk %}">Dataset versions</a>
+<a href="{% url 'ingestion:source' workspace.pk dataset.pk version.number %}">Download original source</a>
+{% if inspection.matching_fingerprint %}<p>The same file contents were previously uploaded in this workspace.</p>{% endif %}
+{% if worksheet_form %}
+<h2>Worksheet</h2>
+<form action="{% url 'ingestion:worksheet' workspace.pk dataset.pk version.number %}" method="post">
+  {% csrf_token %}
+  {{ worksheet_form.as_p }}
+  <button>Inspect worksheet</button>
+</form>
+{% endif %}
+{% if inspection.headers %}
+<h2>Source preview</h2>
+<p>{{ inspection.format|upper }}{% if inspection.worksheet %} · {{ inspection.worksheet }}{% endif %}
+ · {{ inspection.row_count }} nonblank source records (exact).</p>
+{% if inspection.formula_cells %}<p>{{ inspection.formula_cells }} formula or Excel error cells are unavailable for processing.</p>{% endif %}
+<table>
+  <caption>Sample shipment records</caption>
+  <thead><tr><th scope="col">Source row</th>{% for column in inspection.headers %}<th scope="col">{{ column }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for sample in inspection.preview %}
+    <tr><th scope="row">{{ sample.source_row }}</th>{% for value in sample.cells %}<td>{{ value|default_if_none:"" }}</td>{% endfor %}</tr>
+  {% endfor %}</tbody>
+</table>
+{% endif %}
+{% if validation %}
+<h2>Validation review</h2>
+<p>Original {{ version.raw_count }} · Accepted {{ version.accepted_count }} · Excluded {{ version.excluded_count }}</p>
+{% for reason, count in validation.exclusions.items %}<p>{{ reason }} · {{ count }}</p>{% endfor %}
+{% if validation.blocked %}<p>Resolve blocking issues before finalizing.</p>{% endif %}
+<ul>{% for issue in validation.issues %}
+  <li>{{ issue.severity }} · {{ issue.rule_id }} · {{ issue.field }} · {{ issue.count }}
+    {% if issue.sample_rows %}· Source rows {{ issue.sample_rows|join:", " }}{% endif %}
+    <p>{{ issue.message }} {{ issue.correction }}</p>
+  </li>
+{% empty %}<li>No issues recorded.</li>{% endfor %}</ul>
+<h2>Analytical coverage</h2>
+<ul>{% for capability, evidence in capabilities.items %}
+<li>{{ capability }} · {{ evidence.status }} · {{ evidence.eligible_rows }}/{{ evidence.accepted_rows }} eligible · {{ evidence.reason }}</li>
+{% endfor %}</ul>
+{% endif %}
+{% if finalize_form %}
+<form action="{% url 'ingestion:finalize' workspace.pk dataset.pk version.number %}" method="post">
+  {% csrf_token %}
+  {{ finalize_form.as_p }}
+  <button>Finalize version</button>
+</form>
+{% endif %}
+{% if version.state == "pending" or version.state == "failed" %}
+<form action="{% url 'ingestion:retry' workspace.pk dataset.pk version.number %}" method="post">
+  {% csrf_token %}
+  <button>Retry stalled or failed validation</button>
+</form>
+{% endif %}
+{% if version.state == "ready" %}
+<form action="{% url 'ingestion:reprocess' workspace.pk dataset.pk version.number %}" method="post">
+  {% csrf_token %}
+  <button>Reprocess as a new version</button>
+</form>
+{% endif %}
+{% if mapping_form %}
+<h2>Confirm mapping and analytical scope</h2>
+<p>Suggestions are based on headers. Verify the actual meaning of each column and confirm charge inclusion.</p>
+<form action="{% url 'ingestion:mapping' workspace.pk dataset.pk version.number %}" method="post">
+  {% csrf_token %}
+  {{ mapping_form.as_p }}
+  <button>Queue validation</button>
+</form>
+{% endif %}
+{% endblock %}

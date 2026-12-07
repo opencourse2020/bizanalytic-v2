@@ -24,11 +24,13 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.accounts",
     "apps.workspaces",
+    "apps.ingestion",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
+    "apps.ingestion.middleware.IngestionUploadMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
@@ -89,6 +91,20 @@ CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TASK_IGNORE_RESULT = True
 CELERY_WORKER_HIJACK_ROOT_LOGGER = False
+
+INGESTION_LIMITS = {
+    field: int(os.environ[env])
+    for field, env in {
+        "bytes": "INGESTION_MAX_BYTES",
+        "rows": "INGESTION_MAX_ROWS",
+        "columns": "INGESTION_MAX_COLUMNS",
+        "sheets": "INGESTION_MAX_SHEETS",
+        "archive_bytes": "INGESTION_MAX_ARCHIVE_BYTES",
+    }.items()
+    if env in os.environ
+}
+if any(value < 1 for value in INGESTION_LIMITS.values()):
+    raise ImproperlyConfigured("Ingestion limits must be positive")
 
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
