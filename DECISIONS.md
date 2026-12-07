@@ -32,6 +32,9 @@ Approved means explicitly directed by the owner. Proposed means not yet authoriz
 | D-021 | Implemented for review | AbstractUser, canonical lowercase email in place of username, Django auth and BigAutoField keys. | One sign-in identifier. Database enforces uniqueness. IDs convey no privileges. Review international email handling in P4. |
 | D-022 | Design for review | Apply PD-03 through shared tables scoped by workspace. Defer memberships and avoid per-tenant schemas. | P4 must enforce ownership in queries, tasks, files and admin. See [ownership](docs/architecture/DATA_OWNERSHIP.md). |
 | D-023 | Implemented for review | Private filesystem storage with no public URLs, JSON-only jobs, one broker queue, liveness only. | Validate deployment isolation, HSTS scope, worker capacity and dependency monitoring before staging. |
+| D-024 | Owner authorized and locally verified | P2-C-PYTHON-UPGRADE replaces the Python 3.12 portion of D-020. Move the 3.12.0 baseline to standard CPython 3.13.18 for the approved runtime series and its security fixes. Pin the exact patch in `.python-version` for local development and CI. | uv 0.13.13 supplies the managed build. All locked package versions were retained and all 22 tests passed with PostgreSQL, including deployment settings checks. Real Redis delivery, local HTTP and actionlint passed. Hosted CI remains unverified. |
+
+For deployment, provision the same pinned patch in the dedicated V2 environment and rehearse the locked install, migrations, web and worker checks on the target OS during P10. Track CPython security releases. For each approved patch update, change `.python-version`, confirm managed build availability and lock compatibility, and rerun the foundation suite and target-platform checks before promotion. A change of Python minor series requires a separate compatibility review.
 
 ### D-012 · Revised P0 strategy
 

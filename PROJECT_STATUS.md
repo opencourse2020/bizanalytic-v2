@@ -4,6 +4,8 @@ Updated 2026-12-07 on `backend/p2-foundation`. P1 integration and branch creatio
 
 The [P2 report](docs/architecture/P2_COMPLETION_REPORT.md) records 19 applied migrations, 22 passing tests, Redis worker success, HTTP checks, local workflow validation and two HSTS warnings. Remote CI is unverified. [Claude Code handoff](docs/contracts/CLAUDE_P3_HANDOFF.md) and P4 ownership guidance are ready for review.
 
+The owner-authorized P2 runtime upgrade pins standard CPython 3.13.18 for local development and CI (D-024). The 22-test PostgreSQL suite, Redis worker smoke test and actionlint passed on the new runtime. P2 finalization and the P3/P4 gate await owner approval.
+
 | Phase | Lead | Status | Gate |
 |---|---|---|---|
 | P0 Knowledge extraction | Codex | Complete and owner-approved | P1 preparation authorized in P1-S |

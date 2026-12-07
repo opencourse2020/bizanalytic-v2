@@ -1,6 +1,19 @@
 # Local development · PowerShell
 
-Use a dedicated V2 checkout, Python 3.12, uv (tested with 0.12.2) and a local Docker engine with Compose v2. Run from the repository root in a clean shell without conflicting Django, PostgreSQL, Redis or Compose variables. Use synthetic inputs only. The local database role initializes this development cluster and can create test databases. Never reuse it in deployment.
+Use a dedicated V2 checkout, uv 0.13.13 and a local Docker engine with Compose v2. Run from the repository root in a clean shell without conflicting Django, PostgreSQL, Redis or Compose variables. Use synthetic inputs only. The local database role initializes this development cluster and can create test databases. Never reuse it in deployment.
+
+## Python setup
+
+`.python-version` pins standard CPython 3.13.18 for development and CI. To keep the interpreter inside this checkout, run the following in PowerShell. Repeat the environment variable assignment in a fresh shell when installing or locating the managed runtime.
+
+```powershell
+$env:UV_PYTHON_INSTALL_DIR = Join-Path (Get-Location).Path '.runtime\uv-python'
+uv python install --no-bin
+uv sync --locked --managed-python
+uv run --locked python -VV
+```
+
+If the installed uv lacks the pinned build, invoke the pinned tooling using `uvx --from uv==0.13.13 uv` in place of `uv`. uv replaces a project virtual environment that uses an incompatible interpreter. To deliberately rebuild only `.venv`, run `uv venv --clear --managed-python` followed by the locked sync.
 
 ## First startup
 

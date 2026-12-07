@@ -20,7 +20,7 @@ One Django project serves HTML and runs background work from the same codebase. 
 
 ## Runtime and trade-offs
 
-Use Python 3.12 and [Django 5.2 LTS](https://www.djangoproject.com/download/) with Psycopg 3. Server-rendered Django templates and Bootstrap 5 keep one presentation boundary. PostgreSQL constraints protect identity across writers. Shared tables simplify migrations and require strict [workspace isolation](DATA_OWNERSHIP.md). The monolith keeps transactions local and allows separate worker resource limits. A single broker and queue minimize operational cost but long-running jobs could delay short ones. Measure before splitting.
+Use standard CPython 3.13.18, pinned in `.python-version`, and [Django 5.2 LTS](https://www.djangoproject.com/download/) with Psycopg 3. Server-rendered Django templates and Bootstrap 5 keep one presentation boundary. PostgreSQL constraints protect identity across writers. Shared tables simplify migrations and require strict [workspace isolation](DATA_OWNERSHIP.md). The monolith keeps transactions local and allows separate worker resource limits. A single broker and queue minimize operational cost but long-running jobs could delay short ones. Measure before splitting.
 
 Models express persistence and database invariants. Forms validate untrusted inputs. Views authenticate, authorize, call services and select responses. Put multi-step changes and transactions in domain services, reusable scoped reads in querysets or selectors. Templates render supplied facts. Use the ORM directly. Introduce APIs only for agreed clients. See the [contract](../contracts/FRONTEND_BACKEND_CONTRACT.md).
 

@@ -60,7 +60,7 @@ The numerical reporting path should remain available when an AI provider is unav
 
 ## 5. Technical architecture
 
-The [modular Django monolith](docs/architecture/ARCHITECTURE.md) uses Python 3.12, Django 5.2 LTS, PostgreSQL, Psycopg, Celery and Redis. The [frontend contract](docs/contracts/FRONTEND_BACKEND_CONTRACT.md) covers Django templates and future Bootstrap 5 integration. Consult the [ownership model](docs/architecture/DATA_OWNERSHIP.md) before adding customer data.
+The [modular Django monolith](docs/architecture/ARCHITECTURE.md) uses CPython 3.13.18, Django 5.2 LTS, PostgreSQL, Psycopg, Celery and Redis. The [frontend contract](docs/contracts/FRONTEND_BACKEND_CONTRACT.md) covers Django templates and future Bootstrap 5 integration. Consult the [ownership model](docs/architecture/DATA_OWNERSHIP.md) before adding customer data.
 
 ## 6. Development team and ownership
 
@@ -109,7 +109,7 @@ P2 provides technical infrastructure, identity and temporary rendering. See [pro
 
 ## 10. Local startup
 
-Use Python 3.12, uv and local Docker Compose. In PowerShell from this checkout, with no inherited deployment settings, run
+Use uv 0.13.13 and local Docker Compose. The runtime is standard CPython 3.13.18, pinned in `.python-version` for development and CI. Set up the interpreter using the [local development guide](docs/architecture/LOCAL_DEVELOPMENT.md). In PowerShell from this checkout, with no inherited deployment settings, run
 
 ```powershell
 uv sync --locked

@@ -16,9 +16,9 @@
 
 Only core and accounts are installed project apps. BigAutoField keys, a canonical unique email identifier, PostgreSQL enforcement and Django auth establish the P4 identity baseline. Shared workspace-scoped data is a design boundary. No workspace model, customer workflow, business task or frontend design was added.
 
-## Local verification
+## Original local verification · CPython 3.12.0
 
-Windows, CPython 3.12.0, uv 0.12.2, Docker Desktop. `uv lock` and `uv sync --locked` installed 30 packages including Django 5.2.20, Psycopg binary 3.3.9, Celery 5.7.0, redis-py 8.2.0, pytest 9.2.0, pytest-django 4.14.0 and Ruff 0.17.6. Use a maintained Python 3.12 patch level for deployment. No application dependency outside the foundation was installed.
+Windows, CPython 3.12.0, uv 0.12.2, Docker Desktop. `uv lock` and `uv sync --locked` installed 30 packages including Django 5.2.20, Psycopg binary 3.3.9, Celery 5.7.0, redis-py 8.2.0, pytest 9.2.0, pytest-django 4.14.0 and Ruff 0.17.6. No application dependency outside the foundation was installed.
 
 The table uses `M` for `uv run --locked --env-file .env python manage.py`. The [PowerShell guide](LOCAL_DEVELOPMENT.md) supplies complete commands.
 
@@ -36,6 +36,17 @@ The table uses `M` for `uv run --locked --env-file .env python manage.py`. The [
 | `Get-Content -Raw .github/workflows/foundation.yml \| docker run --rm -i --network none rhysd/actionlint:1.7.9 -` | Exit 0. No remote GitHub Actions execution. |
 
 The first pytest run passed 20 tests and failed two because the initial check treated all deployment warnings as errors. The final tests require precisely W005 (HSTS subdomains) and W021 (preload) with zero silenced checks. Host-only HSTS remains enabled. Confirm TLS coverage and domain ownership before broadening policy in P10.
+
+## Python upgrade verification · CPython 3.13.18
+
+P2-C-PYTHON-UPGRADE authorized the move from 3.12.0 to standard CPython 3.13.18. uv 0.12.2 lacked the download entry. uv 0.13.13 installed the preferred runtime under `.runtime/uv-python/` and rebuilt `.venv`. `uv run --locked python` reported 3.13.18 with the GIL enabled, Django 5.2.20 and executable `D:\django\bizanalytic-v2\.venv\Scripts\python.exe`. CI reads the same exact patch from `.python-version`.
+
+- `uv lock --check` and `uv sync --locked --managed-python` passed. All 31 locked package versions match the original P2 commit. The lock now selects CPython 3.13 wheels for Psycopg and omits its Python 3.12 typing dependency edge.
+- `M check`, `M showmigrations --plan`, `M makemigrations --check --dry-run` and `M migrate --check` passed. The existing PostgreSQL 17.12 database had all 19 migrations applied. The 22 tests passed in 10.46 s with a separate PostgreSQL test database. The database-independent invocation passed 15 tests. The deployment checks again reported only W005 and W021 for staging and production.
+- `M shell -c "from tests.worker_smoke import run; run()"` delivered a task through Redis 7.4.12 to the embedded solo worker with eager mode disabled. The matching task returned `SUCCESS` and `ok`. Redis returned `PONG`. A loopback `M runserver 127.0.0.1:58173 --noreload` probe returned 200 for the landing page, admin login, admin CSS and liveness endpoint.
+- Ruff lint and format checks and the actionlint 1.7.9 command above passed. Hosted CI and staging execution remain unverified. The running development services and database were preserved.
+
+See D-024 in the [decision register](../../DECISIONS.md) for runtime patch maintenance and deployment.
 
 ## Limitations and gate
 
