@@ -30,6 +30,10 @@
 
 Access tests cover anonymous, unverified, suspended and cross-workspace cases, object ID manipulation, the private attachment route, and read-only support permissions. Tests also cover archive and row limits, missing and invalid cells, currency conflicts, duplicate exclusion, loss of authority, missing or changed source, retries, stale worksheet and review confirmations, and concurrent validation and finalization. Hosted CI had yet to run at the local verification checkpoint. Staging/production settings retain the documented HSTS warnings.
 
+### Hosted CI correction
+
+The first hosted run passed lint, Django checks and migrations. It failed only the real ingestion worker test. The full suite reproduced the pending job locally when the broker URL was omitted, as in hosted CI. The test now uses a fresh Redis producer and worker on its own Celery app and queue. Application code is unchanged. The full local suite then passed with the broker URL omitted, **69 passed in 24.27 s**, and Ruff checks passed. [Initial hosted run](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/47851064380)
+
 ## Boundaries and handoff
 
 - Default limits are 5 MiB source, 32 MiB expanded XML archive, 200 members, maximum 200× member expansion, 12 worksheets, 20,000 data rows, 80 columns, 4,096 characters per cell and 10 preview rows. Workbook XML depth is capped at 64 with a 900,000 element budget. File bytes, rows, columns, worksheet count and archive bytes can be tuned with the corresponding `INGESTION_MAX_*` environment settings. Reverse proxy request limits, concurrency and capacity testing are still P9/P10 work. A straightforward workbook has XML and relationship parts only. It excludes binary embeds, merged data cells, macros and external workbook links.
