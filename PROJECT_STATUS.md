@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-12-07 for P5C-C-FINAL on `backend/p5c-optimization`. P2, P4, P5A and P5B are complete and owner-approved (D-025, D-029, D-033 and D-037). The integrated P4 baseline `bf910d4` passed hosted Foundation CI.
+Updated 2026-12-08 for P5D-C-FINAL on `backend/p5d-opportunities`. P5C is owner-approved and integrated at `0137d0e` (D-042 and D-043). P2, P4, P5A and P5B are complete and owner-approved (D-025, D-029, D-033 and D-037). The integrated P4 baseline `bf910d4` passed hosted Foundation CI.
 
 All reported local acceptance checks passed on the approved CPython 3.13.18 baseline. The results include 19 applied migrations, 22 passing PostgreSQL tests, live Redis worker execution, HTTP checks, and local workflow validation. The two documented HSTS warnings carry forward to production-specific verification in P9/P10. [P2 completion report](docs/architecture/P2_COMPLETION_REPORT.md)
 
@@ -16,14 +16,20 @@ The integrated P2 revision `f31076d` passed Foundation CI. The owner authorizes 
 | P5A Ingestion | Codex | Complete and owner-approved | Integrated at `2a730ab` with passing hosted CI. |
 | P5B Deterministic analytics | Codex | Complete and owner-approved | [P5B verification](docs/architecture/P5B_COMPLETION_REPORT.md) |
 | P5C Optimization | Codex | Complete and owner-approved | [P5C report](docs/architecture/P5C_COMPLETION_REPORT.md) |
-| P5D Opportunity Intelligence | Codex | Branch preparation authorized after integration CI | Await P5D-C. |
-| P5 Ingestion and analytics | Codex | In progress | Independent metric/model validation |
+| P5D Opportunity Intelligence | Codex | Complete and owner-approved locally | Hosted CI and integration pending. [P5D report](docs/architecture/P5D_COMPLETION_REPORT.md) |
+| P5 Core Intelligence | Codex | P5A–P5D owner-approved | Initial-release feature freeze takes effect after successful P5D integration. |
 | P6 AI and reports | Codex | Pending | Evidence consistency and report tests |
 | P7 Frontend | Claude | Pending | Integrated responsive journeys |
 | P8 Billing and consulting | Shared | Pending | Test-mode billing and lead flows |
 | P9 QA and security | Shared | Pending | Release acceptance |
 | P10 Staging and pilot | Codex | Pending | No V1 impact, pilot approval |
 | P11 Migration and cutover | Codex | Pending | Rehearsal and owner authorization |
+
+## P5D closeout
+
+The [rule catalogue](docs/contracts/OPPORTUNITY_RULE_REGISTRY.md) covers ten opportunity families using completed analytics and optional optimization. PostgreSQL protects generation evidence independently of review events. The [evidence contract](docs/contracts/OPPORTUNITY_EVIDENCE_CONTRACT.md) separates signed scenario comparisons, observed exposure and supported conditional amounts. Production remains disabled. The owner approved D-044 through D-046, the four opportunity contracts and the six P7D interface requirements. See D-047 through D-049 for the freeze, interface requirements and deferred work.
+
+The owner accepted 172 locally passing tests including 144 regressions and 28 new tests, PostgreSQL evidence protection and real Redis/Celery execution. Hosted P5D CI and integration are pending. The feature freeze covers P5A Data Intelligence, P5B Deterministic Analytics, P5C Mathematical Optimization and P5D Opportunity Intelligence once P5D is successfully integrated. See [closeout and phase handoff](docs/architecture/P5D_COMPLETION_REPORT.md#owner-acceptance-and-release-boundaries).
 
 ## P5C closeout
 

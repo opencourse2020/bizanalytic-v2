@@ -1,0 +1,12 @@
+{% extends "p5d/base.html" %}{% block content %}
+<h1>{{ job }} · {{ job.state }}</h1>
+{% if job.evidence %}<p>{{ job.evidence.count }} findings. {{ job.evidence.aggregate.reason }}</p>
+<p>{{ job.evidence.financial_basis }}</p>
+<details><summary>Separate adjustment metrics</summary>{{ job.evidence.adjustments }}</details>
+<details><summary>Scenario assessments including signed differences</summary>{{ job.evidence.scenario_assessments }}</details>
+<details><summary>Rule outcomes</summary>{{ job.evidence.outcomes }}</details>
+<ol start="{{ items.start_index }}">{% for f in items %}<li><a href="{% url 'opportunities:finding' workspace.pk job.pk f.id %}">{{ f.title }}</a> · {{ f.priority }} · {{ f.financial.classification }} · {{ f.status }}</li>{% empty %}<li>No opportunities met the rules.</li>{% endfor %}</ol>
+{% if items.has_previous %}<a href="?page={{ items.previous_page_number }}">Previous</a>{% endif %}
+{% if items.has_next %}<a href="?page={{ items.next_page_number }}">Next</a>{% endif %}
+{% else %}<p>{{ job.failure }} Refresh for status. Retry a failed or stalled request with the same inputs. Reduce scope for unsupported size.</p>
+<a href="{% url 'opportunities:start' workspace.pk job.analysis_id %}">Review request</a>{% endif %}{% endblock %}
