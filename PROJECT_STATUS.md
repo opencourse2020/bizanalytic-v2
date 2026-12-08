@@ -11,7 +11,7 @@ The integrated P2 revision `f31076d` passed Foundation CI. The owner authorizes 
 | P0 Knowledge extraction | Codex | Complete and owner-approved | P1 preparation authorized in P1-S |
 | P1 Requirements | Shared | Closed and owner-approved | All 11 product decisions recorded |
 | P2 Foundation | Codex | Complete and owner-approved | Local acceptance checks passed |
-| P3 Design system | Claude | In progress on `frontend/p3-design-system` (`bbddd7e`, `develop` `0137d0e` merged; P5C prototype and homepage revision committed 2026-12-08) | Phase acceptance requires approved prototypes. [P3 completion report](docs/design/P3_COMPLETION_REPORT.md) |
+| P3 Design system | Claude | Complete and owner-approved (P3-CL-FINAL, D-044–D-048); integration into `develop` authorized | Not production readiness or WCAG certification. [P3 completion report](docs/design/P3_COMPLETION_REPORT.md) |
 | P4 Accounts and workspaces | Codex | Complete and owner-approved | Integrated into `develop` with passing hosted CI. |
 | P5A Ingestion | Codex | Complete and owner-approved | Integrated at `2a730ab` with passing hosted CI. |
 | P5B Deterministic analytics | Codex | Complete and owner-approved | [P5B verification](docs/architecture/P5B_COMPLETION_REPORT.md) |
@@ -19,7 +19,7 @@ The integrated P2 revision `f31076d` passed Foundation CI. The owner authorizes 
 | P5D Opportunity Intelligence | Codex | Branch preparation authorized after integration CI | Await P5D-C. |
 | P5 Ingestion and analytics | Codex | In progress | Independent metric/model validation |
 | P6 AI and reports | Codex | Pending | Evidence consistency and report tests |
-| P7 Frontend | Claude | Pending | Integrated responsive journeys |
+| P7 Frontend | Claude | P7A branch `frontend/p7a-public-website` prepared from verified `develop`; implementation awaits P7A-CL | Integrated responsive journeys. Backlog for P7A–P7D in the [P3 completion report](docs/design/P3_COMPLETION_REPORT.md) |
 | P8 Billing and consulting | Shared | Pending | Test-mode billing and lead flows |
 | P9 QA and security | Shared | Pending | Release acceptance |
 | P10 Staging and pilot | Codex | Pending | No V1 impact, pilot approval |
@@ -257,6 +257,27 @@ Pending owner decisions:
 - final P3 integration.
 
 Next authorized action: owner review. The prototype and homepage revision are committed (2026-12-08). No push, merge into `develop`, P7A or P7D is authorized.
+
+## 2026-12-08 P3-CL-FINAL: acceptance, integration and P7A preparation
+Date / agent / phase / branch / commit: 2026-12-08 / Claude Code / P3-CL-FINAL / `frontend/p3-design-system` / final commit "feat(p3): finalize contract-aligned frontend design system and report prototypes"
+
+Completed and evidence:
+- P3 accepted and recorded as D-044–D-048: generator ownership, metric labels, report content, source rows, top-N, the claims policy and the template restyling boundary.
+- New: the [report prototype specification](docs/design/REPORT_PROTOTYPE_SPECIFICATION.md) and the [P5B frontend handoff](docs/design/P5B_FRONTEND_HANDOFF_REPORT.md).
+- The P5B generator is lint-clean, and its report card now places P5C correctly.
+
+Tests and actual results:
+- Lock, Ruff, format, Django check and migrations clean; 90 non-database tests passed; 18 templates render.
+- Preview audit at 375/768/1280 px clean.
+- The PostgreSQL suite was not run locally (no isolated test database), so hosted CI is the gate.
+
+Blockers and risks:
+- Codex is implementing P5D concurrently. Its decision IDs should continue after D-048.
+- Deferred backlog: P7A public site and sample report; P7B dashboard; P7C live ingestion; P6B/P7D reports, top-N, optimization wizard, Opportunity Intelligence, AI, print and PDF; P8 entitlements and pricing.
+
+Pending owner decisions: none for P3. P7A starts with P7A-CL.
+
+Next authorized action: integrate into `develop` after the frontend CI passes, then create `frontend/p7a-public-website` from the verified `develop` commit. No P7A implementation and no merge into `main`.
 
 ## Session update template
 Date / agent / phase / branch / commit:

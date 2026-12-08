@@ -2,7 +2,56 @@
 
 Date: 2026-12-07 · Branch: `frontend/p3-design-system` (worktree `D:\django\bizanalytic-v2-frontend`) · Base: `f31076d` (develop, CI passed per owner) · Contract: [frontend/backend integration contract v1](../contracts/FRONTEND_BACKEND_CONTRACT.md), acknowledged.
 
-Status: **ready for owner review**. Nothing is committed, pushed or merged.
+Status: **accepted by the owner in P3-CL-FINAL (2026-12-08, D-044–D-048)**. The acceptance is not production readiness or WCAG certification, and the limitations in section 9 stay in force. The sections below keep the review history as it was written.
+
+## P3-CL-FINAL acceptance (2026-12-08)
+
+**Accepted (D-044):**
+- the design system and reusable components;
+- seventeen prototype pages;
+- the revised homepage art direction;
+- the hybrid pricing architecture;
+- the approved motion and compact pricing cards;
+- the accessibility improvements;
+- the P4 identity and workspace alignment;
+- the P5A ingestion alignment;
+- the P5B report prototype built from actual engine output on synthetic data. This includes seven run states, metric-specific coverage and unavailable states, separate charge components and negative adjustments, shipment-based HHI, separate completion and on-time performance, and evidence-based screening.
+
+The P5C carrier-allocation prototype (`d5e4dac`) is an eighteenth preview. It is a limited design checkpoint and is not part of this list; see the [P5C frontend handoff](P5C_FRONTEND_HANDOFF_REPORT.md).
+
+**Report generator ownership (D-045):** `docs/design/tools/p5b_report/` stays a development utility. Architecture and rendering rules are in the [report prototype specification](REPORT_PROTOTYPE_SPECIFICATION.md); the P5B delivery is in the [P5B frontend handoff](P5B_FRONTEND_HANDOFF_REPORT.md).
+
+**Owner decisions (D-046–D-048):**
+- Provisional metric display labels.
+- Advanced report content: grouped detail, statistical findings, supported monthly comparisons.
+- Source rows only for authorized workspace owners; private provenance never public.
+- Top-N: Codex owns the projection, Claude the presentation.
+- Synthetic evidence replaces illustrative figures.
+- No unsupported savings or annualized claims on production public pages.
+- Shared components with separate free and advanced projections.
+- A dedicated public sample report layout.
+- Restyling of app-local backend templates only in authorized integration phases.
+- No unnecessary context processors.
+- Pricing and engagement terms in P8.
+
+**Deferred backlog (not implemented in P3):**
+
+| Phase | Items |
+|---|---|
+| P7A | Production public website; consistent synthetic financial examples; public sample report presentation; About and blog; real navigation; SEO and metadata; progressive enhancement for motion |
+| P7B | Live identity and workspace integration; customer dashboard |
+| P7C | Live ingestion workflow; submit feedback and double-submit protection; authorized original-file downloads; polling and status announcements; remaining ingestion accessibility improvements |
+| P6B/P7D | Comprehensive synthetic reference dataset; commercially prioritized top-N projections; production report presentation; optimization wizard; Opportunity Intelligence presentation; AI interpretation presentation; print and PDF integration |
+| P8 | Entitlements; checkout; final pricing; advisory intake |
+
+**Final verification (2026-12-08, frontend worktree):**
+- Lock check: 35 packages resolved.
+- `ruff check .` and `ruff format --check .`: clean. The design tools are now lint- and format-clean too, with outputs unchanged.
+- `manage.py check`: no issues. `makemigrations --check --dry-run`: no changes.
+- 90 non-database tests passed.
+- All 18 templates render in the preview renderer.
+- Preview audit, 18 pages × 375/768/1280 px: no overflow, one visible `h1`, and no failures in the heuristic contrast check (6,929 text nodes).
+- The PostgreSQL-backed suite (54 tests) was **not** run locally. The frontend worktree has no isolated, coordinated test database, and Codex's database is not to be used. Hosted CI on the frontend branch and on `develop` is the mandatory gate.
 
 **Revision (owner review, 2026-12-07):** the owner requested changes because the homepage read as AI-generated. The homepage was redesigned within the approved direction (DS-10, DS-11), with styles in the new `static/css/pages/home.css`. No other page changed. Rechecked at 375, 768 and 1280 px:
 
@@ -147,7 +196,7 @@ None were implemented. Proposals for Codex and the owner are in `HANDOFF.md` (20
 - Prototype hrefs (`dashboard.html` and so on) live in `templates/components/` and must become `{% url %}` in P7.
 - The advisory intake bands, the "Damage claims" field and the delivery metric definitions are illustrative, not from an approved data contract.
 - LogiFlex detail still uses the letter-in-square `.bz-offer-icon` tiles, and the other public pages still use the original hero and card grid. They have not been restyled to match the revised homepage (DS-10).
-- Hero copy on public pages starts hidden until `app.js` runs (texts reveal). A `<noscript>` style covers scripting being off, but if `app.js` fails to load the hero lines stay hidden. Keep `app.js` in the base layout.
+- Hero copy on public pages starts hidden until `app.js` runs (texts reveal). A `<noscript>` style covers scripting being off. Since `d5e4dac`, a CSS failsafe in `motion.css` also shows the lines about 2.5 s after load if `app.js` fails (verified). Proper progressive enhancement is P7A work.
 - Both Bootstrap files reference source maps that aren't vendored, which log harmless 404s in developer tools. Django's `collectstatic` with the current `StaticFilesStorage` is unaffected. Manifest storage would fail on the missing maps, so add them or strip the comments before switching storage.
 - The owner's reference images in `docs/design/references/` are third-party. Committing them is an owner decision.
 - `docs/design/preview/static/` duplicates `static/`. Whether to commit or ignore the rendered previews is an owner decision.
@@ -169,5 +218,12 @@ None were implemented. Proposals for Codex and the owner are in `HANDOFF.md` (20
 - Template tests coordinated with Codex.
 
 ## 11. Git status at completion
+
+**Update, P3-CL-FINAL (2026-12-08):**
+- The work is committed on `frontend/p3-design-system`. Checkpoints include `188b5d5`, `d5e4dac` and the final commit "feat(p3): finalize contract-aligned frontend design system and report prototypes".
+- The branch is integrated into `develop` as authorized. Commit IDs and CI runs are in `HANDOFF.md` and `PROJECT_STATUS.md`.
+- Kept out of Git: the rendered previews (`docs/design/preview/*.html`, `preview/static/`) and the owner's third-party reference images (`docs/design/references/`).
+
+The original text follows.
 
 Base `f31076d`, branch `frontend/p3-design-system`. Seven tracked files modified: `HANDOFF.md`, `PROJECT_STATUS.md` and five templates. Everything else is new and untracked under `docs/design/`, `static/` and `templates/`. At merge, `HANDOFF.md` and `PROJECT_STATUS.md` will likely conflict with Codex's P4 edits to the same files; both append, so the conflict is mechanical. Whether prototype templates stay under `templates/<app>/` or move before merge is an owner decision. No commits, pushes or merges. The local preview server started in this session (`python -m http.server 8842`, bound to 127.0.0.1) may still be running.

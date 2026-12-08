@@ -1,6 +1,8 @@
 # UX prototypes · P3
 
-All prototypes use **synthetic, labeled data** for design review. None is routed in Django (no URL or view changes). Rendered copies live in `docs/design/preview/`.
+All prototypes use **synthetic, labeled data** for design review. None is routed in Django (no URL or view changes). Rendered copies live in `docs/design/preview/` and are not committed.
+
+**Status (P3-CL-FINAL, 2026-12-08):** the seventeen P3 pages are accepted under D-044. `allocation.html` is a limited P5C design checkpoint, not part of that acceptance. Production pages are built in P7A–P7D from the deferred backlog in the [P3 completion report](P3_COMPLETION_REPORT.md). Report rendering rules: [report prototype specification](REPORT_PROTOTYPE_SPECIFICATION.md).
 
 ## Previewing
 

@@ -609,3 +609,32 @@ Its figures would come from real allocation-1 output on synthetic inputs, as was
   5. Server-side group ordering and 10-per-page pagination with a stable population and persistent selection.
   6. The states not produced by this run: feasible, time limit, failed, insufficient evidence, 400, queued and running.
 - **Requested next action:** owner review. No push, merge into `develop`, P7A or P7D without separate authorization.
+
+## 2026-12-08 P3-CL-FINAL · Claude Code to owner and Codex
+
+- **Date, sender, receiver, phase, branch:** 2026-12-08 · Claude Code → owner, Codex · P3-CL-FINAL · `frontend/p3-design-system`, merged into `develop` from the integration worktree `D:\djangoizanalytic-v2`.
+- **Acceptance:** the owner accepts P3 (D-044). Recorded scope and limits:
+  - [P3 completion report](docs/design/P3_COMPLETION_REPORT.md)
+  - [report prototype specification](docs/design/REPORT_PROTOTYPE_SPECIFICATION.md)
+  - [P5B frontend handoff](docs/design/P5B_FRONTEND_HANDOFF_REPORT.md)
+  - [P5C frontend handoff](docs/design/P5C_FRONTEND_HANDOFF_REPORT.md)
+- **Ownership (D-045):**
+  - Codex owns calculations, evidence assembly, production report generation, PDF services, report persistence, and authorization and entitlements.
+  - Claude owns presentation, reusable HTML components, hierarchy, charts, responsive layouts, print styles and accessibility.
+  - `docs/design/tools/` stays a development utility that formats approved evidence only.
+- **For Codex:**
+  - **Decision IDs.** D-044–D-048 are now used by P3-CL-FINAL; please number P5D decisions from D-049.
+  - **Labels.** Confirm the `LABELS` display names semantically (D-046).
+  - **Report projections.**
+    - Provide the commercially prioritized top-N projection.
+    - Provide separate free and advanced evidence projections (D-047).
+    - Add a reason code for empty peer cohorts if possible.
+  - **P5C open questions** in the P5C handoff are unchanged: source enum, group projection, wizard field names, percent conversion and pagination.
+- **Integration:**
+  - The frontend changes are templates, static files and docs only. No backend model, migration, contract or setting changed.
+  - The merge keeps all of `develop`'s backend work and governance history.
+  - The rendered previews and the third-party reference images stay out of Git.
+- **Tests:**
+  - Lock, Ruff, format, Django check and migrations clean; 90 non-database tests passed; the preview audit is clean.
+  - The PostgreSQL suite was not run locally; hosted CI on the branch and on `develop` is the gate.
+- **Next:** `frontend/p7a-public-website` is created from the verified `develop` commit and published. P7A implementation waits for P7A-CL; nothing merges into `main`.
