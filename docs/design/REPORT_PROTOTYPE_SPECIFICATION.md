@@ -114,6 +114,49 @@ The public sample report needs its own public layout in P7A. It must not reuse t
 - Verification covers 375, 768 and 1280 px: no horizontal overflow, one visible `h1`, and no failures in the heuristic contrast check.
 - The checks are evidence, not WCAG certification.
 
-## 6. Regenerating
+## 6. Opportunity presentation requirements for P7D (P5D, 2026-12-08)
+
+The source is the owner's P5D update and the four P5D contracts: rules-1, opportunity-evidence-1, the prioritization specification and private opportunity review v1. These records were read from Codex's local P5D commit, which is not yet integrated. P7D builds these presentations, and no standalone P5D prototype is made.
+
+**Financial classification.** Each finding states one, in words, beside its amount. The amount's basis (`per_shipment` or `observed_total`) is always shown.
+
+| Classification | Presentation |
+|---|---|
+| `observed_exposure` | "Observed exposure": accessorials seen in covered rows. Recoverability is unknown and is never called a recovery. |
+| `descriptive_difference` | "Descriptive difference": a historical spread or monthly change, labelled per shipment or as the observed total. |
+| `conditional_reduction` | "Conditional reduction": a positive modeled difference with a feasible baseline, for one scenario total. Net is unknown. |
+| `conditional_net` | "Conditional net": the reduction less documented, complete implementation and transition costs for that scenario. |
+| `unquantified` | "Unquantified": no claim amount. Underlying observations and signed differences can still be shown. |
+
+**Never aggregate.**
+- No total savings anywhere.
+- The portfolio aggregate is always shown as unavailable, with the backend's reason.
+- No sums across findings, scenarios or classifications, not even of the same kind.
+
+**Preserve as delivered:**
+- unknown values;
+- signed scenario assessments, including zero, adverse and negative nets;
+- evidence strength (Strong, Moderate, Limited), with no probability language;
+- operational validation and its status;
+- limitations and assumptions;
+- effort as a provisional category;
+- overlap relationships (nested, overlapping, independent, mutually exclusive, unknown), with links to each related finding.
+
+**Priority and review.**
+- Priority (High, Medium, Low, Investigate) is review order only, not a score or value.
+- Review status (new, reviewed, dismissed) is shown apart from any implementation or realized benefit.
+- A review is never approval, execution or proof of benefit.
+
+**Outcomes by rule.** These are distinct states with distinct copy:
+- detected;
+- not triggered ("checked, nothing found");
+- not applicable;
+- insufficient evidence.
+
+A completed generation with zero findings is a valid, successful result, not an empty or error state.
+
+**Navigation.** "View supporting optimization" appears only on modeled findings with a validated private case reference (section 9 of the [P5C handoff](P5C_FRONTEND_HANDOFF_REPORT.md)). Labels, signatures and assumptions stay out of URLs.
+
+## 7. Regenerating
 
 See the READMEs in [`tools/p5b_report`](tools/p5b_report/README.md) and [`tools/p5c_optimization`](tools/p5c_optimization/README.md). Evidence files stay out of Git.

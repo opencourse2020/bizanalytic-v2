@@ -11,7 +11,7 @@ The integrated P2 revision `f31076d` passed Foundation CI. The owner authorizes 
 | P0 Knowledge extraction | Codex | Complete and owner-approved | P1 preparation authorized in P1-S |
 | P1 Requirements | Shared | Closed and owner-approved | All 11 product decisions recorded |
 | P2 Foundation | Codex | Complete and owner-approved | Local acceptance checks passed |
-| P3 Design system | Claude | Complete and owner-approved (P3-CL-FINAL, D-044–D-048); integration into `develop` authorized | Not production readiness or WCAG certification. [P3 completion report](docs/design/P3_COMPLETION_REPORT.md) |
+| P3 Design system | Claude | Complete and owner-approved (P3-CL-FINAL, D-044–D-048); integrated into `develop` at `a8c884c` with passing hosted CI | Not production readiness or WCAG certification. [P3 completion report](docs/design/P3_COMPLETION_REPORT.md) |
 | P4 Accounts and workspaces | Codex | Complete and owner-approved | Integrated into `develop` with passing hosted CI. |
 | P5A Ingestion | Codex | Complete and owner-approved | Integrated at `2a730ab` with passing hosted CI. |
 | P5B Deterministic analytics | Codex | Complete and owner-approved | [P5B verification](docs/architecture/P5B_COMPLETION_REPORT.md) |
@@ -19,7 +19,7 @@ The integrated P2 revision `f31076d` passed Foundation CI. The owner authorizes 
 | P5D Opportunity Intelligence | Codex | Branch preparation authorized after integration CI | Await P5D-C. |
 | P5 Ingestion and analytics | Codex | In progress | Independent metric/model validation |
 | P6 AI and reports | Codex | Pending | Evidence consistency and report tests |
-| P7 Frontend | Claude | P7A branch `frontend/p7a-public-website` prepared from verified `develop`; implementation awaits P7A-CL | Integrated responsive journeys. Backlog for P7A–P7D in the [P3 completion report](docs/design/P3_COMPLETION_REPORT.md) |
+| P7 Frontend | Claude | P7A branch `frontend/p7a-public-website` prepared from verified `develop` `a8c884c`; implementation awaits P7A-CL | Integrated responsive journeys. Backlog for P7A–P7D in the [P3 completion report](docs/design/P3_COMPLETION_REPORT.md) |
 | P8 Billing and consulting | Shared | Pending | Test-mode billing and lead flows |
 | P9 QA and security | Shared | Pending | Release acceptance |
 | P10 Staging and pilot | Codex | Pending | No V1 impact, pilot approval |
@@ -277,7 +277,30 @@ Blockers and risks:
 
 Pending owner decisions: none for P3. P7A starts with P7A-CL.
 
-Next authorized action: integrate into `develop` after the frontend CI passes, then create `frontend/p7a-public-website` from the verified `develop` commit. No P7A implementation and no merge into `main`.
+Integration result:
+- Frontend commit `d881983`: hosted CI run 47951010069 passed.
+- Merged into `develop` as `a8c884c`. Hosted CI run 47951277403 passed with the full PostgreSQL and Redis suite (144 tests).
+- `frontend/p7a-public-website` was created from `a8c884c` and published.
+
+Next authorized action: await P7A-CL. No P7A implementation and no merge into `main`.
+
+## 2026-12-08 P3: P5D contract review and P5C checkpoint completion
+Date / agent / phase / branch / commit: 2026-12-08 / Claude Code / P5C checkpoint (not P7A) / `frontend/p7a-public-website` / base `a8c884c`, committed 2026-12-08 on owner authorization (not pushed)
+
+Completed and evidence:
+- The four P5D contracts were read from Codex's local commit `6866e4e`, which is not yet pushed or integrated.
+- The P5C prototype now uses the approved offer source tokens with friendly labels, the approved group order and 10/20/30 pagination.
+- P7D requirements are recorded in the P5C handoff (section 9) and the report prototype specification (section 6).
+
+Tests and actual results: listed in the session's verification; see HANDOFF.
+
+Blockers and risks: decision IDs collide. P3-CL-FINAL's D-044–D-048 are on `develop`, and P5D's D-044–D-049 are in `6866e4e`. Codex should renumber at sync; proposed D-049–D-054.
+
+Pending owner decisions:
+- the decision renumbering;
+- the `develop` sync after P5D integration.
+
+Next authorized action: owner review. No P5D prototype, opportunity routes or P7A implementation.
 
 ## Session update template
 Date / agent / phase / branch / commit:

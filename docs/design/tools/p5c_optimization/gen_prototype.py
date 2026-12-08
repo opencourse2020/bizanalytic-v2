@@ -85,7 +85,9 @@ def lane(key):
 
 
 def group_label(key):
-    """Readable projection of an exact group (Codex to confirm the authoritative projection)."""
+    """Readable projection of an exact group: the approved P7D label fields from `definition`.
+
+    Display only. Selection always uses the canonical group key, never this text."""
     d = GROUPS[key]["definition"]
     bits = [escape(d["mode"].replace("_", " ").capitalize())]
     if d.get("load_type"):
@@ -148,6 +150,29 @@ def by_demand(cohorts):
     return sorted(cohorts.items(), key=lambda kv: (-kv[1]["demand"], kv[0]))
 
 
+# Canonical offer source tokens (scenario-1) with display labels. The form posts the token unchanged.
+SOURCE = {
+    "quote": "Carrier quote",
+    "contract": "Contract rate",
+    "hypothesis": "Hypothesis (rate not yet quoted)",
+}
+
+
+def source_options(current):
+    return "".join(
+        f'<option value="{token}"{" selected" if token == current else ""}>{label}</option>'
+        for token, label in SOURCE.items()
+    )
+
+
+def hypothesis_note(r, v):
+    """A rate variation turns the changed offer into a hypothesis; read it from the case inputs."""
+    if v["field"] != "cost":
+        return ""
+    offer = r["inputs"]["cohorts"][v["cohort"]]["offers"][v["carrier"]]
+    return f" · source: {SOURCE[offer['source']]}"
+
+
 def chip(outcome):
     text, cls = OUTCOME[outcome]
     return f'<span class="bz-chip {cls}">{text}</span>'
@@ -172,11 +197,23 @@ def variation_value(v):
 
 # ---------- state 1: readiness ----------
 sc = E_S["screening"]
-ordered = sorted(GROUPS, key=lambda k: (-len(GROUPS[k]["carriers"]), -GROUPS[k]["rows"], k))
+# Approved P7D order (server-side in production): observed carrier gross, then eligible rows,
+# then canonical key. Orders by observed exposure only; it ranks no saving or feasibility.
+ordered = sorted(
+    GROUPS,
+    key=lambda k: (
+        -sum(D(c["gross"]) for c in GROUPS[k]["carriers"].values()),
+        -GROUPS[k]["rows"],
+        k,
+    ),
+)
 PAGE = 10
+PAGE_SIZES = (10, 20, 30)
 page1 = ordered[:PAGE]
 pages = (len(ordered) + PAGE - 1) // PAGE
 SELECTED = set(E_O["screening"]["selected"])
+# Production reads this from the server-side draft; the prototype counts the selected groups' rows.
+SELECTED_ROWS = sum(GROUPS[k]["rows"] for k in SELECTED)
 
 ready_rows = []
 for i, key in enumerate(page1):
@@ -209,7 +246,7 @@ for i, key in enumerate(page1):
             f'<tr class="bz-alt-row"><td></td><th scope="row" class="fw-normal">{escape(c)}</th>'
             f'<td class="text-end">{num(s["rows"])}</td><td class="text-end text-nowrap">{money(s["mean"])}</td>'
             f'<td class="text-end text-nowrap">{money(s["gross"])}</td></tr>'
-            for c, s in sorted(carriers.items(), key=lambda kv: (-kv[1]["rows"], kv[0]))
+            for c, s in sorted(carriers.items())
         )
         + "</tbody>"
     )
@@ -238,15 +275,19 @@ readiness = f"""
           {{% csrf_token %}}
           <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-2">
             <div><h2 class="h5 mb-1" id="rdGroupsTitle">Exact shipment groups</h2>
-            <p class="small bz-text-muted mb-0">Groups with carrier alternatives first, then by shipments. Select the groups to plan.</p></div>
-            <p class="small mb-0" aria-live="polite"><strong>{num(len(SELECTED))} groups selected</strong> · kept when you change page</p>
+            <p class="small bz-text-muted mb-0">Largest observed charges first, then most shipments. The order reflects history only, not savings or feasibility. Select the groups to plan.</p></div>
+            <p class="small mb-0" aria-live="polite"><strong>{num(len(SELECTED))} groups · {num(SELECTED_ROWS)} shipments selected</strong> across all pages</p>
           </div>
           <div class="table-responsive"><table class="table bz-table bz-data-table bz-alloc-table align-middle mb-2" aria-labelledby="rdGroupsTitle">
             <thead><tr><th scope="col" colspan="2">Group and carrier label</th><th scope="col" class="text-end">Shipments</th><th scope="col" class="text-end">Mean charge</th><th scope="col" class="text-end">Observed charges</th></tr></thead>
             {"".join(ready_rows)}
           </table></div>
           <nav aria-label="Shipment group pages" class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <p class="small bz-text-muted mb-0">Page 1 of {pages} · {PAGE} groups per page · paging never changes which shipments are analyzed</p>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <label for="rdPageSize" class="small mb-0">Groups per page</label>
+              <select id="rdPageSize" name="page_size" class="form-select form-select-sm w-auto">{"".join(f'<option value="{n}"{" selected" if n == PAGE else ""}>{n}</option>' for n in PAGE_SIZES)}</select>
+              <p class="small bz-text-muted mb-0">Page 1 of {pages} · {num(len(GROUPS))} groups · paging never changes which shipments are analyzed</p>
+            </div>
             <ul class="pagination mb-0">
               <li class="page-item disabled"><span class="page-link">Previous</span></li>
               <li class="page-item active" aria-current="page"><span class="page-link">1</span></li>
@@ -360,7 +401,7 @@ for gi, (key, g) in enumerate(by_demand(base["cohorts"])):
                 <div class="form-check my-2"><input class="form-check-input" type="checkbox" id="{p}_el" name="{p}_eligible"{" checked" if a["eligible"] else ""}><label class="form-check-label" for="{p}_el">Eligible for this lane and its service terms</label></div>
                 <div class="row g-3">
                   <div class="col-sm-6 col-lg-4">{text_field(f"Rate per shipment ({CUR}, all-in)", a["cost"], f"{p}_cost", help_text="Up to four decimal places.", extra=' inputmode="decimal"')}</div>
-                  <div class="col-sm-6 col-lg-4"><div class="bz-field"><span class="d-block fw-semibold small mb-1" id="{p}_srcl">Rate source</span><p class="mb-0" aria-labelledby="{p}_srcl">{escape(a["source"].capitalize())}</p><div class="form-text">Accepted values await Codex confirmation.</div></div></div>
+                  <div class="col-sm-6 col-lg-4"><div class="bz-field"><label for="{p}_source">Rate source <span class="bz-chip bz-chip-neutral">Required</span></label><select id="{p}_source" name="{p}_source" class="form-select" aria-describedby="{p}_sourceh" required>{source_options(a["source"])}</select><div class="form-text" id="{p}_sourceh">A hypothesis keeps the result conditional. A quote or contract alone does not make it independently supported.</div></div></div>
                   <div class="col-sm-12 col-lg-4">{text_field("Rate reference", a["reference"], f"{p}_reference", help_text="Quote, contract or note that documents the rate and eligibility.")}</div>
                   <div class="col-sm-6 col-lg-4">{text_field("Valid from", a["effective"], f"{p}_effective", "date", "Must start on or before the plan.")}</div>
                   <div class="col-sm-6 col-lg-4">{text_field("Valid until", a["expiry"], f"{p}_expiry", "date", "Must end on or after the plan.")}</div>
@@ -509,7 +550,7 @@ def allocation_table(r, tid):
             bb = b["allocations"][c]
             rate = (
                 f'<span class="text-nowrap">{money(a["cost"])}</span>'
-                f'<span class="d-block small bz-text-muted">{escape(a["source"].capitalize())} · {escape(a["reference"])}</span>'
+                f'<span class="d-block small bz-text-muted">{SOURCE[a["source"]]} · {escape(a["reference"])}</span>'
             )
             cells = [
                 f'<th scope="row">{escape(c)}{"" if seen else NEW_CARRIER}</th>',
@@ -624,7 +665,7 @@ for r in E_O["results"][1:]:
     )
     sens.append(
         f'<tr><th scope="row" class="fw-normal">{escape(v["assumption"])}'
-        f'<span class="d-block small bz-text-muted">{FIELD[v["field"]]} → {variation_value(v)}</span></th>'
+        f'<span class="d-block small bz-text-muted">{FIELD[v["field"]]} → {variation_value(v)}{hypothesis_note(r, v)}</span></th>'
         f"<td>{chip(r['outcome'])}</td><td>{violations(r)}{note}</td>{costs}"
         f'<td class="text-end"><span class="text-nowrap fw-semibold">{diff}</span>{rel_html}</td></tr>'
     )

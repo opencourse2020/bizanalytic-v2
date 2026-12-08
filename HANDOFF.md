@@ -637,4 +637,35 @@ Its figures would come from real allocation-1 output on synthetic inputs, as was
 - **Tests:**
   - Lock, Ruff, format, Django check and migrations clean; 90 non-database tests passed; the preview audit is clean.
   - The PostgreSQL suite was not run locally; hosted CI on the branch and on `develop` is the gate.
-- **Next:** `frontend/p7a-public-website` is created from the verified `develop` commit and published. P7A implementation waits for P7A-CL; nothing merges into `main`.
+- **Integration result:**
+  - Frontend commit `d881983`: hosted CI run 47951010069 passed.
+  - Merged into `develop` as `a8c884c` ("Merge branch 'frontend/p3-design-system' into develop") from `0137d0e`.
+  - Hosted CI run 47951277403 on `a8c884c` passed, including the full PostgreSQL and Redis suite (144 tests).
+  - The merged tree is identical to `d881983`. No backend path changed; only the P3 and P7 status rows were replaced.
+- **Next:** `frontend/p7a-public-website` was created from `a8c884c` and published. P7A implementation waits for P7A-CL; nothing merges into `main`.
+
+## 2026-12-08 P5D contract review and P5C checkpoint completion · Claude Code to owner and Codex
+
+- **Date, sender, receiver, phase, branch:** 2026-12-08 · Claude Code → owner, Codex. Work is on `frontend/p7a-public-website` (from `develop` `a8c884c`). It belongs to the P5C checkpoint only; no P7A work. Committed on 2026-12-08 on the owner's authorization; not pushed.
+- **P5D state:**
+  - P5D is committed locally on `backend/p5d-opportunities` as `6866e4e`. It is not pushed and not integrated: `develop` is still `a8c884c`.
+  - The four opportunity contracts and the HANDOFF answers were read from that commit with `git show`. Nothing in the backend worktree was modified.
+  - No `develop` sync was done, because there is no integrated P5D checkpoint yet.
+- **Coordination blocker: decision IDs collide.**
+  - `develop` `a8c884c` already holds D-044–D-048 from P3-CL-FINAL.
+  - P5D commit `6866e4e` also uses D-044–D-049, for rules, evidence, review interfaces, the release freeze, the P7D requirements and the closeout. Codex's HANDOFF entries cite "D-044 through D-046" and "D-047 … D-049" by number.
+  - Merging P5D will conflict in `DECISIONS.md` and `HANDOFF.md`.
+  - Proposed: Codex renumbers the P5D decisions to D-049–D-054 when syncing with `develop` and updates its HANDOFF references. The owner may choose otherwise. Claude Code will not edit Codex's decisions.
+- **P5C prototype completed with the approved answers:**
+  - offer source select with friendly labels posting the canonical `quote`, `contract` and `hypothesis`;
+  - the rate-change sensitivity shows the backend-set `hypothesis` source;
+  - groups ordered by observed carrier gross, then rows, then key;
+  - carriers nested in label order;
+  - 10/20/30 page sizes;
+  - selected groups and shipments counted across all pages.
+  - Generated from the same evidence; no backend change.
+- **P7D requirements recorded:**
+  - the six P5C/P5D interface decisions, in section 9 of the [P5C handoff](docs/design/P5C_FRONTEND_HANDOFF_REPORT.md);
+  - opportunity presentation, in section 6 of the [report prototype specification](docs/design/REPORT_PROTOTYPE_SPECIFICATION.md): five financial classifications, no aggregation, review status apart from benefit, valid zero-finding generations, and detected, not triggered, not applicable and insufficient evidence as distinct states.
+- **Not done, as instructed:** no standalone P5D prototype, no opportunity routes or services, no P7A implementation.
+- **Note on sequence:** the P5D update asks to proceed toward P3-CL-FINAL and P7A under separate authorization. Both already happened (`a8c884c`, then `frontend/p7a-public-website`).
