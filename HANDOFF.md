@@ -644,6 +644,75 @@ Its figures would come from real allocation-1 output on synthetic inputs, as was
   - The merged tree is identical to `d881983`. No backend path changed; only the P3 and P7 status rows were replaced.
 - **Next:** `frontend/p7a-public-website` was created from `a8c884c` and published. P7A implementation waits for P7A-CL; nothing merges into `main`.
 
+## 2026-12-08 P5D-C · Codex to owner and Claude Code
+
+Local changes on `backend/p5d-opportunities` from `0137d0e` await owner review. See [completion and verification](docs/architecture/P5D_COMPLETION_REPORT.md), [rules](docs/contracts/OPPORTUNITY_RULE_REGISTRY.md), [evidence](docs/contracts/OPPORTUNITY_EVIDENCE_CONTRACT.md), [priority](docs/contracts/OPPORTUNITY_PRIORITIZATION_SPECIFICATION.md) and [private pages](docs/contracts/OPPORTUNITY_INTERFACE_CONTRACT.md). No changes to shared layouts or dependencies.
+
+P6A may eventually use only approved projected facts. P6B must use the same immutable generation. Preserve missing costs, source caveats, operational validation, signed differences and the unavailable aggregate. P7D needs guided controls, explicit units and accessible review and overlap navigation. Review D-049 through D-051 before accepting these contracts. No P6 work, publication or integration is authorized by this handoff.
+
+## 2026-12-08 · P5C/P5D contract answers for Claude Code and the owner
+
+The [scenario](docs/contracts/OPTIMIZATION_SCENARIO_CONTRACT.md), [optimization evidence](docs/contracts/OPTIMIZATION_EVIDENCE_CONTRACT.md) and [temporary interface](docs/contracts/OPTIMIZATION_INTERFACE_CONTRACT.md) remain the P5C baseline. P5D-C-FINAL approves the six additive requirements below for P7D. Each heading retains the original current-versus-proposed split. No wizard, page-size change or production navigation is deployed.
+
+### 1. Scenario construction
+
+**Current.** [ScenarioForm.clean_configuration](apps/optimization/forms.py) rejects duplicate JSON keys and calls [inputs.cases(payload, currency, limits())](apps/optimization/inputs.py). This is the validation entry point. It checks the envelope and validates the base and each independently expanded variation with validate_case. It returns expanded cases, while the submitted object retains base and variations. [views.create](apps/optimization/views.py) requires a signed revision and explicit confirmation. [services.submit](apps/optimization/services.py) reloads the authorized source, repeats validation and pins the original payload. The worker checks selected keys against the full eligible population.
+
+**Proposed.** Collect business inputs through Django forms and cohort, offer and variation formsets. Bind them to the authorized analysis. A backend adapter should normalize cleaned values into the exact scenario-1 envelope, rejecting duplicate cohort or carrier keys before building maps. Derive currency and fixed semantics from the authorized context. Run cases with current limits, surface Invalid and Size as form errors and retain the original envelope for review. Rebuild and revalidate on POST, verify the signed revision over analysis ID, signature and payload, then call submit with confirmed=True. Changes invalidate confirmation. Browser hints have no authority over eligibility, constraints or feasibility.
+
+### 2. Percentages
+
+**Current.** The JSON validator accepts integer basis points from 0 through 10,000 inclusive for cohort target and qualification and offer share and quality. The same range applies to target and share variations. With service on_time_bps every quality is required. With service na, target, qualification and all qualities must be na. Share, target and qualification otherwise allow explicit na where inapplicable. Counts and monetary rates have distinct validators. P5D service and dependency targets currently accept optional integer basis points.
+
+**Proposed.** Validate plain percentage text with up to two fractional digits before conversion. Use a Django DecimalField with decimal_places=2, max_digits=5 and inclusive bounds 0–100, plus a plain-decimal syntax check. Reject nonfinite values, exponents, excess digits and out-of-range values. Multiply Decimal by 100, verify integrality, then convert to int. For example 95.25% becomes 9525, 0.01% becomes 1 and 100% becomes 10000. Reject 95.251% and 100.01% without rounding. Preserve zero, explicitly inapplicable constraints and omitted optional P5D targets as distinct states.
+
+### 3. Matched group labels
+
+**Current.** [screening.screen](apps/optimization/screening.py) keys screening.groups by identity([context signature, exact peer tuple]). The hash is scoped to the analytical context. [lane_key and PEER_FIELDS](apps/analytics/observations.py) preserve ordered origin and destination endpoints, each stored as country, region, postal, city. Supported model evidence stores screening.selected for its chosen subset. It cannot supply the full group browser.
+
+**Proposed private projection.** For each (key, group) from the authorized screening map, supply these display fields.
+
+| Field | Exact source or derivation |
+|---|---|
+| group_id | Original map key unchanged. Submit this key to base.cohorts. |
+| lane_label | Format definition.lane[0] → definition.lane[1] as city, region, postal, country, skipping blank parts. Keep direction and escape labels. |
+| attributes | definition.mode, load_type, commodity, weight_lb, distance_mi, volume_ft3, pallet_count, rate_type and contract_rate_basis. Read distance_basis and currency from pins.context.options. Keep missing attributes unavailable. |
+| eligible_shipments | group.rows |
+| identified_carriers | Number of distinct keys in group.carriers. These are observed labels, without current eligibility guarantees. |
+| carriers | Nested label, rows, gross and mean from group.carriers. Historical amounts provide context only. |
+
+Labels can collide. Use only group_id for selection and never recompute cohort identity from display text.
+
+### 4. Offer source
+
+**Current.** The required JSON string `base.cohorts[group_id].offers[carrier].source` has an existing case-sensitive vocabulary of `quote`, `contract` and `hypothesis`. No additional value is needed. Each offer requires a reference to rate, scope and eligibility evidence, a boolean eligible declaration, a nonnegative inclusive cost string with up to six integer and four fractional digits, and effective and expiry dates covering the entire plan. Base provenance and assumptions and cohort terms are mandatory. References, provenance, assumptions and terms must be printable, trimmed and 1–240 characters long. Syntax validation cannot authenticate a record.
+
+Level 1 is historical screening. Confirmed valid inputs normally support conditional level 2. A hypothesis excludes level 3 for the base. A quote or contract alone cannot establish level 3. A trusted independent review keyed to the exact payload must supply reviewer, rates, eligibility, capacity, service and commitments references. Variations remain level 2 and a cost variation sets the changed source to hypothesis.
+
+**Proposed.** Expose the existing validator vocabulary through one backend-owned choices definition shared with the future Django ChoiceField and rendered form context. Render friendly labels while posting the unchanged tokens. Today the validator uses an inline tuple. There is no separate choices endpoint or new enum.
+
+### 5. Screening pagination
+
+**Current.** optimization:detail sorts screening.groups by canonical key and paginates 20 groups. The worker processes all authorized accepted observations independently of that view.
+
+**Proposed.** Server validates page and page_size, defaults to 10 groups and accepts only 10, 20 or 30. Sort the complete screen by descending sum of observed carrier gross within each group using Decimal, then descending eligible rows, then ascending canonical key. This orders by observed exposure in one currency. It assigns no savings or feasibility rank. Nest all carrier observations within their group, with stable label ordering. Preserve single-label groups for independently supplied offers.
+
+Show total groups from len(groups), alternative_cohorts, accepted, eligible, excluded_rows and financial_rows, plus selected group and shipment counts across all pages. Keep source exclusions separate. historical_gross can include financially eligible shipments outside exact groups. Do not use the current page as a denominator.
+
+Persist explicit selections and entered offers in a private server-side draft scoped to owner, workspace, analysis signature and screening execution. Apply explicit adds/removals by canonical key via CSRF POST, retain off-page entries and reject stale or foreign keys. Reauthorize and validate the full draft on review. Enforce combined demand, cohort, alternative and variable limits across pages. Never infer demand, remove constraints, auto-select a page or truncate a solve to fit.
+
+### 6. Optimization references and P7D navigation
+
+**Current P5D.** [Generation resolution](apps/opportunities/services.py) binds explicit completed execution IDs to the same authorized workspace, owner, analysis and source context. It verifies scenario signatures, model and schema pins, evidence input reference and ordered case inputs. [OPP-03 and OPP-08](apps/opportunities/financial.py) carry the exact execution, scenario signature and zero-based result index. Join to pins.executions by execution and signature for scenario-1, allocation-1 and optimization-1. The immutable snapshot keeps readiness, solver outcome, baseline feasibility, assumptions, limitations and financial classification. Signed model comparisons remain in scenario_assessments. Reviews cannot retarget the evidence. There is no latest-run lookup.
+
+**Proposed.** From opportunities:finding use the [private navigation contract](docs/contracts/OPPORTUNITY_INTERFACE_CONTRACT.md) to open optimization:detail for that execution and focus its exact base or variation. Reauthorize both sides, fail closed on mismatch and keep the original finding available with its historical caveats. No automatic rerun, substituted scenario or public provenance.
+
+## 2026-12-08 · P5D-C-FINAL owner acceptance
+
+The owner approved D-049 through D-051, the four opportunity contracts, the 172-test local checkpoint and the six P7D requirements above. D-052 makes P5A–P5D feature-complete for the initial release after successful integration. D-053 records the approved future interfaces. D-054 records the P5D closeout. [Release boundaries and deferred work](docs/architecture/P5D_COMPLETION_REPORT.md#owner-acceptance-and-release-boundaries)
+
+P6A, P6B and P7D retain their designated work below the freeze boundary. P5D hosted CI and integration are pending. Production access remains disabled.
+
 ## 2026-12-08 P5D contract review and P5C checkpoint completion · Claude Code to owner and Codex
 
 - **Date, sender, receiver, phase, branch:** 2026-12-08 · Claude Code → owner, Codex. Work is on `frontend/p7a-public-website` (from `develop` `a8c884c`). It belongs to the P5C checkpoint only; no P7A work. Committed on 2026-12-08 on the owner's authorization; not pushed.
@@ -669,3 +738,4 @@ Its figures would come from real allocation-1 output on synthetic inputs, as was
   - opportunity presentation, in section 6 of the [report prototype specification](docs/design/REPORT_PROTOTYPE_SPECIFICATION.md): five financial classifications, no aggregation, review status apart from benefit, valid zero-finding generations, and detected, not triggered, not applicable and insufficient evidence as distinct states.
 - **Not done, as instructed:** no standalone P5D prototype, no opportunity routes or services, no P7A implementation.
 - **Note on sequence:** the P5D update asks to proceed toward P3-CL-FINAL and P7A under separate authorization. Both already happened (`a8c884c`, then `frontend/p7a-public-website`).
+- **Update, after P5D integration:** Codex renumbered the P5D decisions to D-049–D-054 in `develop` `095b061`, which resolves the ID collision above.
