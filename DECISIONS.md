@@ -91,6 +91,14 @@ For deployment, provision the same pinned patch in the dedicated V2 environment 
 | D-047 | Approved | Actual synthetic analytical evidence progressively replaces older illustrative financial figures. Unsupported savings and annualized claims must not appear on production public pages. Free and advanced reports share reusable presentation components but consume separate server-authorized evidence projections. The public sample report needs a dedicated public layout. | P7A delivers consistent synthetic financial examples and the public sample report layout. The dashboard and opportunities prototypes keep labelled pre-contract figures until P7B and P5D/P7D replace them. |
 | D-048 | Approved boundaries | Claude may restyle app-local backend templates during explicitly authorized integration phases, preserving routes, fields and business logic. Avoid unnecessary context processors. | Final prices, allowances, refund terms and advisory engagement terms remain deferred to P8. |
 
+### P6A owner-approved decisions
+
+| ID | Status | Decision | Rationale and release gate |
+|---|---|---|---|
+| D-055 | Approved under P6A-C-FINAL | Adopt facts-1 and projection-1 with opaque citations, full-population exposure ranking and private label resolution. | Review context coverage, sensitive aggregates and small cohorts. [Projection](docs/contracts/AI_EVIDENCE_PROJECTION_CONTRACT.md) |
+| D-056 | Approved under P6A-C-FINAL | Use consulting-1, interpretation-1 and claims-1 with a bounded focus and lens per section, backend-rendered values and validated fallback. | Human review of relevance, actionability and uncertainty precedes release. [Validation](docs/contracts/AI_CLAIM_VALIDATION_SPECIFICATION.md) |
+| D-057 | Approved under P6A-C-FINAL | Keep external operation disabled by default and evaluate the OpenAI Responses adapter under a single-attempt policy. | Approve model, pricing, privacy, vendor retention and operating budgets before any live trials. [Provider policy](docs/contracts/AI_PROVIDER_AND_COST_POLICY.md) |
+
 ### D-012 · Revised P0 strategy
 
 Use V1 as a read-only source of functional, commercial and analytical knowledge. Preserve prior evidence. End exhaustive legacy investigation and exclude legacy remediation. Design and implement V2 independently. Validate new V2 functionality against approved requirements and independent evidence. Detailed architecture belongs to P2, analytical design and validation to P5, AI and reporting validation to P6, and migration planning to P11. See the [approved completion report](docs/p0-discovery/final/P0_COMPLETION_REPORT.md) and the [open launch policies](docs/p0-discovery/final/08_OWNER_DECISIONS.md).

@@ -707,3 +707,15 @@ Persist explicit selections and entered offers in a private server-side draft sc
 The owner approved D-049 through D-051, the four opportunity contracts, the 172-test local checkpoint and the six P7D requirements above. D-052 makes P5A–P5D feature-complete for the initial release after successful integration. D-053 records the approved future interfaces. D-054 records the P5D closeout. [Release boundaries and deferred work](docs/architecture/P5D_COMPLETION_REPORT.md#owner-acceptance-and-release-boundaries)
 
 P6A, P6B and P7D retain their designated work below the freeze boundary. P5D hosted CI and integration are pending. Production access remains disabled.
+
+## 2026-12-08 · P6A-C · Codex to owner and Claude Code
+
+Local branch `backend/p6a-ai-interpretation` starts at the verified P5D merge `095b061`. Review D-055 through D-057 and the [completion report](docs/architecture/P6A_COMPLETION_REPORT.md). All 218 local tests passed including 172 regressions, 37 synthetic evaluations and nine workflow cases. PostgreSQL guards and a real Redis-backed worker passed. Live provider operation awaits separate approval and verification.
+
+P6B must authorize the exact [interpretation snapshot](docs/contracts/AI_INTERPRETATION_OUTPUT_CONTRACT.md), keep coverage and financial qualifications, and support deterministic fallback. P7D should follow the [private interface](docs/contracts/AI_INTERPRETATION_INTERFACE_CONTRACT.md) for citations, selection, status and disclosure of origin. Preserve the P5 freeze and keep private mappings inside authorized rendering. Await owner acceptance before phase transition.
+
+## 2026-12-08 · P6A-C-FINAL · Codex to owner and Claude Code
+
+The owner approved D-055 through D-057, the six P6A contracts and the 218-test local checkpoint. The backend branch is `backend/p6a-ai-interpretation` from `095b061`. Planned integration uses the shared develop worktree after branch CI. P7A continues in the separate frontend worktree. Please flag concurrent develop changes or governance ID allocations before integration. P6A has no changes to shared frontend assets or upstream analytical functionality.
+
+P6B must reuse authorized immutable snapshots and the current fact references, preserve output origin and fallback reason on web and PDF, preserve financial qualifications and version reports consistently. Coordinate controlled regeneration with P8. External providers remain disabled by default. See [acceptance and release gates](docs/architecture/P6A_COMPLETION_REPORT.md#owner-acceptance-and-release-gates).
