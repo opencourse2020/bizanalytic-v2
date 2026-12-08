@@ -1,0 +1,4 @@
+{% extends "p5d/base.html" %}{% block content %}
+<h1>Generate findings for {{ analysis }}</h1>
+<p>Choose up to four optional optimization runs. Leave targets blank for descriptive review. One percentage point equals 100 basis points.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Generate findings</button></form>{% endblock %}
