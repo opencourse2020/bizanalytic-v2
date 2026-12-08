@@ -1,7 +1,7 @@
 {% extends "layouts/base.html" %}
 {% load static %}
-{% block title %}BizAnalytic — Freight savings you can trace to the shipment{% endblock %}
-{% block meta_description %}BizAnalytic checks your shipment data, breaks spend down by carrier, lane and charge, and shows every savings estimate next to the shipments behind it.{% endblock %}
+{% block title %}BizAnalytic — Turn freight data into better business decisions{% endblock %}
+{% block meta_description %}Understand your transportation costs, uncover improvement opportunities and evaluate smarter carrier allocation strategies, without investing in complex enterprise software.{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/home.css' %}">{% endblock %}
 
 {% block content %}
@@ -15,8 +15,8 @@
       <div class="row align-items-center gy-5 gx-lg-5">
         <div class="col-lg-6 t-stagger">
           <p class="bz-kicker mb-4 t-stagger-line t-stagger-line--1">Freight cost analytics &amp; advisory</p>
-          <h1 id="homeHeading" class="bz-home-title mb-4 t-stagger-line t-stagger-line--2">Freight savings you can trace to the <span class="bz-accent-serif">shipment</span>.</h1>
-          <p class="bz-home-lead mb-4 t-stagger-line t-stagger-line--3">Upload a shipment export. BizAnalytic checks it, breaks spend down by carrier, lane and charge, and shows every savings estimate next to the shipments behind it.</p>
+          <h1 id="homeHeading" class="bz-home-title mb-4 t-stagger-line t-stagger-line--2">Turn freight data into better business <span class="bz-accent-serif">decisions</span>.</h1>
+          <p class="bz-home-lead mb-4 t-stagger-line t-stagger-line--3">Understand your transportation costs, uncover improvement opportunities and evaluate smarter carrier allocation strategies — without investing in complex enterprise software.</p>
           <div class="d-flex flex-wrap align-items-center gap-4 mb-4 t-stagger-line t-stagger-line--4">
             <a href="auth.html" class="btn btn-bz-primary btn-lg">Start free diagnostic</a>
             <a href="report.html" class="t-learn bz-link-arrow">See a sample report <span class="t-learn-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" focusable="false"><path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/><path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/></svg></span></a>
@@ -32,38 +32,22 @@
           <figure class="bz-sheet-stack mb-0" aria-labelledby="heroSheetTitle">
             <article class="bz-sheet">
               <header class="bz-sheet-head">
-                <span class="bz-sheet-ref">Opportunity 01 of 07</span>
-                <span class="bz-evidence-badge bz-evidence-high">High evidence</span>
+                <span class="bz-sheet-ref">Carrier allocation · Q1 2027 plan</span>
+                <span class="bz-chip bz-chip-info">Conditional scenario</span>
               </header>
-              <h2 id="heroSheetTitle" class="bz-sheet-title">Consolidate LTL on Chicago → Dallas</h2>
-              <p class="bz-ledger-figure mb-0">$46K<span class="bz-ledger-dash">–</span>$61K</p>
-              <p class="bz-sheet-caption">Estimated annualized · not realized</p>
-
-              <svg class="bz-sheet-chart" viewBox="0 0 260 64" role="img" aria-labelledby="heroChartTitle heroChartDesc">
-                <title id="heroChartTitle">Weekly partial-load shipments on Chicago to Dallas</title>
-                <desc id="heroChartDesc">Thirteen weeks of synthetic data, between 9 and 13 partial loads each week, 142 in total.</desc>
-                <line x1="0" y1="60" x2="260" y2="60" class="bz-chart-base"/>
-                <g class="bz-chart-bars">
-                  <rect x="5"   y="24" width="8" height="36"/><rect x="25"  y="12" width="8" height="48"/>
-                  <rect x="45"  y="20" width="8" height="40"/><rect x="65"  y="16" width="8" height="44"/>
-                  <rect x="85"  y="8"  width="8" height="52"/><rect x="105" y="20" width="8" height="40"/>
-                  <rect x="125" y="12" width="8" height="48"/><rect x="145" y="16" width="8" height="44"/>
-                  <rect x="165" y="24" width="8" height="36"/><rect x="185" y="12" width="8" height="48"/>
-                  <rect x="205" y="16" width="8" height="44"/><rect x="225" y="20" width="8" height="40"/>
-                  <rect x="245" y="12" width="8" height="48"/>
-                </g>
-                <line x1="0" y1="16.3" x2="260" y2="16.3" class="bz-chart-avg"/>
-              </svg>
-              <p class="bz-sheet-axis">Partial loads per week · 13 weeks · dashed line: 10.9 average</p>
+              <h2 id="heroSheetTitle" class="bz-sheet-title">Re-split 132 planned loads across four carriers</h2>
+              <p class="bz-ledger-figure mb-0">$2,605</p>
+              <p class="bz-sheet-caption">Lower modeled cost than the current split, for one quarter at the rates supplied · not a realized saving</p>
 
               <dl class="bz-ledger">
-                <div><dt>Shipments</dt><dd>142</dd></div>
-                <div><dt>Period</dt><dd>90 days</dd></div>
-                <div><dt>Basis</dt><dd>Observed</dd></div>
+                <div><dt>Modeled baseline</dt><dd>$275,595</dd></div>
+                <div><dt>Scenario</dt><dd>$272,990</dd></div>
+                <div><dt>Transition costs</dt><dd>Unknown</dd></div>
               </dl>
+              <p class="bz-sheet-axis">Optimal, proven by the solver · 4 what-if sensitivities shown with their own results · on-time rates are modeled, not guaranteed</p>
               <footer class="bz-sheet-foot">
                 <span class="bz-synthetic-tag">Synthetic example</span>
-                <span>Rhodes Freight Co. · Q3</span>
+                <span>Rhodes Freight Co. · scenario</span>
               </footer>
             </article>
           </figure>
@@ -93,69 +77,75 @@
         </li>
         <li>
           <span class="bz-pipeline-step">03 · Measure</span>
-          <p class="bz-pipeline-value">$1.84M in spend</p>
-          <p>Broken down by carrier, lane, service level and charge component.</p>
+          <p class="bz-pipeline-value">$1.17M observed</p>
+          <p>Gross charges as invoiced, by carrier, lane and month. Credits are listed apart, never netted.</p>
         </li>
         <li>
-          <span class="bz-pipeline-step">04 · Rank</span>
-          <p class="bz-pipeline-value">7 candidates</p>
-          <p>Ordered by strength of evidence, each with a range instead of a promise.</p>
+          <span class="bz-pipeline-step">04 · Model</span>
+          <p class="bz-pipeline-value">Carrier scenarios</p>
+          <p>Test a different carrier split for a planned period, under the rates and limits you supply. A modeled difference, not a saving.</p>
         </li>
       </ol>
     </div>
   </section>
 
-  <!-- Anatomy of an estimate: shows the method, replaces the generic "why trust us" grid -->
+  <!-- Anatomy of a result: observed, descriptive and modeled figures, labelled apart -->
   <section id="sample-report" class="bz-home-section bz-home-section-white" aria-labelledby="anatomyHeading">
     <div class="bz-container">
       <div class="row gy-5 gx-lg-5 align-items-start">
         <div class="col-lg-5">
-          <p class="bz-kicker">Anatomy of an estimate</p>
-          <h2 id="anatomyHeading" class="bz-home-h2 mb-3">Every number shows its <span class="bz-accent-serif">working</span>.</h2>
-          <p class="bz-home-body mb-4">This is how one opportunity reads in a report. The figure never travels without the evidence, the sample and the limits beside it.</p>
+          <p class="bz-kicker">Anatomy of a result</p>
+          <h2 id="anatomyHeading" class="bz-home-h2 mb-3">Every number says what <span class="bz-accent-serif">kind</span> it is.</h2>
+          <p class="bz-home-body mb-4">What you paid, how carriers compared and what a different allocation might cost are three different questions. A result never blurs them.</p>
           <h3 class="bz-rules-title">House rules</h3>
           <ul class="bz-rules">
-            <li>No estimate without the shipments behind it.</li>
-            <li>Ranges, not single-point promises.</li>
+            <li>No figure without the shipments behind it.</li>
+            <li>Observed, descriptive and modeled figures are labelled apart.</li>
             <li>Missing data is reported as missing, never filled in.</li>
+            <li>A modeled difference is conditional. It is never called a saving.</li>
             <li>AI can explain a figure. It never creates one.</li>
           </ul>
-          <a href="report.html" class="t-learn bz-link-arrow mt-2">Open the full sample report <span class="t-learn-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" focusable="false"><path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/><path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/></svg></span></a>
+          <a href="allocation.html" class="t-learn bz-link-arrow mt-2">Open the sample allocation scenario <span class="t-learn-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" focusable="false"><path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/><path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/></svg></span></a>
         </div>
 
         <div class="col-lg-7">
           <article class="bz-anatomy" aria-labelledby="anatomyCardTitle">
             <header class="bz-sheet-head">
-              <span class="bz-sheet-ref">Opportunity 02 of 07</span>
-              <span class="bz-evidence-badge bz-evidence-moderate">Moderate evidence</span>
+              <span class="bz-sheet-ref">Chicago → Dallas · dry van</span>
+              <span class="bz-chip bz-chip-neutral">3 carrier labels</span>
             </header>
-            <h3 id="anatomyCardTitle" class="bz-sheet-title">Renegotiate accessorial charges with Carrier B</h3>
-            <p class="bz-ledger-figure mb-0">$12K<span class="bz-ledger-dash">–</span>$19K</p>
-            <p class="bz-sheet-caption">Estimated annualized · not realized</p>
+            <h3 id="anatomyCardTitle" class="bz-sheet-title">What history shows, and what a scenario models</h3>
+            <p class="bz-ledger-figure mb-0">$159.84</p>
+            <p class="bz-sheet-caption">Spread between carrier averages on identical loads · descriptive, not a saving</p>
 
-            <div class="bz-compare" aria-label="Average accessorial charge per shipment, same lane and service level">
+            <div class="bz-compare" aria-label="Average all-in charge per load, identical Chicago to Dallas loads, October to December 2026">
               <div class="bz-compare-row">
                 <span class="bz-compare-label">Carrier B</span>
                 <span class="bz-compare-track"><span class="bz-compare-bar bz-compare-bar-b" style="width:100%"></span></span>
-                <span class="bz-compare-value">$212</span>
+                <span class="bz-compare-value">$2,753</span>
               </div>
               <div class="bz-compare-row">
                 <span class="bz-compare-label">Carrier A</span>
-                <span class="bz-compare-track"><span class="bz-compare-bar" style="width:63%"></span></span>
-                <span class="bz-compare-value">$134</span>
+                <span class="bz-compare-track"><span class="bz-compare-bar" style="width:96%"></span></span>
+                <span class="bz-compare-value">$2,652</span>
               </div>
-              <p class="bz-sheet-axis mb-0">Average accessorial charge per shipment · same lane and service level</p>
+              <div class="bz-compare-row">
+                <span class="bz-compare-label">Carrier C</span>
+                <span class="bz-compare-track"><span class="bz-compare-bar" style="width:94%"></span></span>
+                <span class="bz-compare-value">$2,594</span>
+              </div>
+              <p class="bz-sheet-axis mb-0">Average all-in charge per load · 60 identical 40,000 lb truckloads · Oct–Dec 2026</p>
             </div>
 
             <ol class="bz-annotations">
-              <li><strong>Evidence.</strong> Carrier B charges $78 more per shipment in accessorials than Carrier A on the same lane.</li>
-              <li><strong>Sample.</strong> 118 shipments on one lane. Enough to estimate, not enough for high evidence.</li>
-              <li><strong>Assumption.</strong> Comparable service terms. A negotiated rate may land elsewhere.</li>
-              <li><strong>Limit.</strong> Not yet confirmed across Carrier B's wider network.</li>
+              <li><strong>Observed.</strong> 60 identical Dallas loads in Q4 2026, at all-in charges as invoiced.</li>
+              <li><strong>Descriptive.</strong> Carrier B averaged $159.84 more per load than Carrier C. That is history, not today's rates.</li>
+              <li><strong>Modeled.</strong> With quoted rates for 64 planned loads, the scenario moves 8 loads to Carrier C, inside its capacity, Carrier B's 12-load commitment and a 92% on-time target.</li>
+              <li><strong>Unknown.</strong> Transition and implementation costs are not modeled, and are not treated as zero.</li>
             </ol>
             <footer class="bz-sheet-foot">
               <span class="bz-synthetic-tag">Synthetic example</span>
-              <span>Rhodes Freight Co. · Q3</span>
+              <span>Rhodes Freight Co. · Q4 history, Q1 plan</span>
             </footer>
           </article>
         </div>

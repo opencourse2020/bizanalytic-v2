@@ -11,7 +11,7 @@ The integrated P2 revision `f31076d` passed Foundation CI. The owner authorizes 
 | P0 Knowledge extraction | Codex | Complete and owner-approved | P1 preparation authorized in P1-S |
 | P1 Requirements | Shared | Closed and owner-approved | All 11 product decisions recorded |
 | P2 Foundation | Codex | Complete and owner-approved | Local acceptance checks passed |
-| P3 Design system | Claude | In progress on `frontend/p3-design-system` (checkpoint `d31b4fd`, `develop` merged) | Phase acceptance requires approved prototypes. [P3 completion report](docs/design/P3_COMPLETION_REPORT.md) |
+| P3 Design system | Claude | In progress on `frontend/p3-design-system` (`bbddd7e`, `develop` `0137d0e` merged; P5C prototype and homepage revision committed 2026-12-08) | Phase acceptance requires approved prototypes. [P3 completion report](docs/design/P3_COMPLETION_REPORT.md) |
 | P4 Accounts and workspaces | Codex | Complete and owner-approved | Integrated into `develop` with passing hosted CI. |
 | P5A Ingestion | Codex | Complete and owner-approved | Integrated at `2a730ab` with passing hosted CI. |
 | P5B Deterministic analytics | Codex | Complete and owner-approved | [P5B verification](docs/architecture/P5B_COMPLETION_REPORT.md) |
@@ -228,6 +228,35 @@ Pending owner decisions:
 Codex to answer six questions on the wizard and on P5D linkage.
 
 Next authorized action: P3 continues. No commit, push or merge is authorized.
+
+## 2026-12-07 P3: P5C frontend prototype and homepage positioning
+Date / agent / phase / branch / commit: 2026-12-07 / Claude Code / P3-CL / `frontend/p3-design-system` / `188b5d5` committed, `develop` `0137d0e` merged at `bbddd7e` (CI passed); the new work was committed on 2026-12-08 on owner authorization
+
+Completed and evidence:
+- A carrier-allocation prototype (`allocation.html`) in four states: shipment groups, configure, results optimal and results infeasible.
+- It is generated from real P5C output on synthetic inputs: base difference +$2,605.00, one sensitivity at −$415.00, and an infeasible run.
+- The homepage is repositioned: the recommended headline and copy, no annualized ranges, and observed, descriptive and modeled figures labelled apart.
+- See the [P5C frontend handoff report](docs/design/P5C_FRONTEND_HANDOFF_REPORT.md).
+
+Tests and actual results:
+- Lock, Ruff, format, Django check and migrations are clean; 90 non-database tests passed.
+- The 18-page audit at 375/768/1280 px is clean.
+- The escaping injection test passed.
+- Evidence and template reproduce byte for byte.
+
+Blockers and risks: Codex to confirm:
+- the offer source values;
+- the readable group projection;
+- the wizard field names;
+- the percent to basis-point conversion;
+- server-side pagination.
+
+The dashboard and opportunities pages still show pre-contract annualized ranges.
+
+Pending owner decisions:
+- final P3 integration.
+
+Next authorized action: owner review. The prototype and homepage revision are committed (2026-12-08). No push, merge into `develop`, P7A or P7D is authorized.
 
 ## Session update template
 Date / agent / phase / branch / commit:

@@ -92,6 +92,10 @@
   will-change: transform, opacity, filter;
 }
 .t-stagger-line--2 { transition-delay: var(--stagger-stagger); }
+/* Failsafe: if app.js never runs (blocked or failed while JavaScript is on), the lines
+   settle visible after 2.5 s. <noscript> in the base layout covers JavaScript being off. */
+@keyframes t-stagger-failsafe { to { opacity: 1; transform: none; filter: none; } }
+.t-stagger-line { animation: t-stagger-failsafe 1ms linear 2.5s forwards; }
 
 .t-stagger.is-shown .t-stagger-line {
   opacity: 1;

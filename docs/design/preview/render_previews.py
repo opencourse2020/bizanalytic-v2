@@ -42,6 +42,7 @@ PAGES = {
     "pricing.html": "marketing/pricing_prototype.html",
     "dashboard.html": "dashboard/dashboard_prototype.html",
     "report.html": "reports/report_prototype.html",
+    "allocation.html": "optimization/allocation_prototype.html",
     "ingestion.html": "ingestion/upload_wizard_prototype.html",
     "opportunities.html": "opportunities/opportunity_list_prototype.html",
     "advisory.html": "advisory/advisory_inquiry_prototype.html",

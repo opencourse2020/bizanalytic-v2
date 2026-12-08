@@ -4,7 +4,7 @@
 window.__bzAudit = { done: false, out: [] };
 (async function () {
   const src = await (await fetch("/docs/design/preview/_audit.js", { cache: "reload" })).text();
-  const pages = ["homepage", "offering-detail", "freight-advisory", "ecommerce-advisory", "pricing", "dashboard", "report",
+  const pages = ["homepage", "offering-detail", "freight-advisory", "ecommerce-advisory", "pricing", "dashboard", "report", "allocation",
     "ingestion", "opportunities", "advisory", "auth", "account-settings", "error-400", "error-403", "error-404", "error-500", "home"];
   const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
   const lum = ({ r, g, b }) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };

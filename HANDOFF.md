@@ -580,3 +580,32 @@ The frontend never solves, recomputes slack or rebuilds evidence; it formats the
 - failed.
 
 Its figures would come from real allocation-1 output on synthetic inputs, as was done for P5B; `tests/test_p5c_math.py` provides worked inputs. Until P5D-C is approved, the opportunities page, the dashboard savings KPI and the homepage savings figures stay as they are, labelled as pre-contract illustrations.
+
+## 2026-12-07 P5C frontend prototype · Claude Code to owner and Codex
+
+- **Date, sender, receiver, phase, branch, commit:** 2026-12-07 · Claude Code → owner, Codex · P3-CL · `frontend/p3-design-system`.
+  - `188b5d5` commits the P5B rebuild and the P5C review.
+  - `bbddd7e` merges `develop` `0137d0e`; hosted CI passed.
+  - The prototype below was committed on 2026-12-08 on the owner's authorization.
+- **Scope and evidence:** a limited design checkpoint, not P7D. See the [P5C frontend handoff report](docs/design/P5C_FRONTEND_HANDOFF_REPORT.md) and the screenshots in `docs/design/screenshots/p5c/`.
+- **Allocation prototype** (`templates/optimization/allocation_prototype.html`, preview `allocation.html`): four states, `#readiness`, `#configure`, `#results` and `#infeasible`.
+  - Built from real `services.compute` output on 170 synthetic shipments and a synthetic Q1 2027 plan.
+  - Only `ready_shipments` was replaced by an in-memory stand-in.
+  - Nothing is solved or assembled in the frontend.
+- **Homepage:** the owner's headline and copy are used and the annualized ranges are removed. The hero shows the real conditional scenario: one quarter, not realized, transition costs unknown. "Anatomy of a result" labels observed, descriptive and modeled figures.
+- **Files changed:** templates, CSS (`components.css` allocation classes plus `.table-responsive { position: relative; }`; a `motion.css` reveal failsafe), preview tooling and docs. No backend file changed.
+- **Contracts:** allocation-1, scenario-1, optimization-1, interface v1. No backend field was invented. Wizard field names are proposals. Offer source values are not hard-coded.
+- **Tests:**
+  - Lock, Ruff, format, Django check and migrations are clean; 90 non-database tests passed.
+  - The audit of 18 pages at 3 widths is clean.
+  - The 4 allocation states show no overflow, duplicate IDs or unlabelled inputs.
+  - Escaping holds.
+  - Evidence and template are byte-identical on a second run.
+- **Questions for Codex:**
+  1. The allowed offer `source` values.
+  2. The readable group projection: which `definition` fields are guaranteed or nullable, and the directional lane wording.
+  3. The wizard field names for server-side scenario-1 assembly.
+  4. Percent to basis points: conversion and rounding on the backend, up to 2 decimals.
+  5. Server-side group ordering and 10-per-page pagination with a stable population and persistent selection.
+  6. The states not produced by this run: feasible, time limit, failed, insufficient evidence, 400, queued and running.
+- **Requested next action:** owner review. No push, merge into `develop`, P7A or P7D without separate authorization.

@@ -964,3 +964,25 @@ button.bz-sidebar-link { width: 100%; background: none; border: 0; text-align: l
 .bz-method-legend dt { font-weight: 600; min-width: 2.5rem; }
 .bz-method-legend dd { margin: 0; color: var(--bz-gray-700); }
 .bz-narrow-table.bz-data-table thead th { min-width: 0; }
+
+/* ---------- Carrier allocation (P5C optimization-1, D-042) ---------- */
+/* Group header rows and nested carrier rows in allocation and readiness tables. */
+.bz-alloc-table tbody + tbody { border-top: 2px solid var(--bz-gray-300); }
+.bz-alloc-table .bz-group-head th, .bz-alloc-table th[scope="rowgroup"] { background: var(--bz-gray-50); font-weight: 400; }
+.bz-alloc-table .bz-alt-row th { padding-left: var(--bz-space-5); }
+.bz-alloc-table td .d-block { white-space: normal; }
+/* A KPI whose value is a status chip rather than a figure. */
+.bz-kpi-value.bz-kpi-text { font-size: var(--bz-fs-body); line-height: 1.5; padding-top: 0.35rem; }
+/* Optional constraints: an explicit "Not applicable" or a limit, never a blank field. */
+.bz-limit-grid { display: grid; gap: var(--bz-space-3); grid-template-columns: 1fr; }
+@media (min-width: 768px) { .bz-limit-grid { grid-template-columns: repeat(3, 1fr); } }
+.bz-limit { border: 1px solid var(--bz-gray-200); border-radius: var(--bz-radius-md); padding: var(--bz-space-3); margin: 0; }
+.bz-limit .form-text { margin-top: var(--bz-space-1); }
+.bz-limit-input { width: 6.5rem; }
+.bz-offer-group > summary { cursor: pointer; padding: var(--bz-space-3) 0; border-bottom: 1px solid var(--bz-gray-200); }
+.bz-offer { background: var(--bz-white); }
+.bz-alloc-table .bz-rate-cell { min-width: 11rem; }
+.bz-alloc-table.bz-data-table thead th { min-width: 4.75rem; }
+/* Visually hidden text inside a scrolling table is absolutely positioned; anchor it to the scroll
+   wrapper so it is clipped there instead of widening the page on narrow screens. */
+.table-responsive { position: relative; }
