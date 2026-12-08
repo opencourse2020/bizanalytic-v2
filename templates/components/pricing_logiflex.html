@@ -1,0 +1,126 @@
+{% comment %}
+  LogiFlex self-service pricing: two plans, a feature comparison and a cross-sell to Freight Advisory.
+  Used by marketing/pricing_prototype.html (#self-service) and marketing/offering_detail_prototype.html (#pricing).
+  Usage: {% include "components/pricing_logiflex.html" %}
+  The including section supplies the h2; plans use h3.
+
+  Owner decision (pricing architecture clarification, 2026-12-07):
+  - Free Diagnostic at $0 and Advanced Analysis as a one-time report purchase. No subscription plans.
+  - $49 is a PROVISIONAL prototype price. Pricing configuration and payment integration belong to P8.
+    Until then every unapproved figure carries .bz-provisional-tag.
+  - CTAs point at prototype pages. Purchase happens per dataset after upload; no billing logic lives here.
+{% endcomment %}
+<div class="bz-plan-grid">
+  <article class="bz-plan" aria-labelledby="planFreeName">
+    <header>
+      <p class="bz-plan-kind">Start here</p>
+      <h3 class="bz-plan-name" id="planFreeName">Free Diagnostic</h3>
+      <p class="bz-plan-for">See what your shipment data can support, and where its gaps are, before you pay for anything.</p>
+    </header>
+    <p class="bz-plan-price"><span class="bz-plan-amount">$0</span><span class="bz-plan-unit">no purchase needed</span></p>
+    <p class="bz-plan-note">Free allowance confirmed at launch</p>
+    <ul class="bz-plan-features">
+      <li>CSV or XLSX upload with guided column mapping</li>
+      <li>Data quality assessment, with every excluded row explained</li>
+      <li>Core spend, carrier and delivery KPIs</li>
+      <li>Opportunity candidate summary</li>
+    </ul>
+    <div class="bz-plan-cta">
+      <a href="auth.html" class="btn btn-bz-outline btn-lg w-100">Start free diagnostic</a>
+      <p>Create an account and verify your email to begin.</p>
+    </div>
+  </article>
+
+  <article class="bz-plan bz-plan-featured" aria-labelledby="planAdvancedName">
+    <header>
+      <p class="bz-plan-kind">Full analysis</p>
+      <h3 class="bz-plan-name" id="planAdvancedName">Advanced Analysis</h3>
+      <p class="bz-plan-for">The complete evidence package for one dataset, ready to take to finance, procurement or a carrier.</p>
+    </header>
+    <p class="bz-plan-price"><span class="bz-plan-amount">$49</span><span class="bz-plan-unit">one-time, per dataset</span></p>
+    <p class="bz-plan-note"><span class="bz-provisional-tag">Prototype price</span><span>Final price set before paid launch</span></p>
+    <ul class="bz-plan-features">
+      <li><strong>Everything in the Free Diagnostic</strong></li>
+      <li>Carrier, lane and charge-component analysis</li>
+      <li>Opportunities ranked by evidence, with estimated annualized ranges where the data supports them</li>
+      <li>AI-assisted interpretation, checked against the evidence, with a numeric fallback</li>
+      <li>PDF export to share with your team</li>
+    </ul>
+    <div class="bz-plan-cta">
+      <a href="auth.html" class="btn btn-bz-primary btn-lg w-100">Get Advanced Analysis</a>
+      <p>Buy it for a dataset once you've seen its free diagnostic. No subscription.</p>
+    </div>
+  </article>
+</div>
+
+<div class="bz-plan-compare">
+  <div class="table-responsive">
+    <table class="table bz-table bz-plan-table align-middle">
+      <caption>Free Diagnostic and Advanced Analysis compared</caption>
+      <thead>
+        <tr><th scope="col">What's included</th><th scope="col">Free Diagnostic</th><th scope="col">Advanced Analysis</th></tr>
+      </thead>
+      <tbody>
+        <tr class="bz-plan-group"><th scope="rowgroup" colspan="3">Data</th></tr>
+        <tr>
+          <th scope="row">Upload and guided column mapping</th>
+          <td><svg class="bz-mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="visually-hidden">Included</span></td>
+          <td><svg class="bz-mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="visually-hidden">Included</span></td>
+        </tr>
+        <tr>
+          <th scope="row">Data quality assessment</th>
+          <td><svg class="bz-mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="visually-hidden">Included</span></td>
+          <td><svg class="bz-mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="visually-hidden">Included</span></td>
+        </tr>
+        <tr class="bz-plan-group"><th scope="rowgroup" colspan="3">Measurement</th></tr>
+        <tr>
+          <th scope="row">Core spend, carrier and delivery KPIs</th>
+          <td><svg class="bz-mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="visually-hidden">Included</span></td>
+          <td><svg class="bz-mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="visually-hidden">Included</span></td>
+        </tr>
+        <tr>
+          <th scope="row">Carrier and lane analysis</th>
+          <td class="bz-mark-text">Highlights</td>
+          <td class="bz-mark-text">Matched comparisons and drill-down</td>
+        </tr>
+        <tr>
+          <th scope="row">Charge-component breakdown</th>
+          <td><span class="bz-mark-none" aria-hidden="true">&mdash;</span><span class="visually-hidden">Not included</span></td>
+          <td><svg class="bz-mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="visually-hidden">Included</span></td>
+        </tr>
+        <tr class="bz-plan-group"><th scope="rowgroup" colspan="3">Decisions</th></tr>
+        <tr>
+          <th scope="row">Opportunities</th>
+          <td class="bz-mark-text">Candidate summary</td>
+          <td class="bz-mark-text">Ranked, with evidence and estimated ranges</td>
+        </tr>
+        <tr>
+          <th scope="row">AI-assisted interpretation</th>
+          <td><span class="bz-mark-none" aria-hidden="true">&mdash;</span><span class="visually-hidden">Not included</span></td>
+          <td><svg class="bz-mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="visually-hidden">Included</span></td>
+        </tr>
+        <tr>
+          <th scope="row">PDF export</th>
+          <td><span class="bz-mark-none" aria-hidden="true">&mdash;</span><span class="visually-hidden">Not included</span></td>
+          <td><svg class="bz-mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="visually-hidden">Included</span></td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">Price</th>
+          <td>$0</td>
+          <td>$49 one-time <span class="visually-hidden">(prototype price)</span><span class="bz-text-muted fw-normal small" aria-hidden="true">*</span></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <p class="small bz-text-muted mb-0 mt-2"><span aria-hidden="true">* </span>Prototype price. Prices, free allowances and refund terms are not final and will be set before paid launch.</p>
+</div>
+
+<aside class="bz-crosssell" aria-labelledby="crosssellTitle">
+  <div>
+    <h3 class="bz-crosssell-title" id="crosssellTitle">Found an opportunity worth acting on?</h3>
+    <p>Freight Advisory specialists can start from your Advanced Analysis, if you choose to share it, and help turn an estimate into a carrier, lane or contract decision. Advisory is quoted separately.</p>
+  </div>
+  <a href="freight-advisory.html" class="t-learn bz-link-arrow">Explore Freight Advisory <span class="t-learn-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" focusable="false"><path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/><path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/></svg></span></a>
+</aside>

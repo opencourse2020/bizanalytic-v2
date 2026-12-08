@@ -1,0 +1,132 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% block title %}LogiFlex — self-service freight analytics — BizAnalytic{% endblock %}
+
+{% block content %}
+{% include "components/public_nav.html" with active="logiflex" %}
+
+<main id="main-content">
+  <section class="bz-hero">
+    <div class="bz-container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-7 t-stagger">
+          <p class="bz-eyebrow mb-3 t-stagger-line t-stagger-line--1">LogiFlex · self-service</p>
+          <h1 class="mb-4 t-stagger-line t-stagger-line--2">Freight analytics you run <span class="bz-accent-serif">yourself</span>, backed by evidence</h1>
+          <p class="bz-text-muted mb-4 t-stagger-line t-stagger-line--3" style="font-size: var(--bz-fs-body-lg); max-width: 40rem;">
+            Upload your shipment data, get a free diagnostic, and buy a one-time Advanced Analysis
+            when you're ready for the full evidence package. No subscription required.
+          </p>
+          <div class="d-flex flex-wrap gap-3 t-stagger-line t-stagger-line--4">
+            <a href="auth.html" class="btn btn-bz-primary btn-lg">Start free diagnostic</a>
+            <a href="report.html" class="btn btn-bz-outline btn-lg">See a sample report</a>
+          </div>
+          <a href="#pricing" class="bz-link-arrow mt-2 t-stagger-line t-stagger-line--5">Compare Free and Advanced <span aria-hidden="true">&darr;</span></a>
+        </div>
+        <div class="col-lg-5">
+          <div class="bz-card bz-card-elevated p-4">
+            <p class="bz-section-label mb-3">Included with LogiFlex</p>
+            <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
+              <li class="d-flex gap-2"><span aria-hidden="true">✓</span> CSV/XLSX upload with guided column mapping</li>
+              <li class="d-flex gap-2"><span aria-hidden="true">✓</span> Free diagnostic: data quality, core KPIs and an opportunity candidate summary</li>
+              <li class="d-flex gap-2"><span aria-hidden="true">✓</span> One-time Advanced Analysis: full evidence, AI interpretation, PDF</li>
+              <li class="d-flex gap-2"><span aria-hidden="true">✓</span> A clear path to Freight or E-commerce Advisory when you need it</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-6">
+    <div class="bz-container">
+      <p class="bz-section-label mb-2">What's inside</p>
+      <h2 class="mb-5" style="font-size: var(--bz-fs-h1);">Built for SMB shippers and procurement teams</h2>
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+          <div class="bz-offer-icon mb-3" aria-hidden="true">QC</div>
+          <h3 style="font-size: var(--bz-fs-h4);">Data quality first</h3>
+          <p class="bz-text-muted small">Every upload is validated before analysis, with gaps disclosed rather than guessed.</p>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="bz-offer-icon mb-3" aria-hidden="true">KPI</div>
+          <h3 style="font-size: var(--bz-fs-h4);">Documented KPIs</h3>
+          <p class="bz-text-muted small">Spend, carrier, lane and delivery metrics, each with a formula and denominator you can inspect.</p>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="bz-offer-icon mb-3" aria-hidden="true">OP</div>
+          <h3 style="font-size: var(--bz-fs-h4);">Opportunity register</h3>
+          <p class="bz-text-muted small">Evidence-backed improvement opportunities, ranked by confidence, priority and effort.</p>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="bz-offer-icon mb-3" aria-hidden="true">AI</div>
+          <h3 style="font-size: var(--bz-fs-h4);">Grounded AI narrative</h3>
+          <p class="bz-text-muted small">AI interpretation is checked against your evidence package, with a numeric fallback if unavailable.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-6 bg-white border-top" id="pricing" aria-labelledby="logiflexPricingHeading" style="border-color: var(--bz-gray-200) !important; scroll-margin-top: 4rem;">
+    <div class="bz-container">
+      <div class="row g-4 align-items-end bz-pricing-section-head">
+        <div class="col-lg-7">
+          <p class="bz-kicker">Pricing</p>
+          <h2 class="bz-display-h2 mb-0" id="logiflexPricingHeading">Free to start. One price per <span class="bz-accent-serif">full</span> analysis.</h2>
+        </div>
+        <div class="col-lg-5">
+          <p class="bz-text-muted mb-0">The diagnostic shows what your data supports. The Advanced Analysis turns it into ranked, evidence-backed decisions. <a href="pricing.html">See all pricing, including advisory</a>.</p>
+        </div>
+      </div>
+      {% include "components/pricing_logiflex.html" %}
+    </div>
+  </section>
+
+  <section class="py-6 border-top border-bottom" style="border-color: var(--bz-gray-200) !important;">
+    <div class="bz-container">
+      <p class="bz-section-label mb-2">Questions</p>
+      <h2 class="mb-4" style="font-size: var(--bz-fs-h1);">Frequently asked</h2>
+      <div class="accordion" id="logiflexFaq" style="max-width: 48rem;">
+        <div class="accordion-item">
+          <h3 class="accordion-header">
+            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1" aria-expanded="true" aria-controls="faq1">
+              What file formats does LogiFlex accept?
+            </button>
+          </h3>
+          <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#logiflexFaq">
+            <div class="accordion-body small bz-text-muted">CSV and XLSX shipment-level exports. We'll guide you through mapping your columns to our canonical schema.</div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <h3 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2" aria-expanded="false" aria-controls="faq2">
+              Is the free diagnostic really free?
+            </button>
+          </h3>
+          <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#logiflexFaq">
+            <div class="accordion-body small bz-text-muted">Yes. A bounded free diagnostic is available after you verify your account, and the exact allowance will be confirmed at launch. The Advanced Analysis is a separate one-time purchase per dataset; there is no subscription.</div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <h3 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3" aria-expanded="false" aria-controls="faq3">
+              What if my data isn't complete enough for a metric?
+            </button>
+          </h3>
+          <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#logiflexFaq">
+            <div class="accordion-body small bz-text-muted">We report it as an explicit limitation rather than estimating or hiding the gap — see the data quality section of every report.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-6" style="background: var(--bz-navy-950); color: #fff;">
+    <div class="bz-container text-center">
+      <h2 class="text-white mb-3" style="font-size: var(--bz-fs-h1);">Ready to see your own numbers?</h2>
+      <a href="auth.html" class="btn btn-bz-primary btn-lg">Start free diagnostic</a>
+    </div>
+  </section>
+</main>
+
+{% include "components/public_footer.html" %}
+{% endblock %}

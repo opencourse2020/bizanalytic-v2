@@ -1,2 +1,16 @@
-<!doctype html>
-<html lang="en"><title>404</title><main><h1>Page unavailable</h1></main></html>
+{% extends "layouts/base.html" %}
+{% load static %}
+{% block title %}Page not found — BizAnalytic{% endblock %}
+{% block content %}
+<main id="main-content" class="bz-error-page">
+  <div class="bz-error-card">
+    <div class="d-flex justify-content-center mb-3">
+      <img src="{% static 'images/favicon.svg' %}" alt="" width="32" height="32">
+    </div>
+    <p class="bz-error-code mb-2">404</p>
+    <h1 class="h4">Page unavailable</h1>
+    <p class="bz-text-muted">We couldn't find the page you were looking for. It may have moved, or the link may be out of date.</p>
+    <a href="/" class="btn btn-bz-primary mt-2">Back to homepage</a>
+  </div>
+</main>
+{% endblock %}

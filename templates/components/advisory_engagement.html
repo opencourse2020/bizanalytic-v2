@@ -1,0 +1,146 @@
+{% comment %}
+  Engagement and pricing section for an advisory service landing page: three engagement models,
+  scope boundaries and a request-a-quote CTA. Advisory is quoted per engagement, never as a subscription tier.
+  Usage: {% include "components/advisory_engagement.html" with service="freight" %}
+  service: freight | ecommerce. Renders a full <section id="engagement"> with its own h2.
+
+  The engagement models, quote bases and scope lists are PROPOSED copy pending owner approval.
+  No prices, savings figures or client results appear here (CLAUDE.md).
+{% endcomment %}
+<section class="py-6 bg-white border-top border-bottom" id="engagement" aria-labelledby="engagementHeading" style="border-color: var(--bz-gray-200) !important;">
+  <div class="bz-container">
+    <div class="row g-4 align-items-end bz-pricing-section-head">
+      <div class="col-lg-7">
+        <p class="bz-kicker">Engagement and pricing</p>
+        <h2 class="bz-display-h2 mb-0" id="engagementHeading">Three ways to work with {% if service == "ecommerce" %}an e-commerce{% else %}a freight{% endif %} <span class="bz-accent-serif">specialist</span></h2>
+      </div>
+      <div class="col-lg-5">
+        <p class="bz-text-muted mb-0">Every engagement is quoted after a consultation. You receive a written proposal with scope, deliverables and price, and there is no commitment until you accept it.</p>
+      </div>
+    </div>
+
+    <ol class="bz-engagements">
+      {% if service == "ecommerce" %}
+      <li class="bz-engagement">
+        <p class="bz-engagement-num" aria-hidden="true">01</p>
+        <h3 class="bz-engagement-name">Parcel cost review</h3>
+        <p class="bz-engagement-basis">Fixed quote</p>
+        <p class="bz-engagement-desc">A specialist reviews your parcel invoices, rate cards and LogiFlex report, if you share one, and tells you which costs are worth acting on first.</p>
+        <p class="bz-engagement-list-label">Deliverables</p>
+        <ul class="bz-engagement-list">
+          <li>Surcharge and dimensional-pricing findings</li>
+          <li>A prioritized action list</li>
+          <li>A call to walk through the findings</li>
+        </ul>
+      </li>
+      <li class="bz-engagement">
+        <p class="bz-engagement-num" aria-hidden="true">02</p>
+        <h3 class="bz-engagement-name">Project</h3>
+        <p class="bz-engagement-basis">Quoted per project</p>
+        <p class="bz-engagement-desc">Scoped work on one decision: choosing a carrier or 3PL, preparing a rate negotiation, adding a fulfillment node or resetting delivery promises.</p>
+        <p class="bz-engagement-list-label">Deliverables</p>
+        <ul class="bz-engagement-list">
+          <li>Comparison and recommendation memo</li>
+          <li>Negotiation brief, when in scope</li>
+          <li>Rollout checklist</li>
+        </ul>
+      </li>
+      <li class="bz-engagement">
+        <p class="bz-engagement-num" aria-hidden="true">03</p>
+        <h3 class="bz-engagement-name">Ongoing review</h3>
+        <p class="bz-engagement-basis">Quoted per review period</p>
+        <p class="bz-engagement-desc">Regular reviews of parcel spend, surcharges and delivery performance against promise, at a cadence agreed in the proposal.</p>
+        <p class="bz-engagement-list-label">Deliverables</p>
+        <ul class="bz-engagement-list">
+          <li>Scheduled review sessions</li>
+          <li>Actions tracked against your own data</li>
+          <li>Questions answered between reviews</li>
+        </ul>
+      </li>
+      {% else %}
+      <li class="bz-engagement">
+        <p class="bz-engagement-num" aria-hidden="true">01</p>
+        <h3 class="bz-engagement-name">Report review</h3>
+        <p class="bz-engagement-basis">Fixed quote</p>
+        <p class="bz-engagement-desc">A specialist checks the leading opportunities in your LogiFlex Advanced Analysis against your contracts and operations, and says which are worth pursuing.</p>
+        <p class="bz-engagement-list-label">Deliverables</p>
+        <ul class="bz-engagement-list">
+          <li>Written review of the leading opportunities</li>
+          <li>A prioritized action list</li>
+          <li>A call to walk through the findings</li>
+        </ul>
+      </li>
+      <li class="bz-engagement">
+        <p class="bz-engagement-num" aria-hidden="true">02</p>
+        <h3 class="bz-engagement-name">Project</h3>
+        <p class="bz-engagement-basis">Quoted per project</p>
+        <p class="bz-engagement-desc">Scoped work on one decision: a carrier bid, a contract renewal, lane consolidation, a mode shift or a network change.</p>
+        <p class="bz-engagement-list-label">Deliverables</p>
+        <ul class="bz-engagement-list">
+          <li>Analysis and recommendation memo</li>
+          <li>Bid or RFP materials, when in scope</li>
+          <li>Implementation checklist</li>
+        </ul>
+      </li>
+      <li class="bz-engagement">
+        <p class="bz-engagement-num" aria-hidden="true">03</p>
+        <h3 class="bz-engagement-name">Ongoing review</h3>
+        <p class="bz-engagement-basis">Quoted per review period</p>
+        <p class="bz-engagement-desc">Regular reviews of freight spend and carrier performance, at a cadence agreed in the proposal.</p>
+        <p class="bz-engagement-list-label">Deliverables</p>
+        <ul class="bz-engagement-list">
+          <li>Scheduled review sessions</li>
+          <li>Actions tracked against your own data</li>
+          <li>Questions answered between reviews</li>
+        </ul>
+      </li>
+      {% endif %}
+    </ol>
+
+    <div class="bz-scope">
+      <div class="bz-scope-in">
+        <h3 class="bz-scope-title">In scope</h3>
+        <ul>
+          {% if service == "ecommerce" %}
+          <li>Parcel rate cards, zones and dimensional pricing</li>
+          <li>Surcharges and accessorials by carrier</li>
+          <li>Fulfillment partner and node choices</li>
+          <li>Delivery promise versus observed performance</li>
+          <li>Carrier and 3PL selection</li>
+          {% else %}
+          <li>Carrier mix, rates and contract terms</li>
+          <li>Lane-level spend and consolidation</li>
+          <li>Accessorial and fuel surcharge exposure</li>
+          <li>Mode choices across LTL, truckload and intermodal</li>
+          <li>Carrier bid and contract-renewal preparation</li>
+          {% endif %}
+        </ul>
+      </div>
+      <div class="bz-scope-out">
+        <h3 class="bz-scope-title">Outside scope</h3>
+        <ul>
+          {% if service == "ecommerce" %}
+          <li>Storefront, marketing or checkout design</li>
+          <li>Running fulfillment operations for you</li>
+          {% else %}
+          <li>Signing or negotiating contracts on your behalf</li>
+          <li>Freight audit and payment processing</li>
+          {% endif %}
+          <li>Guaranteed savings figures</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="bz-quote-cta">
+      <div>
+        <h3>Request a quote</h3>
+        <p>Describe your situation and choose whether to share a report. A specialist replies by email to arrange a consultation.</p>
+      </div>
+      <div class="bz-quote-cta-actions">
+        <a href="advisory.html#{% if service == 'ecommerce' %}ecommerce{% else %}freight{% endif %}" class="btn btn-bz-primary btn-lg">Request a quote</a>
+        <a href="pricing.html#advisory" class="t-learn bz-link-arrow bz-link-arrow-light">Compare all pricing <span class="t-learn-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" focusable="false"><path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/><path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/></svg></span></a>
+      </div>
+    </div>
+    <p class="small bz-text-muted mt-3 mb-0">Prototype: engagement models, quote bases and scope are proposed and await owner approval.</p>
+  </div>
+</section>

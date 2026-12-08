@@ -1,0 +1,411 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% block title %}Analysis — Q3 shipments — BizAnalytic{% endblock %}
+
+{% block content %}
+{% comment %}Generated from real evidence-1 output of apps.analytics.engine on synthetic shipments (P5B, D-037).
+   Every figure is formatted from the evidence, never recalculated. P7D renders the run's evidence instead. Regenerate with docs/design/tools/p5b_report.{% endcomment %}
+<div class="bz-app-shell">
+  {% include "components/app_sidebar.html" with active="reports" %}
+
+  <div class="bz-main">
+    <header class="bz-topbar flex-wrap gap-2">
+      <div class="d-flex align-items-center gap-3 min-w-0">
+        {% include "components/app_menu_button.html" %}
+        <nav class="bz-breadcrumb text-truncate" aria-label="Breadcrumb">
+          <a href="#" class="d-none d-sm-inline">Dashboard</a><span aria-hidden="true" class="d-none d-sm-inline"> / </span>
+          <a href="#history" data-bz-view-tab="analysis" data-bz-view-value="history">Analyses</a> <span aria-hidden="true">/</span>
+          <span aria-current="page">Q3 shipments · version 2</span>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="p-4 p-lg-5">
+      <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
+        <div>
+          <span class="bz-synthetic-tag mb-2 d-inline-flex">Synthetic example data</span>
+          <h1 class="bz-h1">Freight analysis</h1>
+          <p class="bz-text-muted mb-0">Rhodes Freight Co. (synthetic) · Q3 shipments, version 2 · USD · Jul 1, 2026 – Sep 30, 2026</p>
+        </div>
+        <div class="bz-state-switch" role="tablist" aria-label="Preview analysis state">
+          <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="analysis" data-bz-view-value="history">Analyses</button>
+          <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="analysis" data-bz-view-value="start">Start</button>
+          <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="analysis" data-bz-view-value="start-error">Start — not confirmed</button>
+          <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="analysis" data-bz-view-value="queued">Queued</button>
+          <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="analysis" data-bz-view-value="running">Processing</button>
+          <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="analysis" data-bz-view-value="failed">Failed</button>
+          <button type="button" class="btn btn-bz-outline btn-sm active" role="tab" aria-selected="true" data-bz-view-tab="analysis" data-bz-view-value="complete">Complete</button>
+        </div>
+      </div>
+
+      <!-- history: analytics:history -->
+      <div data-bz-view-panel="analysis" data-bz-view-value="history" hidden>
+        <section class="bz-card p-4 mb-4" aria-labelledby="readyTitle">
+          <h2 class="h5" id="readyTitle">Finalized versions</h2>
+          <p class="small bz-text-muted">Only ready versions can be analyzed.</p>
+          <ul class="bz-dataset-list mb-0">
+            <li><a href="#start" data-bz-view-tab="analysis" data-bz-view-value="start">Q3 shipments · version 2</a></li>
+            <li><a href="#start" data-bz-view-tab="analysis" data-bz-view-value="start">Q2 shipments · version 1</a></li>
+          </ul>
+        </section>
+        <section class="bz-card p-4" aria-labelledby="runsTitle">
+          <h2 class="h5" id="runsTitle">Analyses</h2>
+          <div class="table-responsive"><table class="table bz-table bz-data-table align-middle mb-0">
+            <caption class="visually-hidden">Analysis runs, newest first</caption>
+            <thead><tr><th scope="col">Run</th><th scope="col">Version</th><th scope="col">State</th><th scope="col">Requested</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a href="#complete" data-bz-view-tab="analysis" data-bz-view-value="complete">Analysis run 48</a></th><td>Q3 shipments · version 2</td><td><span class="bz-chip bz-chip-success">Complete</span></td><td class="text-nowrap">Oct 3, 2026</td></tr>
+              <tr><th scope="row"><a href="#failed" data-bz-view-tab="analysis" data-bz-view-value="failed">Analysis run 41</a></th><td>Q2 shipments · version 1</td><td><span class="bz-chip bz-chip-danger">Failed</span></td><td class="text-nowrap">Jul 6, 2026</td></tr>
+            </tbody></table></div>
+        </section>
+      </div>
+
+      <!-- start: analytics:start (GET) -->
+      <div data-bz-view-panel="analysis" data-bz-view-value="start" hidden>
+        <section class="bz-card p-4" style="max-width: 40rem;" aria-labelledby="startTitle">
+          <h2 class="h5" id="startTitle">Analyze Q3 shipments, version 2</h2>
+          <p class="small">Analysis uses only this finalized version: 1,284 accepted shipments, with 26 rows excluded at validation. If this version was already analyzed with the same definitions, its saved results open instead.</p>
+            <form method="post" novalidate>
+              {% csrf_token %}
+              
+              <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" name="confirm" id="confirm" required>
+                <label class="form-check-label" for="confirm">Analyze this finalized version or reuse its existing evidence <span class="bz-chip bz-chip-neutral">Required</span></label>
+                
+              </div>
+              <button type="button" class="btn btn-bz-primary" data-bz-view-tab="analysis" data-bz-view-value="queued">Start analysis</button>
+            </form>
+        </section>
+      </div>
+
+      <!-- start: analytics:start (POST without confirmation, HTTP 400) -->
+      <div data-bz-view-panel="analysis" data-bz-view-value="start-error" hidden>
+        <section class="bz-card p-4" style="max-width: 40rem;" aria-labelledby="startErrTitle">
+          <h2 class="h5" id="startErrTitle">Analyze Q3 shipments, version 2</h2>
+          <p class="small">Analysis uses only this finalized version: 1,284 accepted shipments, with 26 rows excluded at validation. If this version was already analyzed with the same definitions, its saved results open instead.</p>
+            <form method="post" novalidate>
+              {% csrf_token %}
+              <div class="bz-form-error-summary mb-3" role="alert" tabindex="-1"><h3 class="h6 mb-1">Confirm the request to continue</h3><ul class="small mb-0"><li><a href="#err_confirm">This field is required.</a></li></ul></div>
+              <div class="form-check mb-3">
+                <input class="form-check-input is-invalid" type="checkbox" name="confirm" id="err_confirm" required aria-invalid="true" aria-describedby="err_confirmError">
+                <label class="form-check-label" for="err_confirm">Analyze this finalized version or reuse its existing evidence <span class="bz-chip bz-chip-neutral">Required</span></label>
+                <div id="err_confirmError" class="invalid-feedback d-block">This field is required.</div>
+              </div>
+              <button type="button" class="btn btn-bz-primary" data-bz-view-tab="analysis" data-bz-view-value="queued">Start analysis</button>
+            </form>
+        </section>
+      </div>
+
+      <!-- detail: queued -->
+      <div data-bz-view-panel="analysis" data-bz-view-value="queued" hidden>
+        <div class="bz-version-head">
+          <div>
+            <p class="bz-version-kicker">Q3 shipments · version 2</p>
+            <h2 class="h5 mb-0">Analysis run 48 <span class="bz-chip bz-chip-info ms-1">Queued</span></h2>
+          </div>
+          <div class="bz-version-links small"><a href="#history" data-bz-view-tab="analysis" data-bz-view-value="history">All analyses</a></div>
+        </div>
+        <div class="bz-card p-4" style="max-width: 40rem;">
+          <div class="d-flex align-items-center gap-3 mb-2" role="status">
+            <span class="bz-spinner" aria-hidden="true"></span>
+            <p class="mb-0"><span class="t-shimmer" data-text="Waiting to start">Waiting to start</span></p>
+          </div>
+          <p class="small bz-text-muted mb-3">The analysis runs in the background, so you can leave this page. Reload it to check the status. If it has not started after five minutes, you can <a href="#start" data-bz-view-tab="analysis" data-bz-view-value="start">start it again</a>.</p>
+          <a href="#running" class="btn btn-bz-outline btn-sm" data-bz-view-tab="analysis" data-bz-view-value="running">Reload status</a>
+        </div>
+      </div>
+
+      <!-- detail: running -->
+      <div data-bz-view-panel="analysis" data-bz-view-value="running" hidden>
+        <div class="bz-version-head">
+          <div>
+            <p class="bz-version-kicker">Q3 shipments · version 2</p>
+            <h2 class="h5 mb-0">Analysis run 48 <span class="bz-chip bz-chip-info ms-1">Processing</span></h2>
+          </div>
+          <div class="bz-version-links small"><a href="#history" data-bz-view-tab="analysis" data-bz-view-value="history">All analyses</a></div>
+        </div>
+        <div class="bz-card p-4" style="max-width: 40rem;">
+          <div class="d-flex align-items-center gap-3 mb-2" role="status">
+            <span class="bz-spinner" aria-hidden="true"></span>
+            <p class="mb-0"><span class="t-shimmer" data-text="Analyzing 1,284 shipments">Analyzing 1,284 shipments</span></p>
+          </div>
+          <p class="small bz-text-muted mb-3">Results appear here when the analysis is complete. If it has not finished after five minutes, you can <a href="#start" data-bz-view-tab="analysis" data-bz-view-value="start">start it again</a>.</p>
+          <a href="#complete" class="btn btn-bz-outline btn-sm" data-bz-view-tab="analysis" data-bz-view-value="complete">Reload status</a>
+        </div>
+      </div>
+
+      <!-- detail: failed (safe codes only, never exception text) -->
+      <div data-bz-view-panel="analysis" data-bz-view-value="failed" hidden>
+        <div class="bz-version-head">
+          <div>
+            <p class="bz-version-kicker">Q3 shipments · version 2</p>
+            <h2 class="h5 mb-0">Analysis run 48 <span class="bz-chip bz-chip-danger ms-1">Failed</span></h2>
+          </div>
+          <div class="bz-version-links small"><a href="#history" data-bz-view-tab="analysis" data-bz-view-value="history">All analyses</a></div>
+        </div>
+        <div class="bz-card p-4" style="max-width: 40rem;">
+          <div class="alert alert-danger" role="alert">The analysis could not finish. Start it again, or contact support if it keeps failing.</div>
+          <a href="#start" class="btn btn-bz-primary" data-bz-view-tab="analysis" data-bz-view-value="start">Review and start again</a>
+          <details class="bz-map-group mt-4">
+            <summary><span class="fw-semibold">Message for each failure code</span></summary>
+            <table class="table bz-table bz-data-table small mb-0 mt-2"><caption class="visually-hidden">Message shown for each safe failure code</caption>
+              <thead><tr><th scope="col">Code</th><th scope="col">Message</th></tr></thead><tbody><tr><th scope="row"><code>queue_unavailable</code></th><td>The analysis could not be queued. Nothing was calculated. Start it again.</td></tr><tr><th scope="row"><code>authorization_changed</code></th><td>Your access or this dataset changed while the analysis ran, so no results were saved. Review the request and start again.</td></tr><tr><th scope="row"><code>processing_failed</code></th><td>The analysis could not finish. Start it again, or contact support if it keeps failing.</td></tr></tbody></table>
+          </details>
+        </div>
+      </div>
+
+      <!-- detail: complete -->
+      <div data-bz-view-panel="analysis" data-bz-view-value="complete">
+        <div class="bz-version-head">
+          <div>
+            <p class="bz-version-kicker">Q3 shipments · version 2</p>
+            <h2 class="h5 mb-0">Analysis run 48 <span class="bz-chip bz-chip-success ms-1">Complete</span></h2>
+          </div>
+          <div class="bz-version-links small"><a href="#history" data-bz-view-tab="analysis" data-bz-view-value="history">All analyses</a></div>
+        </div>
+
+        <section class="bz-report-section" aria-labelledby="scopeTitle">
+          <h2 id="scopeTitle">Scope</h2>
+          <div class="row g-4">
+            <div class="col-lg-7"><dl class="row small mb-0 bz-run-scope">
+            <dt class="col-sm-4">Currency</dt><dd class="col-sm-8">USD. One currency per dataset; nothing is converted.</dd>
+            <dt class="col-sm-4">Reporting period</dt><dd class="col-sm-8">Jul 1, 2026 – Sep 30, 2026, by shipment date</dd>
+            <dt class="col-sm-4">Records</dt><dd class="col-sm-8">1,310 source rows · 1,284 accepted · 26 excluded at validation</dd>
+            <dt class="col-sm-4">Charge basis</dt><dd class="col-sm-8">Reported cost includes all charges</dd>
+            <dt class="col-sm-4">Distance basis</dt><dd class="col-sm-8">Actual miles</dd>
+            <dt class="col-sm-4">Delivery clock</dt><dd class="col-sm-8">None declared</dd>
+            <dt class="col-sm-4">Charge components</dt><dd class="col-sm-8">Not confirmed distinct</dd>
+            <dt class="col-sm-4">Definitions</dt><dd class="col-sm-8">Metrics <code>metrics-1</code> · evidence <code>evidence-1</code> · engine <code>freight-1</code></dd>
+          </dl></div>
+            <div class="col-lg-5">
+              <h3 class="h6">Limitations</h3>
+              <ul class="small mb-0 bz-limitations"><li>Gross observed charges exclude adjustments. Net expenditure is unavailable.</li><li>Label groups describe mix. Service requirements and commercial equivalence are unverified.</li><li>Sparse or constant peer sets can prevent screening. Missing months are not zero.</li><li>Source exclusions accepted. Coverage uses accepted shipments.</li><li>No eligible matched peers. Require inclusive cost, carrier, directed geography, equipment and positive weight.</li></ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="bz-report-section" aria-labelledby="chargesTitle">
+          <h2 id="chargesTitle">Charges</h2>
+          <div class="row g-3">
+          <div class="col-12 col-sm-6 col-lg-3"><div class="bz-kpi h-100">
+              <div class="bz-kpi-label">Gross observed charges</div>
+              <div class="bz-kpi-value">$1,169,012.72</div>
+              <div class="small bz-text-muted">1,280 of 1,284 shipments</div><span class="bz-cap-id">gross_charges</span>
+            </div></div>
+          <div class="col-12 col-sm-6 col-lg-3"><div class="bz-kpi h-100">
+              <div class="bz-kpi-label">Gross charges per shipment</div>
+              <div class="bz-kpi-value">$913.29</div>
+              <div class="small bz-text-muted">1,280 of 1,284 shipments</div><span class="bz-cap-id">cost_per_shipment</span>
+            </div></div>
+          <div class="col-12 col-sm-6 col-lg-3"><div class="bz-kpi h-100">
+              <div class="bz-kpi-label">Median shipment charge</div>
+              <div class="bz-kpi-value">$713.27</div>
+              <div class="small bz-text-muted">1,280 of 1,284 shipments</div><span class="bz-cap-id">median_cost</span>
+            </div></div>
+          <div class="col-12 col-sm-6 col-lg-3"><div class="bz-kpi h-100">
+              <div class="bz-kpi-label">Charge coverage</div>
+              <div class="bz-kpi-value">99.7%</div>
+              <div class="small bz-text-muted">1,280 of 1,284 shipments</div><span class="bz-cap-id">financial_coverage</span>
+            </div></div>
+        </div>
+        <p class="small bz-text-muted mt-3">Gross observed charges add up every confirmed all-in charge of zero or more. They are not net spend: adjustments are listed separately below and are never subtracted.</p>
+        <div class="table-responsive"><table class="table bz-table bz-data-table bz-metric-table align-middle mb-0">
+            <caption class="visually-hidden">Shipment charge range</caption>
+            <thead><tr><th scope="col">Measure</th><th scope="col" class="text-end">Value</th><th scope="col">Shipments counted</th><th scope="col">Note</th></tr></thead>
+            <tbody><tr><th scope="row">Lowest shipment charge<span class="bz-cap-id">min_cost</span></th><td class="text-end text-nowrap">$170.09</td><td class="text-nowrap">1,280 of 1,284</td><td class="small bz-text-muted bz-note-cell"></td></tr><tr><th scope="row">Highest shipment charge<span class="bz-cap-id">max_cost</span></th><td class="text-end text-nowrap">$3,327.10</td><td class="text-nowrap">1,280 of 1,284</td><td class="small bz-text-muted bz-note-cell"></td></tr><tr><th scope="row">Spread of shipment charges (population SD)<span class="bz-cap-id">cost_sd</span></th><td class="text-end text-nowrap">$660.81</td><td class="text-nowrap">1,280 of 1,284</td><td class="small bz-text-muted bz-note-cell"></td></tr></tbody></table></div>
+
+        <h3 class="h6 mt-4">Negative adjustments</h3>
+        <p class="small bz-text-muted">Reported negative amounts stay separate from gross charges. A shipment can appear in more than one row, so these rows are not added together.</p>
+        <div class="table-responsive"><table class="table bz-table bz-data-table bz-metric-table align-middle mb-0">
+          <caption class="visually-hidden">Negative adjustments by field</caption>
+          <thead><tr><th scope="col">Field</th><th scope="col" class="text-end">Negative amounts</th><th scope="col" class="text-end">Signed total</th><th scope="col">Note</th></tr></thead>
+          <tbody><tr><th scope="row">Reported freight cost<span class="bz-cap-id">negative_reported_count · negative_reported_value</span></th><td class="text-end">4</td><td class="text-end text-nowrap">−$557.50</td><td class="small bz-text-muted bz-note-cell">Checked on 1,284 shipments</td></tr><tr><th scope="row">Base freight cost<span class="bz-cap-id">negative_base_count · negative_base_value</span></th><td class="text-end"><span class="bz-unavailable">Not available</span></td><td class="text-end"><span class="bz-unavailable">Not available</span></td><td class="small bz-text-muted bz-note-cell">Field not mapped</td></tr><tr><th scope="row">Fuel surcharge<span class="bz-cap-id">negative_fuel_count · negative_fuel_value</span></th><td class="text-end"><span class="bz-unavailable">Not available</span></td><td class="text-end"><span class="bz-unavailable">Not available</span></td><td class="small bz-text-muted bz-note-cell">Field not mapped</td></tr><tr><th scope="row">Accessorial cost<span class="bz-cap-id">negative_accessorial_count · negative_accessorial_value</span></th><td class="text-end"><span class="bz-unavailable">Not available</span></td><td class="text-end"><span class="bz-unavailable">Not available</span></td><td class="small bz-text-muted bz-note-cell">Field not mapped</td></tr><tr><th scope="row">Other surcharge<span class="bz-cap-id">negative_other_count · negative_other_value</span></th><td class="text-end"><span class="bz-unavailable">Not available</span></td><td class="text-end"><span class="bz-unavailable">Not available</span></td><td class="small bz-text-muted bz-note-cell">Field not mapped</td></tr></tbody></table></div>
+
+        <h3 class="h6 mt-4">Charge components</h3>
+        <p class="small bz-text-muted">Components are reported on their own and never added together to make a total. A share compares a component with gross charges on the same shipments only.</p>
+        <div class="table-responsive"><table class="table bz-table bz-data-table bz-metric-table align-middle mb-0">
+            <caption class="visually-hidden">Charge components</caption>
+            <thead><tr><th scope="col">Measure</th><th scope="col" class="text-end">Value</th><th scope="col">Shipments counted</th><th scope="col">Note</th></tr></thead>
+            <tbody><tr><th scope="row">Base freight charges<span class="bz-cap-id">base_charges</span></th><td class="text-end text-nowrap"><span class="bz-unavailable">Not available</span></td><td class="text-nowrap">0 of 1,284</td><td class="small bz-text-muted bz-note-cell">Mapped nonnegative base (minimum 1)</td></tr><tr><th scope="row">Fuel surcharges<span class="bz-cap-id">fuel_charges</span></th><td class="text-end text-nowrap"><span class="bz-unavailable">Not available</span></td><td class="text-nowrap">0 of 1,284</td><td class="small bz-text-muted bz-note-cell">Mapped nonnegative fuel, confirmed distinct (minimum 1)</td></tr><tr><th scope="row">Fuel surcharge share of gross (same rows)<span class="bz-cap-id">fuel_exposure</span></th><td class="text-end text-nowrap"><span class="bz-unavailable">Not available</span></td><td class="text-nowrap">0 of 1,284</td><td class="small bz-text-muted bz-note-cell">Positive denominator required</td></tr><tr><th scope="row">Accessorial charges<span class="bz-cap-id">accessorial_charges</span></th><td class="text-end text-nowrap"><span class="bz-unavailable">Not available</span></td><td class="text-nowrap">0 of 1,284</td><td class="small bz-text-muted bz-note-cell">Mapped nonnegative accessorial, confirmed distinct (minimum 1)</td></tr><tr><th scope="row">Accessorial share of gross (same rows)<span class="bz-cap-id">accessorial_exposure</span></th><td class="text-end text-nowrap"><span class="bz-unavailable">Not available</span></td><td class="text-nowrap">0 of 1,284</td><td class="small bz-text-muted bz-note-cell">Positive denominator required</td></tr><tr><th scope="row">Shipments with an accessorial charge<span class="bz-cap-id">accessorial_incidence</span></th><td class="text-end text-nowrap"><span class="bz-unavailable">Not available</span></td><td class="text-nowrap">0 of 1,284</td><td class="small bz-text-muted bz-note-cell">Positive denominator required</td></tr><tr><th scope="row">Other surcharges<span class="bz-cap-id">other_charges</span></th><td class="text-end text-nowrap"><span class="bz-unavailable">Not available</span></td><td class="text-nowrap">0 of 1,284</td><td class="small bz-text-muted bz-note-cell">Mapped nonnegative other, confirmed distinct (minimum 1)</td></tr></tbody></table></div>
+        </section>
+
+        <section class="bz-report-section" aria-labelledby="unitTitle">
+          <h2 id="unitTitle">Charges per unit</h2>
+          <p class="small bz-text-muted">The rate divides total gross charges by total miles or pounds on the same shipments, so large shipments weigh more. The distribution gives each shipment one vote. Distance uses actual miles.</p>
+        <div class="table-responsive"><table class="table bz-table bz-data-table bz-metric-table align-middle mb-0">
+          <caption class="visually-hidden">Gross charges per unit</caption>
+          <thead><tr><th scope="col" rowspan="2">Measure</th><th scope="col" rowspan="2" class="text-end">Rate</th><th scope="colgroup" colspan="4" class="text-center">Per-shipment distribution</th></tr>
+          <tr><th scope="col" class="text-end">25th pct.</th><th scope="col" class="text-end">Median</th><th scope="col" class="text-end">75th pct.</th><th scope="col" class="text-end">Mean</th></tr></thead>
+          <tbody><tr><th scope="row">Gross charges per mile<span class="bz-cap-id">cost_per_mile</span></th><td class="text-end text-nowrap fw-semibold">$1.77 per mi<span class="d-block small fw-normal bz-text-muted">1,262 of 1,284 shipments</span></td><td class="text-end text-nowrap">$1.16 per mi</td><td class="text-end text-nowrap">$1.56 per mi</td><td class="text-end text-nowrap">$2.15 per mi</td><td class="text-end text-nowrap">$1.84 per mi</td></tr><tr><th scope="row">Gross charges per pound<span class="bz-cap-id">cost_per_pound</span></th><td class="text-end text-nowrap fw-semibold">$0.088 per lb<span class="d-block small fw-normal bz-text-muted">1,251 of 1,284 shipments</span></td><td class="text-end text-nowrap">$0.096 per lb</td><td class="text-end text-nowrap">$0.205 per lb</td><td class="text-end text-nowrap">$0.354 per lb</td><td class="text-end text-nowrap">$0.243 per lb</td></tr><tr><th scope="row">Gross charges per pallet<span class="bz-cap-id">cost_per_pallet</span></th><td colspan="5"><span class="bz-unavailable">Not available</span> <span class="small bz-text-muted">Positive denominator required</span></td></tr><tr><th scope="row">Gross charges per cubic foot<span class="bz-cap-id">cost_per_cubic_foot</span></th><td colspan="5"><span class="bz-unavailable">Not available</span> <span class="small bz-text-muted">Positive denominator required</span></td></tr></tbody></table></div>
+        </section>
+
+        <section class="bz-report-section" aria-labelledby="monthTitle">
+          <h2 id="monthTitle">By shipment month</h2>
+          <div class="table-responsive"><table class="table bz-table bz-data-table align-middle">
+          <caption class="small bz-text-muted">All 3 months shown · 1,284 of 1,284 shipments identified. A month with no shipments is missing, not zero.</caption>
+          <thead><tr><th scope="col">Shipment month</th><th scope="col" class="text-end">Accepted shipments</th><th scope="col" class="text-end">Gross observed charges</th><th scope="col" class="text-end">Charge coverage</th><th scope="col" class="text-end">Gross charges per shipment</th><th scope="col" class="text-end">Completion rate</th></tr></thead>
+          <tbody><tr><th scope="row">Jul 2026</th><td class="text-end">433</td><td class="text-end text-nowrap">$386,984.83</td><td class="text-end">99.5%</td><td class="text-end text-nowrap">$897.88</td><td class="text-end">96.6%</td></tr><tr><th scope="row">Aug 2026</th><td class="text-end">433</td><td class="text-end text-nowrap">$409,535.61</td><td class="text-end">99.8%</td><td class="text-end text-nowrap">$948.00</td><td class="text-end">96.3%</td></tr><tr><th scope="row">Sep 2026</th><td class="text-end">418</td><td class="text-end text-nowrap">$372,492.28</td><td class="text-end">99.8%</td><td class="text-end text-nowrap">$893.27</td><td class="text-end">95.3%</td></tr></tbody></table></div>
+        <h3 class="h6 mt-4 mb-2">Month-to-month changes</h3>
+        <p class="small bz-text-muted">Only adjacent months within this version are compared. Changes describe what was observed; they are not savings or losses.</p>
+        <div class="bz-card p-3 mb-3"><h3 class="h6 mb-2">Jul 2026 <span aria-hidden="true">→</span><span class="visually-hidden"> to </span> Aug 2026</h3>
+          <div class="table-responsive"><table class="table bz-table bz-data-table align-middle small mb-2">
+            <caption class="visually-hidden">Changes from Jul 2026 to Aug 2026</caption>
+            <thead><tr><th scope="col">Measure</th><th scope="col" class="text-end">Jul 2026</th><th scope="col" class="text-end">Aug 2026</th><th scope="col" class="text-end">Change</th><th scope="col" class="text-end">Change %</th></tr></thead>
+            <tbody><tr><th scope="row">Accepted shipments</th><td class="text-end text-nowrap">433</td><td class="text-end text-nowrap">433</td><td class="text-end text-nowrap">0</td><td class="text-end text-nowrap">0.0%</td></tr><tr><th scope="row">Gross observed charges</th><td class="text-end text-nowrap">$386,984.83</td><td class="text-end text-nowrap">$409,535.61</td><td class="text-end text-nowrap">+$22,550.78</td><td class="text-end text-nowrap">+5.8%</td></tr><tr><th scope="row">Gross charges per shipment</th><td class="text-end text-nowrap">$897.88</td><td class="text-end text-nowrap">$948.00</td><td class="text-end text-nowrap">+$50.12</td><td class="text-end text-nowrap">+5.6%</td></tr><tr><th scope="row">Gross charges per mile</th><td class="text-end text-nowrap">$1.76 per mi</td><td class="text-end text-nowrap">$1.80 per mi</td><td class="text-end text-nowrap">+$0.04</td><td class="text-end text-nowrap">+2.5%</td></tr><tr><th scope="row">Completion rate</th><td class="text-end text-nowrap">96.6%</td><td class="text-end text-nowrap">96.3%</td><td class="text-end text-nowrap">−0.3 pts</td><td class="text-end text-nowrap"><span class="bz-text-muted">—</span></td></tr><tr><th scope="row">On-time rate</th><td class="text-end"><span class="bz-unavailable">Not available</span></td><td class="text-end"><span class="bz-unavailable">Not available</span></td><td colspan="2"><span class="bz-unavailable">Not available</span> <span class="small bz-text-muted">Missing observation</span></td></tr></tbody></table></div>
+          <p class="small bz-text-muted mb-0">The split between shipment volume and price or mix is shown only when every shipment in both months has eligible charges.</p>
+          <ul class="small bz-text-muted mb-0 mt-2"><li>Observed shipment months. Completeness unverified. Mix shifts are descriptive.</li></ul></div><div class="bz-card p-3 mb-3"><h3 class="h6 mb-2">Aug 2026 <span aria-hidden="true">→</span><span class="visually-hidden"> to </span> Sep 2026</h3>
+          <div class="table-responsive"><table class="table bz-table bz-data-table align-middle small mb-2">
+            <caption class="visually-hidden">Changes from Aug 2026 to Sep 2026</caption>
+            <thead><tr><th scope="col">Measure</th><th scope="col" class="text-end">Aug 2026</th><th scope="col" class="text-end">Sep 2026</th><th scope="col" class="text-end">Change</th><th scope="col" class="text-end">Change %</th></tr></thead>
+            <tbody><tr><th scope="row">Accepted shipments</th><td class="text-end text-nowrap">433</td><td class="text-end text-nowrap">418</td><td class="text-end text-nowrap">−15</td><td class="text-end text-nowrap">−3.5%</td></tr><tr><th scope="row">Gross observed charges</th><td class="text-end text-nowrap">$409,535.61</td><td class="text-end text-nowrap">$372,492.28</td><td class="text-end text-nowrap">−$37,043.33</td><td class="text-end text-nowrap">−9.0%</td></tr><tr><th scope="row">Gross charges per shipment</th><td class="text-end text-nowrap">$948.00</td><td class="text-end text-nowrap">$893.27</td><td class="text-end text-nowrap">−$54.73</td><td class="text-end text-nowrap">−5.8%</td></tr><tr><th scope="row">Gross charges per mile</th><td class="text-end text-nowrap">$1.80 per mi</td><td class="text-end text-nowrap">$1.75 per mi</td><td class="text-end text-nowrap">−$0.05</td><td class="text-end text-nowrap">−2.9%</td></tr><tr><th scope="row">Completion rate</th><td class="text-end text-nowrap">96.3%</td><td class="text-end text-nowrap">95.3%</td><td class="text-end text-nowrap">−1.0 pts</td><td class="text-end text-nowrap"><span class="bz-text-muted">—</span></td></tr><tr><th scope="row">On-time rate</th><td class="text-end"><span class="bz-unavailable">Not available</span></td><td class="text-end"><span class="bz-unavailable">Not available</span></td><td colspan="2"><span class="bz-unavailable">Not available</span> <span class="small bz-text-muted">Missing observation</span></td></tr></tbody></table></div>
+          <p class="small bz-text-muted mb-0">The split between shipment volume and price or mix is shown only when every shipment in both months has eligible charges.</p>
+          <ul class="small bz-text-muted mb-0 mt-2"><li>Observed shipment months. Completeness unverified. Mix shifts are descriptive.</li><li>Unequal days. No time normalization.</li></ul></div>
+        </section>
+
+        <section class="bz-report-section" aria-labelledby="carrierTitle">
+          <h2 id="carrierTitle">Carriers</h2>
+          <p class="small bz-text-muted">Carrier names are the labels in your file. The same label is not proof of the same legal entity, and different service terms may sit behind one label. Rows are not added up: network figures appear above.</p>
+        <div class="table-responsive"><table class="table bz-table bz-data-table align-middle">
+          <caption class="small bz-text-muted">All 4 carrier labels shown · 1,247 of 1,284 shipments identified</caption>
+          <thead><tr><th scope="col">Carrier label</th><th scope="col" class="text-end">Shipments</th><th scope="col" class="text-end">Share of all shipments</th><th scope="col" class="text-end">Gross observed charges</th><th scope="col" class="text-end">Share of all gross charges</th><th scope="col" class="text-end">Charge coverage</th><th scope="col" class="text-end">Gross charges per shipment</th><th scope="col" class="text-end">Completion rate</th></tr></thead>
+          <tbody><tr><th scope="row">Carrier A</th><td class="text-end">526</td><td class="text-end">41.0%</td><td class="text-end text-nowrap">$445,316.47</td><td class="text-end">38.1%</td><td class="text-end">99.4%</td><td class="text-end text-nowrap">$851.47</td><td class="text-end">96.4%</td></tr><tr><th scope="row">Carrier B</th><td class="text-end">396</td><td class="text-end">30.8%</td><td class="text-end text-nowrap">$402,481.70</td><td class="text-end">34.4%</td><td class="text-end">100.0%</td><td class="text-end text-nowrap">$1,016.37</td><td class="text-end">95.4%</td></tr><tr><th scope="row">Carrier C</th><td class="text-end">251</td><td class="text-end">19.5%</td><td class="text-end text-nowrap">$211,074.09</td><td class="text-end">18.1%</td><td class="text-end">99.6%</td><td class="text-end text-nowrap">$844.30</td><td class="text-end">96.2%</td></tr><tr><th scope="row">Carrier D</th><td class="text-end">74</td><td class="text-end">5.8%</td><td class="text-end text-nowrap">$75,820.70</td><td class="text-end">6.5%</td><td class="text-end">100.0%</td><td class="text-end text-nowrap">$1,024.60</td><td class="text-end">100.0%</td></tr><tr class="bz-row-unattributed"><th scope="row">No carrier label<span class="bz-cap-id">carrier_unidentified_count · carrier_unidentified_gross</span></th><td class="text-end">37</td><td></td><td class="text-end text-nowrap">$34,319.76</td><td colspan="4"></td></tr></tbody></table></div>
+        <h3 class="h6 mt-2">Carrier concentration</h3>
+        <div class="row g-3 mt-1">
+          <div class="col-12 col-sm-6 col-lg-3"><div class="bz-kpi h-100">
+              <div class="bz-kpi-label">Carrier labels</div>
+              <div class="bz-kpi-value">4</div>
+              <div class="small bz-text-muted">1,247 of 1,284 shipments with a carrier label</div><span class="bz-cap-id">carrier_active_count</span>
+            </div></div>
+          <div class="col-12 col-sm-6 col-lg-3"><div class="bz-kpi h-100">
+              <div class="bz-kpi-label">Largest carrier's shipment share</div>
+              <div class="bz-kpi-value">42.2%</div>
+              <div class="small bz-text-muted">Share of identified shipments</div><span class="bz-cap-id">carrier_top_share</span>
+            </div></div>
+          <div class="col-12 col-sm-6 col-lg-3"><div class="bz-kpi h-100">
+              <div class="bz-kpi-label">Carrier concentration (shipment-based HHI)</div>
+              <div class="bz-kpi-value">0.323</div>
+              <div class="small bz-text-muted">Shipment counts, not spend. 1 means one carrier label carries every shipment.</div><span class="bz-cap-id">carrier_hhi</span>
+            </div></div>
+        </div>
+        </section>
+
+        <section class="bz-report-section" aria-labelledby="laneTitle">
+          <h2 id="laneTitle">Lanes</h2>
+          <p class="small bz-text-muted">A lane runs from origin to destination, and each end needs a city, a country and a region or postal code. Shipments missing any of these are counted under "Lane not identified".</p>
+        <div class="table-responsive"><table class="table bz-table bz-data-table align-middle">
+          <caption class="small bz-text-muted">All 8 lanes shown · 1,172 of 1,284 shipments identified</caption>
+          <thead><tr><th scope="col">Lane</th><th scope="col" class="text-end">Shipments</th><th scope="col" class="text-end">Share of all shipments</th><th scope="col" class="text-end">Gross observed charges</th><th scope="col" class="text-end">Share of all gross charges</th><th scope="col" class="text-end">Gross charges per mile</th><th scope="col" class="text-end">Carrier labels</th><th scope="col" class="text-end">Carrier HHI (shipments)</th></tr></thead>
+          <tbody><tr><th scope="row" class="bz-lane-cell">Chicago, IL, US <span aria-hidden="true">→</span><span class="visually-hidden"> to </span> Atlanta, GA, US</th><td class="text-end">129</td><td class="text-end">10.0%</td><td class="text-end text-nowrap">$151,097.94</td><td class="text-end">12.9%</td><td class="text-end text-nowrap">$1.64 per mi</td><td class="text-end">4</td><td class="text-end">0.334</td></tr><tr><th scope="row" class="bz-lane-cell">Chicago, IL, US <span aria-hidden="true">→</span><span class="visually-hidden"> to </span> Detroit, MI, US</th><td class="text-end">98</td><td class="text-end">7.6%</td><td class="text-end text-nowrap">$54,302.02</td><td class="text-end">4.6%</td><td class="text-end text-nowrap">$1.98 per mi</td><td class="text-end">4</td><td class="text-end">0.335</td></tr><tr><th scope="row" class="bz-lane-cell">Chicago, IL, US <span aria-hidden="true">→</span><span class="visually-hidden"> to </span> Minneapolis, MN, US</th><td class="text-end">124</td><td class="text-end">9.7%</td><td class="text-end text-nowrap">$84,416.76</td><td class="text-end">7.2%</td><td class="text-end text-nowrap">$1.67 per mi</td><td class="text-end">4</td><td class="text-end">0.343</td></tr><tr><th scope="row" class="bz-lane-cell">Chicago, IL, US <span aria-hidden="true">→</span><span class="visually-hidden"> to </span> Memphis, TN, US</th><td class="text-end">175</td><td class="text-end">13.6%</td><td class="text-end text-nowrap">$172,275.92</td><td class="text-end">14.7%</td><td class="text-end text-nowrap">$1.85 per mi</td><td class="text-end">4</td><td class="text-end">0.326</td></tr><tr><th scope="row" class="bz-lane-cell">Chicago, IL, US <span aria-hidden="true">→</span><span class="visually-hidden"> to </span> Dallas, TX, US</th><td class="text-end">263</td><td class="text-end">20.5%</td><td class="text-end text-nowrap">$405,093.16</td><td class="text-end">34.7%</td><td class="text-end text-nowrap">$1.68 per mi</td><td class="text-end">4</td><td class="text-end">0.322</td></tr><tr><th scope="row" class="bz-lane-cell">Joliet, IL, US <span aria-hidden="true">→</span><span class="visually-hidden"> to </span> Indianapolis, IN, US</th><td class="text-end">158</td><td class="text-end">12.3%</td><td class="text-end text-nowrap">$69,396.92</td><td class="text-end">5.9%</td><td class="text-end text-nowrap">$2.16 per mi</td><td class="text-end">4</td><td class="text-end">0.344</td></tr><tr><th scope="row" class="bz-lane-cell">Joliet, IL, US <span aria-hidden="true">→</span><span class="visually-hidden"> to </span> St. Louis, MO, US</th><td class="text-end">114</td><td class="text-end">8.9%</td><td class="text-end text-nowrap">$57,020.07</td><td class="text-end">4.9%</td><td class="text-end text-nowrap">$1.94 per mi</td><td class="text-end">4</td><td class="text-end">0.308</td></tr><tr><th scope="row" class="bz-lane-cell">Gary, IN, US <span aria-hidden="true">→</span><span class="visually-hidden"> to </span> Columbus, OH, US</th><td class="text-end">111</td><td class="text-end">8.6%</td><td class="text-end text-nowrap">$66,371.44</td><td class="text-end">5.7%</td><td class="text-end text-nowrap">$1.93 per mi</td><td class="text-end">4</td><td class="text-end">0.284</td></tr><tr class="bz-row-unattributed"><th scope="row">Lane not identified<span class="bz-cap-id">lane_unidentified_count · lane_unidentified_gross</span></th><td class="text-end">112</td><td></td><td class="text-end text-nowrap">$109,038.49</td><td colspan="4"></td></tr></tbody></table></div>
+        <h3 class="h6 mt-2">Lane concentration</h3>
+        <div class="row g-3 mt-1">
+          <div class="col-12 col-sm-6 col-lg-3"><div class="bz-kpi h-100">
+              <div class="bz-kpi-label">Directed lanes</div>
+              <div class="bz-kpi-value">8</div>
+              <div class="small bz-text-muted">1,172 of 1,284 shipments with a lane</div><span class="bz-cap-id">lane_active_count</span>
+            </div></div>
+          <div class="col-12 col-sm-6 col-lg-3"><div class="bz-kpi h-100">
+              <div class="bz-kpi-label">Largest lane's shipment share</div>
+              <div class="bz-kpi-value">22.4%</div>
+              <div class="small bz-text-muted">Share of identified shipments</div><span class="bz-cap-id">lane_top_share</span>
+            </div></div>
+          <div class="col-12 col-sm-6 col-lg-3"><div class="bz-kpi h-100">
+              <div class="bz-kpi-label">Lane concentration (shipment-based HHI)</div>
+              <div class="bz-kpi-value">0.140</div>
+              <div class="small bz-text-muted">Shipment counts, not spend. 1 means one lane carries every shipment.</div><span class="bz-cap-id">lane_hhi</span>
+            </div></div>
+        </div>
+        </section>
+
+        <section class="bz-report-section" aria-labelledby="deliveryTitle">
+          <h2 id="deliveryTitle">Delivery</h2>
+          <div class="row g-3">
+          <div class="col-12 col-sm-6 col-lg-3"><div class="bz-kpi h-100">
+              <div class="bz-kpi-label">Completion rate</div>
+              <div class="bz-kpi-value">96.1%</div>
+              <div class="small bz-text-muted">1,154 delivered of 1,201 with a recognized status</div><span class="bz-cap-id">completion_rate</span>
+            </div></div>
+          <div class="col-12 col-sm-6 col-lg-3"><div class="bz-kpi h-100">
+              <div class="bz-kpi-label">Status coverage</div>
+              <div class="bz-kpi-value">93.5%</div>
+              <div class="small bz-text-muted">1,201 of 1,284 shipments</div><span class="bz-cap-id">completion_coverage</span>
+            </div></div>
+          <div class="col-12 col-sm-6 col-lg-3"><div class="bz-kpi h-100">
+              <div class="bz-kpi-label">Status conflicts</div>
+              <div class="bz-kpi-value">0</div>
+              <div class="small bz-text-muted">Not-delivered statuses with an actual delivery recorded</div><span class="bz-cap-id">status_conflict_count</span>
+            </div></div>
+          <div class="col-12 col-sm-6 col-lg-3"><div class="bz-kpi h-100">
+              <div class="bz-kpi-label">On-time rate</div>
+              <div class="bz-kpi-value"><span class="bz-unavailable">Not available</span></div>
+              <div class="small bz-text-muted">0 of 1,284 shipments have a planned and actual delivery pair</div><span class="bz-cap-id">on_time_rate</span>
+            </div></div>
+        </div>
+        <div class="bz-callout mt-3">
+          <p class="small mb-1"><strong>Completion is not on-time delivery.</strong> Completion counts delivered shipments among recognized statuses, including pending and cancelled ones. It does not measure carrier failure.</p>
+          <p class="small mb-0">On-time delivery needs a planned and an actual delivery for the same shipment under one delivery clock. No delivery clock was confirmed for this version, so it is not available. The 0 above is a measured count, not a missing value.</p>
+        </div>
+        <div class="mt-3"><div class="table-responsive"><table class="table bz-table bz-data-table bz-metric-table align-middle mb-0">
+            <caption class="visually-hidden">Timeliness measures</caption>
+            <thead><tr><th scope="col">Measure</th><th scope="col" class="text-end">Value</th><th scope="col">Shipments counted</th><th scope="col">Note</th></tr></thead>
+            <tbody><tr><th scope="row">Shipments with a planned and actual delivery pair<span class="bz-cap-id">timeliness_count</span></th><td class="text-end text-nowrap">0</td><td class="text-nowrap">0 of 1,284</td><td class="small bz-text-muted bz-note-cell"></td></tr><tr><th scope="row">On-time rate<span class="bz-cap-id">on_time_rate</span></th><td class="text-end text-nowrap"><span class="bz-unavailable">Not available</span></td><td class="text-nowrap">0 of 1,284</td><td class="small bz-text-muted bz-note-cell">Positive denominator required</td></tr><tr><th scope="row">Late rate<span class="bz-cap-id">late_rate</span></th><td class="text-end text-nowrap"><span class="bz-unavailable">Not available</span></td><td class="text-nowrap">0 of 1,284</td><td class="small bz-text-muted bz-note-cell">Positive denominator required</td></tr><tr><th scope="row">Mean delay<span class="bz-cap-id">mean_delay</span></th><td class="text-end text-nowrap"><span class="bz-unavailable">Not available</span></td><td class="text-nowrap">0 of 1,284</td><td class="small bz-text-muted bz-note-cell">Positive denominator required</td></tr><tr><th scope="row">Median delay<span class="bz-cap-id">median_delay</span></th><td class="text-end text-nowrap"><span class="bz-unavailable">Not available</span></td><td class="text-nowrap">0 of 1,284</td><td class="small bz-text-muted bz-note-cell">P5A pair on confirmed clock and late (minimum 1)</td></tr></tbody></table></div></div>
+        </section>
+
+        <section class="bz-report-section" aria-labelledby="screenTitle">
+          <h2 id="screenTitle">Peer screening</h2>
+          <p class="small bz-text-muted">Screening compares each shipment's gross charge with exactly matching shipments: the same lane, mode, load type, commodity, weight, distance, volume, pallets, rate type and rate basis. A flag is an observation to investigate. It is not a confirmed overcharge: skew, missing attributes and service terms can explain it.</p>
+        <dl class="row small mb-2">
+            <dt class="col-sm-5">Shipments in a peer cohort</dt><dd class="col-sm-7">0</dd>
+            <dt class="col-sm-5">Shipments outside any cohort</dt><dd class="col-sm-7">1,284</dd>
+            <dt class="col-sm-5">Method flags</dt><dd class="col-sm-7">0 <span class="bz-text-muted">(a shipment can be flagged by both methods)</span></dd>
+            <dt class="col-sm-5">Matched carrier cohorts</dt><dd class="col-sm-7">0</dd>
+          </dl>
+        <p class="small mt-2 mb-0"><span class="bz-unavailable">No findings</span> This version has no load type, so no shipment could join a matched cohort.</p>
+
+        <div class="bz-card bz-layout-example p-3 p-md-4 mt-4">
+          <p class="bz-section-label mb-1">Layout example · separate synthetic run</p>
+          <p class="small bz-text-muted">Q3 version 2 has no peer cohorts, so this example comes from a separate synthetic run of 44 dedicated truckload shipments, to show how findings appear.</p>
+          <dl class="row small mb-2">
+            <dt class="col-sm-5">Shipments in a peer cohort</dt><dd class="col-sm-7">44</dd>
+            <dt class="col-sm-5">Shipments outside any cohort</dt><dd class="col-sm-7">0</dd>
+            <dt class="col-sm-5">Method flags</dt><dd class="col-sm-7">4 <span class="bz-text-muted">(a shipment can be flagged by both methods)</span></dd>
+            <dt class="col-sm-5">Matched carrier cohorts</dt><dd class="col-sm-7">1</dd>
+          </dl><table class="table bz-table bz-data-table bz-narrow-table small mb-0"><caption class="visually-hidden">Screening coverage by method</caption><thead><tr><th scope="col">Method</th><th scope="col">Outcome</th><th scope="col" class="text-end">Shipments</th></tr></thead><tbody><tr><th scope="row">IQR</th><td>Screened</td><td class="text-end">44</td></tr><tr><th scope="row">MAD</th><td>Screened</td><td class="text-end">44</td></tr></tbody></table>
+          <h3 class="h6 mt-3 mb-1">Flags in Chicago, IL, US <span aria-hidden="true">→</span><span class="visually-hidden"> to </span> Dallas, TX, US · truckload · dry van · 40,000 lb · 925 mi</h3>
+          <div class="table-responsive"><table class="table bz-table bz-data-table align-middle small mb-2">
+            <caption class="visually-hidden">Screening flags for investigation</caption>
+            <thead><tr><th scope="col">Status</th><th scope="col">Method</th><th scope="col" class="text-end">Source row</th><th scope="col" class="text-end">Observed charge</th><th scope="col" class="text-end">Cohort median</th><th scope="col" class="text-end">Threshold crossed</th><th scope="col" class="text-end">Difference from median</th><th scope="col" class="text-end">Cohort size</th></tr></thead>
+            <tbody><tr><td><span class="bz-chip bz-chip-info">For investigation</span></td><td>IQR</td><td class="text-end">19</td><td class="text-end text-nowrap">$3,485.00</td><td class="text-end text-nowrap">$2,675.92</td><td class="text-end text-nowrap">$2,942.19 <span class="small bz-text-muted">upper</span></td><td class="text-end text-nowrap">+$809.08</td><td class="text-end">44</td></tr><tr><td><span class="bz-chip bz-chip-info">For investigation</span></td><td>IQR</td><td class="text-end">33</td><td class="text-end text-nowrap">$3,120.00</td><td class="text-end text-nowrap">$2,675.92</td><td class="text-end text-nowrap">$2,942.19 <span class="small bz-text-muted">upper</span></td><td class="text-end text-nowrap">+$444.08</td><td class="text-end">44</td></tr><tr><td><span class="bz-chip bz-chip-info">For investigation</span></td><td>MAD</td><td class="text-end">19</td><td class="text-end text-nowrap">$3,485.00</td><td class="text-end text-nowrap">$2,675.92</td><td class="text-end text-nowrap">$3,056.78 <span class="small bz-text-muted">upper</span></td><td class="text-end text-nowrap">+$809.08</td><td class="text-end">44</td></tr><tr><td><span class="bz-chip bz-chip-info">For investigation</span></td><td>MAD</td><td class="text-end">33</td><td class="text-end text-nowrap">$3,120.00</td><td class="text-end text-nowrap">$2,675.92</td><td class="text-end text-nowrap">$3,056.78 <span class="small bz-text-muted">upper</span></td><td class="text-end text-nowrap">+$444.08</td><td class="text-end">44</td></tr></tbody></table></div>
+          <dl class="small bz-method-legend mb-2"><div><dt>IQR</dt><dd>Outside the quartiles by more than 1.5 × the interquartile range</dd></div><div><dt>MAD</dt><dd>More than 3.5 robust deviations from the cohort median</dd></div></dl>
+          <p class="small bz-text-muted mb-3">Investigate only. Skew, missing attributes and service terms may explain variation.</p>
+          <h3 class="h6 mb-1">Matched carriers in the same cohort</h3>
+          <table class="table bz-table bz-data-table bz-narrow-table align-middle small mb-2">
+            <caption class="visually-hidden">Mean gross charge by carrier label in one matched cohort</caption>
+            <thead><tr><th scope="col">Carrier label</th><th scope="col" class="text-end">Shipments</th><th scope="col" class="text-end">Mean gross charge</th></tr></thead>
+            <tbody><tr><th scope="row">Carrier A</th><td class="text-end">15</td><td class="text-end text-nowrap">$2,649.25</td></tr><tr><th scope="row">Carrier B</th><td class="text-end">15</td><td class="text-end text-nowrap">$2,773.07</td></tr><tr><th scope="row">Carrier C</th><td class="text-end">14</td><td class="text-end text-nowrap">$2,652.90</td></tr></tbody></table>
+          <p class="small mb-0">Highest mean minus lowest mean: <strong>$123.81</strong><span class="bz-cap-id">matched_cost_gap</span><span class="d-block bz-text-muted">Descriptive, terms unverified. Contract terms and service requirements are not verified, so this gap is not a saving.</span></p>
+        </div>
+        </section>
+
+        <section class="bz-report-section" aria-labelledby="contractTitle">
+          <h2 id="contractTitle">Contract rates</h2>
+          <div class="table-responsive"><table class="table bz-table bz-data-table bz-metric-table align-middle mb-0">
+            <caption class="visually-hidden">Contract rates</caption>
+            <thead><tr><th scope="col">Measure</th><th scope="col" class="text-end">Value</th><th scope="col">Shipments counted</th><th scope="col">Note</th></tr></thead>
+            <tbody><tr><th scope="row">Contract-rate candidates<span class="bz-cap-id">contract_candidates</span></th><td class="text-end text-nowrap">0</td><td class="text-nowrap">All 1,284</td><td class="small bz-text-muted bz-note-cell">No shipment has a positive contract rate with a matching basis.</td></tr><tr><th scope="row">Contract-rate difference<span class="bz-cap-id">contract_difference</span></th><td class="text-end text-nowrap"><span class="bz-unavailable">Not available</span></td><td class="text-nowrap">0 of 1,284</td><td class="small bz-text-muted bz-note-cell">Commercial equivalence unverified</td></tr></tbody></table></div>
+        </section>
+
+        <section class="bz-card p-4 mt-4 bz-layout-example" aria-labelledby="laterTitle">
+          <h2 class="h6" id="laterTitle">Not part of this analysis yet</h2>
+          <p class="small bz-text-muted mb-0">Carrier allocation scenarios (P5C) run as a separate, conditional flow and are not part of this report. Opportunities, AI-assisted interpretation and PDF export depend on later backend contracts (P5D and P6). They will be added here once those contracts are approved.</p>
+        </section>
+
+        <div class="d-flex flex-wrap gap-3 mt-4 mb-2">
+          <a href="advisory.html" class="btn btn-bz-outline">Request Freight Advisory on this data</a>
+        </div>
+      </div>
+
+      <p class="small bz-text-muted mt-4">All figures on this page come from the analytics engine run on synthetic shipments for design review. They are not real customer results.</p>
+    </main>
+  </div>
+</div>
+{% endblock %}

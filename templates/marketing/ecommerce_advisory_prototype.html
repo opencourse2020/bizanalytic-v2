@@ -1,0 +1,8 @@
+{% extends "layouts/base.html" %}
+{% block title %}E-commerce Advisory — BizAnalytic{% endblock %}
+
+{% block content %}
+{% include "components/public_nav.html" with active="ecommerce" %}
+{% include "components/advisory_service_page.html" with service="ecommerce" %}
+{% include "components/public_footer.html" %}
+{% endblock %}

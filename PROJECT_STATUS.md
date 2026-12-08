@@ -11,7 +11,7 @@ The integrated P2 revision `f31076d` passed Foundation CI. The owner authorizes 
 | P0 Knowledge extraction | Codex | Complete and owner-approved | P1 preparation authorized in P1-S |
 | P1 Requirements | Shared | Closed and owner-approved | All 11 product decisions recorded |
 | P2 Foundation | Codex | Complete and owner-approved | Local acceptance checks passed |
-| P3 Design system | Claude | In progress independently | Phase acceptance requires approved prototypes. |
+| P3 Design system | Claude | Complete and owner-approved (P3-CL-FINAL, D-044–D-048); integration into `develop` authorized | Not production readiness or WCAG certification. [P3 completion report](docs/design/P3_COMPLETION_REPORT.md) |
 | P4 Accounts and workspaces | Codex | Complete and owner-approved | Integrated into `develop` with passing hosted CI. |
 | P5A Ingestion | Codex | Complete and owner-approved | Integrated at `2a730ab` with passing hosted CI. |
 | P5B Deterministic analytics | Codex | Complete and owner-approved | [P5B verification](docs/architecture/P5B_COMPLETION_REPORT.md) |
@@ -19,7 +19,7 @@ The integrated P2 revision `f31076d` passed Foundation CI. The owner authorizes 
 | P5D Opportunity Intelligence | Codex | Branch preparation authorized after integration CI | Await P5D-C. |
 | P5 Ingestion and analytics | Codex | In progress | Independent metric/model validation |
 | P6 AI and reports | Codex | Pending | Evidence consistency and report tests |
-| P7 Frontend | Claude | Pending | Integrated responsive journeys |
+| P7 Frontend | Claude | P7A branch `frontend/p7a-public-website` prepared from verified `develop`; implementation awaits P7A-CL | Integrated responsive journeys. Backlog for P7A–P7D in the [P3 completion report](docs/design/P3_COMPLETION_REPORT.md) |
 | P8 Billing and consulting | Shared | Pending | Test-mode billing and lead flows |
 | P9 QA and security | Shared | Pending | Release acceptance |
 | P10 Staging and pilot | Codex | Pending | No V1 impact, pilot approval |
@@ -61,6 +61,223 @@ The [approved package](docs/product/PRODUCT_REQUIREMENTS.md) includes shipment-l
 The assessment used read-only V1 main at `bbd69e964c2750eab62d614c6d93bcdb5cf5eaf5` and started from V2 `adeb34e28c983a308239787b4d0db8e734c0a13f`. Independent calculations and isolated source probes expose conflicting service rates, pooled carrier mix bias, unsupported annualization and schema drift. The three recorded test outputs reproduced exactly. End-to-end reports, CBC, production and external AI remain unverified.
 
 The owner must review eligibility, cost basis, compatible demand, scoring, financial evidence and report safeguards. All V2 recommendations remain proposals. Stop here. WP3 and implementation have not begun.
+
+## 2026-12-07 P3 session update
+Date / agent / phase / branch / commit: 2026-12-07 / Claude Code / P3-CL / `frontend/p3-design-system` / base `f31076d`, uncommitted
+
+Completed and evidence: design tokens, component library, 17 prototype pages and design documentation. See the [completion report](docs/design/P3_COMPLETION_REPORT.md).
+
+Tests and actual results: templates render on Django 5.2.20. Browser structure, contrast (all states), keyboard and responsive checks at 375, 768 and 1280 px pass after fixes. The project pytest suite was not run.
+
+Blockers and risks: none blocking. The account templates depend on the unmerged P4 draft contract. Some report and ingestion fields are assumptions pending P5/P6.
+
+Pending owner decisions: approve P3; how to present the standalone free diagnostic; whether to commit `docs/design/references/` and the rendered `docs/design/preview/`; the advisory intake bands.
+
+Next authorized action: owner review. No commit, push or merge is authorized.
+
+## 2026-12-07 P3 revision: homepage
+Date / agent / phase / branch / commit: 2026-12-07 / Claude Code / P3-CL revision / `frontend/p3-design-system` / base `f31076d`, uncommitted
+
+Completed and evidence: the owner requested changes because the homepage looked AI-generated. `templates/marketing/homepage_prototype.html` was redesigned and `static/css/pages/home.css` added. Palette, light theme, fonts and synthetic data are unchanged. Decisions DS-10 and DS-11 are in `docs/design/DESIGN_SYSTEM.md`.
+
+Tests and actual results: re-rendered on Django 5.2.20. Visual, overflow, keyboard-focus and contrast checks at 375, 768 and 1280 px pass. The audit runner's 1.00:1 reading on the hero sheet is a timing artifact of its fade-in; measured after the animation, the lowest ratio is 4.52:1.
+
+Pending owner decisions: approve the revised homepage; whether to carry the same art direction to LogiFlex, pricing and the advisory pages.
+
+Next authorized action: owner review. No commit, push or merge is authorized.
+
+## 2026-12-07 P3 revision: pricing architecture
+Date / agent / phase / branch / commit: 2026-12-07 / Claude Code / P3-CL pricing clarification / `frontend/p3-design-system` / base `f31076d`, uncommitted
+
+Completed and evidence: the hybrid pricing architecture is in place (DS-12):
+- The central pricing page has a self-service section and an advisory section.
+- LogiFlex `#pricing` and the advisory `#engagement` sections reuse three new shared components.
+- $49 is marked as a prototype price.
+- No billing, route or entitlement change. Route and P8 context proposals are in HANDOFF.md.
+
+Tests and actual results: re-rendered on Django 5.2.20. No horizontal overflow at 375, 768 or 1280 px on the public pages. One `h1` per page and no duplicate IDs. Contrast audit across all states passes, apart from the known homepage animation artifact. A pre-existing 8 px mobile overflow from `.row.g-5` was fixed in `base.css`. The project pytest suite was not run.
+
+Pending owner decisions: final Advanced Analysis price; free allowance wording; advisory engagement models, quote bases and scope boundaries.
+
+Next authorized action: owner review; Codex to acknowledge the `/pricing/` route and P8 pricing-context proposals. No commit, push or merge is authorized.
+
+## 2026-12-07 P3 revision: motion and compact pricing cards
+Date / agent / phase / branch / commit: 2026-12-07 / Claude Code / P3-CL motion pass / `frontend/p3-design-system` / base `f31076d`, uncommitted
+
+Completed and evidence:
+- Six transitions from the transitions.dev skill are installed (DS-13): texts reveal, learn-more hover, panel reveal, success check, shimmer, and modal timing. Accordion and off-canvas timing use the shared motion tokens.
+- New files: `static/css/motion.css` and the motion tokens in `tokens.css`. The orchestration is in `app.js`.
+- Pricing cards are shorter, with the same content. At 1280 px, plan cards went from 691 to 569 px and service cards from 714 to 582 px.
+
+Tests and actual results:
+- The preview audit at 375, 768 and 1280 px on all 17 pages finds no overflow, heading, landmark or contrast failures. The earlier homepage animation artifact is gone now that the audit waits 800 ms.
+- Browser timing samples confirm each transition. The modal keeps focus.
+- Reduced motion was reviewed in the code only.
+- The project pytest suite was not run.
+
+Owner decision (2026-12-07): the motion set and the compact card heights are approved.
+
+Next authorized action: none pending for this revision. No commit, push or merge is authorized.
+
+## 2026-12-07 P3: account prototypes aligned to the approved P4 contract
+Date / agent / phase / branch / commit: 2026-12-07 / Claude Code / P3-CL / `frontend/p3-design-system` / base `f31076d`, uncommitted; `develop` is at `bf910d4` and not yet synchronized
+
+Completed and evidence:
+- The auth and account-settings prototypes now cover every route and state in the approved accounts and workspace contract (D-029), with its exact field names, POST and CSRF forms, and generic copy.
+- Log out is a POST form across the app shell.
+- Settings no longer shows workspace data.
+- A styled 429 page is proposed.
+- The P7 integration plan and the sync steps are in HANDOFF.md.
+- No Python, authentication or workspace authorization code changed, and no live account workflow was wired.
+
+Tests and actual results: the preview audit passes on all 17 pages at 375, 768 and 1280 px. Every account state has one `h1` and labelled inputs. The project test suite was not run.
+
+Pending owner decisions: authorize a P3 checkpoint commit and the merge of `develop` (only HANDOFF.md and PROJECT_STATUS.md overlap). Codex to confirm the template ownership, heading copy and 429 proposals.
+
+Next authorized action: P3 continues. Synchronization waits for owner authorization. No commit, push or merge has occurred.
+
+## 2026-12-07 P3: synchronized with develop
+Date / agent / phase / branch / commit: 2026-12-07 / Claude Code / P3-CL / `frontend/p3-design-system` / checkpoint `d31b4fd`, merge `7dabf9d` of `develop` `2a730ab` (owner-authorized, not pushed)
+
+Completed and evidence: P3 is committed and merged with the P4 and P5A baselines. Only the two notes files conflicted, and both were resolved by keeping both sides. Reference images and generated previews stay untracked, pending an owner decision.
+
+Tests and actual results: lock check, Ruff, `manage.py check`, the migration check and 33 non-database tests pass. The live homepage and 404 render with the P3 layout. The preview audit passes on all 17 pages. A texts-reveal timer fallback and a resting-state audit fix were added after the merge and are not yet committed. The 36 PostgreSQL tests were not run: the only database stack belongs to the backend worktree (see HANDOFF.md).
+
+Next authorized action: P3 continues. Align the ingestion prototype with the approved P5A contracts. No push is authorized.
+
+## 2026-12-07 P3: ingestion prototype aligned to the approved P5A contracts
+Date / agent / phase / branch / commit: 2026-12-07 / Claude Code / P3-CL / `frontend/p3-design-system` / base `7dabf9d`, uncommitted
+
+Completed and evidence: the ingestion prototype was rebuilt on the P5A contracts (D-033). It has one panel per route and version state, including 400, 409 and a proposed 413. Its field names, choices and labels are generated from `MappingForm`, and the rule, exclusion and capability text is copied from the backend. It shows raw, accepted and excluded counts. Exclusions are kept apart from overlapping issue counts, and unavailable capabilities show "Not available", never 0. The hidden `revision` and `review_token` are present, and exclusion acceptance is required. No ingestion Python changed. The P7C plan is in HANDOFF.md.
+
+Tests and actual results: the preview audit passes on all 17 pages at 375, 768 and 1280 px. On the ingestion page, a form diff, a text diff against the backend rules, capabilities and states, and the accessibility checks all pass. 33 non-database tests pass; the PostgreSQL tests were not run. `app.js` now scrolls to and focuses a panel switched from inside content.
+
+Pending owner decisions: review `ingestion.html`; authorize a checkpoint commit of this and the earlier uncommitted fixes. Codex to answer the 413 page, history context, label and capability-name proposals.
+
+Next authorized action: P3 continues. No commit, push or merge is authorized.
+
+## 2026-12-07 P3: ingestion design audit
+Date / agent / phase / branch / commit: 2026-12-07 / Claude Code / P3-CL / `frontend/p3-design-system` / base `7dabf9d`, uncommitted
+
+Completed and evidence: design-auditor skill audit of the ingestion prototype. Overall 55/100, accessibility 70/100, ethics 100/100, usability 94/100. Findings and fixes are in HANDOFF.md. No code changed.
+
+Tests and actual results: reflow at 375 px passes in all 13 states. Non-text contrast fails. Unchecked checkbox, radio and small-select borders measure 1.30:1, and field borders 1.82:1. The focus ring measures 1.82:1 on white.
+
+Blockers and risks: the earlier preview audit checked text contrast only, so these system-wide control and focus contrast gaps went undetected.
+
+Fixes applied on owner approval:
+- `--bz-control-border` is the resting border of every control; it measures 3.9:1 on white.
+- `--bz-focus-ring` is now a solid ring, a white gap then blue-600, measuring 6.05:1. `base.css` now overrides Bootstrap's control focus styles and covers `summary`.
+- Every required field in the ingestion and advisory prototypes carries the "Required" chip.
+- The preview audit, the required-field check and the 33 non-database tests pass. Focus was verified with real Tab presses, on navy as well.
+
+Pending owner decisions: review the new focus ring and borders, which are visible on every page. Audit items 4 to 8 are still open.
+
+Next authorized action: P3 continues. No commit, push or merge is authorized.
+
+## 2026-12-07 P3: P5B contract review
+Date / agent / phase / branch / commit: 2026-12-07 / Claude Code / P3-CL / `frontend/p3-design-system` / `5cea1f9`
+
+Completed and evidence: the three P5B contracts (metrics-1, evidence-1, analytics interface v1) were read from `develop` without merging. The report prototype was reviewed against them and has 12 conflicts. Among them:
+- "Total spend" stands where gross observed charges belong, and Q2 deltas need cross-version comparison, which is unsupported.
+- Some metrics are invented (fuel efficiency, transit days, damage claims), and the spend chart is weekly against a budget.
+- The charge components add up to the total.
+- Negative adjustments, completion and concentration are missing, and anomalies are framed as fact.
+- Truncation, evidence context and run states are missing.
+
+The details are in HANDOFF.md. No code changed.
+
+Pending owner decisions:
+- authorize rebuilding the report prototype on the P5B contracts in P3;
+- authorize syncing `develop` (`4065611`) into this branch at the clean `5cea1f9` checkpoint;
+- push and the untracked preview and reference files remain undecided.
+
+Next authorized action: P3 continues. No push or merge is authorized.
+
+## 2026-12-07 P3: report prototype rebuilt on the P5B contracts
+Date / agent / phase / branch / commit: 2026-12-07 / Claude Code / P3-CL / `frontend/p3-design-system` / merge `a529947` of `develop` `4065611` (owner-authorized), rebuild uncommitted
+
+Completed and evidence: the report prototype was rebuilt from real P5B engine output on synthetic shipments that match the ingestion ready state. It has seven run states, and its complete state follows metrics-1, evidence-1, screen-1 and monthly-1. Nothing is recalculated in the frontend, and unavailable values show "Not available" with the backend reason. Opportunities, AI and PDF were removed until P5C, P5D and P6. The reproducible generator is in `docs/design/tools/p5b_report/`. The details and the P7D rendering rules are in HANDOFF.md.
+
+Tests and actual results:
+- The preview audit passes on all 17 pages at three widths, with 0 issues.
+- The report passes reflow at 375 px in all seven states, and its tables fit at 1280 px.
+- There are no duplicate IDs and no unlabelled controls.
+- 55 non-database tests pass. The PostgreSQL tests were not run.
+
+Blockers and risks: the dashboard, homepage and opportunities still show pre-P5B illustrative spend and savings.
+
+Pending owner decisions:
+- review `report.html`;
+- authorize a commit of the rebuild;
+- Codex to answer display names, P7D section scope, source-row display and the top-N plan;
+- push, and the untracked preview and reference files, remain undecided.
+
+Next authorized action: P3 continues. No commit, push or merge is authorized.
+
+## 2026-12-07 P3: P5C contract review
+Date / agent / phase / branch / commit: 2026-12-07 / Claude Code / P3-CL / `frontend/p3-design-system` / merge `a529947`, P5B rebuild still uncommitted
+
+Completed and evidence: the four P5C contracts were read from `develop` `0137d0e` without merging. Annualized savings ranges conflict with allocation-1, which establishes no annualization or realized benefit. They appear on opportunities, the dashboard and the homepage. So do the routing and accessorial opportunity types and the High/Moderate evidence badges. A P7D scenario wizard mapped to scenario-1 and a results layout are proposed in HANDOFF.md. No code changed.
+
+Pending owner decisions:
+- commit the P5B report rebuild;
+- sync `develop` `0137d0e` at that clean checkpoint;
+- authorize a carrier-allocation prototype;
+- homepage savings positioning.
+Codex to answer six questions on the wizard and on P5D linkage.
+
+Next authorized action: P3 continues. No commit, push or merge is authorized.
+
+## 2026-12-07 P3: P5C frontend prototype and homepage positioning
+Date / agent / phase / branch / commit: 2026-12-07 / Claude Code / P3-CL / `frontend/p3-design-system` / `188b5d5` committed, `develop` `0137d0e` merged at `bbddd7e` (CI passed); the new work was committed on 2026-12-08 on owner authorization
+
+Completed and evidence:
+- A carrier-allocation prototype (`allocation.html`) in four states: shipment groups, configure, results optimal and results infeasible.
+- It is generated from real P5C output on synthetic inputs: base difference +$2,605.00, one sensitivity at −$415.00, and an infeasible run.
+- The homepage is repositioned: the recommended headline and copy, no annualized ranges, and observed, descriptive and modeled figures labelled apart.
+- See the [P5C frontend handoff report](docs/design/P5C_FRONTEND_HANDOFF_REPORT.md).
+
+Tests and actual results:
+- Lock, Ruff, format, Django check and migrations are clean; 90 non-database tests passed.
+- The 18-page audit at 375/768/1280 px is clean.
+- The escaping injection test passed.
+- Evidence and template reproduce byte for byte.
+
+Blockers and risks: Codex to confirm:
+- the offer source values;
+- the readable group projection;
+- the wizard field names;
+- the percent to basis-point conversion;
+- server-side pagination.
+
+The dashboard and opportunities pages still show pre-contract annualized ranges.
+
+Pending owner decisions:
+- final P3 integration.
+
+Next authorized action: owner review. The prototype and homepage revision are committed (2026-12-08). No push, merge into `develop`, P7A or P7D is authorized.
+
+## 2026-12-08 P3-CL-FINAL: acceptance, integration and P7A preparation
+Date / agent / phase / branch / commit: 2026-12-08 / Claude Code / P3-CL-FINAL / `frontend/p3-design-system` / final commit "feat(p3): finalize contract-aligned frontend design system and report prototypes"
+
+Completed and evidence:
+- P3 accepted and recorded as D-044–D-048: generator ownership, metric labels, report content, source rows, top-N, the claims policy and the template restyling boundary.
+- New: the [report prototype specification](docs/design/REPORT_PROTOTYPE_SPECIFICATION.md) and the [P5B frontend handoff](docs/design/P5B_FRONTEND_HANDOFF_REPORT.md).
+- The P5B generator is lint-clean, and its report card now places P5C correctly.
+
+Tests and actual results:
+- Lock, Ruff, format, Django check and migrations clean; 90 non-database tests passed; 18 templates render.
+- Preview audit at 375/768/1280 px clean.
+- The PostgreSQL suite was not run locally (no isolated test database), so hosted CI is the gate.
+
+Blockers and risks:
+- Codex is implementing P5D concurrently. Its decision IDs should continue after D-048.
+- Deferred backlog: P7A public site and sample report; P7B dashboard; P7C live ingestion; P6B/P7D reports, top-N, optimization wizard, Opportunity Intelligence, AI, print and PDF; P8 entitlements and pricing.
+
+Pending owner decisions: none for P3. P7A starts with P7A-CL.
+
+Next authorized action: integrate into `develop` after the frontend CI passes, then create `frontend/p7a-public-website` from the verified `develop` commit. No P7A implementation and no merge into `main`.
 
 ## Session update template
 Date / agent / phase / branch / commit:

@@ -1,0 +1,136 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% block title %}Pricing — BizAnalytic{% endblock %}
+{% block meta_description %}LogiFlex self-service analytics: a free diagnostic and a one-time Advanced Analysis. Freight and E-commerce Advisory: custom quotes after a consultation.{% endblock %}
+
+{% comment %}
+  Central pricing page. Proposed production route: /pricing/ (see HANDOFF.md; no route added in P3).
+  Hybrid architecture (owner decision, 2026-12-07):
+    Section 1 (#self-service): LogiFlex plans, shared with the LogiFlex page via components/pricing_logiflex.html.
+    Section 2 (#advisory): Freight and E-commerce Advisory as quoted professional services, via components/pricing_service_card.html.
+  No subscription plans. Unapproved prices are prototype values; final pricing and payment are P8.
+{% endcomment %}
+
+{% block content %}
+{% include "components/public_nav.html" with active="pricing" %}
+
+<main id="main-content">
+  <header class="bz-pricing-header">
+    <div class="bz-container">
+      <div class="row g-5 align-items-center">
+        <div class="col-lg-7 t-stagger">
+          <p class="bz-kicker t-stagger-line t-stagger-line--1">Pricing</p>
+          <h1 class="bz-display-h1 mb-4 t-stagger-line t-stagger-line--2">Fixed prices for the software. Custom quotes for <span class="bz-accent-serif">people</span>.</h1>
+          <p class="bz-lead mb-0 t-stagger-line t-stagger-line--3">LogiFlex is self-service: start with a free diagnostic and pay once per dataset for the full analysis. Freight and E-commerce Advisory are professional services, scoped and quoted after a consultation. Nothing here is a subscription.</p>
+        </div>
+        <div class="col-lg-5">
+          <nav class="bz-pricing-jump" aria-label="Pricing sections">
+            <a href="#self-service" class="bz-pricing-jump-item">
+              <span class="bz-pricing-jump-kind">Self-service analytics</span>
+              <span class="bz-pricing-jump-name">LogiFlex</span>
+              <span class="bz-pricing-jump-price">Free to start, then $49 per dataset (prototype price)</span>
+              <span class="bz-pricing-jump-arrow" aria-hidden="true">&darr;</span>
+            </a>
+            <a href="#advisory" class="bz-pricing-jump-item bz-pricing-jump-item-people">
+              <span class="bz-pricing-jump-kind">Professional advisory</span>
+              <span class="bz-pricing-jump-name">Freight and E-commerce Advisory</span>
+              <span class="bz-pricing-jump-price">Custom quote after a consultation</span>
+              <span class="bz-pricing-jump-arrow" aria-hidden="true">&darr;</span>
+            </a>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="py-6 pt-2" id="self-service" aria-labelledby="selfServiceHeading" style="scroll-margin-top: 5rem;">
+    <div class="bz-container">
+      <div class="row g-4 align-items-end bz-pricing-section-head">
+        <div class="col-lg-7">
+          <p class="bz-kicker">Self-service analytics &middot; LogiFlex</p>
+          <h2 class="bz-display-h2 mb-0" id="selfServiceHeading">Run it yourself. Pay only for the full analysis.</h2>
+        </div>
+        <div class="col-lg-5">
+          <p class="bz-text-muted mb-0">Upload a shipment export and see what it supports for free. When the diagnostic shows something worth a closer look, buy the Advanced Analysis for that dataset.</p>
+        </div>
+      </div>
+      {% include "components/pricing_logiflex.html" %}
+    </div>
+  </section>
+
+  <section class="bz-pricing-people py-6" id="advisory" aria-labelledby="advisoryHeading" style="scroll-margin-top: 4rem;">
+    <div class="bz-container">
+      <div class="row g-4 align-items-end bz-pricing-section-head">
+        <div class="col-lg-7">
+          <p class="bz-kicker bz-kicker-light">Professional advisory services</p>
+          <h2 class="bz-display-h2 mb-0" id="advisoryHeading">When a decision needs a <span class="bz-accent-serif">specialist</span>, we quote the work.</h2>
+        </div>
+        <div class="col-lg-5">
+          <p class="bz-lead mb-0">Advisory is consulting, not a plan tier. Each engagement is scoped to your situation, and you see the price in a written proposal before anything starts.</p>
+        </div>
+      </div>
+
+      <div class="bz-service-grid">
+        {% include "components/pricing_service_card.html" with service="freight" %}
+        {% include "components/pricing_service_card.html" with service="ecommerce" %}
+      </div>
+
+      <ol class="bz-quote-steps" aria-label="How a quote works">
+        <li>Inquiry</li>
+        <li>Consultation</li>
+        <li>Written proposal with scope and price</li>
+        <li>Engagement, only once you accept</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="py-6" aria-labelledby="pricingFaqHeading">
+    <div class="bz-container">
+      <div class="row g-5">
+        <div class="col-lg-4">
+          <p class="bz-kicker">Questions</p>
+          <h2 class="bz-display-h2" id="pricingFaqHeading">Pricing, plainly</h2>
+        </div>
+        <div class="col-lg-8">
+          <div class="accordion" id="pricingFaq">
+            <div class="accordion-item">
+              <h3 class="accordion-header">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#pfaq1" aria-expanded="true" aria-controls="pfaq1">Is there a subscription?</button>
+              </h3>
+              <div id="pfaq1" class="accordion-collapse collapse show" data-bs-parent="#pricingFaq">
+                <div class="accordion-body bz-text-muted">No. The Free Diagnostic costs nothing, the Advanced Analysis is a one-time purchase per dataset, and advisory is quoted per engagement.</div>
+              </div>
+            </div>
+            <div class="accordion-item">
+              <h3 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#pfaq2" aria-expanded="false" aria-controls="pfaq2">Can I use LogiFlex and advisory together?</button>
+              </h3>
+              <div id="pfaq2" class="accordion-collapse collapse" data-bs-parent="#pricingFaq">
+                <div class="accordion-body bz-text-muted">Yes. You can share a report with an advisory specialist, only with your explicit permission. Advisory is quoted separately from report purchases.</div>
+              </div>
+            </div>
+            <div class="accordion-item">
+              <h3 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#pfaq3" aria-expanded="false" aria-controls="pfaq3">How is an advisory quote put together?</button>
+              </h3>
+              <div id="pfaq3" class="accordion-collapse collapse" data-bs-parent="#pricingFaq">
+                <div class="accordion-body bz-text-muted">After a consultation, you receive a written proposal with the scope, deliverables and price. There is no commitment until you accept it.</div>
+              </div>
+            </div>
+            <div class="accordion-item">
+              <h3 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#pfaq4" aria-expanded="false" aria-controls="pfaq4">Are these prices final?</button>
+              </h3>
+              <div id="pfaq4" class="accordion-collapse collapse" data-bs-parent="#pricingFaq">
+                <div class="accordion-body bz-text-muted">Not yet. This page is a design prototype: the $49 price, the free allowance and refund terms are placeholders until pricing is approved.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+{% include "components/public_footer.html" %}
+{% endblock %}

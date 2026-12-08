@@ -1,0 +1,36 @@
+{% load static %}{% comment %}
+  Public marketing navigation: inline links (>= lg) plus mobile off-canvas menu.
+  Usage: {% include "components/public_nav.html" with active="logiflex" %}
+  active: logiflex | freight | ecommerce | pricing | sample  (omit for none)
+  Prototype hrefs point to the static previews; production routes are not defined in P3.
+{% endcomment %}
+<header class="bz-public-nav">
+  <nav class="bz-container d-flex align-items-center justify-content-between py-3" aria-label="Primary">
+    <a href="homepage.html" class="d-flex align-items-center gap-2 text-decoration-none bz-logo">
+      <img src="{% static 'images/favicon.svg' %}" alt="" width="28" height="28">
+      BizAnalytic
+    </a>
+    <button class="btn btn-bz-ghost d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#bzPublicNavOffcanvas" aria-controls="bzPublicNavOffcanvas" aria-label="Open menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="d-none d-lg-flex align-items-center gap-4">
+      {% include "components/public_nav_links.html" %}
+    </div>
+    <div class="d-none d-lg-flex align-items-center gap-3">
+      <a href="auth.html" class="btn btn-bz-ghost">Log in</a>
+      <a href="auth.html" class="btn btn-bz-primary">Start free diagnostic</a>
+    </div>
+  </nav>
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="bzPublicNavOffcanvas" aria-labelledby="bzPublicNavOffcanvasLabel">
+    <div class="offcanvas-header">
+      <h2 class="offcanvas-title h5" id="bzPublicNavOffcanvasLabel">Menu</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close menu"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column gap-3">
+      {% include "components/public_nav_links.html" %}
+      <hr>
+      <a href="auth.html" class="btn btn-bz-outline">Log in</a>
+      <a href="auth.html" class="btn btn-bz-primary">Start free diagnostic</a>
+    </div>
+  </div>
+</header>

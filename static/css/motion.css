@@ -1,0 +1,352 @@
+/* BizAnalytic V2 - Motion (P3, DS-13)
+
+   Transitions from the transitions.dev skill (https://transitions.dev), free for personal and
+   commercial use; the library itself may not be redistributed as a competing kit (see its LICENSE).
+   Each `t-*` snippet below is pasted as shipped, including its prefers-reduced-motion guard.
+   BizAnalytic adaptations follow each snippet in a block marked "BizAnalytic:".
+
+   The shared motion-token scale (--duration-*, --ease-*, --distance-*, --scale-*, --blur-*)
+   lives in tokens.css. Per-transition variables here reference those tokens, so one edit
+   there retunes everything.
+
+   Installed:
+     Texts reveal (18)       hero copy on public pages               .t-stagger / .t-stagger-line--N
+     Learn more hover (24)   text links with a trailing chevron      .t-learn / .t-learn-chevron
+     Panel reveal (07)       prototype state panels (app.js)         .t-panel-slide[data-open]
+     Success check (10)      completion moments                      .t-success-check[data-state]
+     Shimmer text (15)       in-progress status labels               .t-shimmer[data-text]
+     Modal (06) values       Bootstrap modal dialogs                 (Bootstrap owns open/close state)
+   Plus token refinements of Bootstrap's accordion, collapse and off-canvas motion. */
+
+:root {
+  /* Texts reveal */
+  --stagger-dur: var(--duration-very-slow);
+  --stagger-distance: var(--distance-medium);
+  --stagger-stagger: var(--duration-stagger);
+  --stagger-blur: var(--blur-medium);
+  --stagger-ease: var(--ease-smooth-out);
+
+  /* Learn more hover */
+  --learn-shift: 2px;
+  --learn-spread: 8deg;
+  --learn-in: 350ms;
+  --learn-out: 350ms;
+  --learn-ease: var(--ease-smooth-out);
+
+  /* Panel reveal. BizAnalytic: panels switch in place, so the travel is the
+     page-slide distance (8px) rather than the 100px drawer default. */
+  --panel-open-dur: var(--duration-slow);
+  --panel-close-dur: var(--duration-medium);
+  --panel-translate-y: var(--distance-base);
+  --panel-blur: var(--blur-small);
+  --panel-ease: var(--ease-smooth-out);
+
+  /* Success check */
+  --check-opacity-dur: var(--duration-very-slow);
+  --check-rotate-dur: var(--duration-very-slow);
+  --check-rotate-from: 80deg;
+  --check-bob-dur: var(--duration-very-slow);
+  --check-y-amount: 40px;
+  --check-blur-dur: var(--duration-very-slow);
+  --check-blur-from: 10px;
+  --check-path-dur: var(--duration-very-slow);
+  --check-path-delay: var(--duration-micro);
+  --check-ease-out: var(--ease-smooth-out);
+  --check-ease-opacity: var(--ease-smooth-out);
+  --check-ease-rotate: var(--ease-smooth-out);
+  --check-ease-bob: cubic-bezier(0.34, 1.35, 0.64, 1);
+  --check-ease-path: var(--ease-smooth-out);
+
+  /* Shimmer text. BizAnalytic: base is gray-600 (5.8:1 on white) instead of the
+     shipped #7c7c7c (4.2:1), so the resting label passes WCAG 1.4.3. */
+  --shimmer-dur: 2000ms;
+  --shimmer-base: var(--bz-gray-600);
+  --shimmer-highlight: var(--bz-navy-950);
+  --shimmer-band: 400%;
+  --shimmer-ease: var(--ease-linear);
+
+  /* Modal open / close (values applied to Bootstrap's dialog below) */
+  --modal-open-dur: var(--duration-fast);
+  --modal-close-dur: var(--duration-quick);
+  --modal-scale: var(--scale-large);
+  --modal-scale-close: var(--scale-large);
+  --modal-ease: var(--ease-smooth-out);
+}
+
+/* ======================================================================
+   Texts reveal (18-texts-reveal.md)
+   ====================================================================== */
+/* Lines start translated down + blurred + invisible; .is-shown
+   on the parent flips them to their resting state. The second
+   line's transition-delay holds it back by --stagger-stagger
+   so the eye lands on the headline first. */
+.t-stagger-line {
+  display: block;
+  opacity: 0;
+  transform: translateY(var(--stagger-distance));
+  filter: blur(var(--stagger-blur));
+  transition:
+    opacity   var(--stagger-dur) var(--stagger-ease),
+    transform var(--stagger-dur) var(--stagger-ease),
+    filter    var(--stagger-dur) var(--stagger-ease);
+  will-change: transform, opacity, filter;
+}
+.t-stagger-line--2 { transition-delay: var(--stagger-stagger); }
+/* Failsafe: if app.js never runs (blocked or failed while JavaScript is on), the lines
+   settle visible after 2.5 s. <noscript> in the base layout covers JavaScript being off. */
+@keyframes t-stagger-failsafe { to { opacity: 1; transform: none; filter: none; } }
+.t-stagger-line { animation: t-stagger-failsafe 1ms linear 2.5s forwards; }
+
+.t-stagger.is-shown .t-stagger-line {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+/* Exit decouples from the stagger: same fade for every line,
+   no Y return, no blur — so the disappearance reads as a
+   single quiet fade instead of a reverse reveal. */
+.t-stagger.is-hiding .t-stagger-line {
+  opacity: 0;
+  transform: translateY(0);
+  filter: blur(0);
+  transition:
+    opacity 200ms ease,
+    transform 0s linear,
+    filter 0s linear;
+  transition-delay: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-stagger-line { transition: none !important; }
+}
+
+/* BizAnalytic: lines 3-5 (the skill documents adding --N with a calc delay). */
+.t-stagger-line--3 { transition-delay: calc(var(--stagger-stagger) * 2); }
+.t-stagger-line--4 { transition-delay: calc(var(--stagger-stagger) * 3); }
+.t-stagger-line--5 { transition-delay: calc(var(--stagger-stagger) * 4); }
+/* BizAnalytic: keep the layout of lines that are not plain blocks. */
+.bz-kicker.t-stagger-line { display: flex; }
+.bz-proof-line.t-stagger-line { display: flex; }
+.bz-link-arrow.t-stagger-line { display: inline-flex; }
+/* BizAnalytic: once revealed, drop the transform, filter and will-change so hero text is not kept
+   on its own layer or under a (zero) blur filter. */
+.t-stagger.is-settled .t-stagger-line { transform: none; filter: none; will-change: auto; }
+
+/* ======================================================================
+   Learn more hover (24-learn-more-hover.md)
+   ====================================================================== */
+.t-learn-chevron {
+  display: inline-flex;
+  transform: translateX(0);
+  transition: transform var(--learn-out) var(--learn-ease);
+}
+.t-learn-arm {
+  transform-box: view-box;
+  transform-origin: 10px 8px;
+  vector-effect: non-scaling-stroke;
+  transition: transform var(--learn-out) var(--learn-ease);
+}
+.t-learn:hover .t-learn-chevron { transform: translateX(var(--learn-shift)); transition-duration: var(--learn-in); }
+.t-learn:hover .t-learn-arm { transition-duration: var(--learn-in); }
+.t-learn:hover .t-learn-arm-top { transform: rotate(var(--learn-spread)); }
+.t-learn:hover .t-learn-arm-bot { transform: rotate(calc(var(--learn-spread) * -1)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .t-learn-chevron, .t-learn-arm { transition: none !important; }
+}
+
+/* BizAnalytic: the chevron is drawn at text size and inherits the link colour. */
+.t-learn-chevron svg { width: 1em; height: 1em; }
+/* BizAnalytic: keyboard users get the same cue as pointer hover. :focus-within covers
+   whole-row triggers (homepage service index) whose focusable element is a nested link. */
+.t-learn:focus-visible .t-learn-chevron,
+.t-learn:focus-within .t-learn-chevron { transform: translateX(var(--learn-shift)); transition-duration: var(--learn-in); }
+.t-learn:focus-visible .t-learn-arm-top,
+.t-learn:focus-within .t-learn-arm-top { transform: rotate(var(--learn-spread)); }
+.t-learn:focus-visible .t-learn-arm-bot,
+.t-learn:focus-within .t-learn-arm-bot { transform: rotate(calc(var(--learn-spread) * -1)); }
+
+/* ======================================================================
+   Panel reveal (07-panel-reveal.md)
+   ====================================================================== */
+.t-panel-slide {
+  transform: translateY(var(--panel-translate-y));
+  opacity: 0;
+  filter: blur(var(--panel-blur));
+  pointer-events: none;
+  transition:
+    transform var(--panel-close-dur) var(--panel-ease),
+    opacity   var(--panel-close-dur) var(--panel-ease),
+    filter    var(--panel-close-dur) var(--panel-ease);
+  will-change: transform, opacity, filter;
+}
+.t-panel-slide[data-open="true"] {
+  transform: translateY(0);
+  opacity: 1;
+  filter: blur(0);
+  pointer-events: auto;
+  transition:
+    transform var(--panel-open-dur) var(--panel-ease),
+    opacity   var(--panel-open-dur) var(--panel-ease),
+    filter    var(--panel-open-dur) var(--panel-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-panel-slide { transition: none !important; }
+}
+
+/* BizAnalytic: a settled panel must not keep a transform or filter, which would create a
+   containing block for fixed/sticky descendants and keep a compositing layer alive. */
+.t-panel-slide[data-open="true"].is-settled { transform: none; filter: none; will-change: auto; }
+
+/* ======================================================================
+   Success check (10-success-check.md)
+   ====================================================================== */
+/* Wrapper drives the appear animation; it doesn't own any
+   sizing or color so you can drop in any icon. */
+.t-success-check {
+  display: inline-block;
+  transform-origin: center;
+  opacity: 0;
+  will-change: transform, opacity, filter;
+}
+/* overflow: visible keeps the stroke from clipping while it
+   draws; display: block kills the inline whitespace under SVGs. */
+.t-success-check svg { display: block; overflow: visible; }
+/* Stroke-draw setup. Replace 20 with the result of
+   path.getTotalLength() for your path; round caps mean any
+   sub-pixel overshoot is invisible. */
+.t-success-check svg path {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+}
+
+.t-success-check[data-state="in"] {
+  animation:
+    t-check-fade   var(--check-opacity-dur) var(--check-ease-opacity) forwards,
+    t-check-rotate var(--check-rotate-dur)  var(--check-ease-rotate)  forwards,
+    t-check-blur   var(--check-blur-dur)    var(--check-ease-out)     forwards,
+    t-check-bob    var(--check-bob-dur)     var(--check-ease-bob)     forwards;
+}
+.t-success-check[data-state="in"] svg path {
+  animation: t-check-draw var(--check-path-dur) var(--check-ease-path) var(--check-path-delay, 0ms) forwards;
+}
+
+@keyframes t-check-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes t-check-rotate {
+  from { transform: rotate(var(--check-rotate-from)); }
+  to   { transform: rotate(0deg); }
+}
+@keyframes t-check-blur {
+  from { filter: blur(var(--check-blur-from)); }
+  to   { filter: blur(0); }
+}
+@keyframes t-check-bob {
+  from { translate: 0 var(--check-y-amount); }
+  to   { translate: 0 0; }
+}
+@keyframes t-check-draw { to { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .t-success-check { animation: none !important; opacity: 1; }
+  .t-success-check svg path { animation: none !important; stroke-dashoffset: 0 !important; }
+}
+
+/* BizAnalytic: the stroke length is measured per path in app.js (the skill's "dynamic" option).
+   Small inline checks travel less so the bob stays inside the line box. */
+.t-success-check-sm { --check-y-amount: var(--distance-base); --check-blur-from: 4px; }
+/* Inside the 3.5rem round well the 40px bob would start below the circle; 12px keeps it inside. */
+.bz-success-mark .t-success-check { --check-y-amount: var(--distance-medium); }
+.bz-success-mark {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bz-success-bg);
+  color: var(--bz-success-700);
+}
+
+/* ======================================================================
+   Shimmer text (15-shimmer-text.md)
+   ====================================================================== */
+/* Two-layer construction:
+   1. The base text renders normally in --shimmer-base.
+   2. ::before duplicates it via content: attr(data-text),
+      paints a transparent → highlight → transparent gradient
+      onto it, and clips that gradient to the glyphs via
+      background-clip: text. Animating background-position
+      sweeps the band across the text. */
+.t-shimmer {
+  position: relative;
+  display: inline-block;
+  color: var(--shimmer-base);
+}
+.t-shimmer::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(
+    90deg,
+    transparent          0%,
+    transparent         40%,
+    var(--shimmer-highlight) 50%,
+    transparent         60%,
+    transparent        100%
+  );
+  background-size: var(--shimmer-band) 100%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: t-shimmer var(--shimmer-dur) var(--shimmer-ease) infinite;
+}
+@keyframes t-shimmer {
+  0%   { background-position: 100% 0; }
+  100% { background-position: 0% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-shimmer::before { animation: none !important; }
+}
+
+/* BizAnalytic: give the duplicated layer empty alt text so screen readers don't read the label
+   twice. Browsers without the alt-text syntax drop this declaration and keep the one above. */
+.t-shimmer::before { content: attr(data-text) / ""; }
+
+/* ======================================================================
+   Modal open / close (06-modal.md) applied to Bootstrap dialogs
+   ====================================================================== */
+/* BizAnalytic: Bootstrap's modal JS owns the open/close state (.show) and waits for these
+   transitions, so the t-modal values are mapped onto its classes instead of .t-modal /
+   .is-open / .is-closing. Open: scale 0.96 → 1 over 250ms; close: back over 150ms. */
+.modal.fade .modal-dialog {
+  transform: scale(var(--modal-scale));
+  transition: transform var(--modal-close-dur) var(--modal-ease);
+}
+.modal.show .modal-dialog {
+  transform: none;
+  transition: transform var(--modal-open-dur) var(--modal-ease);
+}
+.modal.fade { transition: opacity var(--modal-close-dur) var(--modal-ease); }
+.modal.fade.show { transition-duration: var(--modal-open-dur); }
+
+@media (prefers-reduced-motion: reduce) {
+  .modal.fade .modal-dialog, .modal.fade { transition: none !important; }
+}
+
+/* ======================================================================
+   Token refinements of Bootstrap motion (transitions refine)
+   ====================================================================== */
+/* Accordion: symmetric 250ms with the surface ease (polish rule: accordions don't split open/close). */
+.collapsing { transition: height var(--duration-fast) var(--ease-smooth-out); }
+.accordion { --bs-accordion-btn-icon-transition: transform var(--duration-fast) var(--ease-smooth-out); }
+/* Off-canvas menus are panels: 350ms on the surface ease. */
+.offcanvas, .offcanvas-lg { --bs-offcanvas-transition: transform var(--duration-medium) var(--ease-smooth-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  .collapsing { transition: none !important; }
+}

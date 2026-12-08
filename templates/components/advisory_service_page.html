@@ -1,0 +1,100 @@
+{% comment %}
+  Public advisory service page body (PD-01: two distinct professional services; PD-09: two intake paths).
+  Usage: {% include "components/advisory_service_page.html" with service="freight" %}
+  service: freight | ecommerce
+  No testimonials, client names, savings or outcome figures: none have been verified (CLAUDE.md).
+  Engagement models, scope and the request-a-quote CTA come from components/advisory_engagement.html (#engagement).
+{% endcomment %}
+<main id="main-content">
+  <section class="bz-hero">
+    <div class="bz-container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-7 t-stagger">
+          {% if service == "ecommerce" %}
+          <p class="bz-eyebrow mb-3 t-stagger-line t-stagger-line--1">E-commerce Advisory &middot; human-managed</p>
+          <h1 class="mb-4 t-stagger-line t-stagger-line--2">Parcel and fulfillment costs, reviewed by <span class="bz-accent-serif">people</span> who read the detail</h1>
+          <p class="bz-text-muted mb-4 t-stagger-line t-stagger-line--3" style="font-size: var(--bz-fs-body-lg); max-width: 40rem;">
+            Professional consulting for growing e-commerce operations: parcel rate structures, surcharges,
+            fulfillment partners and delivery promises, grounded in your own shipment data.
+          </p>
+          {% else %}
+          <p class="bz-eyebrow mb-3 t-stagger-line t-stagger-line--1">Freight Advisory &middot; human-managed</p>
+          <h1 class="mb-4 t-stagger-line t-stagger-line--2">Freight spend and network decisions, reviewed by <span class="bz-accent-serif">specialists</span></h1>
+          <p class="bz-text-muted mb-4 t-stagger-line t-stagger-line--3" style="font-size: var(--bz-fs-body-lg); max-width: 40rem;">
+            Professional consulting on freight expenditure, carrier mix and network design for shippers
+            and procurement teams, grounded in your own shipment data.
+          </p>
+          {% endif %}
+          <div class="d-flex flex-wrap gap-3 t-stagger-line t-stagger-line--4">
+            <a href="advisory.html#{{ service|default:'freight' }}" class="btn btn-bz-primary btn-lg">Request {% if service == "ecommerce" %}E-commerce{% else %}Freight{% endif %} Advisory</a>
+            <a href="#engagement" class="btn btn-bz-outline btn-lg">Engagement and pricing</a>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="bz-card bz-card-elevated p-4">
+            <p class="bz-section-label mb-3">Who it's for</p>
+            <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
+              {% if service == "ecommerce" %}
+              <li class="d-flex gap-2"><span aria-hidden="true">&rarr;</span> Online brands shipping parcels with one or more carriers</li>
+              <li class="d-flex gap-2"><span aria-hidden="true">&rarr;</span> Teams choosing or reviewing a 3PL or fulfillment network</li>
+              <li class="d-flex gap-2"><span aria-hidden="true">&rarr;</span> Operators whose surcharges or delivery promises are getting harder to explain</li>
+              <li class="d-flex gap-2"><span aria-hidden="true">&rarr;</span> LogiFlex users whose report raised a question worth a second opinion</li>
+              {% else %}
+              <li class="d-flex gap-2"><span aria-hidden="true">&rarr;</span> Shippers moving LTL, truckload or intermodal freight across several carriers</li>
+              <li class="d-flex gap-2"><span aria-hidden="true">&rarr;</span> Procurement teams preparing a carrier bid or contract renewal</li>
+              <li class="d-flex gap-2"><span aria-hidden="true">&rarr;</span> Finance leaders who need freight cost explained by lane and carrier</li>
+              <li class="d-flex gap-2"><span aria-hidden="true">&rarr;</span> LogiFlex users whose report raised a question worth a second opinion</li>
+              {% endif %}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-6">
+    <div class="bz-container">
+      <p class="bz-eyebrow mb-2">How an engagement works</p>
+      <h2 class="mb-4">People handle every step after your inquiry</h2>
+      <ol class="row g-4 list-unstyled mb-0">
+        <li class="col-md-6 col-lg-3"><div class="bz-card p-4 h-100"><p class="bz-section-label mb-2">1 &middot; Inquiry</p><p class="small mb-0">Tell us about your situation. Sharing a BizAnalytic report is optional and needs your explicit permission.</p></div></li>
+        <li class="col-md-6 col-lg-3"><div class="bz-card p-4 h-100"><p class="bz-section-label mb-2">2 &middot; Qualification</p><p class="small mb-0">A specialist reviews the inquiry and replies by email to discuss fit and scope.</p></div></li>
+        <li class="col-md-6 col-lg-3"><div class="bz-card p-4 h-100"><p class="bz-section-label mb-2">3 &middot; Proposal</p><p class="small mb-0">If there's a fit, you receive a scoped proposal with deliverables and price. No commitment before then.</p></div></li>
+        <li class="col-md-6 col-lg-3"><div class="bz-card p-4 h-100"><p class="bz-section-label mb-2">4 &middot; Engagement</p><p class="small mb-0">Work proceeds under the agreed scope, using evidence you choose to share, such as invoices or rate cards.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  {% include "components/advisory_engagement.html" with service=service %}
+
+  <section class="py-6">
+    <div class="bz-container">
+      <div class="row g-5">
+        <div class="col-lg-4">
+          <h2 class="h4">What it works toward</h2>
+          <ul class="bz-text-muted ps-3 mb-0">
+            {% if service == "ecommerce" %}
+            <li>Lower parcel cost per order where the evidence supports it</li>
+            <li>Surcharges you can predict and explain</li>
+            <li>Delivery promises your network can keep</li>
+            {% else %}
+            <li>Lower freight cost per shipment where the evidence supports it</li>
+            <li>Carrier and lane decisions you can explain to finance</li>
+            <li>Fewer surprise accessorial and fuel charges</li>
+            {% endif %}
+          </ul>
+        </div>
+        <div class="col-lg-4">
+          <h2 class="h4">What advisory adds to a report</h2>
+          <p class="bz-text-muted">A report shows what your shipment data supports. Advisory adds context that an upload can't capture:
+            contract terms, operational constraints and commercial feasibility. Recommendations are reviewed by a person before you receive them.</p>
+        </div>
+        <div class="col-lg-4">
+          <h2 class="h4">What it doesn't promise</h2>
+          <p class="bz-text-muted mb-0">An identified opportunity is an estimate, not a guaranteed saving or a contractual entitlement.
+            We say which figures are observed, which are estimated and what evidence is missing.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>

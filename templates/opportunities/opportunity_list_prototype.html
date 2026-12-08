@@ -1,0 +1,162 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% block title %}Opportunities — BizAnalytic{% endblock %}
+
+{% block content %}
+<div class="bz-app-shell">
+  {% include "components/app_sidebar.html" with active="opportunities" %}
+
+  <div class="bz-main">
+    <header class="bz-topbar">
+      <div class="d-flex align-items-center gap-3 min-w-0">
+        {% include "components/app_menu_button.html" %}
+        <nav class="bz-breadcrumb" aria-label="Breadcrumb">
+          <a href="dashboard.html">Dashboard</a> <span aria-hidden="true">/</span>
+          <span aria-current="page">Opportunities</span>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="p-4 p-lg-5">
+      <div class="bz-page-header">
+        <h1>Opportunity intelligence</h1>
+        <p class="bz-text-muted mb-0">Evidence-backed improvement opportunities across all your datasets.</p>
+      </div>
+      <span class="bz-synthetic-tag mb-3 d-inline-flex">Synthetic example data</span>
+
+      <!-- Filters -->
+      <div class="bz-filter-bar d-flex flex-wrap gap-3 align-items-end mb-4">
+        <div>
+          <label for="filterStatus">Status</label>
+          <select id="filterStatus" class="form-select form-select-sm">
+            <option>All</option><option>Open</option><option>Under review</option><option>Dismissed</option>
+          </select>
+        </div>
+        <div>
+          <label for="filterEvidence">Evidence</label>
+          <select id="filterEvidence" class="form-select form-select-sm">
+            <option>All</option><option>High</option><option>Moderate</option><option>Estimated</option>
+          </select>
+        </div>
+        <div>
+          <label for="filterDataset">Dataset</label>
+          <select id="filterDataset" class="form-select form-select-sm">
+            <option>All datasets</option><option>Q3 shipments — all carriers</option><option>October LTL shipments</option>
+          </select>
+        </div>
+        <div class="ms-auto">
+          <span class="small bz-text-muted">7 opportunities &middot; $118K&ndash;$156K estimated</span>
+        </div>
+      </div>
+
+      <div class="d-flex flex-column gap-3 mb-4">
+        <div class="bz-card p-3 p-lg-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div>
+              <span class="bz-evidence-badge bz-evidence-high mb-2 d-inline-flex">High evidence</span>
+              <span class="bz-chip bz-chip-neutral mb-2 d-inline-flex ms-2">Priority: High</span>
+              <h2 class="h6 mb-1">Consolidate LTL shipments on the Chicago&ndash;Dallas lane</h2>
+              <p class="bz-text-muted small mb-0">Q3 shipments — all carriers &middot; 142 shipments, 90 days</p>
+            </div>
+            <div class="text-end flex-shrink-0">
+              <div class="fw-bold" style="color:var(--bz-gold-700);">$46K&ndash;$61K</div>
+              <div class="small bz-text-muted">est. annualized, not realized</div>
+              <button type="button" class="btn btn-bz-outline btn-sm mt-2" data-bs-toggle="modal" data-bs-target="#opp1Modal">View evidence</button>
+            </div>
+          </div>
+        </div>
+        <div class="bz-card p-3 p-lg-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div>
+              <span class="bz-evidence-badge bz-evidence-moderate mb-2 d-inline-flex">Moderate evidence</span>
+              <span class="bz-chip bz-chip-neutral mb-2 d-inline-flex ms-2">Priority: Medium</span>
+              <h2 class="h6 mb-1">Renegotiate accessorial charges with Carrier B</h2>
+              <p class="bz-text-muted small mb-0">Q3 shipments — all carriers &middot; 118 shipments, 1 lane</p>
+            </div>
+            <div class="text-end flex-shrink-0">
+              <div class="fw-bold" style="color:var(--bz-gold-700);">$12K&ndash;$19K</div>
+              <div class="small bz-text-muted">est. annualized, not realized</div>
+              <button type="button" class="btn btn-bz-outline btn-sm mt-2" data-bs-toggle="modal" data-bs-target="#opp2Modal">View evidence</button>
+            </div>
+          </div>
+        </div>
+        <div class="bz-card bz-card-insufficient p-3 p-lg-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div>
+              <span class="bz-evidence-badge bz-evidence-estimated mb-2 d-inline-flex">Insufficient evidence</span>
+              <span class="bz-chip bz-chip-neutral mb-2 d-inline-flex ms-2">Priority: Low</span>
+              <h2 class="h6 mb-1">Review Carrier D's small-parcel rate card</h2>
+              <p class="bz-text-muted small mb-0">Q3 shipments — all carriers &middot; 18 shipments only</p>
+            </div>
+            <div class="text-end flex-shrink-0">
+              <div class="fw-bold bz-text-muted">Not estimated</div>
+              <div class="small bz-text-muted">18 shipments; too few to estimate impact</div>
+              <button type="button" class="btn btn-bz-outline btn-sm mt-2" disabled>Insufficient sample</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nav aria-label="Opportunities pagination">
+        <ul class="pagination">
+          <li class="page-item disabled"><span class="page-link">Previous</span></li>
+          <li class="page-item active" aria-current="page"><span class="page-link">1</span></li>
+          <li class="page-item"><a class="page-link" href="#">2</a></li>
+          <li class="page-item"><a class="page-link" href="#">3</a></li>
+          <li class="page-item"><a class="page-link" href="#">Next</a></li>
+        </ul>
+      </nav>
+    </main>
+  </div>
+</div>
+
+<!-- Evidence dialogs -->
+<div class="modal fade" id="opp1Modal" tabindex="-1" aria-labelledby="opp1ModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="opp1ModalLabel">Consolidate LTL shipments on the Chicago&ndash;Dallas lane</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <dl class="row small mb-0">
+          <dt class="col-sm-3">Evidence</dt><dd class="col-sm-9">142 shipments over 90 days show recurring partial-load patterns eligible for consolidation.</dd>
+          <dt class="col-sm-3">Recommended action</dt><dd class="col-sm-9">Shift eligible partial loads to twice-weekly consolidated shipments.</dd>
+          <dt class="col-sm-3">Estimated impact</dt><dd class="col-sm-9">$46,000&ndash;$61,000 annualized, based on current lane volume and rate card.</dd>
+          <dt class="col-sm-3">Assumptions</dt><dd class="col-sm-9">Volume and rates remain stable; excludes implementation cost of route re-planning.</dd>
+          <dt class="col-sm-3">Priority / effort</dt><dd class="col-sm-9">High priority, medium implementation effort.</dd>
+          <dt class="col-sm-3">Limitations</dt><dd class="col-sm-9">Does not account for service-level changes customers may notice from consolidation.</dd>
+        </dl>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-bz-outline" data-bs-dismiss="modal">Close</button>
+        <a href="advisory.html" class="btn btn-bz-primary">Discuss with Freight Advisory</a>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="opp2Modal" tabindex="-1" aria-labelledby="opp2ModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="opp2ModalLabel">Renegotiate accessorial charges with Carrier B</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <dl class="row small mb-0">
+          <dt class="col-sm-3">Evidence</dt><dd class="col-sm-9">Carrier B's accessorial charges average $212/shipment vs $134/shipment for Carrier A on the same lane and service level.</dd>
+          <dt class="col-sm-3">Recommended action</dt><dd class="col-sm-9">Request Carrier B align accessorial pricing to the Carrier A benchmark on this lane.</dd>
+          <dt class="col-sm-3">Estimated impact</dt><dd class="col-sm-9">$12,000&ndash;$19,000 annualized if accessorial rates converge.</dd>
+          <dt class="col-sm-3">Assumptions</dt><dd class="col-sm-9">Assumes comparable service terms; actual negotiated rate may differ.</dd>
+          <dt class="col-sm-3">Priority / effort</dt><dd class="col-sm-9">Medium priority, low implementation effort.</dd>
+          <dt class="col-sm-3">Limitations</dt><dd class="col-sm-9">Single-lane evidence; not yet confirmed across Carrier B's full network.</dd>
+        </dl>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-bz-outline" data-bs-dismiss="modal">Close</button>
+        <a href="advisory.html" class="btn btn-bz-primary">Discuss with Freight Advisory</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

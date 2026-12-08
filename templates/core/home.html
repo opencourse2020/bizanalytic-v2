@@ -1,5 +1,14 @@
-<!doctype html>
-<html lang="en">
-<title>BizAnalytic V2</title>
-<main><h1>BizAnalytic V2</h1><p>Development foundation is running.</p></main>
-</html>
+{% extends "layouts/base.html" %}
+{% load static %}
+{% block title %}BizAnalytic V2{% endblock %}
+{% block content %}
+<main id="main-content" class="bz-error-page">
+  <div class="bz-error-card">
+    <div class="d-flex justify-content-center mb-3">
+      <img src="{% static 'images/favicon.svg' %}" alt="" width="40" height="40">
+    </div>
+    <h1 class="h3">BizAnalytic V2</h1>
+    <p class="bz-text-muted">Development foundation is running. The public site and customer product are being designed in P3 — see <code>docs/design/</code> for the in-progress prototypes.</p>
+  </div>
+</main>
+{% endblock %}

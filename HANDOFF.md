@@ -62,7 +62,6 @@ P2-C-FINAL closes P2. The owner accepts the implementation and the documented lo
 
 After successful Git integration and CI verification on `develop`, Claude Code is authorized to begin P3 and Codex is authorized to begin P4. Each agent will use a separate Git worktree from the verified baseline and follow the existing ownership boundaries. Frontend/backend integration contract v1 is the shared development baseline. [Shared contract](docs/contracts/FRONTEND_BACKEND_CONTRACT.md) · [Claude Code P3 handoff](docs/contracts/CLAUDE_P3_HANDOFF.md)
 
-
 ## 2026-12-07 P4 checkpoint · Codex to owner and Claude Code
 
 The integrated P2 base `f31076d` passed Foundation CI. P4 work is local on `backend/p4-accounts` with CPython 3.13.18. The PostgreSQL-backed suite passed all 39 tests and the real Redis worker smoke check passed. See [P4 verification and remaining decisions](docs/architecture/P4_COMPLETION_REPORT.md).
@@ -121,3 +120,521 @@ The owner approved allocation-1, scenario-1, optimization-1 and the optimization
 Level 2 conditional modeling is the normal self-service capability. Level 3 requires independently documented operational evidence. JSON scenario entry is temporary and P7D must provide a guided scenario configuration wizard. Exclude transition costs unless separately supported and preserve unknown implementation costs as unknown. Conditional differences never establish realized savings. Verify hard worker interruption recovery in P9/P10. Production access remains disabled pending approved reporting and entitlement integration.
 
 Prepare `backend/p5d-opportunities` after hosted CI passes on the branch and integrated develop commit. Await P5D-C before implementation.
+
+## 2026-12-07 P3 · Claude Code to owner and Codex
+
+- **Date, sender, receiver, phase, branch, commit:** 2026-12-07 · Claude Code → owner, Codex · P3-CL · `frontend/p3-design-system` from `f31076d` · uncommitted.
+- **Scope completed and evidence:** design system, component library and 17 prototype pages. See the [P3 completion report](docs/design/P3_COMPLETION_REPORT.md), [design system](docs/design/DESIGN_SYSTEM.md), [component catalog](docs/design/COMPONENT_CATALOG.md) and [prototypes](docs/design/UX_PROTOTYPES.md).
+- **Files changed / ownership:** only `templates/`, `static/` and `docs/design/`, plus this file and PROJECT_STATUS.md. The five tracked live templates (`400`/`403`/`404`/`500.html`, `core/home.html`) now extend `layouts/base.html` and use no context. No Python, settings, URL, dependency, CI or V1 change.
+- **Contracts:** contract v1 acknowledged. The base layout is at `templates/layouts/base.html` with blocks `title`, `meta_description`, `extra_css`, `body_class`, `content`, `scripts`; fragments are in `templates/components/`. The P4 draft `docs/contracts/ACCOUNTS_WORKSPACE_CONTRACT.md` was read from the `backend/p4-accounts` worktree (unmerged, read-only). The account prototypes follow its routes and fields.
+- **Integration and fixtures:** prototypes are rendered to static HTML by `docs/design/preview/render_previews.py` and are not routed. Synthetic data uses one fictional workspace on the `.example` domain, labeled on every data view.
+- **Tests run:** template rendering on Django 5.2.20, plus browser checks at 375, 768 and 1280 px (structure, contrast across all states, keyboard, dialogs, menus). The project `pytest` suite was **not** run. By inspection `test_landing` still finds "BizAnalytic V2".
+- **Known limitations:** listed in section 9 of the completion report.
+
+**Proposed contract changes (for Codex and owner; none implemented):**
+
+1. **Account templates (P4).** No canonical account templates were created. After P4 merges, Claude Code proposes restyling `p4_accounts/*.html` and `p4_workspaces/home.html` in place:
+   - Extend `layouts/base.html`.
+   - Use the centered auth card for anonymous pages and the app shell for `settings`, `password_change`, `close` and workspace pages.
+   - Keep Codex's file paths and context (`form`, `heading`, `next`, `validlink`, `invalid`, `detail`, `workspace`).
+   - Render `form.non_field_errors` in `.bz-form-error-summary[role=alert]`, and field errors as `.invalid-feedback` with `aria-invalid` and `aria-describedby`.
+   - Codex to confirm whether Claude Code may edit those app-local templates or whether they should move under `templates/accounts/`.
+2. **App shell context.** The sidebar and topbar need:
+   - `workspace.name`.
+   - A display name from `user.get_full_name`, falling back to email. This matches `first_name`/`last_name` in the P4 draft.
+   - The active section, passed as a template variable or set by each page.
+   - Proposal: no new context processor. Each page passes `active` to `components/app_sidebar.html`.
+3. **Navigation URLs.** Replace the prototype hrefs in `templates/components/` with route names once they exist: `accounts:login`, `accounts:register`, `accounts:logout` (POST form), `accounts:settings`, `workspaces:home`, plus future names for datasets, reports, opportunities, billing, pricing and the advisory pages.
+4. **Advisory intake (PD-09).**
+   - Two public paths, proposed as `/advisory/freight/` and `/advisory/ecommerce/`, each with its own form.
+   - Shared fields: name, email, company, details, and an optional `share_report_consent` boolean (unticked by default; explicit permission).
+   - Freight-only fields: `modes`, `annual_spend_band`. E-commerce-only fields: `monthly_orders_band`, `carriers_text`.
+   - The bands are placeholders that need owner approval. No response-time promise appears on the confirmation page.
+5. **Report and ingestion fields (P5/P6).** The prototypes assume:
+   - Rows received, valid and excluded, with reasons.
+   - Worksheet choice for multi-sheet XLSX.
+   - Per-metric availability and reason.
+   - Observed versus estimated flags with a sample size (n).
+   - Delivery metrics measured only where promised and actual dates exist.
+   - PDF state (`ready` / `generating` / `failed`) per report version.
+   - Payment state per report entitlement.
+
+   Codex to confirm or replace these in the P5/P6 contracts before P7.
+6. **Pricing copy (P8).** The pricing page shows no amounts, allowances or refund terms beyond "Free", "One-time" and "Custom", and says they are not final.
+
+- **Requested next action:** owner review of P3. Codex: acknowledge proposals 1–5 or counter-propose. No commit, push or merge has occurred; each needs owner authorization.
+- **Receiver acknowledgement:** pending.
+
+## 2026-12-07 P3 revision · Claude Code to owner
+
+- **Date, sender, receiver, phase, branch, commit:** 2026-12-07 · Claude Code → owner · P3-CL revision · `frontend/p3-design-system` from `f31076d` · uncommitted.
+- **Scope:** the owner requested changes to the homepage, which looked AI-generated. Only `templates/marketing/homepage_prototype.html` was redesigned, and `static/css/pages/home.css` was added. The approved palette, light theme, system font, Georgia accent and synthetic workspace are unchanged. No contract, backend or Codex-owned file changed.
+- **Evidence:** DS-10 and DS-11 in [DESIGN_SYSTEM.md](docs/design/DESIGN_SYSTEM.md), a homepage section in [COMPONENT_CATALOG.md](docs/design/COMPONENT_CATALOG.md), and the revision note and limitations in the [completion report](docs/design/P3_COMPLETION_REPORT.md).
+- **Requested next action:** owner review of the revised homepage. A decision is also needed on whether to carry this art direction to LogiFlex, pricing and the advisory pages.
+
+## 2026-12-07 P3 pricing architecture · Claude Code to owner and Codex
+
+- **Date, sender, receiver, phase, branch, commit:** 2026-12-07 · Claude Code → owner, Codex · P3-CL pricing clarification · `frontend/p3-design-system` from `f31076d` · uncommitted.
+- **Scope completed:** the hybrid pricing architecture (DS-12 in [DESIGN_SYSTEM.md](docs/design/DESIGN_SYSTEM.md)):
+  - One central pricing page (`marketing/pricing_prototype.html`) with a self-service section (LogiFlex Free Diagnostic $0, Advanced Analysis $49 one-time, provisional) and a professional advisory section (Freight and E-commerce Advisory, custom quote, consultation CTAs).
+  - LogiFlex `#pricing` reuses `components/pricing_logiflex.html`.
+  - Both advisory pages gain `#engagement` from `components/advisory_engagement.html`.
+  - No subscription plans and no per-service pricing pages.
+- **Files changed / ownership:** only `templates/`, `static/css/` and `docs/design/`, plus this file and PROJECT_STATUS.md. No billing logic, routes, entitlements, models or settings were touched.
+- **Supersedes** proposal 6 of the 2026-12-07 P3 entry: the pricing page now shows $0 and a provisional $49.
+
+**Proposed contract changes (for Codex and owner; none implemented):**
+
+1. **Route.** `/pricing/` with URL name `pricing` (for example `marketing:pricing`), rendering the central pricing page. In-page anchors: `#self-service` and `#advisory`. The LogiFlex page uses `#pricing`; the advisory pages use `#engagement`.
+2. **Pricing context (P8).** Replace the hard-coded figures with server context so the plans component renders configured values. Proposed shape: `pricing.free_diagnostic` (`amount`, `currency`, `allowance_text`) and `pricing.advanced_analysis` (`amount`, `currency`, `unit` = "per dataset", `is_provisional`). When `is_provisional` is true, the template keeps `.bz-provisional-tag`. Codex owns the source of truth (settings, model or billing provider) and entitlements.
+3. **Purchase CTA (P8).** "Get Advanced Analysis" currently links to sign-up. In production it should go to sign-up when anonymous, or to the dataset upgrade or checkout flow when signed in. The route and entitlement checks are Codex's.
+4. **Advisory quote request.** "Request a quote" and "Request a consultation" reuse the PD-09 intake routes proposed earlier (`/advisory/freight/`, `/advisory/ecommerce/`). No new fields.
+
+- **Owner decisions needed:**
+  - The final Advanced Analysis price.
+  - The free allowance wording.
+  - The three engagement models per service and their quote bases (fixed quote, per project, per review period).
+  - The scope boundaries ("Outside scope").
+  - Whether "Ongoing review" is acceptable, or reads too close to a subscription.
+- **Tests run:** template rendering on Django 5.2.20, plus browser checks at 375, 768 and 1280 px (no overflow, one `h1`, no duplicate IDs, contrast across all states). The project `pytest` suite was not run.
+- **Requested next action:** owner review. Codex: acknowledge proposals 1–4 or counter-propose. No commit, push or merge has occurred.
+
+## 2026-12-07 P3 motion and compact pricing cards · Claude Code to owner
+
+- **Date, sender, receiver, phase, branch, commit:** 2026-12-07 · Claude Code → owner · P3-CL motion pass · `frontend/p3-design-system` from `f31076d` · uncommitted.
+- **Scope completed:**
+  - Transitions from the transitions.dev skill (DS-13 in [DESIGN_SYSTEM.md](docs/design/DESIGN_SYSTEM.md)): hero texts reveal on five public pages; a learn-more chevron on every arrow link; panel reveal for prototype state switches; a success check on "processing complete" and the advisory confirmation; shimmer on two in-progress labels; and modal, accordion and off-canvas timing on the shared motion tokens.
+  - New `static/css/motion.css`. Motion tokens were added to `tokens.css`, and the orchestration was added to `app.js`.
+  - Pricing cards are more compact (owner request). Content is unchanged; the changes are spacing, the price figure size and the facts label column. Measured heights before → after:
+    - Plan cards: 691 → 569 px at 1280 px, and 668/814 → 537/694 px at 375 px.
+    - Service cards: 714 → 582 px at 1280 px, and 889 → 786/738 px at 375 px.
+    - Advisory engagement columns: padding tightened.
+- **Files changed / ownership:**
+  - `static/css/` (`tokens.css`, `motion.css` new, `components.css`, `pages/home.css`).
+  - `static/js/app.js`.
+  - `templates/layouts/base.html` (stylesheet link and noscript fallback).
+  - Prototype and component templates (hooks only; no copy changes).
+  - `docs/design/` (preview audit runner wait raised to 800 ms).
+  - Nothing backend, contract or Codex-owned changed.
+- **Tests run:**
+  - The preview audit at 375, 768 and 1280 px across all 17 pages: no failures (2,068 text nodes checked for contrast in all states).
+  - Browser timing samples: the hero reveal settles by about 520 ms; the panel reveal runs 8 px over 400 ms and leaves no transform; the success-check stroke measures 31 units and draws fully; the shimmer pseudo-element has empty alt text; the modal dialog scales 0.96 → 1 over 250 ms and back over 150 ms (Bootstrap's backdrop fade follows, so it is fully dismissed after about 300 ms), and focus stays in the dialog; the chevron moves 2 px and rotates 8° on hover while links stay 44 px tall.
+  - Reduced motion was checked by reading the code (every snippet has its guard, and `app.js` skips the panel reveal), not by emulating the setting in a browser.
+  - The project `pytest` suite was not run.
+- **Also adjusted:** the advisory confirmation check travels 12 px instead of the shipped 40 px, so it rises inside its 3.5 rem circle.
+- **Known limits:**
+  - Hero copy starts hidden until `app.js` runs. With scripting off, a `<noscript>` style shows it. If `app.js` fails to load while scripting is on, hero lines stay hidden, so keep `app.js` in the base layout in P7.
+  - The transitions.dev library may be used in commercial products but not redistributed as a kit (see the header of `motion.css`).
+- **Owner decision (2026-12-07):** approved the motion and the compact card heights.
+- **Requested next action:** none for this revision. No commit, push or merge has occurred.
+
+## 2026-12-07 P3 account prototypes on the approved P4 contract · Claude Code to owner and Codex
+
+- **Date, sender, receiver, phase, branch, commit:** 2026-12-07 · Claude Code → owner, Codex · P3-CL · `frontend/p3-design-system` from `f31076d` · uncommitted. `develop` is at `bf910d4` (P4 merged); this branch has not been synchronized yet.
+- **Contract:** the owner-approved [accounts and workspace contract](docs/contracts/ACCOUNTS_WORKSPACE_CONTRACT.md) (D-029) was read from `develop` (read-only, `git show`). No Python, settings, URLs, authentication logic or workspace authorization was changed, and no live account workflow was wired.
+- **Scope completed:**
+  - **`prototypes/auth_pattern_prototype.html`** now has one panel per signed-out route or state: log in, register, check email, resend link, verify link, verify failure (400), verified, reset request, new password, reset link invalid, reset complete, closure requested, and too many attempts (429, proposed).
+    - Every form uses `method="post"` and `{% csrf_token %}`.
+    - Field names match the contract exactly: `username` for the login email, `password`, `next`, `email`, `password1`/`password2`, `new_password1`/`new_password2`.
+    - Copy stays generic, so no screen reveals whether an address has an account. The verify failure uses one message for a bad link and a wrong password.
+  - **`prototypes/account_settings_prototype.html`** has separate panels for settings, change password, password changed and request closure, matching the three routes.
+    - Field names: `first_name`, `last_name`, `old_password`, `new_password1`, `new_password2`, `password`.
+    - The workspace row was removed, because settings views receive no `workspace` context.
+    - Closure is now its own step with the current password. Its panel says sign-in ends and records are kept.
+  - **Log out** is a POST form with CSRF everywhere: the sidebar, the mobile menu and the dashboard user menu. `button.bz-sidebar-link` and `.dropdown-item` buttons look the same as the old links. A prototype-only `data-bz-prototype-get` hook in `app.js` lets the static preview follow the form; remove it in P7.
+  - New styles: `.bz-settings-links` and `.bz-card-danger`. `.btn-danger` and `.btn-outline-danger` now use danger-700.
+
+**P7 integration plan (proposed; Codex to confirm):**
+
+1. **Template ownership.** Restyle the functional templates in place rather than adding new names, so no view changes:
+   - `p4_accounts/base.html` extends `layouts/base.html`.
+   - `form.html`, `login.html`, `verify.html`, `reset_confirm.html`, `settings.html` and `notice.html` take the markup of the matching prototype panel.
+   - `p4_workspaces/home.html` becomes the app shell.
+   - Because the files live in the app-local `templates/` folders, Codex should agree which side edits them, or move them to the shared `templates/` tree with the same names.
+2. **Context use.**
+   - Read `form` fields and errors, plus `heading`, `next`, `validlink`, `invalid` and `detail`.
+   - Read only `pk`, `name` and `status` from `workspace`, and only on workspace views.
+   - Never print tokens, `uidb64` or reset URLs.
+   - Analytics must not run on identity pages, since they are no-store and no-referrer.
+3. **Per-route copy.** Views set `heading` ("Sign in", "Create account", …). The prototypes say "Log in" to match the public navigation. Proposal: the templates keep showing `{{ heading }}`, and Codex aligns the strings to the prototype copy ("Log in", "Create your account", "Verify your email", "Reset your password", "Choose a new password", "Request account closure"). Otherwise the frontend keeps the backend strings.
+4. **429 page.** `IdentityRateLimitMiddleware` returns plain text today. Proposal: render a `429.html` template, styled like the error pages, with the generic copy in the prototype's "Too many attempts" panel. Keep `Retry-After` and `no-store`. This needs a small backend change by Codex.
+5. **Generic 404.** Unauthorized workspace access already reuses `templates/404.html` ("Page unavailable"), which names no workspace or account. No change is needed.
+6. **Navigation.**
+   - Sidebar and user-menu log out: set `action="{% url 'accounts:logout' %}"` and drop `data-bz-prototype-get`.
+   - "Account settings": `{% url 'accounts:settings' %}`.
+   - Dashboard: `{% url 'workspaces:home' %}`.
+   - Public "Log in" and "Start free diagnostic": `accounts:login` and `accounts:register`.
+7. **Suspended workspace.** Settings stays reachable while a workspace is suspended. The app shell should then hide the workspace links and show a neutral notice. The P3 dashboard "payment restricted" state is the closest pattern. The status values need confirming against `workspace.status`.
+
+**Synchronization with `develop` (needs owner authorization):**
+
+- `develop` changes 42 files since `f31076d`. Only `HANDOFF.md` and `PROJECT_STATUS.md` overlap with this branch, and no template, static or design file does. `DECISIONS.md` gains D-026–D-029 with no overlap.
+- Git will not merge into this uncommitted working tree, because both overlapping files have local edits. Proposed steps:
+  1. Commit the P3 work on `frontend/p3-design-system` as one checkpoint.
+  2. `git merge develop`. Keep both sides in `HANDOFF.md` and `PROJECT_STATUS.md` (develop's P4 entries first, then the P3 entries) and take develop's phase table.
+  3. Re-render the previews, run `manage.py check` and the test suite, and rerun the browser audit.
+- Nothing will be pushed.
+- **Tests run:** the preview audit at 375, 768 and 1280 px on all 17 pages, and per-state checks of the account prototypes (one `h1` in every state, every input labelled, no duplicate IDs, log-out forms present). The project test suite was not run.
+- **Requested next action:** the owner authorizes the checkpoint commit and the merge of `develop`. Codex confirms or counter-proposes items 1, 3 and 4.
+
+## 2026-12-07 P3 synchronized with develop · Claude Code to owner and Codex
+
+- **Date, sender, receiver, phase, branch, commit:** 2026-12-07 · Claude Code → owner, Codex · P3-CL · `frontend/p3-design-system`. P3 checkpoint `d31b4fd`, then merge `7dabf9d` of `develop` at `2a730ab` (P4 and P5A). Owner-authorized. Not pushed.
+- **Merge:**
+  - Only `HANDOFF.md` and `PROJECT_STATUS.md` conflicted. Both sides were kept, with develop's entries first, and develop's phase table was taken with the P3 row updated.
+  - No template, static or design file overlapped. The 84 incoming files are backend, contracts, settings, `pyproject.toml` and `uv.lock`, all unchanged by P3.
+- **Left out of the checkpoint (owner decision, as before):** `docs/design/references/` (third-party images) and the generated `docs/design/preview/*.html` with its `preview/static/` copy. They remain untracked on disk; `render_previews.py` regenerates the previews.
+- **Tests run on the merged branch (uv 0.13.13, CPython 3.13.18, test settings):**
+  - `uv lock --check`: ok.
+  - `ruff check` and `ruff format --check`: pass.
+  - `manage.py check`: no issues.
+  - `makemigrations --check`: no changes.
+  - `pytest -m "not django_db"`: 33 passed.
+  - The live `/` and an unknown URL render through the project URLs with the P3 base layout (200 and 404, one `h1` each), and every P3 template compiles under the project settings.
+  - The preview browser audit passes on all 17 pages at 375, 768 and 1280 px (2,182 text nodes, one `h1` in every state).
+- **Fixes after the merge (uncommitted, awaiting your go-ahead):**
+  - The first audit rerun flagged hero lines at 1.00:1. The browser pane was unfocused and producing no frames, so CSS transitions stayed frozen at their start state.
+  - `app.js`: the texts reveal now has a 250 ms timer fallback alongside its double `requestAnimationFrame`, so hero copy never waits on a frame.
+  - `_audit_runner.js`: waits for the reveal to settle, then jumps transitions to their end before measuring contrast on the resting state. Motion is verified separately.
+- **Not run:** the 36 PostgreSQL-backed tests and the worker smoke check. The only running PostgreSQL/Redis stack belongs to the backend worktree. Using it would have meant reading that worktree's private `.env` and creating test databases on Codex's cluster. This worktree's `.env` has no database password, and a second Compose stack would collide with the shared project name. Run them in the backend worktree, or authorize a separate local stack here.
+- **Next for P3:** check the ingestion prototype against the newly merged, approved [ingestion contract](docs/contracts/INGESTION_CONTRACT.md) and [analytical data contract](docs/contracts/ANALYTICAL_DATA_CONTRACT.md), as was done for accounts.
+
+## 2026-12-07 P3 ingestion prototype on the approved P5A contracts · Claude Code to owner and Codex
+
+- **Date, sender, receiver, phase, branch, commit:** 2026-12-07 · Claude Code → owner, Codex · P3-CL · `frontend/p3-design-system` at `7dabf9d` · uncommitted.
+- **Contracts:** the owner-approved [ingestion](docs/contracts/INGESTION_CONTRACT.md), [canonical shipment schema](docs/contracts/CANONICAL_SHIPMENT_SCHEMA.md) and [analytical data](docs/contracts/ANALYTICAL_DATA_CONTRACT.md) contracts (D-033). `apps/ingestion` was read, never edited. No Python, settings, URLs or validation rule changed.
+- **Scope completed:** `templates/ingestion/upload_wizard_prototype.html` was rebuilt (preview `ingestion.html`).
+  - **Panels.** One per route or version state: datasets, versions, upload, upload error (400), proposed 413, select worksheet, confirm mapping, mapping error (400), validation pending, review, review blocked, processing failed, ready, and action conflict (409).
+  - **Fields and choices.** Generated from `apps.ingestion.forms.MappingForm` itself: all 41 `column_<field>` selects, every option value and label, the ambiguity help text, the hidden `revision` and the required `shipper_confirmed`. A script diff of the page against the form finds no extra or missing name and no choice mismatch.
+  - **Charge basis.** Rendered as radio cards with the backend labels. Each card adds one line saying what that answer makes possible, taken from the schema rules; the page never adds up components.
+  - **Review.**
+    - Shows raw, accepted and excluded counts.
+    - Exclusions appear in their own table, each record once; overlapping issue counts are in a separate list with that difference stated.
+    - Each issue shows its severity, message, correction, field, `rule_id` and sample source rows, all copied from `validation.py`.
+    - Capability coverage reads "n of 1,284"; unsupported capabilities say "Not available", never 0.
+    - The finalize form has the hidden `review_token` and the `accept_exclusions` checkbox.
+  - **Blocked review.** The scenario is a real backend outcome: slash dates validated with the default ISO order give `date_format_unconfirmed`, `invalid_date` and `no_accepted_rows`, with no finalize form.
+  - **Removed invented content.** The reversed mapping, the "Rates disabled" heuristic, the invented fuel capability and the "report ready / opportunity candidates" claim are gone.
+  - **Motion.** The shimmer and success-check hooks are kept.
+  - **Styles.** New ingestion styles were added to `components.css` and the catalog. Mapping groups show a rotating chevron, because a flex `summary` hides the native marker.
+  - **Behaviour (`app.js`).** A button or link inside a panel that switches state now scrolls the new panel's top into view and focuses it. Before, "Change mapping" at the foot of the review opened the mapping 4,000 px above the viewport. This applies on every prototype page; tabs are unchanged.
+
+**P7C integration plan (proposed; Codex to confirm):**
+
+1. **Templates.** Restyle `p5a_ingestion/history.html`, `dataset.html`, `upload.html` and `version.html` in place, so no view changes. `version.html` switches on `version.state` and shows the matching panel. Agree with Codex which side edits these app-local templates, as for P4.
+2. **Forms.** Render the bound Django forms rather than the prototype markup.
+   - Use `form.<field>`, `field.label`, `field.help_text`, `field.errors` and `form.non_field_errors`, so choices and labels always come from the backend.
+   - Keep `{{ mapping_form.revision }}` and `{{ finalize_form.review_token }}` as hidden inputs.
+   - The mapping groups (`<details>`) are a frontend grouping of the backend fields. A group opens when it holds an ambiguous field or a bound error.
+   - The charge-basis radios use `charge_basis` choices minus the empty one.
+3. **Counts and coverage.**
+   - Read `version.raw_count`, `accepted_count` and `excluded_count`, plus `validation.exclusions`, `validation.issues` and `capabilities`.
+   - Show `eligible_rows` "of" `accepted_rows`. When `status` is `unsupported`, show "Not available" and the `reason`, never `eligible_rows`.
+   - `structural_only` shows as "Structure only" with its limitation. Coverage percentages are computed in the template only for display.
+4. **Exclusion acceptance.** Show `accept_exclusions` with `required` only when `excluded_count > 0`. The server still enforces it and answers 409 "Review and explicitly accept the row exclusions."
+5. **HTTP responses.**
+   - **400:** re-render the bound form with the error summary at the top.
+   - **409:** show `action_error` in an alert above the version's current state.
+   - **413:** proposed `413.html`, styled like the error pages with the copy in the prototype panel. Today `upload` returns plain text, so this needs a small backend change by Codex.
+   - **404:** the existing generic `404.html`. It names no workspace or dataset.
+   - **405:** no page. The UI only posts to POST routes and only links to GET routes, so a 405 needs a crafted request, and Django's empty response is acceptable.
+6. **Pending state.** The prototype says "reload to see the result." A small poll of the version page, or a meta refresh while `pending`, would be a P7C enhancement; it needs no new endpoint if it reloads the same URL.
+7. **History context (proposed backend addition).** `history` provides dataset names only. Showing each dataset's latest version state and counts there would need Codex to add them to the context. Until then the prototype lists names, as the contract allows.
+8. **Labels (proposed backend change).** `forms.label()` capitalizes raw values, so the form shows "Usd", "Ltl", "Mi", "Ft3" and "Shipment id". The prototype shows these verbatim. Proposal: Codex adds entries to `forms.LABELS`, for example "USD", "LTL", "mi", "ft³" and "Shipment ID", so the frontend keeps rendering backend labels unchanged.
+9. **Workspace scope and CSRF.**
+   - Build every URL from `workspace.pk`, `dataset.pk` and `version.number` with `{% url 'ingestion:…' %}`, and never accept IDs from a query string.
+   - Keep `{% csrf_token %}` in every POST form: upload, replace, worksheet, mapping, finalize, retry and reprocess.
+   - Link the original file only through `ingestion:source`, which checks the workspace again on download.
+   - Keep the views' private-page headers: no third-party scripts or analytics on these pages.
+10. **Worksheet change.** `worksheet_form` is also provided in the `mapping` state, so the prototype puts a compact worksheet selector in the source preview.
+11. **Unused context.** `validation.field_presence` and each issue's `affected_capabilities` are not shown yet. They could later explain why a capability is partial, but they are left out to keep the review readable. Codex should say if either is required.
+12. **Capability labels.** Plain names such as "Total freight spend" are frontend copy keyed by capability ID. The ID stays visible beneath each label for traceability. Codex to confirm or supply canonical display names.
+
+- **Tests run:**
+  - Previews re-rendered. The browser audit passes on all 17 pages at 375, 768 and 1280 px: 3,866 text nodes checked, one `h1` in every state, no text contrast failures. The runner checks text only; see the design audit below for non-text contrast.
+  - A second script compares the page against `validation.RULES`, `capabilities.DEFINITIONS`, the `State` labels and `parsing.ERRORS`.
+    - Every rule message and correction shown is verbatim, and so is every unsupported or structure-only reason and every state chip.
+    - Supported capabilities show only the coverage limitation, because their backend `reason` is empty.
+  - The sample figures follow the capability predicates: spend is 1,284 accepted minus 4 negatives; lanes, carriers and screening subtract disjoint sample groups; cost per distance assumes the "actual" distance basis stated in the ready scope.
+  - `pytest -m "not django_db"`: 33 passed. The PostgreSQL tests were not run, as before.
+  - Ingestion page checks:
+    - no duplicate IDs;
+    - every input labelled;
+    - every `aria-describedby` and `aria-labelledby` target exists;
+    - two hidden `revision` inputs and one `review_token`;
+    - `{% csrf_token %}` in all 9 POST forms;
+    - names and choices match `MappingForm`.
+- **Requested next action:** the owner reviews `ingestion.html`. Codex confirms or counter-proposes items 1, 5 (413), 7, 8, 11 and 12. Nothing is committed; a checkpoint commit waits for owner authorization.
+
+## 2026-12-07 P3 ingestion design audit · Claude Code to owner
+
+- **Date, sender, receiver, phase, branch:** 2026-12-07 · Claude Code → owner · P3-CL · `frontend/p3-design-system` at `7dabf9d` · uncommitted. No code changed by the audit.
+- **Method:** the design-auditor skill (v1.2.13, installed in the user's Claude skills, not the repo) on `upload_wizard_prototype.html`, `components.css`, `base.css`, `tokens.css` and `app.js`, with measurements in the preview at 375 px and desktop. Scores: overall 55/100, accessibility 70/100, ethics 100/100, usability 94/100.
+- **Measured findings (system-wide unless noted):**
+  1. **Control boundaries under 3:1 (WCAG 1.4.11).**
+     - Unchecked checkboxes and radios, and the mapping-grid `form-select-sm` selects, keep Bootstrap's `#dee2e6` border: 1.30:1 on white.
+     - `.bz-field` inputs and selects use `#b7c1ce`: 1.82:1.
+     - A darker control-border token is proposed. For example, `#7A8699` measures 3.7:1.
+  2. **Focus ring.** `--bz-focus-ring` is a 45% alpha blue that measures 1.82:1 on white and 1.80:1 on the page background. It is the only focus cue on buttons and links. A solid two-layer ring is proposed: a white gap, then `--bz-blue-600` (6.05:1). This was computed from the CSS; it was not viewed under real keyboard focus, because the preview pane had no focus.
+  3. **Required marking.** Only the four required columns carry a "Required" chip. Fourteen other required fields have no marker.
+  4. **Submit feedback.** Upload, worksheet, validate, finalize and reprocess have no in-progress or double-submit guard. This is for P7C.
+  5. **Download links.** The nine "Download original file" links are `href="#"`; P7C wires them to `ingestion:source`.
+  6. **Inline widths.** Nine inline `max-width` styles should become a measure utility.
+  7. **Mapping grid.** It uses Bootstrap defaults: a different border and radius, and a checked state in Bootstrap blue rather than the brand blue.
+  8. **Tips:**
+     - `code` inside `.form-text` renders at 10.5 px.
+     - `summary` is missing from the `base.css` focus list.
+     - The status line needs `role="status"` if P7C adds the pending poll.
+     - Retry is shown before it can succeed.
+     - The 31 px selects pass WCAG 2.5.8 but are under the 44 px touch guidance.
+- **Passed:**
+  - Reflow at 375 px in all 13 states, with no page-level horizontal scroll.
+  - Text contrast.
+  - Both attestation checkboxes are unticked by default, with no dark patterns.
+  - The shimmer duplicate layer is silent to screen readers.
+  - Reduced-motion guards are in place.
+- **Not scored (scaffolding or backend-owned):**
+  - The preview state switcher uses `role="tab"` without tab panels or arrow keys. It is preview chrome only.
+  - Prototype buttons are `type="button"`.
+  - The labels "Usd" and "Shipment id" are covered by P7C item 8.
+  - The backend's "row exclusions" wording differs from "records" on the screens; this is proposed to Codex.
+- **Fixes applied (owner approved items 1 to 3; CSS, docs and prototype templates only):**
+  1. **Control borders.** The new `--bz-control-border` token (`--bz-gray-500`) is the resting border of every `.form-control`, `.form-select` and `.form-check-input`, inside `.bz-field` or not. Measured in the browser: 3.9:1 on white and 3.7:1 on gray-50. Bootstrap's checked, focus and invalid borders still apply.
+  2. **Focus ring.** `--bz-focus-ring` is now `0 0 0 2px white, 0 0 0 4px --bz-blue-600`: 6.05:1 on white, 5.7:1 on gray-50.
+     - A new `--bz-focus-ring-inset` replaces `inset var(--bz-focus-ring)` on the homepage index rows.
+     - `base.css` now also covers `summary`, `.form-control`, `.form-select` and `.form-check-input` on `:focus-visible`. Keyboard testing showed that Bootstrap's `.form-select:focus` had outranked the element selectors, so controls outside `.bz-field` showed Bootstrap's faint ring.
+     - Verified by real Tab presses: the mapping selects, the group `summary` and a link on the navy advisory band, where the white gap keeps the ring visible.
+  3. **Required marking.** Every required field in the ingestion prototype now has the "Required" chip, 37 chips in all: 43 `required` controls, with the charge-basis radios marked once in their legend. No optional field has one. The advisory inquiry's name and email got the same chip. The convention is written in DESIGN_SYSTEM.md and the catalog: forms where every field is required, such as auth, can omit it.
+- **Tests after the fixes:**
+  - The preview audit passes on every state at 375 and 1280 px, 3,928 text nodes.
+  - A script check finds every `required` control marked and no chip on an optional one.
+  - `pytest -m "not django_db"`: 33 passed.
+- **Still open from the audit:** items 4 to 8 (submit feedback and download links for P7C, inline widths, the mapping grid's Bootstrap checked colour, and the tips).
+- **Requested next action:** the owner reviews the new focus ring and borders. They are visible on every page. Committed in `5cea1f9` on owner authorization; not pushed.
+
+## 2026-12-07 P5B contract review of the analytics prototypes · Claude Code to owner and Codex
+
+- **Date, sender, receiver, phase, branch:** 2026-12-07 · Claude Code → owner, Codex · P3-CL · `frontend/p3-design-system` at `5cea1f9`. Read-only review: no code changed and develop was not merged.
+- **Contracts read:** read from `develop` (`4065611`) with `git show`. They are not yet on this branch: `ANALYTICAL_METRIC_REGISTRY.md` (metrics-1), `ANALYTICAL_EVIDENCE_CONTRACT.md` (evidence-1, screen-1, monthly-1) and `ANALYTICS_INTERFACE_CONTRACT.md` (D-037, D-038).
+- **Scope:** `templates/reports/report_prototype.html` holds most of the gaps. `dashboard_prototype.html` and `opportunity_list_prototype.html` show savings estimates, which belong to P5C/P5D, not P5B.
+
+**Where the report prototype conflicts with P5B (all figures are synthetic; line numbers refer to `5cea1f9`):**
+
+1. **"Total spend" (lines 35, 42).** The registry has no total spend. The figure is `gross_charges`: observed nonnegative inclusive charges with `financial_coverage`, and "No net or completeness claim." It should be labelled as gross observed charges, with eligible / accepted shown.
+2. **"+4.1% vs Q2", "+2.3% vs Q2" (lines 44, 51).** The engine offers no cross-version comparison. `monthly-1` compares adjacent observed months within one version only.
+3. **Invented metrics:**
+   - "Fuel efficiency" and "Fuel volume present" (lines 62–65, 82).
+   - "Avg. transit (days)" (line 157).
+   - "Damage claims" (line 190).
+   
+   None of these are in metrics-1 or shipment-v1.
+4. **Weekly spend against a "Planned budget" (lines 96–128).** Series exist only by shipment date or month (`C`), and no budget exists in the data. A replacement would be monthly `gross_charges`, each month with its coverage.
+5. **Charge components (lines 206–242).**
+   - The four shares add to 100% and the amounts add up to "total spend". The registry forbids adding components to gross.
+   - The available figures are `base_charges`, `fuel_charges`, `accessorial_charges` and `other_charges` as separate sums, plus `fuel_exposure` and `accessorial_exposure` as ratios over the same rows. No base or other exposure is defined.
+6. **Negative adjustments are not shown at all.** The `negative_*_count` / `negative_*_value` pairs must appear separately from gross, and the categories may overlap.
+7. **Carrier and lane tables (lines 131–167).**
+   - The "at least 15 comparable shipments" rule and the "Sufficient / Small sample" chips are invented. The registry minimum is 1, and statistical minimums are per metric.
+   - Missing:
+     - unattributed rows (`carrier_unidentified_*`, `lane_unidentified_*`);
+     - shipment-based concentration (`carrier_hhi`, `carrier_top_share`, labelled "shipment-based HHI");
+     - truncation from `group_coverage` (identified / groups / shown).
+   - A lane key carries country, region or postal code, and city at both ends.
+   - The table must not be summed into a network total.
+8. **Delivery (lines 169–204).**
+   - On-time is shown, but completion (`completion_rate`, `completion_coverage`) is missing. The two need separate labels: completion is not carrier failure, and on-time is not completion.
+   - `status_conflict_count` and the delay metrics are missing.
+9. **"Anomaly evidence" (lines 244–256).**
+   - A red "Observed fact" chip is paired with an accessorial-gap "hypothesis" that implies an unnegotiated schedule.
+   - `screen-1` findings are IQR/MAD flags on inclusive charges within exact peer cohorts. Each needs its method, fences, deviation, cohort size and limitations. They are "Investigate only", never overcharges.
+   - `matched_cost_gap` covers total charges, not accessorials, and is "Descriptive, terms unverified."
+10. **Evidence context missing.** Currency, reporting period, `metrics-1` / `evidence-1` versions, the run's identity and state, and the "Always display limitations" block are absent.
+11. **Processing states missing.** The P5B run lifecycle needs its own states:
+    - start confirmation with the required checkbox;
+    - queued and running, refreshed for status;
+    - failed with the safe codes `queue_unavailable`, `authorization_changed` and `processing_failed`, with no exception text;
+    - resubmit once failed or stalled for 5 minutes.
+12. **Opportunities, savings ranges and AI narrative.** This covers report lines 258–317, the dashboard KPI at lines 71–73 and the opportunity list. They depend on P5C/P5D/P6 contracts that do not exist yet. Under P5B the AI line "Spend grew faster than volume this quarter" is also a cross-period claim with no backing evidence.
+
+**Proposal:** in P3, as was done for P5A, rebuild `report_prototype.html` on metrics-1 and evidence-1.
+- **Labels:** the metric IDs and labels follow the registry, and every shown value carries coverage.
+- **Unavailable values:** shown as "Not available" with a reason, never 0.
+- **States:** the run states are added.
+- **Opportunity section:** marked "awaiting P5C contract" rather than removed.
+
+Frontend never recalculates a KPI. Shares, percentages and coverage are formatted from the backend's decimal strings only. This needs owner authorization, and preferably a sync of `develop` into this branch at the clean `5cea1f9` checkpoint, so the contracts sit beside the templates.
+
+**Questions for Codex:**
+- display names for the 76 metric IDs;
+- whether P7D will receive grouped detail and findings, or network scalars only, as on the temporary page;
+- the top-N projection plan before final report release.
+
+## 2026-12-07 P3 report prototype rebuilt on the P5B contracts · Claude Code to owner and Codex
+
+- **Date, sender, receiver, phase, branch:** 2026-12-07 · Claude Code → owner, Codex · P3-CL · `frontend/p3-design-system`. Base: `a529947`, the owner-authorized merge of `develop` `4065611`. The work is uncommitted and nothing is pushed.
+- **What changed:**
+  - `templates/reports/report_prototype.html` was rebuilt from real `apps.analytics.engine.analyze` output on synthetic shipments. The shipments reproduce the ingestion prototype's ready version 2: 1,310 raw rows, 1,284 accepted, USD, Jul 1 – Sep 30, 2026.
+  - The generator is now in the repository at `docs/design/tools/p5b_report/` (README, `run_engine.py`, `gen_report.py`). It is seeded, and a rerun reproduced the evidence and the template byte for byte. `run_engine.py` imports `apps.analytics` and `apps.ingestion.mapping` (Codex-owned) read-only. It writes only to the output folder you give it.
+  - New styles are in the "Freight analysis" block of `components.css`; see COMPONENT_CATALOG.
+  - No analytics Python, metric definition, view, URL or setting changed.
+- **How the 12 review items were resolved:**
+  1. Gross observed charges, with coverage.
+  2. No cross-version deltas; only adjacent months within the version.
+  3. Invented metrics removed.
+  4. A month table replaces the weekly budget chart.
+  5. Components shown separately, never summed.
+  6. Negative adjustments shown in their own table, not summed.
+  7. Carrier and lane tables carry truncation captions, unattributed rows and shipment-based concentration.
+  8. Completion and on-time are separated, with a callout.
+  9. Screening flags are "For investigation", with method, threshold, deviation and cohort size. The matched-carrier gap is "not a saving".
+  10. Scope and the `limitations` list are shown verbatim.
+  11. Seven run states, including the safe failure codes and the five-minute restart path.
+  12. Opportunities, AI, PDF and the free-vs-paid example are removed. A "Not part of this analysis yet" card names P5C, P5D and P6.
+- **What the dataset really supports:** the ingestion dataset maps no delivery clock, no charge components and no load type. So on-time, components and peer screening show "Not available" with the backend's reason. Findings appear only in a dashed "layout example" from a separate labelled synthetic run of 44 loads.
+- **Rendering rules for P7D** (what the prototype does; please confirm):
+  - Format only. Parse decimal strings with `Decimal` and round once, half-even. `null` shows "Not available" plus the last `limitations` entry, never 0.
+  - Coverage reads "eligible of accepted shipments".
+  - Two different denominators are labelled differently:
+    - `shipment_share` and `gross_share` are over all accepted shipments ("Share of all shipments").
+    - `*_top_share` and `*_hhi` are over identified shipments ("Share of identified shipments").
+  - monthly-1 `percent` is already a percentage (`100 * delta / before`). Do not multiply it by 100; an earlier draft did and showed +582.7% for +5.8%.
+  - Changes in rates show only the change in points; the relative change is shown as "—".
+  - Lane keys render as "City, Region, Country → …", with a visually hidden "to".
+  - Every label, ID and source value is escaped.
+- **Verification:**
+  - The preview audit passes on all 17 pages at 375, 768 and 1280 px: 4,924 text nodes, 0 issues.
+  - All seven report states fit at 375 px with no horizontal overflow, and all 12 report tables fit at 1280 px.
+  - There are no duplicate IDs and no unlabelled controls.
+  - The lock check, Ruff (lint and format), `manage.py check`, the migration check and 55 non-database tests all pass on the final tree. The PostgreSQL tests were not run. Ruff excludes `docs/`, so the generator scripts are not linted.
+  - **Escaping test:** markup was injected into a carrier key, lane and cohort cities, cohort mode and load type, matched-carrier keys, run, comparison and finding limitations, and the currency. The generated page contains no raw markup; all 12 injected values render escaped.
+- **Prototype-only copy, and expected rounding:**
+  - "This version has no load type, so no shipment could join a matched cohort" is written by hand. evidence-1 gives `peer_rows` 0 and a limitation, not the cause. P7D should show the limitation, or Codex could add a reason.
+  - The matched-carrier gap ($123.81) is one cent away from the difference of the displayed means ($2,773.07 − $2,649.25 = $123.82). Each figure is rounded once from the backend's value, as format-only rendering requires.
+  - The dashboard's "Free diagnostic · View" link now opens the full analysis, because there is no free-diagnostic view yet.
+- **Open for Codex and the owner:**
+  1. **Display names.** The `LABELS` dict in `gen_report.py` is a frontend proposal for the metric display names. Please adopt or correct it.
+  2. **Scope of P7D.** The interface contract says the temporary page projects network results only, and that grouped detail, findings and comparisons remain internal. The prototype shows all of them to make the layout reviewable. P7D needs a decision on which sections ship.
+  3. **Source rows.** Findings show `source_row`, a row number in the customer's own file. Is showing it to the workspace's users acceptable under "protect private provenance"?
+  4. **Top-N.** We need the top-N projection plan before final release. Grouped tables already show their `group_coverage` truncation.
+  5. **Older figures elsewhere.** The dashboard, homepage and opportunities still show the older $1,842,300 spend and P5C-style savings ranges. They are out of P5B scope and wait for their phases.
+
+## 2026-12-07 P5C contract review of the prototypes · Claude Code to owner and Codex
+
+- **Date, sender, receiver, phase, branch:** 2026-12-07 · Claude Code → owner, Codex · P3-CL · `frontend/p3-design-system`. This is a read-only review: no template, CSS or script changed, develop was not merged, and the uncommitted P5B report rebuild was left as it is.
+- **Contracts read:** read from `develop` `0137d0e` with `git show`: allocation-1, scenario-1, optimization-1 and the optimization interface v1 (D-042, D-043). Also read: `apps/optimization/forms.py`, `screening.py`, the engine's result keys and the temporary `p5c/` templates.
+
+**Where current prototypes conflict with P5C (all figures are synthetic):**
+
+1. **Annualized savings.** "$46K–$61K" and "$12K–$19K est. annualized, not realized" appear on opportunities, dashboard and homepage. The dashboard KPI "Estimated potential savings $118K–$156K" is the same kind of figure. allocation-1 says "No extrapolation, annualization, recovery or realized benefit is established." A P5C result is a signed, conditional difference for one planning period under supplied rates and demand. None of these figures can come from P5C. Whether P5D may produce any range is still open: P5D-C is not approved.
+2. **Opportunity types outside the model.** "Consolidate LTL shipments" is routing and consolidation, and the model has "No routing, forecast or automatic dispatch". "Renegotiate accessorial charges" relies on charge components, but the model prices inclusive cost only. P5C covers one decision: how whole shipments in exact cohorts are allocated among confirmed carrier offers.
+3. **Evidence badges.** The badges read High, Moderate and Insufficient evidence. P5C instead has:
+   - levels: 1 historical screening, 2 conditional (normal self-service), 3 independently supported (operator-provisioned review register only);
+   - outcomes: screening, insufficient_evidence, optimal, feasible, infeasible, time_limit and the error codes.
+   The badges need remapping, and "High evidence" must never stand for an unreviewed conditional result.
+4. **Historical inputs.** "Based on current lane volume and rate card" treats history as the source. The contracts forbid that: historical gross never supplies a cost (k), demand is supplied independently, and history alone produces no allocation.
+5. **Homepage headline and copy.** "Freight savings you can trace to the shipment" and "every savings estimate" are marketing claims. The contract language is "conditional differences never establish realized savings". This is an owner decision on positioning, not a P3 fix.
+6. **Report card.** The report's "Not part of this analysis yet" card still names P5C as a future contract. P5C is now approved, but as a separate flow (screening → scenario → execution), not a report section. The copy needs a small update once the rebuild is committed.
+
+**Proposal for the P7D guided scenario wizard.** It maps one to one to scenario-1; customers never see JSON.
+
+1. **Analysis and readiness.** The customer picks a completed analysis, then starts or reopens the exact-cohort screen.
+   - Show accepted, eligible and excluded rows, financial rows and historical gross (with its own period label).
+   - Show cohorts with alternatives: the readable definition (lane, mode, equipment, weight, distance…), carrier counts, means and their range.
+   - Insufficient evidence gets the backend's explanation.
+2. **Plan scope.** The customer sets a start and end date (inclusive) and records assumptions and provenance. Currency comes from the analysis; basis (inclusive) and unit (shipments) are fixed.
+3. **Cohorts.** The customer selects screening keys and enters planned demand per cohort, labelled "planned shipments, not history".
+   - Service is either "On-time basis points" or "Not applicable". The latter turns off target, qualification and quality together.
+4. **Carrier offers per cohort.** Each offer collects eligibility, cost, source, reference, effective and expiry dates covering the plan, capacity, minimum, share, quality, and the current (baseline) shipments.
+   - Every optional constraint is an explicit choice between "Not applicable" and a value, never a blank. This maps to the literal `na`.
+   - The baseline must cover demand exactly; the server validates it.
+   - The customer can add an unseen carrier, with its own eligibility and cost evidence.
+5. **Network capacity.** One total per carrier, or "Not applicable".
+6. **Sensitivities.** Up to four variations, each changing one field and requiring a written assumption.
+7. **Review and confirm.** Show the bound values and the exact confirm label from `ScenarioForm`, then submit with the signed revision. Any edit returns to review.
+
+**Proposal for results:**
+- **Outcome wording.** The label distinguishes "Optimal (proven by the solver)", "Feasible, optimality not proven", "Infeasible" (with diagnostics and no automatic relaxation), "Time limit, no validated plan", and insufficient evidence.
+- **Allocation before and after.** A table per cohort and carrier showing baseline shipments, scenario shipments and the change.
+- **Constraints.** A table for capacity, minimum, share, network use, modeled service against target and demand residual, each with its slack. A negative slack is shown as a breach.
+- **Baseline problems first.** Baseline violations appear prominently before any difference. With `infeasible_baseline`, no equivalent saving is claimed.
+- **Comparison.** Modeled baseline cost, scenario cost, and the conditional difference with its sign kept (negative differences shown as such). The percent is "Not available" when null.
+- **Historical gross.** Always kept apart from the modeled costs, with its own period and population.
+- **Unknown costs.** "Transition and implementation costs: not included, unknown" is always shown.
+- **Sensitivities.** Each appears as its own result, with its change and rationale and no probabilities.
+
+The frontend never solves, recomputes slack or rebuilds evidence; it formats the evidence's decimal strings only.
+
+**Questions for Codex:**
+1. Will the P7D wizard post Django form fields that the backend assembles into scenario-1, or must the frontend build the JSON? We propose server-side assembly, so that there is one validation path and no client-side contract logic.
+2. May inputs be entered as percentages and converted to integer basis points? This would cover share, quality, target and qualification. Exact for up to two decimals; otherwise collect basis points directly.
+3. What is the human-readable cohort label? Screening keys are hashes. Is `definition` (lane, mode and the peer fields) the label to show, and which fields can be null?
+4. What are the allowed values of offer `source` (quote, contract, hypothesis…)?
+5. Can the screening groups and results be paginated or summarized for P7D? The detail view paginates `groups`; we need the plan for 30 cohorts × 200 alternatives.
+6. How should P5D link opportunities to optimization runs? Run ID, version, level, outcome and signed difference are the retained fields.
+
+**Prototype plan, needs owner authorization:** after the P5B rebuild is committed and develop (`0137d0e`) is synced at that clean checkpoint, draw a carrier-allocation prototype with these states:
+- screening, insufficient evidence;
+- wizard steps, validation error (400), review and confirm;
+- queued and running;
+- optimal, feasible, infeasible (including an infeasible baseline), time limit;
+- failed.
+
+Its figures would come from real allocation-1 output on synthetic inputs, as was done for P5B; `tests/test_p5c_math.py` provides worked inputs. Until P5D-C is approved, the opportunities page, the dashboard savings KPI and the homepage savings figures stay as they are, labelled as pre-contract illustrations.
+
+## 2026-12-07 P5C frontend prototype · Claude Code to owner and Codex
+
+- **Date, sender, receiver, phase, branch, commit:** 2026-12-07 · Claude Code → owner, Codex · P3-CL · `frontend/p3-design-system`.
+  - `188b5d5` commits the P5B rebuild and the P5C review.
+  - `bbddd7e` merges `develop` `0137d0e`; hosted CI passed.
+  - The prototype below was committed on 2026-12-08 on the owner's authorization.
+- **Scope and evidence:** a limited design checkpoint, not P7D. See the [P5C frontend handoff report](docs/design/P5C_FRONTEND_HANDOFF_REPORT.md) and the screenshots in `docs/design/screenshots/p5c/`.
+- **Allocation prototype** (`templates/optimization/allocation_prototype.html`, preview `allocation.html`): four states, `#readiness`, `#configure`, `#results` and `#infeasible`.
+  - Built from real `services.compute` output on 170 synthetic shipments and a synthetic Q1 2027 plan.
+  - Only `ready_shipments` was replaced by an in-memory stand-in.
+  - Nothing is solved or assembled in the frontend.
+- **Homepage:** the owner's headline and copy are used and the annualized ranges are removed. The hero shows the real conditional scenario: one quarter, not realized, transition costs unknown. "Anatomy of a result" labels observed, descriptive and modeled figures.
+- **Files changed:** templates, CSS (`components.css` allocation classes plus `.table-responsive { position: relative; }`; a `motion.css` reveal failsafe), preview tooling and docs. No backend file changed.
+- **Contracts:** allocation-1, scenario-1, optimization-1, interface v1. No backend field was invented. Wizard field names are proposals. Offer source values are not hard-coded.
+- **Tests:**
+  - Lock, Ruff, format, Django check and migrations are clean; 90 non-database tests passed.
+  - The audit of 18 pages at 3 widths is clean.
+  - The 4 allocation states show no overflow, duplicate IDs or unlabelled inputs.
+  - Escaping holds.
+  - Evidence and template are byte-identical on a second run.
+- **Questions for Codex:**
+  1. The allowed offer `source` values.
+  2. The readable group projection: which `definition` fields are guaranteed or nullable, and the directional lane wording.
+  3. The wizard field names for server-side scenario-1 assembly.
+  4. Percent to basis points: conversion and rounding on the backend, up to 2 decimals.
+  5. Server-side group ordering and 10-per-page pagination with a stable population and persistent selection.
+  6. The states not produced by this run: feasible, time limit, failed, insufficient evidence, 400, queued and running.
+- **Requested next action:** owner review. No push, merge into `develop`, P7A or P7D without separate authorization.
+
+## 2026-12-08 P3-CL-FINAL · Claude Code to owner and Codex
+
+- **Date, sender, receiver, phase, branch:** 2026-12-08 · Claude Code → owner, Codex · P3-CL-FINAL · `frontend/p3-design-system`, merged into `develop` from the integration worktree `D:\djangoizanalytic-v2`.
+- **Acceptance:** the owner accepts P3 (D-044). Recorded scope and limits:
+  - [P3 completion report](docs/design/P3_COMPLETION_REPORT.md)
+  - [report prototype specification](docs/design/REPORT_PROTOTYPE_SPECIFICATION.md)
+  - [P5B frontend handoff](docs/design/P5B_FRONTEND_HANDOFF_REPORT.md)
+  - [P5C frontend handoff](docs/design/P5C_FRONTEND_HANDOFF_REPORT.md)
+- **Ownership (D-045):**
+  - Codex owns calculations, evidence assembly, production report generation, PDF services, report persistence, and authorization and entitlements.
+  - Claude owns presentation, reusable HTML components, hierarchy, charts, responsive layouts, print styles and accessibility.
+  - `docs/design/tools/` stays a development utility that formats approved evidence only.
+- **For Codex:**
+  - **Decision IDs.** D-044–D-048 are now used by P3-CL-FINAL; please number P5D decisions from D-049.
+  - **Labels.** Confirm the `LABELS` display names semantically (D-046).
+  - **Report projections.**
+    - Provide the commercially prioritized top-N projection.
+    - Provide separate free and advanced evidence projections (D-047).
+    - Add a reason code for empty peer cohorts if possible.
+  - **P5C open questions** in the P5C handoff are unchanged: source enum, group projection, wizard field names, percent conversion and pagination.
+- **Integration:**
+  - The frontend changes are templates, static files and docs only. No backend model, migration, contract or setting changed.
+  - The merge keeps all of `develop`'s backend work and governance history.
+  - The rendered previews and the third-party reference images stay out of Git.
+- **Tests:**
+  - Lock, Ruff, format, Django check and migrations clean; 90 non-database tests passed; the preview audit is clean.
+  - The PostgreSQL suite was not run locally; hosted CI on the branch and on `develop` is the gate.
+- **Next:** `frontend/p7a-public-website` is created from the verified `develop` commit and published. P7A implementation waits for P7A-CL; nothing merges into `main`.

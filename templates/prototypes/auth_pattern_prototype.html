@@ -1,0 +1,266 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% block title %}Account — pattern prototype — BizAnalytic{% endblock %}
+{% comment %} Design-pattern prototype only: no conflicting account templates (P3 brief, section 10).
+   It shows every signed-out identity screen in the owner-approved P4 contract
+   (docs/contracts/ACCOUNTS_WORKSPACE_CONTRACT.md on develop, D-029) on one page.
+   Field names, methods and route names match that contract exactly, so P7 can move each panel
+   into the matching p4_accounts/ template:
+     login            accounts:login            POST username (the email), password, next
+     register         accounts:register         POST email, password1, password2
+     check-email      accounts:check_email      generic notice (register, resend and reset all land here)
+     resend           accounts:verify_resend    POST email
+     verify           accounts:verify           POST password (the registration password)
+     verify-invalid   accounts:verify, 400      same form, generic message (invalid, expired, replaced, used, wrong password)
+     verified         accounts:verified         notice
+     recover          accounts:password_reset   POST email
+     new-password     accounts:password_reset_confirm  POST new_password1, new_password2
+     reset-invalid    accounts:password_reset_confirm  validlink=False
+     reset-complete   accounts:password_reset_complete notice
+     closed           accounts:closed           notice
+     throttled        HTTP 429 (proposed page; today the server returns plain text)
+   Every form posts with {% csrf_token %}. In this static preview the token renders empty and the
+   buttons only move the state switch. Copy stays generic: no screen confirms whether an address
+   has an account. {% endcomment %}
+{% block content %}
+<main id="main-content" class="py-6">
+  <div class="bz-container" style="max-width: 28rem;">
+    <div class="d-flex align-items-center gap-2 justify-content-center mb-4 bz-logo">
+      <img src="{% static 'images/favicon.svg' %}" alt="" width="26" height="26"> BizAnalytic
+    </div>
+
+    <div class="bz-state-switch mb-4" role="tablist" aria-label="Preview account screen">
+      <button type="button" class="btn btn-bz-outline btn-sm active" role="tab" aria-selected="true" data-bz-view-tab="auth" data-bz-view-value="login">Log in</button>
+      <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="auth" data-bz-view-value="register">Register</button>
+      <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="auth" data-bz-view-value="check-email">Check email</button>
+      <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="auth" data-bz-view-value="resend">Resend link</button>
+      <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="auth" data-bz-view-value="verify">Verify link</button>
+      <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="auth" data-bz-view-value="verify-invalid">Link problem</button>
+      <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="auth" data-bz-view-value="verified">Verified</button>
+      <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="auth" data-bz-view-value="recover">Reset password</button>
+      <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="auth" data-bz-view-value="new-password">New password</button>
+      <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="auth" data-bz-view-value="reset-invalid">Reset link problem</button>
+      <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="auth" data-bz-view-value="reset-complete">Reset done</button>
+      <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="auth" data-bz-view-value="closed">Account closed</button>
+      <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="auth" data-bz-view-value="throttled">Too many attempts</button>
+    </div>
+
+    <!-- accounts:login, shown after a failed attempt. Django's generic invalid-login error also covers
+         unverified, closed, staff and throttled accounts, so the copy never says which. -->
+    <div data-bz-view-panel="auth" data-bz-view-value="login">
+      <div class="bz-card p-4">
+        <h1 class="h5 mb-3">Log in</h1>
+        <div class="bz-form-error-summary" role="alert">
+          <h2 class="h6 mb-1">We couldn't log you in</h2>
+          <p class="small mb-0">Check your email and password and try again. If you registered recently, open the verification link in your email first.</p>
+        </div>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="next" value="">
+          <div class="bz-field">
+            <label for="loginEmail">Email</label>
+            <input type="email" id="loginEmail" name="username" class="form-control" autocomplete="username" maxlength="254" required>
+          </div>
+          <div class="bz-field">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" name="password" class="form-control" autocomplete="current-password" required>
+          </div>
+          <button type="button" class="btn btn-bz-primary w-100 mb-3">Log in</button>
+          <div class="d-flex flex-wrap justify-content-between gap-2 small">
+            <button type="button" class="btn btn-bz-ghost p-0" data-bz-view-tab="auth" data-bz-view-value="recover">Forgot password?</button>
+            <button type="button" class="btn btn-bz-ghost p-0" data-bz-view-tab="auth" data-bz-view-value="register">Create an account</button>
+          </div>
+          <p class="small bz-text-muted text-center mt-3 mb-0">No verification email?
+            <button type="button" class="btn btn-bz-ghost p-0 align-baseline" data-bz-view-tab="auth" data-bz-view-value="resend">Send a new link</button>
+          </p>
+        </form>
+      </div>
+    </div>
+
+    <!-- accounts:register. Duplicates get the same generic check-email page. -->
+    <div data-bz-view-panel="auth" data-bz-view-value="register" hidden>
+      <div class="bz-card p-4">
+        <h1 class="h5 mb-3">Create your account</h1>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="bz-field">
+            <label for="regEmail">Email</label>
+            <input type="email" id="regEmail" name="email" class="form-control" autocomplete="email" maxlength="254" required aria-describedby="regEmailHelp">
+            <div class="form-text" id="regEmailHelp">You sign in with this address. There is no separate username.</div>
+          </div>
+          <div class="bz-field">
+            <label for="regPassword">Password</label>
+            <input type="password" id="regPassword" name="password1" class="form-control" autocomplete="new-password" required>
+          </div>
+          <div class="bz-field">
+            <label for="regPassword2">Confirm password</label>
+            <input type="password" id="regPassword2" name="password2" class="form-control" autocomplete="new-password" required aria-describedby="regPassword2Help">
+            <div class="form-text" id="regPassword2Help">You'll enter this password again when you open the verification link.</div>
+          </div>
+          <button type="button" class="btn btn-bz-primary w-100 mb-3" data-bz-view-tab="auth" data-bz-view-value="check-email">Create account</button>
+          <p class="small bz-text-muted text-center mb-0">Already have an account?
+            <button type="button" class="btn btn-bz-ghost p-0 align-baseline" data-bz-view-tab="auth" data-bz-view-value="login">Log in</button>
+          </p>
+        </form>
+      </div>
+    </div>
+
+    <!-- accounts:check_email: the one generic result of register, resend and password reset -->
+    <div data-bz-view-panel="auth" data-bz-view-value="check-email" hidden>
+      <div class="bz-card p-4 text-center">
+        <div class="mx-auto mb-3 rounded-circle d-flex align-items-center justify-content-center" style="width:3rem;height:3rem;background:var(--bz-blue-100);color:var(--bz-blue-700);" aria-hidden="true">@</div>
+        <h1 class="h5">Check your email</h1>
+        <p class="small bz-text-muted" role="status">If the account is eligible, we'll send instructions to that address. Verification links expire after 24 hours and reset links after 1 hour.</p>
+        <div class="d-flex flex-column align-items-center gap-2">
+          <button type="button" class="btn btn-bz-outline btn-sm" data-bz-view-tab="auth" data-bz-view-value="resend">Send a new verification link</button>
+          <button type="button" class="btn btn-bz-ghost btn-sm" data-bz-view-tab="auth" data-bz-view-value="login">Back to log in</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- accounts:verify_resend. A new link replaces the previous one; resends are spaced five minutes apart. -->
+    <div data-bz-view-panel="auth" data-bz-view-value="resend" hidden>
+      <div class="bz-card p-4">
+        <h1 class="h5 mb-2">Send a new verification link</h1>
+        <p class="small bz-text-muted mb-3">A new link replaces any earlier one. If you asked in the last five minutes, use the link you already have.</p>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="bz-field">
+            <label for="resendEmail">Email</label>
+            <input type="email" id="resendEmail" name="email" class="form-control" autocomplete="email" maxlength="254" required>
+          </div>
+          <button type="button" class="btn btn-bz-primary w-100" data-bz-view-tab="auth" data-bz-view-value="check-email">Send link</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- accounts:verify (GET): confirm with the registration password -->
+    <div data-bz-view-panel="auth" data-bz-view-value="verify" hidden>
+      <div class="bz-card p-4">
+        <h1 class="h5 mb-2">Verify your email</h1>
+        <p class="small bz-text-muted mb-3">Enter the password you chose when you registered. This shows the link reached the person who signed up.</p>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="bz-field">
+            <label for="verifyPassword">Password</label>
+            <input type="password" id="verifyPassword" name="password" class="form-control" autocomplete="current-password" required>
+          </div>
+          <button type="button" class="btn btn-bz-primary w-100" data-bz-view-tab="auth" data-bz-view-value="verified">Verify email</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- accounts:verify (POST, 400, invalid=True). One message for an invalid, expired, replaced or used
+         link and for a wrong password, so the page reveals nothing about which. The form stays. -->
+    <div data-bz-view-panel="auth" data-bz-view-value="verify-invalid" hidden>
+      <div class="bz-card p-4">
+        <h1 class="h5 mb-3">Verify your email</h1>
+        <div class="bz-form-error-summary" role="alert">
+          <h2 class="h6 mb-1">We couldn't verify this link</h2>
+          <p class="small mb-0">Check the password and try again. If the link has expired or a newer one was sent, request a new link.</p>
+        </div>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="bz-field">
+            <label for="verifyPassword2">Password</label>
+            <input type="password" id="verifyPassword2" name="password" class="form-control" autocomplete="current-password" required>
+          </div>
+          <button type="button" class="btn btn-bz-primary w-100 mb-3">Verify email</button>
+          <p class="small text-center mb-0">
+            <button type="button" class="btn btn-bz-ghost p-0" data-bz-view-tab="auth" data-bz-view-value="resend">Request a new link</button>
+          </p>
+        </form>
+      </div>
+    </div>
+
+    <!-- accounts:verified. Verification also creates the private workspace (one transaction). -->
+    <div data-bz-view-panel="auth" data-bz-view-value="verified" hidden>
+      <div class="bz-card p-4 text-center" role="status">
+        <div class="bz-success-mark mx-auto mb-3" aria-hidden="true"><span class="t-success-check" data-state="out"><svg viewBox="0 0 48 48" width="28" height="28" fill="none" focusable="false"><path d="M14 25l7 7 13-14" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <h1 class="h5">Email verified</h1>
+        <p class="small bz-text-muted">Your private workspace is ready. Log in to open it.</p>
+        <button type="button" class="btn btn-bz-primary" data-bz-view-tab="auth" data-bz-view-value="login">Log in</button>
+      </div>
+    </div>
+
+    <!-- accounts:password_reset -->
+    <div data-bz-view-panel="auth" data-bz-view-value="recover" hidden>
+      <div class="bz-card p-4">
+        <h1 class="h5 mb-2">Reset your password</h1>
+        <p class="small bz-text-muted mb-3">Enter your account email. If it belongs to a verified account, we'll send a reset link.</p>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="bz-field">
+            <label for="recoverEmail">Email</label>
+            <input type="email" id="recoverEmail" name="email" class="form-control" autocomplete="email" maxlength="254" required>
+          </div>
+          <button type="button" class="btn btn-bz-primary w-100 mb-3" data-bz-view-tab="auth" data-bz-view-value="check-email">Send reset link</button>
+          <p class="small text-center mb-0">
+            <button type="button" class="btn btn-bz-ghost p-0" data-bz-view-tab="auth" data-bz-view-value="login">Back to log in</button>
+          </p>
+        </form>
+      </div>
+    </div>
+
+    <!-- accounts:password_reset_confirm (validlink=True). The server has already moved the token out
+         of the URL, so this page can be bookmarked or shared without exposing it. -->
+    <div data-bz-view-panel="auth" data-bz-view-value="new-password" hidden>
+      <div class="bz-card p-4">
+        <h1 class="h5 mb-3">Choose a new password</h1>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="bz-field">
+            <label for="resetPw1">New password</label>
+            <input type="password" id="resetPw1" name="new_password1" class="form-control" autocomplete="new-password" required>
+          </div>
+          <div class="bz-field">
+            <label for="resetPw2">Confirm new password</label>
+            <input type="password" id="resetPw2" name="new_password2" class="form-control" autocomplete="new-password" required>
+          </div>
+          <button type="button" class="btn btn-bz-primary w-100" data-bz-view-tab="auth" data-bz-view-value="reset-complete">Set new password</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- accounts:password_reset_confirm (validlink=False) -->
+    <div data-bz-view-panel="auth" data-bz-view-value="reset-invalid" hidden>
+      <div class="bz-card p-4">
+        <h1 class="h5 mb-3">Choose a new password</h1>
+        <div class="alert alert-warning" role="alert">
+          <strong>This reset link can't be used.</strong> It may have expired or already been used. Reset links last 1 hour.
+        </div>
+        <button type="button" class="btn btn-bz-primary w-100" data-bz-view-tab="auth" data-bz-view-value="recover">Request a new link</button>
+      </div>
+    </div>
+
+    <!-- accounts:password_reset_complete -->
+    <div data-bz-view-panel="auth" data-bz-view-value="reset-complete" hidden>
+      <div class="bz-card p-4 text-center" role="status">
+        <h1 class="h5">Password reset</h1>
+        <p class="small bz-text-muted">Log in with your new password.</p>
+        <button type="button" class="btn btn-bz-primary" data-bz-view-tab="auth" data-bz-view-value="login">Log in</button>
+      </div>
+    </div>
+
+    <!-- accounts:closed. The session has already ended. -->
+    <div data-bz-view-panel="auth" data-bz-view-value="closed" hidden>
+      <div class="bz-card p-4 text-center" role="status">
+        <h1 class="h5">Closure requested</h1>
+        <p class="small bz-text-muted mb-0">Sign-in for this account is now disabled and you have been logged out. Your records are kept for review under a retention policy that has not been published yet.</p>
+      </div>
+    </div>
+
+    <!-- HTTP 429 from the identity rate limit (Retry-After: 900). PROPOSED: today the middleware returns
+         plain text; a styled page needs Codex's agreement (HANDOFF.md). Generic: it names no account. -->
+    <div data-bz-view-panel="auth" data-bz-view-value="throttled" hidden>
+      <div class="bz-card p-4">
+        <h1 class="h5 mb-3">Try again later</h1>
+        <div class="alert alert-warning" role="alert">
+          <strong>Too many attempts.</strong> For your security, this form is paused for this network. Wait 15 minutes, then try again.
+        </div>
+        <button type="button" class="btn btn-bz-outline w-100" data-bz-view-tab="auth" data-bz-view-value="login">Back to log in</button>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}
