@@ -59,9 +59,9 @@ Every component below is CSS in `static/css/` plus markup conventions, usable fr
 | Table | `.table .bz-table` inside `.table-responsive` | dashboard, report, ingestion, pricing, offering-detail | Header cells use `scope="col"` |
 | Chart figure | `figure.bz-chart-figure` with inline SVG (`role="img"`, `<title>`, `<desc>`) | unused since the P5B report rebuild | Kept for a later approved chart |
 | Chart → table toggle | `button.bz-chart-alt-toggle[data-bz-toggle=chart-table][aria-controls][aria-expanded][data-show-label][data-hide-label]` + `.bz-chart-alt-table[hidden]` | unused since the P5B report rebuild | Meets the 24 px target size |
-| Opportunity summary card | `.bz-opportunity-card` (navy) with `.bz-figure`, `.bz-figure-caption` | unused since the P5B report rebuild | Ranges labeled "estimated annualized". Opportunities wait for P5C. |
+| Opportunity summary card | `.bz-opportunity-card` (navy) with `.bz-figure`, `.bz-figure-caption` | unused since the P5B report rebuild | **Retired for production (D-047):** it was built for annualized ranges. P7D opportunity presentation follows [section 6 of the report specification](REPORT_PROTOTYPE_SPECIFICATION.md). |
 | Report section | `section.bz-report-section` with `h2` | report | Sections separated by rules |
-| AI panel | `.bz-ai-panel` > `.bz-ai-label` | unused since the P5B report rebuild | Dashed border; separate from evidence; unavailable variant uses gray. AI waits for P5D. |
+| AI panel | `.bz-ai-panel` > `.bz-ai-label` | unused since the P5B report rebuild | Dashed border, kept apart from evidence; the unavailable variant uses gray. Reserved for P6A interpretation text in P6B/P7D, with the owner-approved origin label ("AI-assisted interpretation", "Rule-based interpretation", "Development test output"). See [section 7 of the report specification](REPORT_PROTOTYPE_SPECIFICATION.md). |
 | Definition list | Bootstrap `dl.row` | opportunity modals, payment state, account settings | |
 
 ## Freight analysis (P5B evidence-1)

@@ -78,7 +78,7 @@ Open `http://127.0.0.1:8842/docs/design/preview/homepage.html` and follow the li
 | Run states | report#history, #start, #start-error, #queued, #running, #failed | Delivered on the P5B run states and safe failure codes |
 | Opportunities | opportunities | **Waiting for P5D.** Removed from the report; the opportunities page still shows pre-contract illustrative figures. |
 | Carrier allocation (P5C) | allocation#readiness, #configure, #results, #infeasible | **Prototype only**, on real P5C output. Queued, running, feasible, time limit, failed, 400 and insufficient evidence are deferred to P7D. |
-| AI | none | **Waiting for P5D.** Removed from the report. |
+| AI | none | **Waiting for P6B/P7D.** P6A presentation requirements (eight sections, origin disclosure, citations) are recorded in [section 7 of the report specification](REPORT_PROTOTYPE_SPECIFICATION.md). No standalone prototype. |
 | Upgrade | pricing | Report example removed until entitlements exist |
 | PDF state | none | **Waiting for P6.** Removed from the report. |
 | **Opportunity intelligence** | opportunities | Delivered |

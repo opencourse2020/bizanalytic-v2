@@ -739,3 +739,48 @@ P6A, P6B and P7D retain their designated work below the freeze boundary. P5D hos
 - **Not done, as instructed:** no standalone P5D prototype, no opportunity routes or services, no P7A implementation.
 - **Note on sequence:** the P5D update asks to proceed toward P3-CL-FINAL and P7A under separate authorization. Both already happened (`a8c884c`, then `frontend/p7a-public-website`).
 - **Update, after P5D integration:** Codex renumbered the P5D decisions to D-049–D-054 in `develop` `095b061`, which resolves the ID collision above.
+
+## 2026-12-08 P6A presentation requirements · Claude Code to owner and Codex
+
+- **Date, sender, receiver, branch:** 2026-12-08 · Claude Code → owner, Codex · `frontend/p7a-public-website` at `87d41c2`. Documentation only: no template, CSS, script or backend change, and no P7A work.
+- **P6A state:**
+  - P6A is not integrated: `develop` is still `095b061`.
+  - The six AI contracts are uncommitted drafts "pending owner review" in the backend worktree (`backend/p6a-ai-interpretation`). They were read there without modification.
+  - No `develop` sync was done. The requirements below should be re-checked after integration.
+- **Recorded:** [section 7 of the report prototype specification](docs/design/REPORT_PROTOTYPE_SPECIFICATION.md).
+  - The eight sections (executive, financial, carrier, lane, service, prescriptive, opportunity, actions) are mapped onto existing report components, with a shared block order. Interpretive text goes in `.bz-ai-panel`.
+  - **Origin disclosure:** `fallback` is "Rule-based interpretation", with its reason, never AI-generated; `fake` is "Development test provider", never live or production; `openai` is "AI-selected focus", with figures and wording from validated rules. *Labels superseded by the 2026-12-09 owner direction below.*
+  - **Preserved:** exact evidence references; selected and omitted counts; missing optional evidence apart from zero; zero opportunities as a valid state; signed values and classifications; solver proof and baseline feasibility; operational validation and limitations.
+  - **Citations:** keyboard-accessible in-page links to an evidence list. Private mappings never appear in HTML or URLs.
+- **Catalogue:** `.bz-ai-panel` is now reserved for P6A interpretation. `.bz-opportunity-card` is retired for production (D-047, annualized ranges).
+- **Questions for Codex:**
+  1. The fallback and failure `reason` vocabulary and its customer wording.
+  2. Whether F-number references may be shown as citation labels.
+  3. Local escaped display labels in place of provider aliases.
+  4. Confirmation of the section headings and order.
+  5. The public sample report's origin: synthetic `fallback` is proposed, never `fake`.
+- **Not done, as instructed:** no interpretation prototype or engine, and no report persistence, PDF or entitlements.
+
+## 2026-12-09 P6A presentation decisions applied · Claude Code to owner and Codex
+
+- **Date, sender, receiver, branch:** 2026-12-09 · Claude Code → owner, Codex · `frontend/p7a-public-website` at `87d41c2`, uncommitted. Documentation only: no template, CSS, script or backend change, no P7A work and no `develop` sync.
+- **Source:** the owner's "P6A Frontend Coordination — Presentation Decisions".
+  - The entry it points to, "P6A/P6B Frontend Integration Clarifications", was not found in HANDOFF.md on `develop`, on `backend/p6a-ai-interpretation` or in the backend worktree. The owner's direction was applied on its own.
+  - P6A is now committed at `b527754` on `backend/p6a-ai-interpretation`, with the six contracts marked owner-approved, but it is not on `develop` (still `095b061`). Read without modification.
+- **Applied in [section 7 of the report specification](docs/design/REPORT_PROTOTYPE_SPECIFICATION.md):**
+  - **Origin labels:** "AI-assisted interpretation" (`openai`, validated output only), "Rule-based interpretation" (`fallback`), "Development test output" (`fake`, local and test only).
+  - **Status:** a completed rule-based interpretation is kept apart from a failed execution. Customer messages are proposed for the codes observed in the code: completed `disabled`, `input_limit`, `timeout`, `provider_unavailable`, `refused`, `invalid_output`; failed `workspace_busy`, `queue_unavailable`, `processing_failure`, `authorization_changed`, `unsupported_size`. Unknown codes get a generic message. Raw codes and provider errors are never shown.
+  - **References:** backend F-numbers shown as compact, keyboard-accessible links to an authorized evidence list; never regenerated. Private mappings never read or rendered.
+  - **Entity labels:** authorized names from the backend only; no aliases as labels and no frontend alias resolution.
+  - **Sections:** the eight canonical sections in backend order, all always present. Missing optional evidence, insufficient evidence and zero detected opportunities each have a stated backend signal and presentation.
+  - **Public sample:** synthetic evidence with the backend's actual deterministic interpretation, labelled "Sample report · synthetic data · rule-based interpretation". Not built.
+- **Owner answers to the 2026-12-08 questions:** F-numbers may be shown (2), backend-supplied names replace aliases (3), the eight sections and their order are fixed (4), the public sample is rule-based (5). Customer wording for reasons (1) is proposed and awaits confirmation.
+- **Contract discrepancies for Codex, before production integration:**
+  1. No authorized display-name field. Facts carry only the alias; real labels exist only in the private source map, next to finding and execution IDs. P6B should supply an escaped display label per fact.
+  2. The temporary `p6a/detail.html` prints the whole private source entry and the raw fact dict. Local and test only, but P7D will not copy it.
+  3. The output contract says to show the reason; the owner says not to expose technical provider errors. Please confirm the mapped-message approach and how fine-grained it may be.
+  4. Reason and failure codes are in code only. Please list them in the interface or output contract.
+  5. The backend supplies section keys only. Please confirm the proposed headings (Executive assessment … Management action plan).
+  6. No field marks a stalled job as resubmittable. A backend flag is preferred to inferring it from timestamps.
+  7. The projection does not carry P5D per-rule outcomes, so the interpretation cannot say why a register is empty. Those outcomes stay in the opportunity presentation.
+- **Next:** re-check section 7 when P6A is integrated; sync `develop` only at an authorized checkpoint. P7A still awaits P7A-CL.
