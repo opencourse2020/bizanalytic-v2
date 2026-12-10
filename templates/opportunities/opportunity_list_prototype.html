@@ -53,7 +53,7 @@
         <div class="bz-card p-3 p-lg-4">
           <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
             <div>
-              <span class="bz-evidence-badge bz-evidence-high mb-2 d-inline-flex">High evidence</span>
+              <span class="bz-evidence-badge bz-evidence-high mb-2 d-inline-flex"><span class="bz-strength" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></span>High evidence</span>
               <span class="bz-chip bz-chip-neutral mb-2 d-inline-flex ms-2">Priority: High</span>
               <h2 class="h6 mb-1">Consolidate LTL shipments on the Chicago&ndash;Dallas lane</h2>
               <p class="bz-text-muted small mb-0">Q3 shipments — all carriers &middot; 142 shipments, 90 days</p>
@@ -68,7 +68,7 @@
         <div class="bz-card p-3 p-lg-4">
           <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
             <div>
-              <span class="bz-evidence-badge bz-evidence-moderate mb-2 d-inline-flex">Moderate evidence</span>
+              <span class="bz-evidence-badge bz-evidence-moderate mb-2 d-inline-flex"><span class="bz-strength" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i></i></span>Moderate evidence</span>
               <span class="bz-chip bz-chip-neutral mb-2 d-inline-flex ms-2">Priority: Medium</span>
               <h2 class="h6 mb-1">Renegotiate accessorial charges with Carrier B</h2>
               <p class="bz-text-muted small mb-0">Q3 shipments — all carriers &middot; 118 shipments, 1 lane</p>
@@ -83,7 +83,7 @@
         <div class="bz-card bz-card-insufficient p-3 p-lg-4">
           <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
             <div>
-              <span class="bz-evidence-badge bz-evidence-estimated mb-2 d-inline-flex">Insufficient evidence</span>
+              <span class="bz-evidence-badge bz-evidence-estimated mb-2 d-inline-flex"><span class="bz-strength" aria-hidden="true"><i></i><i></i><i></i></span>Insufficient evidence</span>
               <span class="bz-chip bz-chip-neutral mb-2 d-inline-flex ms-2">Priority: Low</span>
               <h2 class="h6 mb-1">Review Carrier D's small-parcel rate card</h2>
               <p class="bz-text-muted small mb-0">Q3 shipments — all carriers &middot; 18 shipments only</p>
@@ -145,6 +145,15 @@
       <div class="modal-body">
         <dl class="row small mb-0">
           <dt class="col-sm-3">Evidence</dt><dd class="col-sm-9">Carrier B's accessorial charges average $212/shipment vs $134/shipment for Carrier A on the same lane and service level.</dd>
+          <dd class="col-sm-9 offset-sm-3">
+            <figure class="bz-viz mb-1" aria-hidden="true">
+              <div class="bz-viz-head"><div><p class="bz-viz-title">Average accessorial charge per shipment</p><p class="bz-viz-sub">Same lane and service level · bars start at zero</p></div></div>
+              <ul class="bz-bars bz-bars-single bz-bars-compact">
+                <li class="bz-bars-row"><span class="bz-bars-label">Carrier B</span><div class="bz-bar"><span class="bz-bar-fill" style="--v: 1; --bz-viz-c: var(--bz-chart-1)"></span><span class="bz-bar-value">$212</span></div></li>
+                <li class="bz-bars-row"><span class="bz-bars-label">Carrier A</span><div class="bz-bar"><span class="bz-bar-fill" style="--v: 0.6321; --bz-viz-c: var(--bz-chart-1)"></span><span class="bz-bar-value">$134</span></div></li>
+              </ul>
+            </figure>
+          </dd>
           <dt class="col-sm-3">Recommended action</dt><dd class="col-sm-9">Request Carrier B align accessorial pricing to the Carrier A benchmark on this lane.</dd>
           <dt class="col-sm-3">Estimated impact</dt><dd class="col-sm-9">$12,000&ndash;$19,000 annualized if accessorial rates converge.</dd>
           <dt class="col-sm-3">Assumptions</dt><dd class="col-sm-9">Assumes comparable service terms; actual negotiated rate may differ.</dd>

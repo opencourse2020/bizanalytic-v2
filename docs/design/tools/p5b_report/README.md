@@ -4,6 +4,7 @@ Design tooling, not product code. It builds `templates/reports/report_prototype.
 
 - `run_engine.py` calls `apps.analytics.engine.analyze` read-only on seeded synthetic records and writes `evidence_q3.json` and `evidence_screen.json`. It changes nothing in the backend and needs no database.
 - `gen_report.py` only formats that evidence. It parses decimal strings with `Decimal`, rounds once (half-even) and never recalculates a figure. Every label, ID and source value passes through `html.escape`.
+- It also draws the report's data visuals (charges per unit, months, carriers, lanes) from the same evidence. The only arithmetic is geometry: each bar's length is its value divided by the largest value on that scale. The tables stay below every visual.
 
 Regenerate after an engine or registry change, from the repository root:
 

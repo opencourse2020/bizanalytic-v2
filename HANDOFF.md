@@ -784,3 +784,37 @@ P6A, P6B and P7D retain their designated work below the freeze boundary. P5D hos
   6. No field marks a stalled job as resubmittable. A backend flag is preferred to inferring it from timestamps.
   7. The projection does not carry P5D per-rule outcomes, so the interpretation cannot say why a register is empty. Those outcomes stay in the opportunity presentation.
 - **Next:** re-check section 7 when P6A is integrated; sync `develop` only at an authorized checkpoint. P7A still awaits P7A-CL.
+
+## 2026-12-10 Data visuals on dashboard, report and opportunities · Claude Code to owner and Codex
+
+- **Date, sender, receiver, branch:** 2026-12-10 · Claude Code → owner, Codex · `frontend/p7a-public-website` at `d35a452`, uncommitted. Requested by the owner in chat ("add some visuals such as charts … to the dashboard, datasets & reports, and to opportunities"). Prototype and design-system work only: no P7A, P7B or P7D implementation, no backend, view, URL or settings change, no new dependency.
+- **What was added:**
+  - **Report** (through `docs/design/tools/p5b_report/gen_report.py`, so a regeneration keeps them): a quartile strip for charges per mile and per pound, monthly gross charges as columns, and paired shipment-share and charge-share bars for carriers and for lanes. Each sits above its table, which stays visible. Before the change, a regeneration reproduced the template byte for byte; after it, the diff is chart markup only.
+  - **Dashboard:** a "Latest analysis" card with monthly gross charges and carrier charge shares, copied from the same Q3 run so both pages agree, with the chart/table toggle. A matching chart skeleton in the loading state. Evidence strength pips on the opportunity items.
+  - **Opportunities:** evidence strength pips on each card, and in the Carrier B dialog a one-color bar comparison of the two per-shipment figures its text already quotes ($212 and $134).
+  - **Components:** `.bz-viz`, `.bz-cols`, `.bz-bars`, `.bz-qstrip`, `.bz-strength` and `.bz-skel-cols` in `components.css`, listed in the [catalogue](docs/design/COMPONENT_CATALOG.md).
+- **Design rules followed:**
+  - only figures already on the page or in the evidence; bar length is the only arithmetic;
+  - zero baselines; no pie, donut or stacked bars, because carrier, lane, component and adjustment rows are not additive and unlabelled shipments are left out (stated under each chart);
+  - "Not available" never becomes a zero-length bar;
+  - no red or green on month changes;
+  - opportunity estimates are not charted, summed or put on a shared axis.
+- **Palette:** shipments in `--bz-chart-1` (blue), charges in `--bz-chart-2` (gold, the money color). The pair passes the dataviz validator against white: lightness, chroma, CVD ΔE 31.5, normal-vision ΔE 35.4, contrast ≥ 3:1. Text uses text tokens. Every chart has a legend or a single-series title.
+- **Accessibility:**
+  - visuals are `aria-hidden`, and the same figures are in a table;
+  - bars grow once, only under `prefers-reduced-motion: no-preference`;
+  - hover detail exists only while hovered on a hover-capable pointer, and wraps, so it never widens the page;
+  - print keeps the bar colors (`print-color-adjust: exact`) and hides tooltips (not verified: nothing was printed);
+  - forced-colors mode draws marks in system colors;
+  - the toggle button is 32 px high.
+- **Browser evidence:**
+  - Checked in the built-in browser on the preview server at 1280 × 900, 768 × 1024 and 375 × 812: report (complete state), dashboard (returning and loading states, toggle open and closed) and opportunities (list and Carrier B dialog).
+  - At each width the layout viewport equals the device width (375 and 768), so nothing widens the page. No element overflows its figure. Lane labels stack above their bars below 576 px. No new console errors.
+  - Fixed during the check:
+    - the first tooltip version, laid out invisibly, widened the mobile viewport to 519 px;
+    - evidence badges now stay on one line;
+    - dashboard opportunity rows wrap on narrow screens;
+    - the dashboard table no longer puts a dollar amount under a share column.
+- **Tests:** `pytest` locally gives 110 passed and 62 errors. The errors are the database tests, because the local Postgres refuses the connection without a password; CI runs them against its own database. Not run in CI, since nothing is committed.
+- **Still open (already recorded):** the dashboard "$118K–$156K" total and the "est. annualized" labels remain pre-contract figures under D-047. The opportunity evidence contract makes the portfolio total unavailable and allows no annualized savings, so P7B/P7D must replace them. The new visuals do not build on them.
+- **Next:** owner review of the visuals; commit only on authorization. P7A still awaits P7A-CL.

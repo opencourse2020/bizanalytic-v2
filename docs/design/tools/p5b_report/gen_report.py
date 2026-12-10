@@ -175,6 +175,10 @@ def lane(key):
     return f'{place(key[0])} <span aria-hidden="true">→</span><span class="visually-hidden"> to </span> {place(key[1])}'
 
 
+def lane_name(key):
+    return f"{key[0][3]} to {key[1][3]}"
+
+
 def month(key):
     names = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
     y, m = key.split("-")
@@ -197,8 +201,114 @@ def truncation(dim, noun):
     return f"{shown} · {num(c['identified'])} of {num(M['shipment_count']['value'])} shipments identified"
 
 
+# ---------- visuals ----------
+# Charts restate figures that the tables beside them already show. The only arithmetic here is
+# geometry: a bar's length is its value divided by the largest value on the same scale. Bars grow
+# from zero, are never stacked or summed, and a value that is not available draws no bar.
+def plain(m, places=None):
+    """Text form of a figure for labels and tooltips; None never becomes a number."""
+    return "Not available" if m["value"] is None else fmt(m, places)
+
+
+def ratio(value, top):
+    return f"{(D(value) / top).quantize(D('0.0001'), ROUND_HALF_EVEN)}" if top else "0"
+
+
+def viz_head(title, sub, legend=""):
+    return (
+        f'<div class="bz-viz-head"><div><p class="bz-viz-title">{title}</p><p class="bz-viz-sub">{sub}</p></div>{legend}</div>'
+    )
+
+
+def legend(*keys):
+    items = "".join(f'<li class="bz-viz-key{cls}" style="--bz-viz-c: var({var})">{label}</li>' for label, var, cls in keys)
+    return f'<ul class="bz-viz-legend" aria-label="Legend">{items}</ul>'
+
+
+SERIES = (("Share of shipments", "--bz-chart-1", ""), ("Share of gross charges", "--bz-chart-2", ""))
+
+
+def paired_bars(rows, title, sub, note):
+    """rows: (label html, plain label, shipment_share metric, gross_share metric). One shared 0–top scale."""
+    top = max((D(m["value"]) for _, _, a, b in rows for m in (a, b) if m["value"] is not None), default=D(0))
+    out = []
+    for label, name, ship, gross in rows:
+        bars = []
+        for (series, var, _), m in zip(SERIES, (ship, gross)):
+            if m["value"] is None:
+                bars.append(f'<div class="bz-bar"><span class="bz-viz-na">{series}: not available</span></div>')
+                continue
+            tip = escape(f"{name} · {series.lower()}: {plain(m)}", quote=True)
+            bars.append(
+                f'<div class="bz-bar" data-bz-tip="{tip}"><span class="bz-bar-fill" style="--v: {ratio(m["value"], top)}; --bz-viz-c: var({var})"></span>'
+                f'<span class="bz-bar-value">{plain(m)}</span></div>'
+            )
+        out.append(f'<li class="bz-bars-row"><span class="bz-bars-label">{label}</span><div class="bz-bars-track">{"".join(bars)}</div></li>')
+    return f"""<figure class="bz-viz" aria-hidden="true">
+          {viz_head(title, sub, legend(*SERIES))}
+          <ul class="bz-bars">{"".join(out)}</ul>
+          <p class="bz-viz-note">{note}</p>
+        </figure>"""
+
+
+def month_columns():
+    series = E["series"]["month"]
+    top = max((D(s["metrics"]["gross_charges"]["value"]) for s in series if s["metrics"]["gross_charges"]["value"] is not None), default=D(0))
+    cols, labels = [], []
+    for s in series:
+        m = s["metrics"]["gross_charges"]
+        if m["value"] is None:
+            cols.append('<div class="bz-col"><span class="bz-viz-na">Not available</span></div>')
+        else:
+            tip = escape(f"{month(s['key'])} · gross observed charges: {plain(m)} · {plain(s['metrics']['shipment_count'])} shipments", quote=True)
+            cols.append(
+                f'<div class="bz-col" data-bz-tip="{tip}"><span class="bz-col-value">{plain(m, 0)}</span>'
+                f'<span class="bz-col-bar" style="--v: {ratio(m["value"], top)}; --bz-viz-c: var(--bz-chart-2)"></span></div>'
+            )
+        labels.append(f"<span>{month(s['key'])}</span>")
+    return f"""<figure class="bz-viz bz-viz-narrow" aria-hidden="true">
+          {viz_head("Gross observed charges by shipment month", "Columns start at zero. The table below gives every figure.")}
+          <div class="bz-cols">{"".join(cols)}</div>
+          <div class="bz-col-labels">{"".join(labels)}</div>
+        </figure>"""
+
+
+def quartile_strips():
+    strips = []
+    for unit, title in DIST:
+        rate = M[f"cost_per_{unit}"]
+        p25, med, p75, mean = (M[f"shipment_{unit}_{s}"] for s in ("p25", "median", "p75", "mean"))
+        if rate["value"] is None or any(m["value"] is None for m in (p25, med, p75, mean)):
+            continue
+        top = max(D(m["value"]) for m in (rate, p75, mean))
+        top_m = max((rate, p75, mean), key=lambda m: D(m["value"]))
+        tip = escape(f"Middle half of shipments: {plain(p25)} to {plain(p75)} · median {plain(med)} · mean {plain(mean)} · rate {plain(rate)}", quote=True)
+        strips.append(f"""<div class="bz-qstrip">
+            <div class="bz-qstrip-head"><span class="bz-qstrip-name">{LABELS["cost_per_" + unit]}</span><span class="bz-qstrip-range">Middle half of shipments: {plain(p25)} – {plain(p75)}</span></div>
+            <div class="bz-qstrip-track" data-bz-tip="{tip}">
+              <span class="bz-qstrip-band" style="--a: {ratio(p25["value"], top)}; --b: {ratio(p75["value"], top)}"></span>
+              <span class="bz-qstrip-median" style="--x: {ratio(med["value"], top)}"></span>
+              <span class="bz-qstrip-mean" style="--x: {ratio(mean["value"], top)}"></span>
+              <span class="bz-qstrip-rate" style="--x: {ratio(rate["value"], top)}"></span>
+            </div>
+            <div class="bz-qstrip-axis"><span>0</span><span>{plain(top_m)}</span></div>
+          </div>""")
+    if not strips:
+        return ""
+    keys = legend(
+        ("Middle half (25th–75th pct.)", "--bz-chart-1", " bz-viz-key-band"),
+        ("Median", "--bz-navy-900", " bz-viz-key-tick"),
+        ("Mean", "--bz-chart-2", " bz-viz-key-dot"),
+        ("Rate (weighted)", "--bz-chart-1", " bz-viz-key-diamond"),
+    )
+    return f"""<figure class="bz-viz" aria-hidden="true">
+          {viz_head("Where shipments sit", "Each strip has its own scale, from zero to its largest figure.", keys)}
+          <div class="bz-qstrips">{"".join(strips)}</div>
+        </figure>"""
+
+
 # ---------- sections ----------
-period = f"{day(OPT['period_start'])} – {day(OPT['period_end'])}"
+period =f"{day(OPT['period_start'])} – {day(OPT['period_end'])}"
 CHARGE = {
     "inclusive": "Reported cost includes all charges",
     "excludes": "Reported cost excludes some charges",
@@ -273,6 +383,7 @@ for unit, _title in DIST:
         f'<tr><th scope="row">{LABELS["cost_per_" + unit]}{mid("cost_per_" + unit)}</th><td class="text-end text-nowrap fw-semibold">{fmt(rate)}<span class="d-block small fw-normal bz-text-muted">{coverage(rate)} shipments</span></td>{cells}</tr>'
     )
 efficiency = f"""<p class="small bz-text-muted">The rate divides total gross charges by total miles or pounds on the same shipments, so large shipments weigh more. The distribution gives each shipment one vote. Distance uses {OPT["distance_basis"]} miles.</p>
+        {quartile_strips()}
         <div class="table-responsive"><table class="table bz-table bz-data-table bz-metric-table align-middle mb-0">
           <caption class="visually-hidden">Gross charges per unit</caption>
           <thead><tr><th scope="col" rowspan="2">Measure</th><th scope="col" rowspan="2" class="text-end">Rate</th><th scope="colgroup" colspan="4" class="text-center">Per-shipment distribution</th></tr>
@@ -351,7 +462,8 @@ for c in E["comparisons"]:
             <tbody>{"".join(trs)}</tbody></table></div>
           {bridge}
           <ul class="small bz-text-muted mb-0 mt-2">{lims}</ul></div>""")
-months = f"""<div class="table-responsive"><table class="table bz-table bz-data-table align-middle">
+months = f"""{month_columns()}
+        <div class="table-responsive"><table class="table bz-table bz-data-table align-middle">
           <caption class="small bz-text-muted">{truncation("month", "months")}. A month with no shipments is missing, not zero.</caption>
           <thead><tr><th scope="col">Shipment month</th><th scope="col" class="text-end">Accepted shipments</th><th scope="col" class="text-end">Gross observed charges</th><th scope="col" class="text-end">Charge coverage</th><th scope="col" class="text-end">Gross charges per shipment</th><th scope="col" class="text-end">Completion rate</th></tr></thead>
           <tbody>{mrows}</tbody></table></div>
@@ -383,6 +495,7 @@ def concentration(prefix, noun):
 
 
 carriers = f"""<p class="small bz-text-muted">Carrier names are the labels in your file. The same label is not proof of the same legal entity, and different service terms may sit behind one label. Rows are not added up: network figures appear above.</p>
+        {paired_bars([(escape(g["key"]), g["key"], g["metrics"]["shipment_share"], g["metrics"]["gross_share"]) for g in E["groups"]["carrier"]], "Shipment share and charge share by carrier label", "Two bars per carrier on one scale. Shares are of all shipments and all gross charges.", f"Shipments with no carrier label ({fmt(M['carrier_unidentified_count'])}) are not drawn. The table gives every figure.")}
         <div class="table-responsive"><table class="table bz-table bz-data-table align-middle">
           <caption class="small bz-text-muted">{truncation("carrier", "carrier labels")}</caption>
           <thead><tr><th scope="col">Carrier label</th><th scope="col" class="text-end">Shipments</th><th scope="col" class="text-end">Share of all shipments</th><th scope="col" class="text-end">Gross observed charges</th><th scope="col" class="text-end">Share of all gross charges</th><th scope="col" class="text-end">Charge coverage</th><th scope="col" class="text-end">Gross charges per shipment</th><th scope="col" class="text-end">Completion rate</th></tr></thead>
@@ -403,6 +516,7 @@ lrow.append(
     f'<td class="text-end text-nowrap">{fmt(M["lane_unidentified_gross"])}</td><td colspan="4"></td></tr>'
 )
 lanes = f"""<p class="small bz-text-muted">A lane runs from origin to destination, and each end needs a city, a country and a region or postal code. Shipments missing any of these are counted under "Lane not identified".</p>
+        {paired_bars([(lane(g["key"]), lane_name(g["key"]), g["metrics"]["shipment_share"], g["metrics"]["gross_share"]) for g in E["groups"]["lane"]], "Shipment share and charge share by lane", "Two bars per lane on one scale. A longer gold bar means the lane takes more of the charges than of the shipments.", f"Shipments without an identified lane ({fmt(M['lane_unidentified_count'])}) are not drawn. The table gives every figure.")}
         <div class="table-responsive"><table class="table bz-table bz-data-table align-middle">
           <caption class="small bz-text-muted">{truncation("lane", "lanes")}</caption>
           <thead><tr><th scope="col">Lane</th><th scope="col" class="text-end">Shipments</th><th scope="col" class="text-end">Share of all shipments</th><th scope="col" class="text-end">Gross observed charges</th><th scope="col" class="text-end">Share of all gross charges</th><th scope="col" class="text-end">Gross charges per mile</th><th scope="col" class="text-end">Carrier labels</th><th scope="col" class="text-end">Carrier HHI (shipments)</th></tr></thead>

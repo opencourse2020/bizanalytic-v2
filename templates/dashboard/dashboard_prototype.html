@@ -122,6 +122,64 @@
               </div>
             </div>
 
+            <!-- Latest analysis. Figures are copied from the Q3 run in report_prototype.html (engine output on
+                 synthetic shipments); bar lengths are each value over the largest. Regenerate both together. -->
+            <section class="bz-card p-4 mb-4" aria-labelledby="latestAnalysisTitle">
+              <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-1">
+                <h2 class="h5 mb-0" id="latestAnalysisTitle">Latest analysis</h2>
+                <a href="report.html" class="small fw-semibold text-decoration-none">Open full report</a>
+              </div>
+              <p class="small bz-text-muted mb-3">Q3 shipments — all carriers · version 2 · Jul 1 – Sep 30, 2026 · USD</p>
+              <div class="row g-4">
+                <div class="col-md-6">
+                  <figure class="bz-viz mb-0" aria-hidden="true">
+                    <div class="bz-viz-head"><div><p class="bz-viz-title">Gross observed charges by month</p><p class="bz-viz-sub">Columns start at zero</p></div></div>
+                    <div class="bz-cols">
+                      <div class="bz-col" data-bz-tip="Jul 2026 · $386,984.83 · 433 shipments"><span class="bz-col-value">$386,985</span><span class="bz-col-bar" style="--v: 0.9449; --bz-viz-c: var(--bz-chart-2)"></span></div>
+                      <div class="bz-col" data-bz-tip="Aug 2026 · $409,535.61 · 433 shipments"><span class="bz-col-value">$409,536</span><span class="bz-col-bar" style="--v: 1; --bz-viz-c: var(--bz-chart-2)"></span></div>
+                      <div class="bz-col" data-bz-tip="Sep 2026 · $372,492.28 · 418 shipments"><span class="bz-col-value">$372,492</span><span class="bz-col-bar" style="--v: 0.9095; --bz-viz-c: var(--bz-chart-2)"></span></div>
+                    </div>
+                    <div class="bz-col-labels"><span>Jul</span><span>Aug</span><span>Sep</span></div>
+                  </figure>
+                </div>
+                <div class="col-md-6">
+                  <figure class="bz-viz mb-0" aria-hidden="true">
+                    <div class="bz-viz-head"><div><p class="bz-viz-title">Share of gross charges by carrier label</p><p class="bz-viz-sub">Each bar is one carrier's share; bars are not added up</p></div></div>
+                    <ul class="bz-bars bz-bars-single bz-bars-compact">
+                      <li class="bz-bars-row"><span class="bz-bars-label">Carrier A</span><div class="bz-bar"><span class="bz-bar-fill" style="--v: 1; --bz-viz-c: var(--bz-chart-2)"></span><span class="bz-bar-value">38.1%</span></div></li>
+                      <li class="bz-bars-row"><span class="bz-bars-label">Carrier B</span><div class="bz-bar"><span class="bz-bar-fill" style="--v: 0.9029; --bz-viz-c: var(--bz-chart-2)"></span><span class="bz-bar-value">34.4%</span></div></li>
+                      <li class="bz-bars-row"><span class="bz-bars-label">Carrier C</span><div class="bz-bar"><span class="bz-bar-fill" style="--v: 0.4751; --bz-viz-c: var(--bz-chart-2)"></span><span class="bz-bar-value">18.1%</span></div></li>
+                      <li class="bz-bars-row"><span class="bz-bars-label">Carrier D</span><div class="bz-bar"><span class="bz-bar-fill" style="--v: 0.1706; --bz-viz-c: var(--bz-chart-2)"></span><span class="bz-bar-value">6.5%</span></div></li>
+                    </ul>
+                    <p class="bz-viz-note">37 shipments with no carrier label are not drawn.</p>
+                  </figure>
+                </div>
+              </div>
+              <button type="button" class="bz-chart-alt-toggle mt-2" data-bz-toggle="chart-table" aria-controls="latestAnalysisTable" aria-expanded="false" data-show-label="Show these figures as a table" data-hide-label="Hide the table">Show these figures as a table</button>
+              <div id="latestAnalysisTable" class="bz-chart-alt-table" hidden>
+                <div class="table-responsive"><table class="table bz-table bz-data-table small mb-2">
+                  <caption class="visually-hidden">Gross observed charges by shipment month</caption>
+                  <thead><tr><th scope="col">Shipment month</th><th scope="col" class="text-end">Accepted shipments</th><th scope="col" class="text-end">Gross observed charges</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Jul 2026</th><td class="text-end">433</td><td class="text-end text-nowrap">$386,984.83</td></tr>
+                    <tr><th scope="row">Aug 2026</th><td class="text-end">433</td><td class="text-end text-nowrap">$409,535.61</td></tr>
+                    <tr><th scope="row">Sep 2026</th><td class="text-end">418</td><td class="text-end text-nowrap">$372,492.28</td></tr>
+                  </tbody>
+                </table></div>
+                <div class="table-responsive"><table class="table bz-table bz-data-table small mb-0">
+                  <caption class="visually-hidden">Share of all gross charges by carrier label</caption>
+                  <thead><tr><th scope="col">Carrier label</th><th scope="col" class="text-end">Share of all gross charges</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Carrier A</th><td class="text-end">38.1%</td></tr>
+                    <tr><th scope="row">Carrier B</th><td class="text-end">34.4%</td></tr>
+                    <tr><th scope="row">Carrier C</th><td class="text-end">18.1%</td></tr>
+                    <tr><th scope="row">Carrier D</th><td class="text-end">6.5%</td></tr>
+                    <tr class="bz-row-unattributed"><th scope="row">No carrier label (37 shipments)</th><td></td></tr>
+                  </tbody>
+                </table></div>
+              </div>
+            </section>
+
             <div class="bz-card p-4">
               <div class="d-flex align-items-center justify-content-between mb-3">
                 <h2 class="h5 mb-0">Opportunity intelligence</h2>
@@ -129,9 +187,9 @@
               </div>
               <div class="d-flex flex-column gap-3">
                 <div class="border rounded-3 p-3" style="border-color: var(--bz-gray-200) !important;">
-                  <div class="d-flex justify-content-between align-items-start gap-3">
+                  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
                     <div>
-                      <span class="bz-evidence-badge bz-evidence-high mb-2 d-inline-flex">High evidence</span>
+                      <span class="bz-evidence-badge bz-evidence-high mb-2 d-inline-flex"><span class="bz-strength" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></span>High evidence</span>
                       <h3 class="h6 mb-1">Consolidate LTL shipments on the Chicago–Dallas lane</h3>
                       <p class="bz-text-muted small mb-0">Based on 142 shipments over 90 days with consistent partial-load patterns.</p>
                     </div>
@@ -142,9 +200,9 @@
                   </div>
                 </div>
                 <div class="border rounded-3 p-3" style="border-color: var(--bz-gray-200) !important;">
-                  <div class="d-flex justify-content-between align-items-start gap-3">
+                  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
                     <div>
-                      <span class="bz-evidence-badge bz-evidence-moderate mb-2 d-inline-flex">Moderate evidence</span>
+                      <span class="bz-evidence-badge bz-evidence-moderate mb-2 d-inline-flex"><span class="bz-strength" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i></i></span>Moderate evidence</span>
                       <h3 class="h6 mb-1">Renegotiate accessorial charges with Carrier B</h3>
                       <p class="bz-text-muted small mb-0">Charge composition differs from comparable lanes; limited sample size.</p>
                     </div>
@@ -200,6 +258,10 @@
           <div class="col-6 col-lg-3"><div class="bz-kpi"><div class="bz-skeleton" style="height:.75rem;width:60%;"></div><div class="mt-2"><div class="bz-skeleton" style="height:1.75rem;width:45%;"></div></div></div></div>
           <div class="col-6 col-lg-3"><div class="bz-kpi"><div class="bz-skeleton" style="height:.75rem;width:60%;"></div><div class="mt-2"><div class="bz-skeleton" style="height:1.75rem;width:45%;"></div></div></div></div>
           <div class="col-6 col-lg-3"><div class="bz-kpi"><div class="bz-skeleton" style="height:.75rem;width:60%;"></div><div class="mt-2"><div class="bz-skeleton" style="height:1.75rem;width:45%;"></div></div></div></div>
+        </div>
+        <div class="bz-card p-4 mb-4" aria-hidden="true">
+          <div class="bz-skeleton" style="height:1rem;width:25%;"></div>
+          <div class="bz-skel-cols mt-4"><div class="bz-skeleton" style="height:70%;"></div><div class="bz-skeleton" style="height:90%;"></div><div class="bz-skeleton" style="height:60%;"></div><div class="bz-skeleton" style="height:80%;"></div></div>
         </div>
         <div class="bz-card p-4" aria-hidden="true">
           <div class="bz-skeleton" style="height:1rem;width:30%;"></div>
