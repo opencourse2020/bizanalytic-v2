@@ -742,7 +742,7 @@ P6A, P6B and P7D retain their designated work below the freeze boundary. P5D hos
 
 ## 2026-12-08 P6A presentation requirements · Claude Code to owner and Codex
 
-- **Date, sender, receiver, branch:** 2026-12-08 · Claude Code → owner, Codex · `frontend/p7a-public-website` at `87d41c2`. Documentation only: no template, CSS, script or backend change, and no P7A work.
+- **Date, sender, receiver, branch:** 2026-12-08 · Claude Code → owner, Codex · `frontend/p7a-public-website` from `87d41c2`, committed as `fbbbf4a` (pushed; CI run 48196518423 passed, 172 tests). Documentation only: no template, CSS, script or backend change, and no P7A work.
 - **P6A state:**
   - P6A is not integrated: `develop` is still `095b061`.
   - The six AI contracts are uncommitted drafts "pending owner review" in the backend worktree (`backend/p6a-ai-interpretation`). They were read there without modification.
@@ -763,7 +763,7 @@ P6A, P6B and P7D retain their designated work below the freeze boundary. P5D hos
 
 ## 2026-12-09 P6A presentation decisions applied · Claude Code to owner and Codex
 
-- **Date, sender, receiver, branch:** 2026-12-09 · Claude Code → owner, Codex · `frontend/p7a-public-website` at `87d41c2`, uncommitted. Documentation only: no template, CSS, script or backend change, no P7A work and no `develop` sync.
+- **Date, sender, receiver, branch:** 2026-12-09 · Claude Code → owner, Codex · `frontend/p7a-public-website` from `87d41c2`, committed as `fbbbf4a` (pushed; CI run 48196518423 passed, 172 tests). Documentation only: no template, CSS, script or backend change, no P7A work and no `develop` sync.
 - **Source:** the owner's "P6A Frontend Coordination — Presentation Decisions".
   - The entry it points to, "P6A/P6B Frontend Integration Clarifications", was not found in HANDOFF.md on `develop`, on `backend/p6a-ai-interpretation` or in the backend worktree. The owner's direction was applied on its own.
   - P6A is now committed at `b527754` on `backend/p6a-ai-interpretation`, with the six contracts marked owner-approved, but it is not on `develop` (still `095b061`). Read without modification.

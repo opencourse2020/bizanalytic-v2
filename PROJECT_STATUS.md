@@ -325,7 +325,7 @@ Pending owner decisions: whether to push the branch.
 Next authorized action: await P7A-CL. No P7A implementation.
 
 ## 2026-12-08 P3: P6A presentation requirements recorded
-Date / agent / phase / branch / commit: 2026-12-08 / Claude Code / documentation only (not P7A) / `frontend/p7a-public-website` / base `87d41c2`, uncommitted
+Date / agent / phase / branch / commit: 2026-12-08 / Claude Code / documentation only (not P7A) / `frontend/p7a-public-website` / base `87d41c2`, committed as `fbbbf4a` (pushed; CI run 48196518423 passed, 172 tests)
 
 Completed and evidence: P6A presentation requirements are recorded in [section 7 of the report specification](docs/design/REPORT_PROTOTYPE_SPECIFICATION.md), with the eight sections mapped to existing components. The catalogue and UX inventory are updated, and HANDOFF has the entry and five questions for Codex.
 
@@ -335,13 +335,12 @@ Blockers and risks: P6A is not integrated yet; its contracts are uncommitted dra
 
 Pending owner decisions:
 - P6A acceptance and integration;
-- authorization to commit this documentation;
 - the `develop` sync after P6A integration.
 
 Next authorized action: await P7A-CL and P6A integration. No P7A, P6B or P7D implementation.
 
 ## 2026-12-09 P3: P6A presentation decisions applied
-Date / agent / phase / branch / commit: 2026-12-09 / Claude Code / documentation only (not P7A) / `frontend/p7a-public-website` / base `87d41c2`, uncommitted
+Date / agent / phase / branch / commit: 2026-12-09 / Claude Code / documentation only (not P7A) / `frontend/p7a-public-website` / base `87d41c2`, committed as `fbbbf4a` (pushed; CI run 48196518423 passed, 172 tests)
 
 Completed and evidence: the owner's P6A presentation decisions are applied in [section 7 of the report specification](docs/design/REPORT_PROTOTYPE_SPECIFICATION.md): origin labels, completed versus failed status with proposed customer messages for the observed codes, F-number references, backend-supplied entity names, the eight sections and the three empty states, and the public sample rule. Checked against P6A as committed at `b527754` on `backend/p6a-ai-interpretation`. HANDOFF lists seven contract discrepancies for Codex.
 
@@ -351,8 +350,7 @@ Blockers and risks: the "P6A/P6B Frontend Integration Clarifications" entry name
 
 Pending owner decisions:
 - P6A integration, then the `develop` sync;
-- confirmation of the customer status wording and section headings;
-- authorization to commit this documentation.
+- confirmation of the customer status wording and section headings.
 
 Next authorized action: await Codex's answers, P6A integration and P7A-CL. No P7A, P6B or P7D implementation.
 
