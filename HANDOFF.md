@@ -787,7 +787,7 @@ P6A, P6B and P7D retain their designated work below the freeze boundary. P5D hos
 
 ## 2026-12-10 Data visuals on dashboard, report and opportunities · Claude Code to owner and Codex
 
-- **Date, sender, receiver, branch:** 2026-12-10 · Claude Code → owner, Codex · `frontend/p7a-public-website` at `d35a452`, uncommitted. Requested by the owner in chat ("add some visuals such as charts … to the dashboard, datasets & reports, and to opportunities"). Prototype and design-system work only: no P7A, P7B or P7D implementation, no backend, view, URL or settings change, no new dependency.
+- **Date, sender, receiver, branch:** 2026-12-10 · Claude Code → owner, Codex · `frontend/p7a-public-website` from `d35a452`, committed as `7bcc21f` (pushed; CI run 48568253958 passed, 172 tests). Requested by the owner in chat ("add some visuals such as charts … to the dashboard, datasets & reports, and to opportunities"). Prototype and design-system work only: no P7A, P7B or P7D implementation, no backend, view, URL or settings change, no new dependency.
 - **What was added:**
   - **Report** (through `docs/design/tools/p5b_report/gen_report.py`, so a regeneration keeps them): a quartile strip for charges per mile and per pound, monthly gross charges as columns, and paired shipment-share and charge-share bars for carriers and for lanes. Each sits above its table, which stays visible. Before the change, a regeneration reproduced the template byte for byte; after it, the diff is chart markup only.
   - **Dashboard:** a "Latest analysis" card with monthly gross charges and carrier charge shares, copied from the same Q3 run so both pages agree, with the chart/table toggle. A matching chart skeleton in the loading state. Evidence strength pips on the opportunity items.
@@ -815,6 +815,6 @@ P6A, P6B and P7D retain their designated work below the freeze boundary. P5D hos
     - evidence badges now stay on one line;
     - dashboard opportunity rows wrap on narrow screens;
     - the dashboard table no longer puts a dollar amount under a share column.
-- **Tests:** `pytest` locally gives 110 passed and 62 errors. The errors are the database tests, because the local Postgres refuses the connection without a password; CI runs them against its own database. Not run in CI, since nothing is committed.
+- **Tests:** `pytest` locally gives 110 passed and 62 errors. The errors are the database tests, because the local Postgres refuses the connection without a password. CI run 48568253958 on `7bcc21f` passed all 172 tests.
 - **Still open (already recorded):** the dashboard "$118K–$156K" total and the "est. annualized" labels remain pre-contract figures under D-047. The opportunity evidence contract makes the portfolio total unavailable and allows no annualized savings, so P7B/P7D must replace them. The new visuals do not build on them.
-- **Next:** owner review of the visuals; commit only on authorization. P7A still awaits P7A-CL.
+- **Next:** reviewed by the owner and committed on authorization. P7A still awaits P7A-CL.

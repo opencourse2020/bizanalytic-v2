@@ -355,7 +355,7 @@ Pending owner decisions:
 Next authorized action: await Codex's answers, P6A integration and P7A-CL. No P7A, P6B or P7D implementation.
 
 ## 2026-12-10 P3: data visuals on dashboard, report and opportunities
-Date / agent / phase / branch / commit: 2026-12-10 / Claude Code / owner-requested prototype work (not P7A) / `frontend/p7a-public-website` / base `d35a452`, uncommitted
+Date / agent / phase / branch / commit: 2026-12-10 / Claude Code / owner-requested prototype work (not P7A) / `frontend/p7a-public-website` / base `d35a452`, committed as `7bcc21f` (pushed; CI run 48568253958 passed, 172 tests)
 
 Completed and evidence:
 - Dependency-free HTML/CSS data visuals were added:
@@ -366,18 +366,17 @@ Completed and evidence:
 - New components are catalogued. Details are in HANDOFF.
 
 Tests and actual results:
-- `pytest`: 110 passed, 62 errors. All 62 are the database tests; the local Postgres has no password configured.
+- `pytest` locally: 110 passed, 62 errors. All 62 are the database tests; the local Postgres has no password configured.
+- CI run 48568253958 on `7bcc21f` passed all 172 tests.
 - The chart palette passes the dataviz validator.
 - Browser checks at 1280, 768 and 375 px on all three pages pass: the viewport is not widened and there are no new console errors.
 - Print was not verified.
 
 Blockers and risks: the dashboard and opportunities pages still show pre-contract totals and annualized ranges (D-047), and the visuals do not use them.
 
-Pending owner decisions:
-- review of the visuals;
-- authorization to commit.
+Pending owner decisions: none for this work. The owner reviewed the visuals and authorized the commit and push.
 
-Next authorized action: await owner review. No P7A, P7B or P7D implementation.
+Next authorized action: await P7A-CL. No P7A, P7B or P7D implementation.
 
 ## Session update template
 Date / agent / phase / branch / commit:
