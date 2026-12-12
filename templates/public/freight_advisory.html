@@ -1,0 +1,96 @@
+{% extends "layouts/public.html" %}
+{% comment %}
+  Freight Advisory service page (P7A). Route: public:freight_advisory at /freight-advisory/.
+  Marketing page only; the inquiry form is the P8B advisory:inquiry endpoint.
+  Human-led consulting supported by analytical tools. Custom quote. No response times, savings,
+  project durations or contractual deliverables (none approved). No testimonials or client names.
+{% endcomment %}
+{% block seo %}{% include "components/seo_head.html" with title="Freight Advisory · Transportation and logistics consulting · BizAnalytic" description="Human-led freight consulting: transportation spend diagnostics, carrier and lane performance, procurement decision support and carrier allocation scenarios. Custom quote after a consultation." %}{% endblock %}
+{% block main %}
+{% url 'public:logiflex' as u_logiflex %}
+
+  <section class="bz-home-hero" aria-labelledby="freightHeading">
+    <div class="bz-container">
+      <div class="row align-items-center gy-5 gx-lg-5">
+        <div class="col-lg-7 t-stagger">
+          <p class="bz-kicker mb-4 t-stagger-line t-stagger-line--1">Freight Advisory · professional consulting</p>
+          <h1 id="freightHeading" class="bz-home-title bz-home-title-wide mb-4 t-stagger-line t-stagger-line--2">Transportation decisions, worked through by <span class="bz-accent-serif">specialists</span>.</h1>
+          <p class="bz-home-lead mb-4 t-stagger-line t-stagger-line--3">Human-led consulting on freight spend, carrier and lane performance, and procurement decisions. Specialists use the same analytical tools as LogiFlex, then add the context a data file cannot hold.</p>
+          <div class="d-flex flex-wrap align-items-center gap-4 t-stagger-line t-stagger-line--4">
+            {% include "components/advisory_cta.html" with service="freight" classes="btn btn-bz-primary btn-lg" %}
+            <a href="#process" class="t-learn bz-link-arrow">How an engagement works {% include "components/icon_chevron.html" %}</a>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <aside class="bz-sheet bz-fit-sheet" aria-labelledby="freightFitTitle">
+            <h2 id="freightFitTitle" class="bz-sheet-title">Who it's for</h2>
+            <ul class="bz-fit-list">
+              <li>Shippers moving truckload, LTL or intermodal freight across several carriers</li>
+              <li>Procurement teams preparing a carrier bid or contract renewal</li>
+              <li>Finance leaders who need freight cost explained by lane and carrier</li>
+              <li>LogiFlex users whose analysis raised a question worth a second opinion</li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bz-home-section" aria-labelledby="freightFocusHeading">
+    <div class="bz-container">
+      <div class="bz-home-heading">
+        <p class="bz-kicker">What we work on</p>
+        <h2 id="freightFocusHeading">Seven questions we work through with freight buyers</h2>
+      </div>
+      <ol class="bz-focus-list">
+        <li><h3>Transportation expenditure diagnostics</h3><p>Where the freight budget goes, by carrier, lane, mode and charge type, and which parts of it are moving.</p></li>
+        <li><h3>Carrier and lane performance</h3><p>How carriers compare on cost and service when the loads are actually comparable.</p></li>
+        <li><h3>Freight procurement decision support</h3><p>Preparing a bid, a renewal or a carrier change with evidence finance and operations can follow.</p></li>
+        <li><h3>Cost structure assessment</h3><p>Linehaul, fuel and accessorial charges separated, so changes in each can be explained.</p></li>
+        <li><h3>Carrier allocation scenarios</h3><p>Modeled carrier splits under your rates, capacities and commitments, checked against what is operationally realistic.</p></li>
+        <li><h3>Opportunity prioritization</h3><p>Which improvements are worth pursuing first, given the evidence, the effort and the risk.</p></li>
+        <li><h3>Management recommendations</h3><p>A written recommendation your leadership can review, with the assumptions and limits stated.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="bz-home-section bz-home-section-white bz-anchor-target" id="process" aria-labelledby="freightProcessHeading">
+    <div class="bz-container">
+      <div class="bz-home-heading">
+        <p class="bz-kicker">Proposed engagement process</p>
+        <h2 id="freightProcessHeading">People handle every step after your inquiry</h2>
+      </div>
+      <ol class="bz-pipeline bz-pipeline-5">
+        <li><span class="bz-pipeline-step">01</span><p class="bz-pipeline-value">Qualification</p><p>A first conversation about the decision you face and whether advisory is the right fit.</p></li>
+        <li><span class="bz-pipeline-step">02</span><p class="bz-pipeline-value">Scope and data</p><p>Agreeing the scope, and reviewing whether your shipment data, rates and contracts can support it.</p></li>
+        <li><span class="bz-pipeline-step">03</span><p class="bz-pipeline-value">Assessment</p><p>Detailed analysis of the evidence you choose to share, with the analytical tools behind LogiFlex.</p></li>
+        <li><span class="bz-pipeline-step">04</span><p class="bz-pipeline-value">Recommendations</p><p>Findings and recommendations, reviewed with you and validated against your operating constraints.</p></li>
+        <li><span class="bz-pipeline-step">05</span><p class="bz-pipeline-value">Implementation</p><p>Optional support while a change is put in place, where it is in scope.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="bz-home-section" aria-labelledby="freightToolsHeading">
+    <div class="bz-container">
+      <div class="row gy-5 gx-lg-5">
+        <div class="col-lg-5">
+          <p class="bz-kicker">Software and judgment</p>
+          <h2 id="freightToolsHeading" class="bz-home-h2 mb-3">The data says what happened. A specialist asks what is <span class="bz-accent-serif">possible</span>.</h2>
+          <p class="bz-home-body mb-0">An analysis of your shipments shows what you paid and how carriers compared. Advisory adds what an upload cannot capture: contract terms, capacity, service commitments and the commercial context of a decision.</p>
+          {% if u_logiflex %}<a href="{{ u_logiflex }}" class="t-learn bz-link-arrow mt-4">Start with LogiFlex instead {% include "components/icon_chevron.html" %}</a>{% endif %}
+        </div>
+        <div class="col-lg-7">
+          <h3 class="bz-rules-title">What we will and won't say</h3>
+          <ul class="bz-rules">
+            <li>Recommendations are reviewed by a person before you receive them.</li>
+            <li>Observed, estimated and modeled figures are labelled apart, with what is missing.</li>
+            <li>A modeled difference is conditional. It is never presented as a guaranteed saving.</li>
+            <li>Your report is shared with a specialist only with your explicit permission.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% include "components/advisory_engagement.html" with service="freight" %}
+{% endblock %}

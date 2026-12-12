@@ -1,36 +1,53 @@
 {% load static %}{% comment %}
-  Public marketing navigation: inline links (>= lg) plus mobile off-canvas menu.
-  Usage: {% include "components/public_nav.html" with active="logiflex" %}
-  active: logiflex | freight | ecommerce | pricing | sample  (omit for none)
-  Prototype hrefs point to the static previews; production routes are not defined in P3.
-{% endcomment %}
+  Public navigation: inline links from lg up, an off-canvas menu below lg.
+  Without JavaScript the menu button is a plain link to the footer site map (#site-menu), which
+  carries every public, account and legal link, so nothing depends on scripts.
+  Signed-in visitors get their workspace and a CSRF-protected POST sign-out; P7B owns the workspace.
+{% endcomment %}{% url 'core:home' as u_home %}{% url 'accounts:login' as u_login %}{% url 'accounts:register' as u_register %}{% url 'accounts:logout' as u_logout %}{% url 'workspaces:home' as u_workspace %}
 <header class="bz-public-nav">
-  <nav class="bz-container d-flex align-items-center justify-content-between py-3" aria-label="Primary">
-    <a href="homepage.html" class="d-flex align-items-center gap-2 text-decoration-none bz-logo">
+  <nav class="bz-container d-flex align-items-center justify-content-between gap-3 py-3" aria-label="Primary">
+    <a href="{{ u_home|default:'/' }}" class="d-flex align-items-center gap-2 text-decoration-none bz-logo">
       <img src="{% static 'images/favicon.svg' %}" alt="" width="28" height="28">
-      BizAnalytic
+      BizAnalytic<span class="visually-hidden"> home</span>
     </a>
-    <button class="btn btn-bz-ghost d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#bzPublicNavOffcanvas" aria-controls="bzPublicNavOffcanvas" aria-label="Open menu">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-    </button>
     <div class="d-none d-lg-flex align-items-center gap-4">
       {% include "components/public_nav_links.html" %}
     </div>
     <div class="d-none d-lg-flex align-items-center gap-3">
-      <a href="auth.html" class="btn btn-bz-ghost">Log in</a>
-      <a href="auth.html" class="btn btn-bz-primary">Start free diagnostic</a>
+      {% if user.is_authenticated %}
+        {% if u_workspace %}<a href="{{ u_workspace }}" class="btn btn-bz-primary">Go to workspace</a>{% endif %}
+        {% if u_logout %}<form method="post" action="{{ u_logout }}" class="bz-logout-form">{% csrf_token %}<button type="submit" class="btn btn-bz-ghost">Sign out</button></form>{% endif %}
+      {% else %}
+        {% if u_login %}<a href="{{ u_login }}" class="btn btn-bz-ghost">Log in</a>{% endif %}
+        {% if u_register %}<a href="{{ u_register }}" class="btn btn-bz-primary">Start free diagnostic</a>{% endif %}
+      {% endif %}
     </div>
+    <a href="#site-menu" class="btn btn-bz-ghost d-lg-none bz-menu-toggle" data-bs-toggle="offcanvas" data-bs-target="#bzPublicNavOffcanvas" aria-controls="bzPublicNavOffcanvas">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Menu</span>
+    </a>
   </nav>
   <div class="offcanvas offcanvas-end" tabindex="-1" id="bzPublicNavOffcanvas" aria-labelledby="bzPublicNavOffcanvasLabel">
     <div class="offcanvas-header">
       <h2 class="offcanvas-title h5" id="bzPublicNavOffcanvasLabel">Menu</h2>
       <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close menu"></button>
     </div>
-    <div class="offcanvas-body d-flex flex-column gap-3">
-      {% include "components/public_nav_links.html" %}
+    <div class="offcanvas-body d-flex flex-column gap-2">
+      <nav class="d-flex flex-column" aria-label="Mobile">
+        {% include "components/public_nav_links.html" %}
+        {% url 'public:about' as u_about %}{% url 'public:blog_index' as u_blog %}{% url 'public:contact' as u_contact %}
+        {% if u_about %}<a class="nav-link" href="{{ u_about }}">About</a>{% endif %}
+        {% if u_blog %}<a class="nav-link" href="{{ u_blog }}">Blog</a>{% endif %}
+        {% if u_contact %}<a class="nav-link" href="{{ u_contact }}">Contact</a>{% endif %}
+      </nav>
       <hr>
-      <a href="auth.html" class="btn btn-bz-outline">Log in</a>
-      <a href="auth.html" class="btn btn-bz-primary">Start free diagnostic</a>
+      {% if user.is_authenticated %}
+        {% if u_workspace %}<a href="{{ u_workspace }}" class="btn btn-bz-primary">Go to workspace</a>{% endif %}
+        {% if u_logout %}<form method="post" action="{{ u_logout }}" class="bz-logout-form d-grid">{% csrf_token %}<button type="submit" class="btn btn-bz-outline">Sign out</button></form>{% endif %}
+      {% else %}
+        {% if u_register %}<a href="{{ u_register }}" class="btn btn-bz-primary">Start free diagnostic</a>{% endif %}
+        {% if u_login %}<a href="{{ u_login }}" class="btn btn-bz-outline">Log in</a>{% endif %}
+      {% endif %}
     </div>
   </div>
 </header>

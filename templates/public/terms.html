@@ -1,0 +1,15 @@
+{% extends "public/legal_base.html" %}
+{% comment %}
+  Terms of service presentation (P7A). Route: public:terms at /terms/.
+  Placeholder state only: the terms need owner approval. No payment, refund, retention or
+  service-level terms are stated.
+{% endcomment %}
+{% block seo %}{% include "components/seo_head.html" with title="Terms of service · BizAnalytic" description="The BizAnalytic terms of service." noindex=True %}{% endblock %}
+{% block legal_title %}Terms of service{% endblock %}
+{% block legal_status %}<span class="bz-chip bz-chip-neutral">In preparation</span>{% endblock %}
+{% block legal_body %}
+        <div class="bz-pending bz-pending-compact" role="status">
+          <p class="bz-pending-kicker">Not yet published</p>
+          <p class="mb-0">The terms of service will be published here once they have been approved, before paid features are offered.</p>
+        </div>
+{% endblock %}

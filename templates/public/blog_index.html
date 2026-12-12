@@ -1,0 +1,44 @@
+{% extends "layouts/public.html" %}
+{% comment %}
+  Blog index (P7A). Route: public:blog_index at /blog/.
+  Context: articles – list of {slug, title, excerpt, category, status, published_on}; may be empty.
+  Production passes published articles only. A draft shows its status and no date, never an
+  invented one. No V1 content is migrated.
+{% endcomment %}
+{% block seo %}{% include "components/seo_head.html" with title="Blog · Freight analytics and logistics notes · BizAnalytic" description="Practical notes on reading freight spend, comparing carriers fairly and making transportation decisions with evidence." %}{% endblock %}
+{% block main %}
+  <header class="bz-page-hero">
+    <div class="bz-container">
+      <p class="bz-kicker">Blog</p>
+      <h1 class="bz-display-h1 mb-3">Notes on freight, evidence and <span class="bz-accent-serif">decisions</span>.</h1>
+      <p class="bz-lead mb-0">Practical writing on reading transportation spend, comparing carriers fairly and knowing what a number can and cannot tell you.</p>
+    </div>
+  </header>
+
+  <section class="bz-home-section pt-5" aria-labelledby="articlesHeading">
+    <div class="bz-container">
+      <h2 id="articlesHeading" class="visually-hidden">Articles</h2>
+      {% if articles %}
+      <ul class="bz-article-list">
+        {% for article in articles %}
+        {% url 'public:blog_article' slug=article.slug as u_article %}
+        <li class="bz-article-item">
+          <p class="bz-article-meta">
+            {% if article.category %}<span>{{ article.category }}</span>{% endif %}
+            {% if article.status == "published" and article.published_on %}<time datetime="{{ article.published_on|date:'Y-m-d' }}">{{ article.published_on|date:"F j, Y" }}</time>{% else %}<span class="bz-chip bz-chip-warning">Draft · not yet published</span>{% endif %}
+          </p>
+          <h3 class="bz-article-title">{% if u_article %}<a href="{{ u_article }}">{{ article.title }}</a>{% else %}{{ article.title }}{% endif %}</h3>
+          <p class="bz-article-excerpt">{{ article.excerpt }}</p>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="bz-pending" role="status">
+        <p class="bz-pending-kicker">Nothing here yet</p>
+        <p class="bz-pending-title h4">No articles have been published yet.</p>
+        <p class="mb-0">New articles will appear here when they are published.</p>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

@@ -18,7 +18,7 @@ In the project environment that would be `uv run python docs/design/preview/rend
 python -m http.server 8842 --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:8842/docs/design/preview/homepage.html` and follow the links, or open any page below directly.
+Open any page below directly, for example `http://127.0.0.1:8842/docs/design/preview/dashboard.html`. The public pages are no longer here (see the first row of the inventory).
 
 - `render_previews.py` is standalone. It configures a minimal Django template engine with no builtins (so a missing `{% load static %}` fails as it would in the app), never imports project settings, renders each template with an **empty context** and copies `static/` into `preview/static/`. P3 rendered with Django 5.2.20 (and 4.2.30) in throwaway environments outside the project.
 - Pages with several states show a **state switch** at the top of the relevant area. Add `#<state>` to the URL to open a state directly, e.g. `dashboard.html#payment`, `advisory.html#ecommerce`, `ingestion.html#review`.
@@ -28,12 +28,7 @@ Open `http://127.0.0.1:8842/docs/design/preview/homepage.html` and follow the li
 
 | Preview | Template | States |
 |---|---|---|
-| `homepage.html` | `marketing/homepage_prototype.html` | Repositioned in the P5C checkpoint: "Turn freight data into better business decisions"; a hero with a real conditional P5C scenario (one quarter, not realized, transition costs unknown); a file-to-finding pipeline ending in "Model · carrier scenarios"; "Anatomy of a result" separating observed, descriptive and modeled figures; house rules; an offerings index and an advisory band. No annualized ranges. |
-| `offering-detail.html` | `marketing/offering_detail_prototype.html` | LogiFlex: hero, features, `#pricing` (Free vs Advanced plans, comparison, cross-sell to Freight Advisory), FAQ accordion, CTA |
-| `freight-advisory.html` | `marketing/freight_advisory_prototype.html` | Freight Advisory: hero (who it's for), how an engagement works, `#engagement` (three engagement models, scope, request-a-quote CTA), outcomes |
-| `ecommerce-advisory.html` | `marketing/ecommerce_advisory_prototype.html` | E-commerce Advisory: same structure as Freight Advisory |
-| `pricing.html` (proposed route `/pricing/`) | `marketing/pricing_prototype.html` | Central pricing. Header with two routes; `#self-service` (LogiFlex plans and comparison); `#advisory` (two custom-quote service cards on navy, quote steps); FAQ |
-| `report.html` (public link "Sample report") | `reports/report_prototype.html` | The same freight analysis page (see below) |
+| *(moved in P7A)* | `templates/public/` | The marketing prototypes became production public templates in P7A (`home`, `logiflex`, `freight_advisory`, `ecommerce_advisory`, `pricing`, plus new pages). They are no longer rendered here; browse them through the routed harness `docs/design/tools/p7a_preview/serve.py`. See the [public website specification](PUBLIC_WEBSITE_SPECIFICATION.md). The files `homepage.html`, `offering-detail.html`, `freight-advisory.html`, `ecommerce-advisory.html` and `pricing.html` left in `preview/` are stale P3–P5C output. |
 | `auth.html` | `prototypes/auth_pattern_prototype.html` | Login (failed attempt), register, recover, check email, verify link (password), invalid link |
 | `account-settings.html` | `prototypes/account_settings_prototype.html` | Saved confirmation, profile (first and last name; verified email read-only), password change, close account |
 | `dashboard.html` | `dashboard/dashboard_prototype.html` | Returning, first-time (empty), loading (skeleton), payment issue |

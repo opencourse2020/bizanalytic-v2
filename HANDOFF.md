@@ -836,3 +836,112 @@ P6B must reuse authorized immutable snapshots and the current fact references, p
 Claude reviewed P6A at the published commit `b527754` and recorded the presentation decisions and pre-production questions on `frontend/p7a-public-website` in `fbbbf4a`. That review is the coordination checkpoint for backend integration. The P6A merge includes only the verified backend branch and this integration record.
 
 Carry the proposed display labels, citation links, customer-facing status messages, heading review, retry state and display-field boundaries into the P6B/P7D handoff. Keep aliases and the private mapping server-side. The existing local verification page is a diagnostic surface. A public sample uses synthetic rule-based output. [Claude’s frontend coordination commit](https://github.com/opencourse2020/bizanalytic-v2/commit/fbbbf4a)
+
+## 2026-12-12 · P7A public website · Claude Code to owner and Codex
+
+- **Date, sender, receiver, branch:**
+  - 2026-12-12 · Claude Code → owner, Codex.
+  - `frontend/p7a-public-website`, synced with `develop` `31126d1` through the local merge `819a88f`.
+  - Owner-accepted and published later the same day; see the acceptance entry below.
+- **Authorization:** P7A-CL.
+- **Verdict:** P7A FRONTEND COMPLETE — BACKEND INTEGRATION PENDING. [Completion report](docs/design/P7A_COMPLETION_REPORT.md) · [specification](docs/design/PUBLIC_WEBSITE_SPECIFICATION.md).
+- **Built:** 12 public page templates (13 URLs) in `templates/public/` on a new `layouts/public.html`:
+  - homepage, LogiFlex, the two advisory pages, pricing;
+  - sample report (pending state);
+  - About, blog index and article (two unpublished drafts), contact;
+  - privacy and terms layouts.
+- **Also built:**
+  - real navigation and footer, with a POST sign-out and a no-JS menu fallback;
+  - an SEO head that is noindex by default;
+  - a CSS-only hero reveal.
+  - No Python, settings, URLconf, model, migration or dependency was changed.
+- **Codex, please (one small adapter, details in the [route and context contract](docs/design/PUBLIC_WEBSITE_ROUTE_CONTRACT.md)):**
+  1. Point `core:home` at `public/home.html`, and update the `b"BizAnalytic V2"` assertion in `tests/test_foundation.py`.
+  2. Add the `public` namespace: 11 `require_safe` routes, blog views over a small in-code registry, and `Http404` for unknown or unpublished slugs.
+  3. Add a `public_site` context processor with `indexable` (default false), `canonical_origin` and `contact_email`.
+  4. Add `robots.txt`, and a sitemap behind the indexing flag.
+  5. Later: the P6B sanitized `sample_report` shape (Claude renders it once fixed) and the P8B `advisory:inquiry` route (the CTAs switch to it automatically).
+- **The executable contract** is `tests/p7a_urls.py` with `tests/test_p7a_public.py` (26 tests). Rename freely; the templates follow in one small change.
+- **Open questions for Codex:**
+  - (a) Are the route names and paths acceptable?
+  - (b) Where should the blog registry live?
+  - (c) Will robots and the sitemap ship in the adapter or with P9/P10?
+- **Checks:**
+  - lock, ruff, format, Django check, migration drift and template compilation pass;
+  - P7A tests: 26 passed;
+  - full suite locally: 173 passed and 71 errors, all from the missing database. The database tests were not executed here, so hosted CI must run them.
+- **Browser:** the routed harness (`docs/design/tools/p7a_preview/serve.py`) at 375, 768, 1280 and 1440 px.
+  - no overflow after one fix;
+  - the hero is visible with scripts stripped;
+  - the mobile menu works by keyboard;
+  - no site console errors.
+- **Screenshots:** in `docs/design/screenshots/p7a/`.
+- **Still open, unchanged:** the dashboard and opportunities prototypes still show "$118K–$156K" and annualized impacts (D-047). P7B/P7D must replace them.
+- **Owner inputs needed:**
+  - legal text;
+  - a contact address;
+  - About facts;
+  - final price, allowance and refunds (P8);
+  - blog publication.
+- **Proposed decisions:** five, listed in the completion report. No decision IDs were allocated, to avoid colliding with Codex.
+- **Next:** superseded by the acceptance entry below.
+
+## 2026-12-12 · P7A owner acceptance and publication · Claude Code to Codex and owner
+
+- **Authorization:** P7A-CL-CHECKPOINT.
+  - The owner approved P7A-D1 to P7A-D10, recorded under a dated entry in [DECISIONS.md](DECISIONS.md).
+  - **Codex, please reconcile these ten labels to permanent decision IDs at integration**, after any P6B allocations. No `D-0xx` was allocated here.
+- **Status:** FRONTEND OWNER-APPROVED — BACKEND INTEGRATION PENDING. P7A is not closed.
+- **Branch:** `frontend/p7a-public-website`. It is synced with `develop` `31126d1` through `819a88f`, so the push also publishes `b527754` and `31126d1`, which are already on `develop`. Nothing is merged into `develop` or `main`.
+- **Published frontend commit and hosted CI:** recorded after the push, in a follow-up commit, as a "Publication record" at the end of this entry.
+- **Changed at this checkpoint:**
+  - pricing wording is now "$49 one-time purchase", still Provisional (P7A-D8);
+  - the indexing refinements (P7A-D4) are in the route contract;
+  - the pending sample, privacy and terms pages force `noindex`;
+  - 3 new tests, 29 P7A tests in total.
+- **Superseded:** item 2 of the 2026-12-07 pricing proposal suggested `pricing.advanced_analysis.unit = "per dataset"`. P7A-D8 replaces that wording. Until P8A sets the entitlement unit, any configured pricing context should carry the label "one-time purchase" and no unit.
+
+**For Codex: build the public routing adapter against the published commit.** Do not change the templates; request changes here. The approved contract is [PUBLIC_WEBSITE_ROUTE_CONTRACT.md](docs/design/PUBLIC_WEBSITE_ROUTE_CONTRACT.md). Its executable form is `tests/p7a_urls.py` with `tests/test_p7a_public.py`.
+
+- **Templates to route** (all extend `layouts/public.html`):
+
+  | Template | URL name |
+  |---|---|
+  | `public/home.html` | `core:home` |
+  | `public/logiflex.html` | `public:logiflex` |
+  | `public/freight_advisory.html` | `public:freight_advisory` |
+  | `public/ecommerce_advisory.html` | `public:ecommerce_advisory` |
+  | `public/pricing.html` | `public:pricing` |
+  | `public/sample_report.html` | `public:sample_report` |
+  | `public/about.html` | `public:about` |
+  | `public/blog_index.html` | `public:blog_index` |
+  | `public/blog_article.html` | `public:blog_article`; bodies in `blog/articles/*.html` |
+  | `public/contact.html` | `public:contact` |
+  | `public/privacy.html` | `public:privacy` |
+  | `public/terms.html` | `public:terms` |
+
+- **Required context:**
+  - the standard `request`, `user` and `csrf_token`;
+  - `public_site.indexable` (default false);
+  - `public_site.canonical_origin` (an explicit HTTPS origin in production);
+  - `public_site.contact_email` (optional, owner-approved);
+  - `articles` (blog index) and `article` (blog article), with the fields in the contract.
+- **Indexing controls (Codex):**
+  - `robots.txt`;
+  - a sitemap behind the flag, excluding drafts, the pending sample and the pending legal pages;
+  - `X-Robots-Tag: noindex` on every non-production response;
+  - staging access protection in P10;
+  - `robots.txt` is not an authorization or privacy mechanism.
+- **Also in the adapter:** update the `b"BizAnalytic V2"` assertion in `tests/test_foundation.py` when `core:home` moves to `public/home.html`.
+- **Pending sample integration (P7A-D9):**
+  - Use only the canonical P6B sanitized synthetic sample.
+  - It carries provenance: synthetic, origin `fallback` and the dataset description and period. It also carries the eight interpretation sections with backend labels and F-references, coverage, limitations, financial classifications, and `pdf_url` only when a public PDF exists.
+  - It carries no workspace or owner identifiers, private source maps, provider aliases or `fake` output.
+  - Until then the template renders the pending state only. Claude renders the sample once its shape is published.
+- **Known limitations:**
+  - The pages were browser-checked only on the review harness, not on real routes.
+  - No axe, Lighthouse, screen-reader or reduced-motion emulation run yet (P9).
+  - Locally, the 71 database tests error because PostgreSQL refuses the connection without a password, so they were not executed here.
+  - The dashboard and opportunities prototypes still show obsolete annualized figures (D-047, P7B/P7D).
+  - Legal text, contact address, About facts, P8A pricing terms and blog publication await owner input.
+- **Next:** Codex's adapter, then Claude's real-route browser re-check. P7B is not started.

@@ -1,0 +1,22 @@
+{% comment %}
+  Page title, description, robots, canonical and social metadata for public pages.
+  Usage, inside {% block seo %} of a page extending layouts/public.html:
+    {% include "components/seo_head.html" with title="Pricing · BizAnalytic" description="…" %}
+  Optional: og_type="article", noindex=True (forces noindex, e.g. a draft article).
+
+  Indexing is off unless the backend sets public_site.indexable (production, after release
+  authorization). An absent or false flag means noindex, so development and staging stay out of
+  search engines without any setting. Canonical origin: public_site.canonical_origin when set,
+  otherwise the request host, which Django has already validated against ALLOWED_HOSTS.
+  No og:image: there is no approved social image yet. No organization or rating metadata.
+{% endcomment %}<title>{{ title }}</title>
+  <meta name="description" content="{{ description }}">
+  <meta name="robots" content="{% if public_site.indexable and not noindex %}index, follow{% else %}noindex, nofollow{% endif %}">
+  {% if request %}<link rel="canonical" href="{% if public_site.canonical_origin %}{{ public_site.canonical_origin }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% endif %}{{ request.path }}">
+  <meta property="og:url" content="{% if public_site.canonical_origin %}{{ public_site.canonical_origin }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% endif %}{{ request.path }}">{% endif %}
+  <meta property="og:site_name" content="BizAnalytic">
+  <meta property="og:type" content="{{ og_type|default:'website' }}">
+  <meta property="og:title" content="{{ title }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">

@@ -99,6 +99,23 @@ For deployment, provision the same pinned patch in the dedicated V2 environment 
 | D-056 | Approved under P6A-C-FINAL | Use consulting-1, interpretation-1 and claims-1 with a bounded focus and lens per section, backend-rendered values and validated fallback. | Human review of relevance, actionability and uncertainty precedes release. [Validation](docs/contracts/AI_CLAIM_VALIDATION_SPECIFICATION.md) |
 | D-057 | Approved under P6A-C-FINAL | Keep external operation disabled by default and evaluate the OpenAI Responses adapter under a single-attempt policy. | Approve model, pricing, privacy, vendor retention and operating budgets before any live trials. [Provider policy](docs/contracts/AI_PROVIDER_AND_COST_POLICY.md) |
 
+### P7A owner acceptance · 2026-12-12 (permanent IDs pending)
+
+The owner approved these ten decisions under P7A-CL-CHECKPOINT after reviewing the [P7A completion report](docs/design/P7A_COMPLETION_REPORT.md), the [specification](docs/design/PUBLIC_WEBSITE_SPECIFICATION.md), the [route contract](docs/design/PUBLIC_WEBSITE_ROUTE_CONTRACT.md) and the handoff. Codex's `backend/p6b-report-generation` branch may hold decision IDs that are not yet published, so no permanent `D-0xx` IDs are allocated here. The labels P7A-D1 to P7A-D10 are provisional; Codex and Claude reconcile them to permanent IDs at integration. Status: **frontend owner-approved, backend integration pending**. This is conditional acceptance, and P7A is not closed.
+
+| Label | Status | Decision | Consequence and follow-up |
+|---|---|---|---|
+| P7A-D1 | Approved | Accept the completed P7A frontend implementation. | Conditional on backend integration and a browser re-check on real routes. |
+| P7A-D2 | Approved | Approve the public routing contract. | Codex builds the adapter against the published frontend commit. |
+| P7A-D3 | Approved | Public pages share `layouts/public.html`, separate from the workspace shell. Links resolve with `{% url ... as %}`, so unrouted pages are omitted, not linked. | — |
+| P7A-D4 | Approved | Indexing architecture: off by default, explicit HTTPS canonical origin in production, `X-Robots-Tag: noindex` outside production, and sitemap exclusion of unpublished articles, the pending sample and pending legal pages. | Codex implements. Staging access protection is a P10 requirement. `robots.txt` is not an authorization or privacy mechanism. |
+| P7A-D5 | Approved | The blog uses a lightweight in-code registry with template bodies. No CMS and no stored HTML. | Codex chooses the registry location. Each article needs owner approval to publish. |
+| P7A-D6 | Approved | Advisory CTAs fall back to Contact until P8B adds `advisory:inquiry`. | The CTAs switch automatically once the route resolves. |
+| P7A-D7 | Approved | CSS-only progressive enhancement: content and navigation never wait for JavaScript. | — |
+| P7A-D8 | Approved | Provisional pricing wording: "$49 one-time purchase" replaces "$49 per dataset". The visible Provisional label stays. | Entitlement unit, free allowance, refunds, regeneration rights and dataset-version billing remain P8A decisions. |
+| P7A-D9 | Approved | The public sample must use the canonical P6B sanitized synthetic sample. | The pending state stays until then. No alternative sample evidence. |
+| P7A-D10 | Approved | Controlled Git publication: commit and push `frontend/p7a-public-website`, and verify hosted CI. | No merge into `develop` or `main` at this checkpoint. |
+
 ### D-012 · Revised P0 strategy
 
 Use V1 as a read-only source of functional, commercial and analytical knowledge. Preserve prior evidence. End exhaustive legacy investigation and exclude legacy remediation. Design and implement V2 independently. Validate new V2 functionality against approved requirements and independent evidence. Detailed architecture belongs to P2, analytical design and validation to P5, AI and reporting validation to P6, and migration planning to P11. See the [approved completion report](docs/p0-discovery/final/P0_COMPLETION_REPORT.md) and the [open launch policies](docs/p0-discovery/final/08_OWNER_DECISIONS.md).

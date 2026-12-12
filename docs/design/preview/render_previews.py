@@ -4,6 +4,10 @@ Standalone: configures a minimal template engine and never imports the project's
 settings, models, URLs or database. Synthetic prototype pages stay out of
 production routing (CLAUDE.md, contract v1).
 
+P7A: the public marketing pages are production templates now (templates/public/) and are
+browsed through the routed harness instead: docs/design/tools/p7a_preview/serve.py.
+The empty URLconf below lets shared components resolve {% url ... as %} to nothing here.
+
 Run from the repository root with any Python that has Django installed, for example:
     uv run python docs/design/preview/render_previews.py
 Then serve the repository root and open the previews:
@@ -28,18 +32,16 @@ settings.configure(
     }],
     # Relative so the rendered pages load the copy of static/ made below.
     STATIC_URL="static/",
+    ROOT_URLCONF=__name__,
     INSTALLED_APPS=[],
 )
 django.setup()
 
 from django.template.loader import get_template  # noqa: E402  (needs settings first)
 
+urlpatterns = []  # no routes: named links in shared components render as absent
+
 PAGES = {
-    "homepage.html": "marketing/homepage_prototype.html",
-    "offering-detail.html": "marketing/offering_detail_prototype.html",
-    "freight-advisory.html": "marketing/freight_advisory_prototype.html",
-    "ecommerce-advisory.html": "marketing/ecommerce_advisory_prototype.html",
-    "pricing.html": "marketing/pricing_prototype.html",
     "dashboard.html": "dashboard/dashboard_prototype.html",
     "report.html": "reports/report_prototype.html",
     "allocation.html": "optimization/allocation_prototype.html",

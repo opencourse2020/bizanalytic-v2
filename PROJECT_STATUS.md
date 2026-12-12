@@ -20,11 +20,39 @@ The integrated P2 revision `f31076d` passed Foundation CI. The owner authorizes 
 | P5 Core Intelligence | Codex | P5A–P5D owner-approved | Initial-release feature freeze in effect under D-052. |
 | P6A AI interpretation | Codex | Owner-approved and locally verified | [P6A completion](docs/architecture/P6A_COMPLETION_REPORT.md) |
 | P6B Reports | Codex | Pending | Requires separate authorization |
-| P7 Frontend | Claude | P7A authorized (P7A-CL) on `frontend/p7a-public-website`, synced with `develop` `31126d1` (P6A) | Integrated responsive journeys. Backlog for P7A–P7D in the [P3 completion report](docs/design/P3_COMPLETION_REPORT.md) |
+| P7 Frontend | Claude | P7A: FRONTEND OWNER-APPROVED — BACKEND INTEGRATION PENDING (P7A-CL-CHECKPOINT, 2026-12-12). Published on `frontend/p7a-public-website`, synced with `develop` `31126d1` (P6A); not merged. [P7A report](docs/design/P7A_COMPLETION_REPORT.md) | Integrated responsive journeys. Backlog for P7A–P7D in the [P3 completion report](docs/design/P3_COMPLETION_REPORT.md) |
 | P8 Billing and consulting | Shared | Pending | Test-mode billing and lead flows |
 | P9 QA and security | Shared | Pending | Release acceptance |
 | P10 Staging and pilot | Codex | Pending | No V1 impact, pilot approval |
 | P11 Migration and cutover | Codex | Pending | Rehearsal and owner authorization |
+
+## 2026-12-12 P7A checkpoint
+
+**Status: FRONTEND OWNER-APPROVED — BACKEND INTEGRATION PENDING.** This is conditional acceptance, and P7A is not closed.
+
+Completed and evidence:
+
+- The production public website templates are built: 12 page templates serving 13 URLs, a public layout, real navigation, and an SEO head that is noindex by default.
+- The owner approved ten P7A decisions under P7A-CL-CHECKPOINT. They are recorded as P7A-D1 to P7A-D10 under a dated entry in [DECISIONS.md](DECISIONS.md). Permanent IDs are reconciled at integration, because Codex's P6B branch may hold unpublished IDs.
+- Pricing wording is now "$49 one-time purchase", still Provisional (P7A-D8). Entitlement units, free allowance, refunds, regeneration rights and dataset-version billing remain P8A decisions.
+- The indexing refinements (P7A-D4) are in the [route contract](docs/design/PUBLIC_WEBSITE_ROUTE_CONTRACT.md). The pending sample, privacy and terms pages force `noindex`.
+- Checks re-run at the checkpoint:
+  - lock, ruff, format, Django check and migration drift are clean;
+  - 47 templates compile;
+  - 29 P7A tests passed;
+  - in the browser, the corrected pricing was verified at 375 and 1440 px.
+- Full suite locally: 176 passed and 71 errors. All 71 are `OperationalError`: the local PostgreSQL refuses the connection without a password. That known limitation stands. No authorized isolated PostgreSQL is available, and Codex's credentials were not used, so the database tests were not executed here. Hosted CI runs them.
+- Publication (P7A-D10): the checkpoint is committed for push to `frontend/p7a-public-website`. The commit SHA and hosted CI result are recorded in a follow-up commit. Nothing is merged into `develop` or `main`.
+- Reports: the [completion report](docs/design/P7A_COMPLETION_REPORT.md), the [specification](docs/design/PUBLIC_WEBSITE_SPECIFICATION.md) and the [route contract](docs/design/PUBLIC_WEBSITE_ROUTE_CONTRACT.md).
+
+Blocked on:
+
+- Codex's routing adapter, built against the published frontend commit;
+- the P6B canonical sample (P7A-D9);
+- the P8B inquiry;
+- owner copy inputs: legal text, contact address, About facts, P8A pricing terms and blog publication.
+
+Next authorized action: Codex builds the backend adapter. Claude re-checks the pages on real routes once it lands. P7B is not started and awaits a separate authorization.
 
 ## P6A local verification
 

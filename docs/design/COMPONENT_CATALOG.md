@@ -93,19 +93,39 @@ Cards use a compact rhythm (owner request, 2026-12-07): 1 rem padding (1.5 rem a
 
 | Component | Include / classes | Shown in | Notes |
 |---|---|---|---|
-| LogiFlex plans | `{% include "components/pricing_logiflex.html" %}`: `.bz-plan-grid` > `article.bz-plan` (+ `.bz-plan-featured`) with `.bz-plan-kind`, `h3.bz-plan-name`, `.bz-plan-for`, `.bz-plan-price` (`.bz-plan-amount`, `.bz-plan-unit`), `.bz-plan-note`, `ul.bz-plan-features`, `.bz-plan-cta` | pricing `#self-service`, offering-detail `#pricing` | Free Diagnostic $0 and Advanced Analysis $49 one-time per dataset. The caller supplies the `h2`. No subscription plans. |
+| LogiFlex plans | `{% include "components/pricing_logiflex.html" %}`: `.bz-plan-grid` > `article.bz-plan` (+ `.bz-plan-featured`) with `.bz-plan-kind`, `h3.bz-plan-name`, `.bz-plan-for`, `.bz-plan-price` (`.bz-plan-amount`, `.bz-plan-unit`), `.bz-plan-note`, `ul.bz-plan-features`, `.bz-plan-cta` | pricing `#self-service`, logiflex `#pricing` | Free Diagnostic $0 and Advanced Analysis "$49 one-time purchase" (provisional; P7A-D8). The entitlement unit is not stated (P8A). The caller supplies the `h2`. No subscription plans. |
 | Feature comparison | `.bz-plan-compare` > `table.bz-plan-table` with `caption`, `tr.bz-plan-group` (`th scope="rowgroup"`), `th scope="row"`, price `tfoot` | inside the LogiFlex plans include | Check marks are SVG `.bz-mark` with visually hidden "Included". A dash `.bz-mark-none` carries "Not included". Wraps to fit 375 px. |
-| Provisional price | `.bz-provisional-tag` ("Prototype price") | beside $49, plus a footnote under the table | Required on every unapproved price until P8 |
+| Provisional price | `.bz-provisional-tag` ("Provisional") | beside $49, plus a footnote under the table | Required on every unapproved price until P8. The free allowance reads "to be confirmed before launch". |
 | Cross-sell | `aside.bz-crosssell` | inside the LogiFlex plans include | LogiFlex → Freight Advisory; a gold left rule |
 | Pricing header routes | `nav.bz-pricing-jump` > `a.bz-pricing-jump-item` (+ `-people` on navy) | pricing | Two jump links that separate self-service from advisory at a glance |
 | Section head | `.bz-pricing-section-head` (row with kicker + `h2` left, lead right) | pricing, offering-detail, advisory pages | |
-| Advisory service card | `{% include "components/pricing_service_card.html" with service="freight" %}` (`freight`, `ecommerce`): `article.bz-service` with `.bz-service-kind`, `h3.bz-service-name`, `.bz-service-price` ("Custom quote"), `.bz-service-unit`, `dl.bz-service-facts`, `.bz-service-cta` | pricing `#advisory` (inside `.bz-pricing-people` and `.bz-service-grid`) | Who it's for, what you receive and what it works toward. CTAs: "Request a consultation" and "Engagement models", each with a visually hidden service name. |
+| Advisory service card | `{% include "components/pricing_service_card.html" with service="freight" %}` (`freight`, `ecommerce`): `article.bz-service` with `.bz-service-kind`, `h3.bz-service-name`, `.bz-service-price` ("Custom quote"), `.bz-service-unit`, `dl.bz-service-facts`, `.bz-service-cta` | pricing `#advisory` (inside `.bz-pricing-people` and `.bz-service-grid`) | "Professional service · human-led", "Custom quote", who it's for and what it covers. The CTA comes from `advisory_cta.html`; a second link goes to the service page. P7A removed deliverable and outcome promises. |
 | Quote steps | `ol.bz-quote-steps` | pricing `#advisory` | Inquiry → consultation → proposal → engagement |
-| Engagement models | `{% include "components/advisory_engagement.html" with service=service %}`: `section#engagement` with `ol.bz-engagements` > `li.bz-engagement` (`.bz-engagement-num`, `h3.bz-engagement-name`, `.bz-engagement-basis`, `.bz-engagement-desc`, `ul.bz-engagement-list`), `.bz-scope` (`.bz-scope-in`, `.bz-scope-out`), `.bz-quote-cta` | freight-advisory, ecommerce-advisory (via `advisory_service_page.html`) | Three models (review, project, ongoing review), each with a quote basis and no price. The models are proposed copy. |
+| Quote and scope | `{% include "components/advisory_engagement.html" with service=service %}`: `section#engagement` with "Typically in scope" and "Outside scope" lists, the `advisory_cta.html` button and a link to `pricing#advisory` | freight-advisory, ecommerce-advisory | P7A replaced the three proposed engagement models with a scope statement; no durations, deliverables or prices. `advisory_service_page.html` was removed. |
+
+## Public website components (P7A)
+
+See the [public website specification](PUBLIC_WEBSITE_SPECIFICATION.md) for page structure. Page classes live in `static/css/pages/public.css`.
+
+| Component | Include / classes | Notes |
+|---|---|---|
+| Public layout | `layouts/public.html` (blocks `seo`, `structured_data`, `page_css`, `main_class`, `main`) | Extends `base.html`; nav, `main#main-content`, footer; loads `home.css` and `public.css` |
+| SEO head | `components/seo_head.html` (`title`, `description`, `noindex`, `og_type`) | Title, description, robots (noindex unless `public_site.indexable`), canonical, Open Graph, Twitter card. No `og:image` until an approved image exists. |
+| Public nav | `components/public_nav.html`, `components/public_nav_links.html` | Links render only when their named route resolves (`{% url ... as %}`). Signed in: "Go to workspace" and a POST sign-out form. The "Menu" toggle is a link to `#site-menu`, enhanced by Bootstrap into an offcanvas dialog. |
+| Footer site map | `components/public_footer.html` → `nav#site-menu` | The no-JS menu target. Offerings, Company, Account, Legal columns. |
+| Advisory CTA | `components/advisory_cta.html` (`service`, `classes`) | "Request a consultation" to `advisory:inquiry` when routed, otherwise "Ask about a consultation" to `public:contact#advisory` |
+| Sample provenance | `components/sample_provenance.html` → `.bz-provenance` | "Sample report · Synthetic data · Rule-based interpretation", `role="note"` |
+| Interpretation origin | `components/interpretation_origin.html` (`origin`) | P6A origin chips: AI-assisted, rule-based, development test output, or unavailable |
+| Evidence reference | `components/evidence_ref.html` (`ref`, `label`) | `a.bz-evidence-ref` to `#evidence-<ref>` |
+| Marks and chevron | `components/mark_yes.html`, `mark_no.html`, `icon_chevron.html` | Shared SVGs with hidden text |
+| Pending block | `.bz-pending` (+ `-compact`, `-kicker`, `-title`) | Truthful "not yet available" state for the sample, legal pages and contact |
+| FAQ | `.bz-faq` > `details` / `summary` | Works without JS; chevron turn only under `prefers-reduced-motion: no-preference` |
+| Lists and tables | `.bz-problem-list`, `.bz-focus-list`, `.bz-spec-list`, `.bz-fit-list`, `.bz-not-list`, `.bz-numbered-rules`, `.bz-outline`, `.bz-timeline`, `.bz-cap-table` (in focusable `.bz-cap-scroll`), `.bz-split-table` | Page structures for LogiFlex, advisory, about and sample pages |
+| Article | `.bz-crumbs`, `.bz-article-*`, `.bz-prose` | Blog article layout; draft chip, no date until published |
 
 ## Homepage (`static/css/pages/home.css`)
 
-Page-scoped styles. Only `marketing/homepage_prototype.html` loads them, via `{% block extra_css %}`. Promote a class to `components.css` only when a second page needs it (the kicker and arrow link were promoted for pricing).
+Shared public styles. Since P7A `layouts/public.html` loads them on every public page. Promote a class to `components.css` only when an app page needs it (the kicker and arrow link were promoted for pricing).
 
 | Component | Classes | Notes |
 |---|---|---|
