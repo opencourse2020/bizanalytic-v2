@@ -1,0 +1,7 @@
+<!doctype html><title>Interpretations</title><h1>Choose a completed analysis</h1>
+{% for run in analyses %}<p><a href="{% url 'interpretation:start' workspace.pk run.pk %}">{{ run }} · {{ run.context.options.period_start }}</a></p>{% empty %}Complete an analysis first.{% endfor %}
+{% if analyses.has_previous %}<a href="?analyses={{ analyses.previous_page_number }}">Previous analyses</a>{% endif %}
+{% if analyses.has_next %}<a href="?analyses={{ analyses.next_page_number }}">Next analyses</a>{% endif %}
+<h2>Requests</h2>{% for job in jobs %}<p><a href="{% url 'interpretation:detail' workspace.pk job.pk %}">{{ job }}</a> · {{ job.state }}</p>{% endfor %}
+{% if jobs.has_previous %}<a href="?page={{ jobs.previous_page_number }}">Previous</a>{% endif %}
+{% if jobs.has_next %}<a href="?page={{ jobs.next_page_number }}">Next</a>{% endif %}

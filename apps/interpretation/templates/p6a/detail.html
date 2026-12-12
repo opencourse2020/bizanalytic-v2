@@ -1,0 +1,17 @@
+<!doctype html><title>Interpretation</title><a href="{% url 'interpretation:history' workspace.pk %}">History</a>
+<h1>{{ job }} · {{ job.state }}</h1>
+{% if job.evidence %}
+<p>Origin {{ job.evidence.origin }} · {{ job.evidence.reason }}</p>
+<p>Selected {{ job.evidence.projection.selected }} · Omitted {{ job.evidence.projection.omitted }} · Monthly coverage {{ job.evidence.projection.monthly_groups }}</p>
+{% for section,item in job.evidence.output.sections.items %}
+<h2>{{ section|title }}</h2>
+{% if item.focus %}<a href="#{{ item.focus }}">{{ item.focus }}</a> {{ item.interpretation }} <p>Possible explanation · {{ item.hypothesis }}</p>
+<p>{{ item.role }} · {{ item.recommendation }} {{ item.validation }}</p>
+{% for ref in item.references %}<a href="#{{ ref }}">{{ ref }}</a> {% endfor %}{% endif %}
+{% for point in item.investigations %}<p><a href="#{{ point.reference }}">{{ point.reference }}</a> {{ point.message }}</p>{% endfor %}
+<p>{{ item.limitations|join:" " }}</p>{% endfor %}
+<h2>Authorized evidence</h2>{% for f,source in facts %}<article id="{{ f.ref }}"><h3>{{ f.ref }} · {{ f.metric }}</h3>
+<p>{{ f.entity|default_if_none:"" }} {{ f.status }} {{ f.classification }} {{ f.basis }} {{ f.strength }} {{ f.priority }} {{ f.proof }}</p>
+<p>{{ f.value|default_if_none:"Unavailable" }} {{ f.currency|default_if_none:"" }} {{ f.unit }} · {{ f.period|join:" to " }}</p>
+<p>{{ f.scope }} {{ f.limitation }}</p><details><summary>Source and qualifications</summary>{{ source }}<pre>{{ f }}</pre></details></article>{% endfor %}
+{% else %}<p>{{ job.failure }} Refresh for status. Retry failed or stalled requests by confirming the same sources.</p><a href="{% url 'interpretation:start' workspace.pk job.analysis_id %}">Review sources</a>{% endif %}

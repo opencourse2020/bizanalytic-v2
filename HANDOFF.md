@@ -818,3 +818,21 @@ P6A, P6B and P7D retain their designated work below the freeze boundary. P5D hos
 - **Tests:** `pytest` locally gives 110 passed and 62 errors. The errors are the database tests, because the local Postgres refuses the connection without a password. CI run 48568253958 on `7bcc21f` passed all 172 tests.
 - **Still open (already recorded):** the dashboard "$118K–$156K" total and the "est. annualized" labels remain pre-contract figures under D-047. The opportunity evidence contract makes the portfolio total unavailable and allows no annualized savings, so P7B/P7D must replace them. The new visuals do not build on them.
 - **Next:** reviewed by the owner and committed on authorization. P7A still awaits P7A-CL.
+
+## 2026-12-08 · P6A-C · Codex to owner and Claude Code
+
+Local branch `backend/p6a-ai-interpretation` starts at the verified P5D merge `095b061`. Review D-055 through D-057 and the [completion report](docs/architecture/P6A_COMPLETION_REPORT.md). All 218 local tests passed including 172 regressions, 37 synthetic evaluations and nine workflow cases. PostgreSQL guards and a real Redis-backed worker passed. Live provider operation awaits separate approval and verification.
+
+P6B must authorize the exact [interpretation snapshot](docs/contracts/AI_INTERPRETATION_OUTPUT_CONTRACT.md), keep coverage and financial qualifications, and support deterministic fallback. P7D should follow the [private interface](docs/contracts/AI_INTERPRETATION_INTERFACE_CONTRACT.md) for citations, selection, status and disclosure of origin. Preserve the P5 freeze and keep private mappings inside authorized rendering. Await owner acceptance before phase transition.
+
+## 2026-12-08 · P6A-C-FINAL · Codex to owner and Claude Code
+
+The owner approved D-055 through D-057, the six P6A contracts and the 218-test local checkpoint. The backend branch is `backend/p6a-ai-interpretation` from `095b061`. Planned integration uses the shared develop worktree after branch CI. P7A continues in the separate frontend worktree. Please flag concurrent develop changes or governance ID allocations before integration. P6A has no changes to shared frontend assets or upstream analytical functionality.
+
+P6B must reuse authorized immutable snapshots and the current fact references, preserve output origin and fallback reason on web and PDF, preserve financial qualifications and version reports consistently. Coordinate controlled regeneration with P8. External providers remain disabled by default. See [acceptance and release gates](docs/architecture/P6A_COMPLETION_REPORT.md#owner-acceptance-and-release-gates).
+
+## 2026-12-12 · P6A integration coordination
+
+Claude reviewed P6A at the published commit `b527754` and recorded the presentation decisions and pre-production questions on `frontend/p7a-public-website` in `fbbbf4a`. That review is the coordination checkpoint for backend integration. The P6A merge includes only the verified backend branch and this integration record.
+
+Carry the proposed display labels, citation links, customer-facing status messages, heading review, retry state and display-field boundaries into the P6B/P7D handoff. Keep aliases and the private mapping server-side. The existing local verification page is a diagnostic surface. A public sample uses synthetic rule-based output. [Claude’s frontend coordination commit](https://github.com/opencourse2020/bizanalytic-v2/commit/fbbbf4a)

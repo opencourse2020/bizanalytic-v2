@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "apps.analytics",
     "apps.optimization",
     "apps.opportunities",
+    "apps.interpretation",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
