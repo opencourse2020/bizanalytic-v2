@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-12-08 for P5D-C-FINAL on `backend/p5d-opportunities`. P5C is owner-approved and integrated at `0137d0e` (D-042 and D-043). P2, P4, P5A and P5B are complete and owner-approved (D-025, D-029, D-033 and D-037). The integrated P4 baseline `bf910d4` passed hosted Foundation CI.
+Updated 2026-12-08 for P6A-C-FINAL on `backend/p6a-ai-interpretation`. P5C is owner-approved and integrated at `0137d0e` (D-042 and D-043). P2, P4, P5A and P5B are complete and owner-approved (D-025, D-029, D-033 and D-037). The integrated P4 baseline `bf910d4` passed hosted Foundation CI.
 
 All reported local acceptance checks passed on the approved CPython 3.13.18 baseline. The results include 19 applied migrations, 22 passing PostgreSQL tests, live Redis worker execution, HTTP checks, and local workflow validation. The two documented HSTS warnings carry forward to production-specific verification in P9/P10. [P2 completion report](docs/architecture/P2_COMPLETION_REPORT.md)
 
@@ -16,14 +16,19 @@ The integrated P2 revision `f31076d` passed Foundation CI. The owner authorizes 
 | P5A Ingestion | Codex | Complete and owner-approved | Integrated at `2a730ab` with passing hosted CI. |
 | P5B Deterministic analytics | Codex | Complete and owner-approved | [P5B verification](docs/architecture/P5B_COMPLETION_REPORT.md) |
 | P5C Optimization | Codex | Complete and owner-approved | [P5C report](docs/architecture/P5C_COMPLETION_REPORT.md) |
-| P5D Opportunity Intelligence | Codex | Complete and owner-approved locally | Branch CI passed. Develop CI pending at integration. [P5D report](docs/architecture/P5D_COMPLETION_REPORT.md) |
-| P5 Core Intelligence | Codex | P5A–P5D owner-approved | Initial-release feature freeze takes effect after successful P5D integration. |
-| P6 AI and reports | Codex | Pending | Evidence consistency and report tests |
+| P5D Opportunity Intelligence | Codex | Complete and owner-approved locally | Integrated at `095b061` with passing hosted CI. [P5D report](docs/architecture/P5D_COMPLETION_REPORT.md) |
+| P5 Core Intelligence | Codex | P5A–P5D owner-approved | Initial-release feature freeze in effect under D-052. |
+| P6A AI interpretation | Codex | Owner-approved and locally verified | [P6A completion](docs/architecture/P6A_COMPLETION_REPORT.md) |
+| P6B Reports | Codex | Pending | Requires separate authorization |
 | P7 Frontend | Claude | P7A branch `frontend/p7a-public-website` prepared from verified `develop`; implementation awaits P7A-CL | Integrated responsive journeys. Backlog for P7A–P7D in the [P3 completion report](docs/design/P3_COMPLETION_REPORT.md) |
 | P8 Billing and consulting | Shared | Pending | Test-mode billing and lead flows |
 | P9 QA and security | Shared | Pending | Release acceptance |
 | P10 Staging and pilot | Codex | Pending | No V1 impact, pilot approval |
 | P11 Migration and cutover | Codex | Pending | Rehearsal and owner authorization |
+
+## P6A local verification
+
+The [P5D integration run](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/48070160870) passed on `095b061`. P6A adds controlled interpretation plans, private citation mapping, validation, deterministic fallback and worker execution. All 218 tests passed locally including the 172 existing cases. Both PostgreSQL migrations and a real Redis-backed worker passed. Provider access defaults to disabled. The OpenAI adapter has offline transport coverage only. The owner approved D-055 through D-057 and all six P6A contracts. Hosted P6A CI and integration are tracked separately.
 
 ## P5D closeout
 
@@ -268,7 +273,7 @@ Next authorized action: owner review. The prototype and homepage revision are co
 Date / agent / phase / branch / commit: 2026-12-08 / Claude Code / P3-CL-FINAL / `frontend/p3-design-system` / final commit "feat(p3): finalize contract-aligned frontend design system and report prototypes"
 
 Completed and evidence:
-- P3 accepted and recorded as D-049–D-053: generator ownership, metric labels, report content, source rows, top-N, the claims policy and the template restyling boundary.
+- P3 accepted and recorded as D-044–D-048: generator ownership, metric labels, report content, source rows, top-N, the claims policy and the template restyling boundary.
 - New: the [report prototype specification](docs/design/REPORT_PROTOTYPE_SPECIFICATION.md) and the [P5B frontend handoff](docs/design/P5B_FRONTEND_HANDOFF_REPORT.md).
 - The P5B generator is lint-clean, and its report card now places P5C correctly.
 
@@ -278,7 +283,7 @@ Tests and actual results:
 - The PostgreSQL suite was not run locally (no isolated test database), so hosted CI is the gate.
 
 Blockers and risks:
-- Codex is implementing P5D concurrently. Its decision IDs should continue after D-053.
+- Codex is implementing P5D concurrently. Its decision IDs should continue after D-048.
 - Deferred backlog: P7A public site and sample report; P7B dashboard; P7C live ingestion; P6B/P7D reports, top-N, optimization wizard, Opportunity Intelligence, AI, print and PDF; P8 entitlements and pricing.
 
 Pending owner decisions: none for P3. P7A starts with P7A-CL.
