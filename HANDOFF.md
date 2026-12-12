@@ -945,3 +945,9 @@ Carry the proposed display labels, citation links, customer-facing status messag
   - The dashboard and opportunities prototypes still show obsolete annualized figures (D-047, P7B/P7D).
   - Legal text, contact address, About facts, P8A pricing terms and blog publication await owner input.
 - **Next:** Codex's adapter, then Claude's real-route browser re-check. P7B is not started.
+
+**Publication record**
+
+- **Frontend commit to build against:** [`f2a332b`](https://github.com/opencourse2020/bizanalytic-v2/commit/f2a332b9da4ca45dbec35adc447437b094e27eb4) on `frontend/p7a-public-website`. It was pushed over `2eec191`, together with `819a88f`, `31126d1` and `b527754`.
+- **Hosted CI:** [run 49022942908](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49022942908) passed. Lint, format, checks and `pytest` ran, with **247 passed**, including the 71 database tests that could not run locally.
+- This record commit changes documentation only. It is not merged into `develop` or `main`.

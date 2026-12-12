@@ -47,7 +47,7 @@ No page was redesigned. The design system, the public/private layout separation,
 
 | Layer | State |
 |---|---|
-| Public templates, components, styles, SEO head, tests | Done and owner-approved. Committed as the P7A checkpoint for push to `frontend/p7a-public-website`. The commit SHA and hosted CI result are recorded in a follow-up commit. |
+| Public templates, components, styles, SEO head, tests | Done and owner-approved. Published as `f2a332b` on `frontend/p7a-public-website`. [Hosted CI run 49022942908](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49022942908) passed, 247 tests. |
 | Production routing (`config/urls.py`, views, `public_site` context processor, indexing controls) | **Not done.** Codex's adapter, specified in the approved route contract. Claude changed no Python, settings or URLconf. |
 | `/` in the real app | Still renders `core/home.html` (the P2 page) until the adapter points `core:home` at `public/home.html` |
 | Sample report content | Pending P6B. The page shows a truthful pending state. |
@@ -158,7 +158,8 @@ All commands ran from this worktree under `config.settings.test` on 2026-12-12. 
 | `makemigrations --check --dry-run` | No changes detected (no models touched) |
 | Template compilation (`get_template` on all 47 files under `templates/`) | All compiled |
 | `pytest tests/test_p7a_public.py` | **29 passed** (26 plus 3 pending-page noindex cases) |
-| `pytest` (full suite, local) | 176 passed, 0 failed, **71 errors**. All 71 are `django.db.utils.OperationalError` (counted from `-rE` output): the local PostgreSQL refuses the connection without a password. The database tests were **not executed** here. No authorized isolated PostgreSQL is available locally, and Codex's private credentials were not used. Hosted CI runs them. |
+| `pytest` (full suite, local) | 176 passed, 0 failed, **71 errors**. All 71 are `django.db.utils.OperationalError` (counted from `-rE` output): the local PostgreSQL refuses the connection without a password. The database tests were **not executed** here. No authorized isolated PostgreSQL is available locally, and Codex's private credentials were not used. Hosted CI ran them. |
+| Hosted CI on `f2a332b` ([run 49022942908](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49022942908)) | **247 passed**, including all database tests, with lint and format clean |
 
 **What `tests/test_p7a_public.py` covers** (through the harness URLconf `tests/p7a_urls.py`, the executable form of the route contract):
 

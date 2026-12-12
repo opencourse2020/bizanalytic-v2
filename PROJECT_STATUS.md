@@ -42,7 +42,7 @@ Completed and evidence:
   - 29 P7A tests passed;
   - in the browser, the corrected pricing was verified at 375 and 1440 px.
 - Full suite locally: 176 passed and 71 errors. All 71 are `OperationalError`: the local PostgreSQL refuses the connection without a password. That known limitation stands. No authorized isolated PostgreSQL is available, and Codex's credentials were not used, so the database tests were not executed here. Hosted CI runs them.
-- Publication (P7A-D10): the checkpoint is committed for push to `frontend/p7a-public-website`. The commit SHA and hosted CI result are recorded in a follow-up commit. Nothing is merged into `develop` or `main`.
+- Publication (P7A-D10): the checkpoint `f2a332b` is pushed to `frontend/p7a-public-website`. [Hosted CI run 49022942908](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49022942908) passed with 247 tests, including the database tests. Nothing is merged into `develop` or `main`.
 - Reports: the [completion report](docs/design/P7A_COMPLETION_REPORT.md), the [specification](docs/design/PUBLIC_WEBSITE_SPECIFICATION.md) and the [route contract](docs/design/PUBLIC_WEBSITE_ROUTE_CONTRACT.md).
 
 Blocked on:
