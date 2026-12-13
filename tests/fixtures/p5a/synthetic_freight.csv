@@ -1,0 +1,5 @@
+ShipmentID,Date_ship,OriginCity,OriginState,Origin Country,DestinationCity,DestinationState,Destination Country,CarrierName,Mode,Distance_Miles,Distance Unit,LoadWeight_lbs,Weight Unit,FreightCost_USD,Base Freight,Fuel Surcharge,AccessorialCharges,DeliveryStatus,PlannedDelivery_hrs,DeliveryTime_hrs,Currency,Contract Rate,Contract Rate Basis
+SYN-F01,2026-09-10,Synthetic North,AA,US,Synthetic South,BB,US,Synthetic Carrier A,FTL,100,mi,3750,lb,"$1,200.10",960.00,200.10,40.00,delivered,12,11,USD,1150,per_shipment
+SYN-F02,2026-09-11,  Synthetic   North ,AA,US,Synthetic South,BB,US,SYNTHETIC CARRIER B,TL,200,km,2500,kg,1300.00,1000.00,300.00,0.00,delivered,12,13,USD,1200,per_shipment
+SYN-F03,2026-09-12,Synthetic South,BB,US,Synthetic North,AA,US,Synthetic Carrier A,FTL,100,mi,3250,lb,0.00,0.00,0.00,0.00,pending,12,,USD,,
+SYN-F04,2026-09-13,Synthetic North,AA,US,Synthetic South,BB,US,Synthetic Carrier B,FTL,,,,,,700.00,,20.00,in transit,12,,USD,690,

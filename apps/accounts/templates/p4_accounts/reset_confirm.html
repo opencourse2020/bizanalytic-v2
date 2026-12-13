@@ -1,0 +1,9 @@
+{% extends "p4_accounts/form.html" %}
+{% block content %}
+{% if validlink %}
+{{ block.super }}
+{% else %}
+<p>This password reset link is invalid or expired.</p>
+<a href="{% url 'accounts:password_reset' %}">Request a new link</a>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,122 @@
+/* BizAnalytic V2 - Base styles (P3 concept) */
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--bz-font-ui);
+  font-size: var(--bz-fs-body);
+  line-height: var(--bz-lh-normal);
+  color: var(--bz-gray-950);
+  background-color: var(--bz-gray-50);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--bz-font-ui);
+  color: var(--bz-navy-950);
+  line-height: var(--bz-lh-tight);
+  font-weight: 700;
+}
+
+a {
+  color: var(--bz-blue-700);
+}
+a:hover { color: var(--bz-blue-600); }
+
+/* Accessible focus state for every interactive element, including Bootstrap's own */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible,
+[tabindex]:focus-visible {
+  outline: none;
+  box-shadow: var(--bz-focus-ring);
+}
+
+/* Skip link: hidden until focused, first in tab order */
+.bz-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--bz-navy-950);
+  color: var(--bz-white);
+  padding: var(--bz-space-3) var(--bz-space-4);
+  z-index: 2000;
+  border-radius: 0 0 var(--bz-radius-sm) 0;
+  font-weight: 600;
+}
+.bz-skip-link:focus {
+  left: 0;
+}
+
+/* Respect reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}
+
+/* Serif display accent, used sparingly for one emphasis phrase per marketing headline */
+.bz-accent-serif {
+  font-family: var(--bz-font-display-accent);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.bz-eyebrow {
+  font-size: var(--bz-fs-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--bz-blue-700);
+}
+
+.bz-text-muted {
+  color: var(--bz-gray-600);
+}
+
+/* Synthetic-data labeling: required on every prototype figure per contract rules */
+.bz-synthetic-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font-size: var(--bz-fs-micro);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--bz-gold-700);
+  background: var(--bz-gold-100);
+  border-radius: var(--bz-radius-pill);
+  padding: 0.2rem 0.65rem;
+}
+
+.bz-container {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: var(--bz-space-5);
+}
+
+@media (max-width: 575.98px) {
+  .bz-container { padding-inline: var(--bz-space-4); }
+  /* Bootstrap's .g-5 row overhangs by 1.5rem; the container pads 1rem here, which caused 8 px of sideways scroll. */
+  .bz-container .row.g-5 { --bs-gutter-x: 2rem; }
+}
+
+/* Inline code: brand-neutral color (Bootstrap's default pink fails AA on tinted surfaces) */
+code { color: var(--bz-navy-800); }
+
+/* Section rhythm: Bootstrap's spacing scale stops at 5; .py-6 is the page-section step. */
+.py-6 { padding-top: var(--bz-space-7); padding-bottom: var(--bz-space-7); }
+@media (min-width: 992px) {
+  .py-6 { padding-top: var(--bz-space-8); padding-bottom: var(--bz-space-8); }
+}
+
+/* Provisional wordmark (text + favicon mark), shared by public nav, sidebar and auth card */
+.bz-logo { font-weight: 700; font-size: 1.15rem; letter-spacing: -0.01em; color: var(--bz-navy-950); }

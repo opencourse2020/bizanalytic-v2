@@ -1,0 +1,6 @@
+{% extends "p5c/base.html" %}{% block content %}
+<h1>Scenario for {{ analysis }}</h1>
+<p>Enter scenario-1 JSON for {{ analysis.context.options.currency }}. Use the exact cohort keys from screening. Document every hypothetical assumption and explicit na declaration.</p>
+<form method="post">{% csrf_token %}{{ form.non_field_errors }}{{ form.configuration.as_field_group }}{{ form.revision }}
+<button name="action" value="review">Review inputs</button>
+{% if review %}{{ form.confirm.as_field_group }}<button name="action" value="submit">Submit confirmed scenario</button>{% endif %}</form>{% endblock %}

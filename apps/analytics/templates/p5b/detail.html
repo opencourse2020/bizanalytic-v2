@@ -1,0 +1,13 @@
+{% extends "p5b/base.html" %}
+{% block content %}
+<h1>{{ run }} · {{ run.get_state_display }}</h1>
+<p>Dataset {{ run.context.dataset }} version {{ run.context.number }} · {{ run.context.options.currency }} · {{ run.context.options.period_start }} to {{ run.context.options.period_end }}</p>
+{% if run.failure_code %}<p>Processing stopped ({{ run.failure_code }}).</p>{% endif %}
+{% if not metrics %}<p>Refresh for status. Retry failed runs or jobs stalled for five minutes.</p>
+<a href="{% url 'analytics:start' workspace.pk run.context.dataset run.context.number %}">Review request</a>
+{% else %}
+<ul>{% for item in limitations %}<li>{{ item }}</li>{% endfor %}</ul>
+<table><caption>Network evidence · {{ run.context.definitions }}</caption>
+<thead><tr><th>Metric</th><th>Value</th><th>Status</th><th>Eligible / accepted</th><th>Limitations</th></tr></thead>
+<tbody>{% for name,m in metrics.items %}<tr><th>{{ name }}</th><td>{{ m.value|default_if_none:"Unavailable" }} {{ m.unit }}</td><td>{{ m.status }}</td><td>{{ m.eligible }} / {{ m.accepted }}</td><td>{{ m.limitations|join:" · " }}</td></tr>{% endfor %}</tbody></table>
+{% endif %}{% endblock %}

@@ -1,0 +1,339 @@
+{
+  "dataset_version": 1,
+  "kind": "diagnostic",
+  "pdf_version": null,
+  "scope": "1,080 accepted of 1,080 source records · 0 excluded",
+  "sections": [
+    {
+      "entries": [
+        {
+          "citations": [],
+          "lines": [
+            "Observed gross charges exclude negative adjustments. Net expenditure is unavailable.",
+            "Fuel and accessorial values describe charge exposure. Components can overlap totals.",
+            "Completion and on-time delivery measure different populations.",
+            "Verify coverage, comparability and contractual terms before action."
+          ],
+          "ref": null,
+          "title": "Scope and qualifications"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Source exclusions · none",
+            "Financial coverage · 1,079 of 1,080 accepted shipments.",
+            "Optional inputs are assessed separately for each measure."
+          ],
+          "ref": null,
+          "title": "Data quality"
+        }
+      ],
+      "title": "Report basis"
+    },
+    {
+      "entries": [
+        {
+          "citations": [],
+          "lines": [
+            "$287,915.00",
+            "1,079 of 1,080 eligible · Partial coverage",
+            "Observed gross charges only. No net or completeness claim."
+          ],
+          "ref": "analytics-gross_charges",
+          "title": "Gross observed freight charges"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "99.91%",
+            "1,079 of 1,080 eligible · Partial coverage",
+            "Observed gross charges only. No net or completeness claim."
+          ],
+          "ref": "analytics-financial_coverage",
+          "title": "Financial coverage"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "$266.84 per shipment",
+            "1,079 of 1,080 eligible · Partial coverage",
+            "Observed gross charges only. No net or completeness claim."
+          ],
+          "ref": "analytics-cost_per_shipment",
+          "title": "Observed cost per eligible shipment"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "$2.71/mile",
+            "1,079 of 1,080 eligible · Partial coverage",
+            "Observed gross charges only. No net or completeness claim."
+          ],
+          "ref": "analytics-cost_per_mile",
+          "title": "Cost per mile"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "$0.2668/lb",
+            "1,079 of 1,080 eligible · Partial coverage",
+            "Observed gross charges only. No net or completeness claim."
+          ],
+          "ref": "analytics-cost_per_pound",
+          "title": "Cost per pound"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "1,079 shipments",
+            "1,079 of 1,080 eligible · Partial coverage",
+            "Observed gross charges only. No net or completeness claim."
+          ],
+          "ref": "analytics-financial_count",
+          "title": "Financial count"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "16.67%",
+            "1,080 of 1,080 eligible · Available",
+            "Source labels only. Mix and terms may differ."
+          ],
+          "ref": "analytics-carrier_top_share",
+          "title": "Top carrier share of identified shipments"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "0.1667",
+            "1,080 of 1,080 eligible · Available",
+            "Source labels only. Mix and terms may differ."
+          ],
+          "ref": "analytics-carrier_hhi",
+          "title": "Carrier HHI · shipment basis"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "0 shipments",
+            "1,080 of 1,080 eligible · Available",
+            "Source labels only. Mix and terms may differ."
+          ],
+          "ref": "analytics-carrier_unidentified_count",
+          "title": "Carrier unidentified count"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "0 shipments",
+            "1,080 of 1,080 eligible · Available",
+            "Source labels only. Mix and terms may differ."
+          ],
+          "ref": "analytics-lane_unidentified_count",
+          "title": "Lane unidentified count"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "94.72%",
+            "1,080 of 1,080 eligible · Available",
+            "No timeliness inference"
+          ],
+          "ref": "analytics-completion_rate",
+          "title": "Completion rate among recognized statuses"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "85.73%",
+            "1,023 of 1,080 eligible · Partial coverage",
+            "No grace or causal inference"
+          ],
+          "ref": "analytics-on_time_rate",
+          "title": "On-time rate among compatible delivery pairs"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "94.72%",
+            "1,023 of 1,080 eligible · Partial coverage",
+            "No grace or causal inference"
+          ],
+          "ref": "analytics-timeliness_coverage",
+          "title": "Delivery-pair coverage"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "$26,975.00",
+            "1,079 of 1,080 eligible · Partial coverage",
+            "Never add to inclusive total"
+          ],
+          "ref": "analytics-fuel_charges",
+          "title": "Fuel charges"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "$10,790.00",
+            "1,079 of 1,080 eligible · Partial coverage",
+            "Never add to inclusive total"
+          ],
+          "ref": "analytics-accessorial_charges",
+          "title": "Accessorial charges"
+        }
+      ],
+      "title": "Freight measures"
+    },
+    {
+      "entries": [
+        {
+          "citations": [],
+          "lines": [
+            "3 of 6 identified groups by eligible gross. 3 omitted.",
+            "Identified shipments 1,080 of 1,080.",
+            "Labels and observed totals may reflect different volume, service and shipment mix."
+          ],
+          "ref": null,
+          "title": "Selection"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Gross observed freight charges · $51,424.00",
+            "180 of 180 eligible · Available",
+            "Observed cost per eligible shipment · $285.69 per shipment",
+            "180 of 180 eligible · Available",
+            "Shipment count · 180 shipments",
+            "180 of 180 eligible · Available",
+            "Share of all accepted shipments · 16.67%",
+            "Share of network gross observed charges · 17.86%"
+          ],
+          "ref": "analytics-carrier-1",
+          "title": "fjord vale"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Gross observed freight charges · $49,912.00",
+            "180 of 180 eligible · Available",
+            "Observed cost per eligible shipment · $277.29 per shipment",
+            "180 of 180 eligible · Available",
+            "Shipment count · 180 shipments",
+            "180 of 180 eligible · Available",
+            "Share of all accepted shipments · 16.67%",
+            "Share of network gross observed charges · 17.34%"
+          ],
+          "ref": "analytics-carrier-2",
+          "title": "elm passage"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Gross observed freight charges · $49,323.00",
+            "180 of 180 eligible · Available",
+            "Observed cost per eligible shipment · $274.02 per shipment",
+            "180 of 180 eligible · Available",
+            "Shipment count · 180 shipments",
+            "180 of 180 eligible · Available",
+            "Share of all accepted shipments · 16.67%",
+            "Share of network gross observed charges · 17.13%"
+          ],
+          "ref": "analytics-carrier-3",
+          "title": "dawn relay"
+        }
+      ],
+      "title": "Carrier expenditure"
+    },
+    {
+      "entries": [
+        {
+          "citations": [],
+          "lines": [
+            "3 of 18 identified groups by eligible gross. 15 omitted.",
+            "Identified shipments 1,080 of 1,080.",
+            "Labels and observed totals may reflect different volume, service and shipment mix."
+          ],
+          "ref": null,
+          "title": "Selection"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Gross observed freight charges · $17,979.00",
+            "60 of 60 eligible · Available",
+            "Observed cost per eligible shipment · $299.65 per shipment",
+            "60 of 60 eligible · Available",
+            "Shipment count · 60 shipments",
+            "60 of 60 eligible · Available",
+            "Share of all accepted shipments · 5.56%",
+            "Share of network gross observed charges · 6.24%"
+          ],
+          "ref": "analytics-lane-1",
+          "title": "flint bay, aa, US to copper reach, bb, US"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Gross observed freight charges · $17,750.00",
+            "60 of 60 eligible · Available",
+            "Observed cost per eligible shipment · $295.83 per shipment",
+            "60 of 60 eligible · Available",
+            "Shipment count · 60 shipments",
+            "60 of 60 eligible · Available",
+            "Share of all accepted shipments · 5.56%",
+            "Share of network gross observed charges · 6.17%"
+          ],
+          "ref": "analytics-lane-2",
+          "title": "elm summit, aa, US to beryl quay, bb, US"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Gross observed freight charges · $17,479.00",
+            "60 of 60 eligible · Available",
+            "Observed cost per eligible shipment · $291.32 per shipment",
+            "60 of 60 eligible · Available",
+            "Shipment count · 60 shipments",
+            "60 of 60 eligible · Available",
+            "Share of all accepted shipments · 5.56%",
+            "Share of network gross observed charges · 6.07%"
+          ],
+          "ref": "analytics-lane-3",
+          "title": "dawn point, aa, US to alder crossing, bb, US"
+        }
+      ],
+      "title": "Lane expenditure"
+    },
+    {
+      "entries": [
+        {
+          "citations": [],
+          "lines": [
+            "1,079 peer-eligible shipments · 7 method hits",
+            "IQR and MAD can flag the same charge. Flags support investigation only."
+          ],
+          "ref": null,
+          "title": "Screening coverage"
+        }
+      ],
+      "title": "Unusual charges"
+    },
+    {
+      "entries": [
+        {
+          "citations": [],
+          "lines": [
+            "Review the flagged invoices against equivalent shipment terms. Any recovery requires separate validation."
+          ],
+          "ref": null,
+          "title": "Next invoice review step"
+        }
+      ],
+      "title": "Opportunity preview"
+    }
+  ],
+  "subtitle": "2026-01-01 to 2026-06-30 · USD",
+  "title": "Freight diagnostic",
+  "version": "report-1"
+}

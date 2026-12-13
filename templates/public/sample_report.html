@@ -1,0 +1,59 @@
+{% extends "layouts/public.html" %}
+{% block seo %}{% include "components/seo_head.html" with title="Sample report · LogiFlex · BizAnalytic" description="See how a LogiFlex report presents freight spend, carrier and lane evidence, coverage and limitations, using synthetic data and a rule-based interpretation." noindex=True %}{% endblock %}
+{% block main %}
+{% url 'accounts:register' as u_register %}{% url 'public:logiflex' as u_logiflex %}{% url 'public:pricing' as u_pricing %}
+
+  <header class="bz-page-hero">
+    <div class="bz-container">
+      <p class="bz-kicker">Sample report</p>
+      <h1 class="bz-display-h1 mb-3">A LogiFlex report, on synthetic data.</h1>
+      <p class="bz-lead mb-4">The sample shows how a report presents figures, evidence, coverage and limitations. It is built from a fictional shipper's synthetic shipments, so no customer's data appears in it.</p>
+      {% include "components/sample_provenance.html" %}
+    </div>
+  </header>
+
+  {% if sample_report %}
+  <article class="bz-container py-5" aria-labelledby="sample-title">
+    <h2 id="sample-title">{{ sample_report.title }}</h2>
+    <p>{{ sample_report.subtitle }}</p>
+    <p>{{ sample_report.scope }}</p>
+    <a class="btn btn-primary" href="{{ sample_report.pdf_url }}">Download the synthetic sample PDF</a>
+    {% for section in sample_report.sections %}
+    <section class="my-5" aria-labelledby="sample-section-{{ forloop.counter }}">
+      <h3 id="sample-section-{{ forloop.counter }}">{{ section.title }}</h3>
+      {% for entry in section.entries %}
+      <div class="mb-4">
+        <h4{% if entry.ref %} id="{{ entry.ref }}" tabindex="-1"{% endif %}>{{ entry.title }}</h4>
+        {% for line in entry.lines %}<p>{{ line }}</p>{% endfor %}
+        {% if entry.citations %}<p>Evidence:
+          {% for citation in entry.citations %}<a href="#{{ citation.target }}">{{ citation.label }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+        </p>{% endif %}
+      </div>
+      {% endfor %}
+    </section>
+    {% endfor %}
+  </article>
+  {% else %}
+  <section class="bz-container py-5" aria-labelledby="pendingHeading">
+    <h2 id="pendingHeading">The sample report is temporarily unavailable</h2>
+  </section>
+  {% endif %}
+
+  <section class="bz-home-band" aria-labelledby="sampleClosing">
+    <div class="bz-container">
+      <div class="row gy-4 gx-lg-5 align-items-center">
+        <div class="col-lg-7">
+          <h2 id="sampleClosing" class="bz-home-h2 text-white mb-3">Or see what your own data <span class="bz-accent-serif">supports</span>.</h2>
+          <p class="mb-0">The free diagnostic shows which analyses your export can support before you pay for anything.</p>
+        </div>
+        <div class="col-lg-5">
+          <ul class="bz-band-links">
+            {% if u_register %}<li><a class="t-learn" href="{{ u_register }}"><span>Start free diagnostic</span>{% include "components/icon_chevron.html" %}</a></li>{% endif %}
+            {% if u_logiflex %}<li><a class="t-learn" href="{{ u_logiflex }}"><span>What LogiFlex analyzes</span>{% include "components/icon_chevron.html" %}</a></li>{% endif %}
+            {% if u_pricing %}<li><a class="t-learn" href="{{ u_pricing }}"><span>Pricing</span>{% include "components/icon_chevron.html" %}</a></li>{% endif %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

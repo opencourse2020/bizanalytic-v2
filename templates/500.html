@@ -1,2 +1,16 @@
-<!doctype html>
-<html lang="en"><title>500</title><main><h1>Something went wrong</h1></main></html>
+{% extends "layouts/base.html" %}
+{% load static %}
+{% block title %}Something went wrong — BizAnalytic{% endblock %}
+{% block content %}
+<main id="main-content" class="bz-error-page">
+  <div class="bz-error-card">
+    <div class="d-flex justify-content-center mb-3">
+      <img src="{% static 'images/favicon.svg' %}" alt="" width="32" height="32">
+    </div>
+    <p class="bz-error-code mb-2">500</p>
+    <h1 class="h4">Something went wrong on our end</h1>
+    <p class="bz-text-muted">This wasn't caused by anything you did. The issue has been logged — please try again shortly.</p>
+    <a href="/" class="btn btn-bz-primary mt-2">Back to homepage</a>
+  </div>
+</main>
+{% endblock %}

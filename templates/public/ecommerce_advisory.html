@@ -1,0 +1,106 @@
+{% extends "layouts/public.html" %}
+{% comment %}
+  E-commerce Advisory service page (P7A). Route: public:ecommerce_advisory at /ecommerce-advisory/.
+  Marketing page only; the inquiry form is the P8B advisory:inquiry endpoint.
+  Fulfillment and logistics consulting. Makes explicit which parts are human advisory work and
+  which are automated by LogiFlex today (launch profile: shipment-level freight exports; parcel,
+  fulfillment and returns assessment is advisory work, per ANALYTICS_AND_REPORT_PRODUCTS.md).
+  No response times, savings, durations or deliverable commitments. No testimonials.
+{% endcomment %}
+{% block seo %}{% include "components/seo_head.html" with title="E-commerce Advisory · Fulfillment and logistics consulting · BizAnalytic" description="Human-led consulting for online sellers: fulfillment and shipping cost assessment, carrier and service selection, delivery performance and returns logistics. Custom quote after a consultation." %}{% endblock %}
+{% block main %}
+{% url 'public:logiflex' as u_logiflex %}
+
+  <section class="bz-home-hero" aria-labelledby="ecomHeading">
+    <div class="bz-container">
+      <div class="row align-items-center gy-5 gx-lg-5">
+        <div class="col-lg-7 t-stagger">
+          <p class="bz-kicker mb-4 t-stagger-line t-stagger-line--1">E-commerce Advisory · professional consulting</p>
+          <h1 id="ecomHeading" class="bz-home-title bz-home-title-wide mb-4 t-stagger-line t-stagger-line--2">Fulfillment costs and delivery promises, reviewed by <span class="bz-accent-serif">people</span>.</h1>
+          <p class="bz-home-lead mb-4 t-stagger-line t-stagger-line--3">Consulting for online sellers whose shipping, fulfillment and returns costs are getting harder to explain. Specialists work from your order and shipment records and the agreements behind them.</p>
+          <div class="d-flex flex-wrap align-items-center gap-4 t-stagger-line t-stagger-line--4">
+            {% include "components/advisory_cta.html" with service="ecommerce" classes="btn btn-bz-primary btn-lg" %}
+            <a href="#engagement" class="t-learn bz-link-arrow">Scope and pricing {% include "components/icon_chevron.html" %}</a>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <aside class="bz-sheet bz-fit-sheet" aria-labelledby="ecomFitTitle">
+            <h2 id="ecomFitTitle" class="bz-sheet-title">Who it's for</h2>
+            <ul class="bz-fit-list">
+              <li>Online brands shipping orders with one or more parcel carriers</li>
+              <li>Teams choosing or reviewing a fulfillment partner</li>
+              <li>Operators whose surcharges, delivery times or returns costs are drifting</li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bz-home-section" aria-labelledby="ecomAreasHeading">
+    <div class="bz-container">
+      <div class="row gy-5 gx-lg-5">
+        <div class="col-lg-4">
+          <p class="bz-kicker">Areas of work</p>
+          <h2 id="ecomAreasHeading" class="bz-home-h2">From the warehouse shelf to the customer's <span class="bz-accent-serif">door</span>, and back.</h2>
+        </div>
+        <div class="col-lg-8">
+          <dl class="bz-spec-list">
+            <div><dt>Fulfillment cost assessment</dt><dd>What it costs to pick, pack and ship an order, in-house or through a partner, and what drives the difference.</dd></div>
+            <div><dt>Shipping cost analysis</dt><dd>Parcel rates, zones, billed weight and surcharges, read against how you actually ship.</dd></div>
+            <div><dt>Carrier and service selection</dt><dd>Which carriers and service levels fit your order profile and the delivery promise you make.</dd></div>
+            <div><dt>Delivery performance</dt><dd>Whether deliveries arrive when customers were told, and where the gaps come from.</dd></div>
+            <div><dt>Returns logistics</dt><dd>How returns flow back, what they cost to move and process, and where that cost could change.</dd></div>
+            <div><dt>Fulfillment process improvement</dt><dd>Process and network changes, with their trade-offs between cost, speed and effort.</dd></div>
+            <div><dt>Operational decision support</dt><dd>Evidence and a recommendation for a specific decision your team needs to make.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bz-home-section bz-home-section-white" aria-labelledby="ecomSplitHeading">
+    <div class="bz-container">
+      <div class="bz-home-heading">
+        <p class="bz-kicker">Advisory and software</p>
+        <h2 id="ecomSplitHeading">What people do, and what is automated today</h2>
+      </div>
+      <div class="table-responsive">
+        <table class="table bz-table bz-split-table align-top">
+          <caption>How E-commerce Advisory work relates to LogiFlex today</caption>
+          <thead><tr><th scope="col">Work</th><th scope="col">E-commerce Advisory</th><th scope="col">LogiFlex today</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Spend, carrier and delivery figures from a shipment export</th><td>Used as a starting point</td><td>Automated, where the export supports it</td></tr>
+            <tr><th scope="row">Parcel rate cards, zones, billed weight and surcharge terms</th><td>Reviewed by a specialist</td><td>Not automated</td></tr>
+            <tr><th scope="row">Fulfillment partner and node comparisons</th><td>Reviewed by a specialist</td><td>Not automated</td></tr>
+            <tr><th scope="row">Returns logistics assessment</th><td>Reviewed by a specialist</td><td>Not automated</td></tr>
+            <tr><th scope="row">Recommendations and their trade-offs</th><td>Written and reviewed by a person</td><td>Evidence-linked findings for review, not recommendations</td></tr>
+          </tbody>
+        </table>
+      </div>
+      {% if u_logiflex %}<a href="{{ u_logiflex }}" class="t-learn bz-link-arrow mt-3">What LogiFlex analyzes {% include "components/icon_chevron.html" %}</a>{% endif %}
+    </div>
+  </section>
+
+  <section class="bz-home-section" aria-labelledby="ecomProcessHeading">
+    <div class="bz-container">
+      <div class="row gy-5 gx-lg-5">
+        <div class="col-lg-4">
+          <p class="bz-kicker">Proposed engagement process</p>
+          <h2 id="ecomProcessHeading" class="bz-home-h2">One conversation first. A proposal only if it fits.</h2>
+        </div>
+        <div class="col-lg-8">
+          <ol class="bz-timeline">
+            <li><h3>Initial qualification</h3><p>What you sell, how you ship it, and the decision in front of you.</p></li>
+            <li><h3>Scope and data readiness</h3><p>Which order, shipment, invoice and returns records exist, and what they can support.</p></li>
+            <li><h3>Assessment</h3><p>Analysis of the records you choose to share, including the parts no upload can automate.</p></li>
+            <li><h3>Recommendations and validation</h3><p>Findings reviewed with your team against how your operation really runs.</p></li>
+            <li><h3>Implementation support</h3><p>Optional help while changes are made, where it is in scope.</p></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% include "components/advisory_engagement.html" with service="ecommerce" %}
+{% endblock %}

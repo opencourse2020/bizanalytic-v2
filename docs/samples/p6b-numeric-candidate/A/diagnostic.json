@@ -1,0 +1,270 @@
+{
+  "dataset_version": 1,
+  "kind": "diagnostic",
+  "pdf_version": null,
+  "scope": "359 accepted of 360 source records · 1 excluded",
+  "sections": [
+    {
+      "entries": [
+        {
+          "citations": [],
+          "lines": [
+            "Observed gross charges exclude negative adjustments. Net expenditure is unavailable.",
+            "Fuel and accessorial values describe charge exposure. Components can overlap totals.",
+            "Completion and on-time delivery measure different populations.",
+            "Verify coverage, comparability and contractual terms before action."
+          ],
+          "ref": null,
+          "title": "Scope and qualifications"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Source exclusions · invalid required observation 1",
+            "Financial coverage · 269 of 359 accepted shipments.",
+            "Optional inputs are assessed separately for each measure."
+          ],
+          "ref": null,
+          "title": "Data quality"
+        }
+      ],
+      "title": "Report basis"
+    },
+    {
+      "entries": [
+        {
+          "citations": [],
+          "lines": [
+            "$68,932.00",
+            "269 of 359 eligible · Partial coverage",
+            "Observed gross charges only. No net or completeness claim."
+          ],
+          "ref": "analytics-gross_charges",
+          "title": "Gross observed freight charges"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "74.93%",
+            "269 of 359 eligible · Partial coverage",
+            "Observed gross charges only. No net or completeness claim."
+          ],
+          "ref": "analytics-financial_coverage",
+          "title": "Financial coverage"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "$256.25 per shipment",
+            "269 of 359 eligible · Partial coverage",
+            "Observed gross charges only. No net or completeness claim."
+          ],
+          "ref": "analytics-cost_per_shipment",
+          "title": "Observed cost per eligible shipment"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "Observed gross charges only. No net or completeness claim.",
+            "Positive denominator required"
+          ],
+          "ref": "analytics-cost_per_mile",
+          "title": "Cost per mile"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "Observed gross charges only. No net or completeness claim.",
+            "Positive denominator required"
+          ],
+          "ref": "analytics-cost_per_pound",
+          "title": "Cost per pound"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "269 shipments",
+            "269 of 359 eligible · Partial coverage",
+            "Observed gross charges only. No net or completeness claim."
+          ],
+          "ref": "analytics-financial_count",
+          "title": "Financial count"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "100.00%",
+            "359 of 359 eligible · Available",
+            "Source labels only. Mix and terms may differ."
+          ],
+          "ref": "analytics-carrier_top_share",
+          "title": "Top carrier share of identified shipments"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "1.0000",
+            "359 of 359 eligible · Available",
+            "Source labels only. Mix and terms may differ."
+          ],
+          "ref": "analytics-carrier_hhi",
+          "title": "Carrier HHI · shipment basis"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "0 shipments",
+            "359 of 359 eligible · Available",
+            "Source labels only. Mix and terms may differ."
+          ],
+          "ref": "analytics-carrier_unidentified_count",
+          "title": "Carrier unidentified count"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "359 shipments",
+            "359 of 359 eligible · Available",
+            "Source labels only. Mix and terms may differ."
+          ],
+          "ref": "analytics-lane_unidentified_count",
+          "title": "Lane unidentified count"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "No timeliness inference",
+            "Positive denominator required"
+          ],
+          "ref": "analytics-completion_rate",
+          "title": "Completion rate among recognized statuses"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "No grace or causal inference",
+            "Positive denominator required"
+          ],
+          "ref": "analytics-on_time_rate",
+          "title": "On-time rate among compatible delivery pairs"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "0.00%",
+            "0 of 359 eligible · Partial coverage",
+            "No grace or causal inference"
+          ],
+          "ref": "analytics-timeliness_coverage",
+          "title": "Delivery-pair coverage"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "Never add to inclusive total",
+            "Mapped nonnegative fuel, confirmed distinct (minimum 1)"
+          ],
+          "ref": "analytics-fuel_charges",
+          "title": "Fuel charges"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "Never add to inclusive total",
+            "Mapped nonnegative accessorial, confirmed distinct (minimum 1)"
+          ],
+          "ref": "analytics-accessorial_charges",
+          "title": "Accessorial charges"
+        }
+      ],
+      "title": "Freight measures"
+    },
+    {
+      "entries": [
+        {
+          "citations": [],
+          "lines": [
+            "1 of 1 identified groups by eligible gross. 0 omitted.",
+            "Identified shipments 359 of 359.",
+            "Labels and observed totals may reflect different volume, service and shipment mix."
+          ],
+          "ref": null,
+          "title": "Selection"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Gross observed freight charges · $68,932.00",
+            "269 of 359 eligible · Partial coverage",
+            "Observed cost per eligible shipment · $256.25 per shipment",
+            "269 of 359 eligible · Partial coverage",
+            "Shipment count · 359 shipments",
+            "359 of 359 eligible · Available",
+            "Share of all accepted shipments · 100.00%",
+            "Share of network gross observed charges · 100.00%"
+          ],
+          "ref": "analytics-carrier-1",
+          "title": "aster ridge"
+        }
+      ],
+      "title": "Carrier expenditure"
+    },
+    {
+      "entries": [
+        {
+          "citations": [],
+          "lines": [
+            "0 of 0 identified groups by eligible gross. 0 omitted.",
+            "Identified shipments 0 of 359.",
+            "Labels and observed totals may reflect different volume, service and shipment mix."
+          ],
+          "ref": null,
+          "title": "Selection"
+        }
+      ],
+      "title": "Lane expenditure"
+    },
+    {
+      "entries": [
+        {
+          "citations": [],
+          "lines": [
+            "0 peer-eligible shipments · 0 method hits",
+            "IQR and MAD can flag the same charge. Flags support investigation only."
+          ],
+          "ref": null,
+          "title": "Screening coverage"
+        }
+      ],
+      "title": "Unusual charges"
+    },
+    {
+      "entries": [
+        {
+          "citations": [],
+          "lines": [
+            "Supply comparable equipment, weight, carrier, directed geography and inclusive charges before screening invoices."
+          ],
+          "ref": null,
+          "title": "Next invoice review step"
+        }
+      ],
+      "title": "Opportunity preview"
+    }
+  ],
+  "subtitle": "2026-01-01 to 2026-03-31 · USD",
+  "title": "Freight diagnostic",
+  "version": "report-1"
+}

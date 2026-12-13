@@ -1,6 +1,6 @@
-# P2 foundation · owner review · 2026-12-07
+# P2 foundation · owner-approved closeout · 2026-12-07
 
-**Implemented and locally verified. Owner acceptance is pending.** The clean V2 checkout began on main. After `git switch backend/p2-foundation`, `git rev-parse HEAD develop` returned `2d42372447fde33d5293838f28bcb4d5ea32e69d` twice. `git merge-base --is-ancestor 7d191dc HEAD` returned 0. This satisfies D-018. P2-C explicitly authorized implementation. No commit, push, merge, deployment, V1 access or subsequent phase work occurred.
+**P2 is complete and owner-approved under P2-C-FINAL (D-025).** All reported local acceptance checks passed. The original P2 implementation began on `backend/p2-foundation` at `2d42372447fde33d5293838f28bcb4d5ea32e69d`. The P1 closeout was in its ancestry, satisfying D-018. The accepted baseline includes the CPython 3.13.18 upgrade.
 
 ## Implementation and files
 
@@ -44,14 +44,15 @@ P2-C-PYTHON-UPGRADE authorized the move from 3.12.0 to standard CPython 3.13.18.
 - `uv lock --check` and `uv sync --locked --managed-python` passed. All 31 locked package versions match the original P2 commit. The lock now selects CPython 3.13 wheels for Psycopg and omits its Python 3.12 typing dependency edge.
 - `M check`, `M showmigrations --plan`, `M makemigrations --check --dry-run` and `M migrate --check` passed. The existing PostgreSQL 17.12 database had all 19 migrations applied. The 22 tests passed in 10.46 s with a separate PostgreSQL test database. The database-independent invocation passed 15 tests. The deployment checks again reported only W005 and W021 for staging and production.
 - `M shell -c "from tests.worker_smoke import run; run()"` delivered a task through Redis 7.4.12 to the embedded solo worker with eager mode disabled. The matching task returned `SUCCESS` and `ok`. Redis returned `PONG`. A loopback `M runserver 127.0.0.1:58173 --noreload` probe returned 200 for the landing page, admin login, admin CSS and liveness endpoint.
-- Ruff lint and format checks and the actionlint 1.7.9 command above passed. Hosted CI and staging execution remain unverified. The running development services and database were preserved.
+- Ruff lint and format checks and the actionlint 1.7.9 command above passed. The running development services and database were preserved.
 
 See D-024 in the [decision register](../../DECISIONS.md) for runtime patch maintenance and deployment.
 
 ## Limitations and gate
 
 - The generated local `.env` and `.venv` are ignored. The development database contains migrations only. Superuser creation ran in the disposable test database. No real credentials, paid APIs, mail or payments were used.
-- The worker probe validates broker delivery within a local process. Production supervision, concurrency, throughput, outages, backup restoration, TLS and proxy configuration remain untested. Liveness does not assert service readiness. No production certification is implied.
-- No local implementation blocker remains. Remote CI awaits separately authorized publication. P3 can use contract v1 for design. P4 can extend identity with verification, recovery, ownership and isolation tests. Both require owner approval before work starts.
+- The worker probe validates broker delivery within a local process. Production-specific checks for supervision, concurrency, throughput, outages, backup restoration, TLS and proxy configuration are deferred to P9/P10.
+- The Foundation workflow passed on the Python upgrade branch. Remote GitHub Actions verification of the integrated `develop` revision remains pending. [Branch workflow run](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/47804760470)
+- P3 and P4 are authorized to begin after successful integration into `develop` and passing required CI checks there. Claude Code and Codex will use separate Git worktrees from the verified baseline. [Frontend/backend integration contract v1](../contracts/FRONTEND_BACKEND_CONTRACT.md) is the shared development baseline.
 
-**P2 COMPLETE — READY FOR OWNER APPROVAL AND P3/P4.**
+**P2 COMPLETE AND OWNER-APPROVED. P3/P4 START AFTER INTEGRATION AND CI VERIFICATION.**

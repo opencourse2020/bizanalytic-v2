@@ -1,0 +1,140 @@
+{% comment %}
+  LogiFlex self-service pricing: two plans, a feature comparison and a cross-sell to Freight Advisory.
+  Used by public/pricing.html (#self-service) and public/logiflex.html (#pricing).
+  The including section supplies the h2; plans use h3.
+
+  Owner decisions: Free Diagnostic at $0 and Advanced Analysis at "$49 one-time purchase"
+  (P7A acceptance D8, 2026-12-12). No subscription. $49 is PROVISIONAL until P8 owner approval
+  and carries .bz-provisional-tag. What one purchase covers (entitlement unit, re-uploads, later
+  versions, regeneration), free allowance, refund terms, payment conditions and retention are
+  not stated: none is approved (P8A).
+  Presentation only: no entitlement or billing logic lives here.
+{% endcomment %}{% url 'accounts:register' as u_register %}{% url 'public:freight_advisory' as u_freight %}
+<div class="bz-plan-grid">
+  <article class="bz-plan" aria-labelledby="planFreeName">
+    <header>
+      <p class="bz-plan-kind">Start here</p>
+      <h3 class="bz-plan-name" id="planFreeName">Free Diagnostic</h3>
+      <p class="bz-plan-for">See what your shipment data supports, and where its gaps are, before you pay for anything.</p>
+    </header>
+    <p class="bz-plan-price"><span class="bz-plan-amount">$0</span><span class="bz-plan-unit">no payment needed</span></p>
+    <p class="bz-plan-note">Free allowance to be confirmed before launch</p>
+    <ul class="bz-plan-features">
+      <li>CSV or XLSX upload with guided column mapping</li>
+      <li>Data quality and analytical readiness, with every excluded row explained</li>
+      <li>Core spend, cost, carrier, lane and delivery figures</li>
+      <li>Previews of opportunities and of what an advanced analysis would add</li>
+    </ul>
+    <div class="bz-plan-cta">
+      {% if u_register %}<a href="{{ u_register }}" class="btn btn-bz-outline btn-lg w-100">Start free diagnostic</a>{% endif %}
+      <p>Create an account and verify your email to begin.</p>
+    </div>
+  </article>
+
+  <article class="bz-plan bz-plan-featured" aria-labelledby="planAdvancedName">
+    <header>
+      <p class="bz-plan-kind">Full analysis</p>
+      <h3 class="bz-plan-name" id="planAdvancedName">Advanced Analysis</h3>
+      <p class="bz-plan-for">The complete evidence behind your diagnostic, ready to take to finance, procurement or a carrier.</p>
+    </header>
+    <p class="bz-plan-price"><span class="bz-plan-amount">$49</span><span class="bz-plan-unit">one-time purchase</span></p>
+    <p class="bz-plan-note"><span class="bz-provisional-tag">Provisional</span><span>Final price set before paid launch</span></p>
+    <ul class="bz-plan-features">
+      <li><strong>Everything in the Free Diagnostic</strong></li>
+      <li>Deeper carrier, lane and charge-component evidence</li>
+      <li>Statistical screening of unusual charges for review</li>
+      <li>Conditional carrier allocation scenarios, with your rates and limits</li>
+      <li>Opportunity intelligence, each with its evidence and financial classification</li>
+      <li>Business interpretation linked to the evidence</li>
+      <li>Professional PDF</li>
+    </ul>
+    <div class="bz-plan-cta">
+      {% if u_register %}<a href="{{ u_register }}" class="btn btn-bz-primary btn-lg w-100">Start with a free diagnostic</a>{% endif %}
+      <p>A one-time purchase, after you have seen your free diagnostic. No subscription.</p>
+    </div>
+  </article>
+</div>
+
+<div class="bz-plan-compare">
+  <div class="table-responsive">
+    <table class="table bz-table bz-plan-table align-middle">
+      <caption>Free Diagnostic and Advanced Analysis compared</caption>
+      <thead>
+        <tr><th scope="col">What's included</th><th scope="col">Free Diagnostic</th><th scope="col">Advanced Analysis</th></tr>
+      </thead>
+      <tbody>
+        <tr class="bz-plan-group"><th scope="rowgroup" colspan="3">Data</th></tr>
+        <tr>
+          <th scope="row">Upload and guided column mapping</th>
+          <td>{% include "components/mark_yes.html" %}</td>
+          <td>{% include "components/mark_yes.html" %}</td>
+        </tr>
+        <tr>
+          <th scope="row">Data quality and analytical readiness</th>
+          <td>{% include "components/mark_yes.html" %}</td>
+          <td>{% include "components/mark_yes.html" %}</td>
+        </tr>
+        <tr class="bz-plan-group"><th scope="rowgroup" colspan="3">Visibility</th></tr>
+        <tr>
+          <th scope="row">Spend, cost efficiency and delivery performance</th>
+          <td>{% include "components/mark_yes.html" %}</td>
+          <td>{% include "components/mark_yes.html" %}</td>
+        </tr>
+        <tr>
+          <th scope="row">Carrier and lane analysis</th>
+          <td class="bz-mark-text">Highlights</td>
+          <td class="bz-mark-text">Matched comparisons and drill-down</td>
+        </tr>
+        <tr>
+          <th scope="row">Charge components</th>
+          <td class="bz-mark-text">Summary</td>
+          <td class="bz-mark-text">Detail</td>
+        </tr>
+        <tr class="bz-plan-group"><th scope="rowgroup" colspan="3">Decisions</th></tr>
+        <tr>
+          <th scope="row">Statistical screening</th>
+          <td>{% include "components/mark_no.html" %}</td>
+          <td>{% include "components/mark_yes.html" %}</td>
+        </tr>
+        <tr>
+          <th scope="row">Conditional carrier allocation</th>
+          <td>{% include "components/mark_no.html" %}</td>
+          <td class="bz-mark-text">Optional, with your inputs</td>
+        </tr>
+        <tr>
+          <th scope="row">Opportunity intelligence</th>
+          <td class="bz-mark-text">Preview</td>
+          <td class="bz-mark-text">Full register with evidence</td>
+        </tr>
+        <tr>
+          <th scope="row">Business interpretation</th>
+          <td class="bz-mark-text">Summary and next check</td>
+          <td class="bz-mark-text">Linked to evidence references</td>
+        </tr>
+        <tr>
+          <th scope="row">Professional PDF</th>
+          <td>{% include "components/mark_no.html" %}</td>
+          <td>{% include "components/mark_yes.html" %}</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">Price</th>
+          <td>$0</td>
+          <td>$49 one-time purchase <span class="visually-hidden">(provisional price)</span><span class="bz-text-muted fw-normal small" aria-hidden="true">*</span></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <p class="small bz-text-muted mb-0 mt-2"><span aria-hidden="true">* </span>Provisional. The price, free allowance and refund terms are set before paid launch. Every analysis runs only where the dataset supports it.</p>
+</div>
+
+{% if u_freight %}
+<aside class="bz-crosssell" aria-labelledby="crosssellTitle">
+  <div>
+    <h3 class="bz-crosssell-title" id="crosssellTitle">Found something worth acting on?</h3>
+    <p>Freight Advisory specialists can start from your advanced analysis, if you choose to share it, and help turn evidence into a carrier, lane or contract decision. Advisory is quoted separately.</p>
+  </div>
+  <a href="{{ u_freight }}" class="t-learn bz-link-arrow">Explore Freight Advisory {% include "components/icon_chevron.html" %}</a>
+</aside>
+{% endif %}

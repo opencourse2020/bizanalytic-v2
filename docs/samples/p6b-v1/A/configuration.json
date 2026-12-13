@@ -1,0 +1,51 @@
+{
+  "accept_exclusions": true,
+  "mapping": {
+    "columns": {
+      "accessorial_cost": 17,
+      "actual_delivery_hours": 20,
+      "base_freight_cost": 15,
+      "carrier": 8,
+      "currency": 21,
+      "delivery_status": 18,
+      "destination_city": 5,
+      "destination_country": 7,
+      "destination_region": 6,
+      "distance": 10,
+      "distance_unit": 11,
+      "fuel_surcharge": 16,
+      "load_type": 22,
+      "mode": 9,
+      "origin_city": 2,
+      "origin_country": 4,
+      "origin_region": 3,
+      "planned_delivery_hours": 19,
+      "reported_freight_cost": 14,
+      "shipment_date": 1,
+      "shipment_id": 0,
+      "weight": 12,
+      "weight_unit": 13
+    },
+    "options": {
+      "charge_basis": "inclusive",
+      "components_disjoint": false,
+      "contract_basis_default": "",
+      "contract_charge_basis": "unknown",
+      "currency": "USD",
+      "date_order": "iso",
+      "decimal_style": "dot",
+      "delivery_clock": "none",
+      "distance_basis": "unknown",
+      "distance_default": "",
+      "excluded_components": [],
+      "mode_default": "truckload",
+      "period_end": "2026-03-31",
+      "period_start": "2026-01-01",
+      "shipper_confirmed": true,
+      "source_label": "Synthetic export",
+      "volume_default": "",
+      "weight_default": ""
+    }
+  },
+  "seed": 612026
+}

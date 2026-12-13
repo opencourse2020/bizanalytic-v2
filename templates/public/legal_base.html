@@ -1,0 +1,25 @@
+{% extends "layouts/public.html" %}
+{% comment %}
+  Reusable layout for legal documents (privacy, terms). Pages override:
+    seo, legal_kicker, legal_title, legal_status, legal_body
+  legal_status shows "In preparation" until the owner approves the text; then it carries the
+  effective or last-updated date supplied with that text. No legal commitments are written here.
+{% endcomment %}
+{% block main %}
+{% url 'public:contact' as u_contact %}
+  <header class="bz-page-hero bz-page-hero-compact">
+    <div class="bz-container bz-legal-container">
+      <p class="bz-kicker">{% block legal_kicker %}Legal{% endblock %}</p>
+      <h1 class="bz-display-h1 mb-3">{% block legal_title %}{% endblock %}</h1>
+      <p class="bz-legal-status">{% block legal_status %}{% endblock %}</p>
+    </div>
+  </header>
+  <section class="bz-home-section pt-5">
+    <div class="bz-container bz-legal-container">
+      <article class="bz-prose bz-legal">
+        {% block legal_body %}{% endblock %}
+      </article>
+      {% if u_contact %}<p class="bz-home-note">Questions about this document? <a href="{{ u_contact }}">Contact us</a>.</p>{% endif %}
+    </div>
+  </section>
+{% endblock %}

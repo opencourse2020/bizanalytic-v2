@@ -1,0 +1,153 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% block title %}Account settings — BizAnalytic{% endblock %}
+{% comment %} Design-pattern prototype only. Follows the owner-approved P4 contract
+   (docs/contracts/ACCOUNTS_WORKSPACE_CONTRACT.md on develop, D-029). One panel per route:
+     settings   accounts:settings          GET user.email + user.verified_at; POST first_name, last_name
+     password   accounts:password_change   POST old_password, new_password1, new_password2 (session stays active)
+     changed    accounts:password_change_done  notice
+     close      accounts:close             POST password; success ends the session (see auth "Account closed")
+   Settings views receive no `workspace` in context, so no workspace name is shown here. A verified
+   customer can open settings even while their workspace is suspended.
+   Sign-out is a POST form with {% csrf_token %} (accounts:logout), never a link. {% endcomment %}
+{% block content %}
+<div class="bz-app-shell">
+  {% include "components/app_sidebar.html" with active="settings" %}
+
+  <div class="bz-main">
+    <header class="bz-topbar">
+      <div class="d-flex align-items-center gap-3 min-w-0">
+        {% include "components/app_menu_button.html" %}
+        <nav class="bz-breadcrumb" aria-label="Breadcrumb">
+          <a href="dashboard.html">Dashboard</a> <span aria-hidden="true">/</span>
+          <span aria-current="page">Settings</span>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="p-4 p-lg-5" style="max-width: 40rem;">
+      <div class="bz-state-switch mb-4" role="tablist" aria-label="Preview settings screen">
+        <button type="button" class="btn btn-bz-outline btn-sm active" role="tab" aria-selected="true" data-bz-view-tab="settings" data-bz-view-value="settings">Settings</button>
+        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="settings" data-bz-view-value="password">Change password</button>
+        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="settings" data-bz-view-value="changed">Password changed</button>
+        <button type="button" class="btn btn-bz-outline btn-sm" role="tab" aria-selected="false" data-bz-view-tab="settings" data-bz-view-value="close">Close account</button>
+      </div>
+
+      <!-- accounts:settings, after a successful save -->
+      <div data-bz-view-panel="settings" data-bz-view-value="settings">
+        <div class="bz-page-header">
+          <h1>Account settings</h1>
+          <span class="bz-synthetic-tag">Synthetic example data</span>
+        </div>
+
+        <div class="alert alert-success" role="status">Your profile was updated.</div>
+
+        <div class="bz-card p-4 mb-4">
+          <h2 class="h6 mb-3">Profile</h2>
+          <dl class="row small mb-3">
+            <dt class="col-sm-4">Email</dt>
+            <dd class="col-sm-8 mb-0">alex@rhodesfreight.example <span class="bz-chip bz-chip-success ms-1">Verified</span>
+              <div class="bz-text-muted">Your sign-in address. Changing it isn't available yet.</div></dd>
+          </dl>
+          <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="row g-3">
+              <div class="col-sm-6 bz-field mb-0">
+                <label for="setFirstName">First name</label>
+                <input type="text" id="setFirstName" name="first_name" class="form-control" value="Alex" autocomplete="given-name">
+              </div>
+              <div class="col-sm-6 bz-field mb-0">
+                <label for="setLastName">Last name</label>
+                <input type="text" id="setLastName" name="last_name" class="form-control" value="Rhodes" autocomplete="family-name">
+              </div>
+            </div>
+            <button type="button" class="btn btn-bz-primary mt-3">Save profile</button>
+          </form>
+        </div>
+
+        <div class="bz-card p-4 mb-4">
+          <h2 class="h6 mb-3">Security</h2>
+          <ul class="bz-settings-links">
+            <li>
+              <div><span class="fw-semibold">Password</span><span class="d-block small bz-text-muted">Change it here. You'll stay logged in on this device.</span></div>
+              <button type="button" class="btn btn-bz-outline btn-sm" data-bz-view-tab="settings" data-bz-view-value="password">Change password</button>
+            </li>
+            <li>
+              <div><span class="fw-semibold">Log out</span><span class="d-block small bz-text-muted">End this session on this device.</span></div>
+              <form method="post" action="auth.html" data-bz-prototype-get>
+                {% csrf_token %}
+                <button type="submit" class="btn btn-bz-outline btn-sm">Log out</button>
+              </form>
+            </li>
+          </ul>
+        </div>
+
+        <div class="bz-card p-4 bz-card-danger">
+          <h2 class="h6 mb-2">Close account</h2>
+          <p class="small mb-3">Closing disables sign-in and ends this session. Your records are kept for review, not deleted straight away.</p>
+          <button type="button" class="btn btn-outline-danger btn-sm" data-bz-view-tab="settings" data-bz-view-value="close">Request account closure</button>
+        </div>
+      </div>
+
+      <!-- accounts:password_change -->
+      <div data-bz-view-panel="settings" data-bz-view-value="password" hidden>
+        <div class="bz-page-header"><h1>Change your password</h1></div>
+        <div class="bz-card p-4">
+          <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="bz-field">
+              <label for="setCurrentPw">Current password</label>
+              <input type="password" id="setCurrentPw" name="old_password" class="form-control" autocomplete="current-password" required>
+            </div>
+            <div class="bz-field">
+              <label for="setNewPw">New password</label>
+              <input type="password" id="setNewPw" name="new_password1" class="form-control" autocomplete="new-password" required>
+            </div>
+            <div class="bz-field">
+              <label for="setNewPw2">Confirm new password</label>
+              <input type="password" id="setNewPw2" name="new_password2" class="form-control" autocomplete="new-password" required>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-bz-primary" data-bz-view-tab="settings" data-bz-view-value="changed">Update password</button>
+              <button type="button" class="btn btn-bz-ghost" data-bz-view-tab="settings" data-bz-view-value="settings">Cancel</button>
+            </div>
+            <p class="small bz-text-muted mt-3 mb-0">You'll stay logged in on this device.</p>
+          </form>
+        </div>
+      </div>
+
+      <!-- accounts:password_change_done -->
+      <div data-bz-view-panel="settings" data-bz-view-value="changed" hidden>
+        <div class="bz-page-header"><h1>Password changed</h1></div>
+        <div class="bz-card p-4" role="status">
+          <p class="mb-3">Your new password is active.</p>
+          <button type="button" class="btn btn-bz-outline btn-sm" data-bz-view-tab="settings" data-bz-view-value="settings">Back to settings</button>
+        </div>
+      </div>
+
+      <!-- accounts:close: a separate, deliberate step with the current password -->
+      <div data-bz-view-panel="settings" data-bz-view-value="close" hidden>
+        <div class="bz-page-header"><h1>Request account closure</h1></div>
+        <div class="bz-card p-4 bz-card-danger">
+          <h2 class="h6 mb-2">What happens</h2>
+          <ul class="small mb-3">
+            <li>Sign-in is disabled straight away and you're logged out.</li>
+            <li>Your workspace, uploads and reports are kept for review, not deleted. The retention policy has not been published yet.</li>
+          </ul>
+          <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="bz-field">
+              <label for="closePw">Current password</label>
+              <input type="password" id="closePw" name="password" class="form-control" autocomplete="current-password" required>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-danger">Close my account</button>
+              <button type="button" class="btn btn-bz-ghost" data-bz-view-tab="settings" data-bz-view-value="settings">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+{% endblock %}

@@ -27,14 +27,101 @@ Approved means explicitly directed by the owner. Proposed means not yet authoriz
 
 | ID | Status | Decision and alternative | Consequence |
 |---|---|---|---|
-| D-019 | Owner authorized implementation | D-018 conditions met. P1 closeout is integrated into develop and the existing backend/p2-foundation branch. | P2 acceptance and all subsequent phases remain pending. |
+| D-019 | Owner authorized implementation | D-018 conditions met. P1 closeout is integrated into develop and the existing backend/p2-foundation branch. | D-025 records P2 acceptance and the P3/P4 start conditions. |
 | D-020 | Implemented for review | Refine D-006 with Python 3.12, Django 5.2 LTS, Psycopg 3, PostgreSQL, Celery/Redis and uv.lock. Two apps share one deployable project. | Avoid distributed services and overlapping dependency files. Use Django templates with Bootstrap 5 in P3. |
 | D-021 | Implemented for review | AbstractUser, canonical lowercase email in place of username, Django auth and BigAutoField keys. | One sign-in identifier. Database enforces uniqueness. IDs convey no privileges. Review international email handling in P4. |
 | D-022 | Design for review | Apply PD-03 through shared tables scoped by workspace. Defer memberships and avoid per-tenant schemas. | P4 must enforce ownership in queries, tasks, files and admin. See [ownership](docs/architecture/DATA_OWNERSHIP.md). |
 | D-023 | Implemented for review | Private filesystem storage with no public URLs, JSON-only jobs, one broker queue, liveness only. | Validate deployment isolation, HSTS scope, worker capacity and dependency monitoring before staging. |
-| D-024 | Owner authorized and locally verified | P2-C-PYTHON-UPGRADE replaces the Python 3.12 portion of D-020. Move the 3.12.0 baseline to standard CPython 3.13.18 for the approved runtime series and its security fixes. Pin the exact patch in `.python-version` for local development and CI. | uv 0.13.13 supplies the managed build. All locked package versions were retained and all 22 tests passed with PostgreSQL, including deployment settings checks. Real Redis delivery, local HTTP and actionlint passed. Hosted CI remains unverified. |
+| D-024 | Owner authorized and locally verified | P2-C-PYTHON-UPGRADE replaces the Python 3.12 portion of D-020. Move the 3.12.0 baseline to standard CPython 3.13.18 for the approved runtime series and its security fixes. Pin the exact patch in `.python-version` for local development and CI. | uv 0.13.13 supplies the managed build. All locked package versions were retained and all 22 tests passed with PostgreSQL, including deployment settings checks. Real Redis delivery, local HTTP and actionlint passed. |
+| D-025 | Approved | P2-C-FINAL accepts and closes P2. All reported local acceptance checks passed. The owner authorizes P3 and P4 after successful Git integration and required GitHub Actions verification on `develop`. | Remote verification of the integrated baseline is pending. Production-specific verification is deferred to P9/P10. Codex and Claude Code will use separate Git worktrees with [frontend/backend integration contract v1](docs/contracts/FRONTEND_BACKEND_CONTRACT.md) as their shared baseline. |
 
 For deployment, provision the same pinned patch in the dedicated V2 environment and rehearse the locked install, migrations, web and worker checks on the target OS during P10. Track CPython security releases. For each approved patch update, change `.python-version`, confirm managed build availability and lock compatibility, and rerun the foundation suite and target-platform checks before promotion. A change of Python minor series requires a separate compatibility review.
+
+### P4-C · 2026-12-07
+
+| ID | Status | Decision | Consequence |
+|---|---|---|---|
+| D-026 | Owner confirmed | Keep the integrated CPython 3.13.18 baseline for P4. | D-024 runtime and dependency lock remain in force. |
+| D-027 | Implemented for review | Confirm a signed, expiring signup link with the registration password. Rotate links on resend and provision the single private workspace in the verification transaction. | Django continues to hash passwords and drive reset and session logic. PostgreSQL enforces one workspace per owner. |
+| D-028 | Implemented for review | Use PostgreSQL identity attempt counters, local email after commit, scoped private storage and permissioned support actions. Require password confirmation for closure and retain related records. | P9/P10 validate proxy and mail operations. Retention, unverified support recovery and email changes remain open. See the [P4 contract](docs/contracts/ACCOUNTS_WORKSPACE_CONTRACT.md). |
+| D-029 | Approved | P4-C-FINAL accepts P4 and the accounts/workspace contract. The accepted evidence includes CPython 3.13.18, Django 5.2.20, 39 passing tests, PostgreSQL migrations and actual Redis/Celery worker execution. | Integrate P4 into `develop` after hosted CI passes. P5A is authorized after integration and CI and starts with the P5A-C prompt. P3 continues independently. Production email, proxy configuration and operational maintenance go to P9/P10. Retention and deletion policy await approval during launch preparation. |
+
+### P5A-C · 2026-12-07
+
+| ID | Status | Decision | Consequence |
+|---|---|---|---|
+| D-030 | Approved under D-033 | Use relational `shipment-v1`, a private workspace source and an immutable finalized version. Freeze currency for a dataset at first finalization. Require explicit grain, payer, period, mapping and semantic confirmations. | New source or reprocessing creates a draft version. Exclude every member of a duplicate ID group pending explicit partial acceptance and block mixed-currency sources. See the [canonical contract](docs/contracts/CANONICAL_SHIPMENT_SCHEMA.md). |
+| D-031 | Approved under D-033 | Keep reported, inclusive total, base and separate freight charge values distinct. Do not sum components or infer FX. Retain negative adjustments and exclude them from gross charge metrics. Confirmed inclusive charges establish all-in eligibility. Unknown, exclusive and component-only amounts lack all-in eligibility. | P5B consumes eligible observations, publishes coverage and discloses adjustments separately. Gross observed charges must be labeled distinctly from net expenditure. |
+| D-032 | Approved under D-033 | Use the standard CSV parser, openpyxl and defusedxml for bounded workbook ingestion. Validate via the existing Celery/Redis worker with PostgreSQL locking and persisted job identifiers. | No numerical analytics, optimization or UI redesign was introduced. File limits are accepted provisionally until P9/P10 capacity testing. Retention remains open. |
+| D-033 | Approved | P5A-C-FINAL accepts `shipment-v1`, the current currency set and canonical units, immutable finalized versions, explicit acceptance of duplicate exclusions and the strict directed lane eligibility rule. The owner accepts all 69 local tests, PostgreSQL migrations and real Redis/Celery processing. | P5B is authorized after integration into `develop` and successful hosted CI. Begin implementation with the P5B-C prompt. P3 continues independently. |
+
+### P5B-C · 2026-12-07
+
+| ID | Status | Decision | Consequence |
+|---|---|---|---|
+| D-034 | Owner authorized implementation | P5A passed [integration CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/47852428827) at `2a730ab`. P5B-C authorizes local deterministic analytics. | Preserve D-033 and the separate frontend worktree. Owner review precedes publication or P5C. |
+| D-035 | Approved under D-037 | Use versioned Decimal metrics, matched exposure sums, identified shipment concentration, exact peer groups, separate IQR and MAD rules and adjacent shipment months. | Use [metrics-1](docs/contracts/ANALYTICAL_METRIC_REGISTRY.md) with provisional screening thresholds and detail limits. Gross omits signed adjustments. No net, tariff or causal claims. |
+| D-036 | Approved under D-037 | Pin one immutable completed JSONB snapshot per request signature. Use the existing Redis worker and local/test-only HTML views. | Reuse identical requests and retry stale work with new attempt IDs. Preserve [evidence](docs/contracts/ANALYTICAL_EVIDENCE_CONTRACT.md) for later authorized consumers. Defer production access to entitlement integration. |
+| D-037 | Approved | P5B-C-FINAL accepts metrics-1, evidence-1 and analytics interface v1, including financial semantics, weighted aggregation and exact peer matching. The owner accepted 101 tests including 69 regressions, PostgreSQL migrations, database protection of completed evidence and real Redis/Celery execution without added dependencies. | Evaluate provisional IQR/MAD screening coverage in the pilot. Label shipment-based HHI explicitly. Expenditure-based HHI remains a possible enhancement. Completion rate does not measure carrier failure. |
+| D-038 | Approved boundaries | Keep the current grouped limits provisionally. Compare months only within one immutable version and withhold contract differences without commercial equivalence. | Address commercially prioritized top-N projections before final report release. P5C requires complete inputs and independently confirmed operational feasibility. Production analytics remains disabled pending approved reporting and entitlement integration. |
+
+### P5C-C · 2026-12-07
+
+| ID | Status | Decision | Consequence |
+|---|---|---|---|
+| D-039 | Owner authorized implementation | P5C-C follows approved P5B integration at `4065611` with passing hosted CI. | Work stays local on the backend branch pending review. |
+| D-040 | Approved under D-042 | Use [allocation-1](docs/contracts/OPTIMIZATION_MODEL_SPECIFICATION.md), PuLP 3.3.2 and bundled CBC 2.10.3, exact integer cost scaling and independent constraint verification. | Review bounded sizes, four-place cost precision, service basis points and binary maintenance before release. |
+| D-041 | Approved under D-042 | Use complete exact P5B cohorts, confirmed [scenarios](docs/contracts/OPTIMIZATION_SCENARIO_CONTRACT.md), offline independent review references and immutable [evidence](docs/contracts/OPTIMIZATION_EVIDENCE_CONTRACT.md). | User confirmation supports conditional modeling. P5D and P6 must preserve scope, feasibility and proof status. Production access remains disabled. |
+| D-042 | Approved | P5C-C-FINAL approves allocation-1, scenario-1, optimization-1 and the optimization interface. Accept integer allocations, independent verification, four-decimal rates, exact peer matching and 144 passing tests with 101 regressions and 43 new tests. PostgreSQL migrations and actual CBC, Redis and Celery passed. | PuLP 3.3.2, CBC 2.10.3 and resource limits are provisional. Linux CI, solver maintenance, licensing and deployment verification remain release requirements. Evaluate cohort coverage in the pilot and hard worker interruption recovery in P9/P10. |
+| D-043 | Approved boundaries | Level 2 is the normal self-service capability. Level 3 requires independently documented operational evidence. JSON entry is temporary. P7D must deliver a guided scenario configuration wizard. | Exclude transition costs unless separately supported. Preserve unknown implementation costs as unknown. Conditional differences never establish realized savings. Production access stays disabled pending approved reporting and entitlement integration. |
+| D-049 | Approved under P5D-C-FINAL | Adopt [rules-1 and thresholds-1](docs/contracts/OPPORTUNITY_RULE_REGISTRY.md), including optional model input and explicit customer targets. | Validate the three-observation and 80% coverage defaults, sparse peer behavior and resource limits during pilots. |
+| D-050 | Approved under P5D-C-FINAL | Use [opportunity-evidence-1](docs/contracts/OPPORTUNITY_EVIDENCE_CONTRACT.md) and [ordinal priorities](docs/contracts/OPPORTUNITY_PRIORITIZATION_SPECIFICATION.md). | Require documented matching costs for conditional net, preserve signed results and keep portfolio totals unavailable. Confirm the internal evidence review process before release. |
+| D-051 | Approved under P5D-C-FINAL | Keep [review events and private interfaces](docs/contracts/OPPORTUNITY_INTERFACE_CONTRACT.md) separate from completed evidence. | No production exposure before reporting and entitlement integration. Verify operational recovery and capacity in P9/P10. |
+| D-052 | Approved, effective after successful P5D integration | Freeze initial-release capabilities in P5A Data Intelligence, P5B Deterministic Analytics, P5C Mathematical Optimization and P5D Opportunity Intelligence. | Allow material correctness and security fixes, integration adapters, approved presentation projections, and release-blocking performance and reliability fixes. Require explicit owner approval for any new analytical rule, metric, optimization model or financial methodology. |
+| D-053 | Approved future requirements | P7D uses the backend scenario-1 adapter and existing validator, exact Decimal conversion, readable labels with canonical IDs, backend quote/contract/hypothesis choices, server-side 10/20/30 pagination with default ten and private drafts, and exact authorized optimization case navigation. | [Coordination details](HANDOFF.md#2026-12-08--p5cp5d-contract-answers-for-claude-code-and-the-owner). Implementation belongs to P7D. |
+| D-054 | Approved P5D closeout | Accept all ten rules, opportunities-1, opportunity-evidence-1, rules-1, thresholds-1, ordinal prioritization and private opportunity interface v1. Accept 172 local tests, PostgreSQL protection, actual Redis/Celery and immutable execution/case references. | Preserve methodological boundaries from D-049 through D-051. Hosted verification, integration and production qualification remain separate. [Deferred work](docs/architecture/P5D_COMPLETION_REPORT.md#owner-acceptance-and-release-boundaries). |
+
+### P3-CL-FINAL · 2026-12-08
+
+| ID | Status | Decision | Consequence |
+|---|---|---|---|
+| D-044 | Approved | P3-CL-FINAL accepts the P3 design system and reusable components, the seventeen prototype pages, the revised homepage art direction, the hybrid pricing architecture, the approved motion and compact pricing cards, and the accessibility improvements. It also accepts the P4 identity and workspace alignment, the P5A ingestion alignment, and the P5B report prototype built from actual engine output on synthetic data. The accepted report covers seven run states, metric-specific coverage and unavailable states, separate charge components and negative adjustments, shipment-based HHI, separate completion and on-time performance, and evidence-based screening. | The documented limitations stay in force. Acceptance is not production readiness or WCAG certification. The P5C allocation prototype (`d5e4dac`) is a limited design checkpoint outside this list; P7D owns the production wizard. See the [P3 completion report](docs/design/P3_COMPLETION_REPORT.md). |
+| D-045 | Approved boundaries | `docs/design/tools/p5b_report/` stays a development utility. It may consume approved backend evidence and format synthetic report prototypes. It must never become an independent analytics engine. | Codex owns analytical calculations, evidence assembly, production report generation, PDF generation services, report persistence, and authorization and entitlements. Claude owns report presentation, reusable HTML components, visual hierarchy, charts, responsive layouts, print styles and accessibility. See the [report prototype specification](docs/design/REPORT_PROTOTYPE_SPECIFICATION.md). |
+| D-046 | Approved | Adopt the frontend metric display labels provisionally, subject to backend semantic confirmation. Advanced reports may include grouped detail, statistical findings and supported monthly comparisons. Authorized workspace owners may see source row references from their own uploaded files. | Private provenance must never appear in public reports or in unnecessary external AI inputs. Codex owns commercially prioritized top-N projections; Claude owns their presentation and truncation disclosure. |
+| D-047 | Approved | Actual synthetic analytical evidence progressively replaces older illustrative financial figures. Unsupported savings and annualized claims must not appear on production public pages. Free and advanced reports share reusable presentation components but consume separate server-authorized evidence projections. The public sample report needs a dedicated public layout. | P7A delivers consistent synthetic financial examples and the public sample report layout. The dashboard and opportunities prototypes keep labelled pre-contract figures until P7B and P5D/P7D replace them. |
+| D-048 | Approved boundaries | Claude may restyle app-local backend templates during explicitly authorized integration phases, preserving routes, fields and business logic. Avoid unnecessary context processors. | Final prices, allowances, refund terms and advisory engagement terms remain deferred to P8. |
+
+### P6A owner-approved decisions
+
+| ID | Status | Decision | Rationale and release gate |
+|---|---|---|---|
+| D-055 | Approved under P6A-C-FINAL | Adopt facts-1 and projection-1 with opaque citations, full-population exposure ranking and private label resolution. | Review context coverage, sensitive aggregates and small cohorts. [Projection](docs/contracts/AI_EVIDENCE_PROJECTION_CONTRACT.md) |
+| D-056 | Approved under P6A-C-FINAL | Use consulting-1, interpretation-1 and claims-1 with a bounded focus and lens per section, backend-rendered values and validated fallback. | Human review of relevance, actionability and uncertainty precedes release. [Validation](docs/contracts/AI_CLAIM_VALIDATION_SPECIFICATION.md) |
+| D-057 | Approved under P6A-C-FINAL | Keep external operation disabled by default and evaluate the OpenAI Responses adapter under a single-attempt policy. | Approve model, pricing, privacy, vendor retention and operating budgets before any live trials. [Provider policy](docs/contracts/AI_PROVIDER_AND_COST_POLICY.md) |
+
+### P6B decisions for owner review
+
+| ID | Status | Decision | Rationale and release gate |
+|---|---|---|---|
+| D-058 | Owner-approved under P6B-C-FINAL | Adopt report-1 with immutable workspace-scoped diagnostic and advanced snapshots and a shared web/PDF presentation. | Proposal includes bounded diagnostic and advanced products under PD-02/06/07, pinned optional sources, distinct anchor namespaces, immutable earlier revisions and offline fallback. P8 would own entitlement-aware interpretation orchestration and controlled regeneration. [Commercial matrix](docs/contracts/REPORT_GENERATION_CONTRACT.md) |
+| D-059 | Owner-approved under P6B-C-FINAL | Use ReportLab pdf-1 for private, on-demand advanced PDF attachments. | Proposal keeps synchronous in-memory rendering and a recoverable busy/error response. Validate fonts, tagging and concurrent deployment load before production. Separately request owner approval to release the versioned static synthetic JSON/PDF pair for P7A and for P7D visual refinement. [Sample publication boundary](docs/samples/p6b-v1/README.md) |
+
+### P7A owner acceptance · 2026-12-12 (permanent IDs pending)
+
+The owner approved these ten decisions under P7A-CL-CHECKPOINT after reviewing the [P7A completion report](docs/design/P7A_COMPLETION_REPORT.md), the [specification](docs/design/PUBLIC_WEBSITE_SPECIFICATION.md), the [route contract](docs/design/PUBLIC_WEBSITE_ROUTE_CONTRACT.md) and the handoff. Codex's `backend/p6b-report-generation` branch may hold decision IDs that are not yet published, so no permanent `D-0xx` IDs are allocated here. The labels P7A-D1 to P7A-D10 are provisional; Codex and Claude reconcile them to permanent IDs at integration. Status: **frontend owner-approved, backend integration pending**. This is conditional acceptance, and P7A is not closed.
+
+| Label | Status | Decision | Consequence and follow-up |
+|---|---|---|---|
+| P7A-D1 | Approved | Accept the completed P7A frontend implementation. | Conditional on backend integration and a browser re-check on real routes. |
+| P7A-D2 | Approved | Approve the public routing contract. | Codex builds the adapter against the published frontend commit. |
+| P7A-D3 | Approved | Public pages share `layouts/public.html`, separate from the workspace shell. Links resolve with `{% url ... as %}`, so unrouted pages are omitted, not linked. | — |
+| P7A-D4 | Approved | Indexing architecture: off by default, explicit HTTPS canonical origin in production, `X-Robots-Tag: noindex` outside production, and sitemap exclusion of unpublished articles, the pending sample and pending legal pages. | Codex implements. Staging access protection is a P10 requirement. `robots.txt` is not an authorization or privacy mechanism. |
+| P7A-D5 | Approved | The blog uses a lightweight in-code registry with template bodies. No CMS and no stored HTML. | Codex chooses the registry location. Each article needs owner approval to publish. |
+| P7A-D6 | Approved | Advisory CTAs fall back to Contact until P8B adds `advisory:inquiry`. | The CTAs switch automatically once the route resolves. |
+| P7A-D7 | Approved | CSS-only progressive enhancement: content and navigation never wait for JavaScript. | — |
+| P7A-D8 | Approved | Provisional pricing wording: "$49 one-time purchase" replaces "$49 per dataset". The visible Provisional label stays. | Entitlement unit, free allowance, refunds, regeneration rights and dataset-version billing remain P8A decisions. |
+| P7A-D9 | Approved | The public sample must use the canonical P6B sanitized synthetic sample. | The pending state stays until then. No alternative sample evidence. |
+| P7A-D10 | Approved | Controlled Git publication: commit and push `frontend/p7a-public-website`, and verify hosted CI. | No merge into `develop` or `main` at this checkpoint. |
 
 ### D-012 · Revised P0 strategy
 
@@ -52,3 +139,40 @@ Decision or recommendation:
 Consequences, affected contracts and follow-up:
 
 Supersedes:
+
+## P6B final owner acceptance
+
+P6B-C-FINAL confirms the following earlier P6B decisions and records final acceptance. The phase-local labels belong to P6B. D-058 and D-059 retain their permanent register entries.
+
+| Earlier decision | Binding requirement | Final decision | Owner acceptance |
+|---|---|---|---|
+| P6B-D1 | Retain the reports application and immutable report-1 architecture | P6B-F1 | Accept D-058 report versioning |
+| P6B-D2 | Use ReportLab provisionally | P6B-F2 | Accept D-059 ReportLab implementation |
+| P6B-D3 | Verify server-side free and advanced separation | P6B-F3 | Accept server-side commercial feature separation |
+| P6B-D4 | Clarify advanced orchestration with external AI disabled | P6B-F4 | Accept financial integrity and evidence selection |
+| P6B-D5 | Create two reproducible synthetic datasets | P6B-F5 | Accept provisional resource safeguards |
+| P6B-D6 | Generate a sanitized canonical public sample | P6B-F6 | Accept the reported 230 passing local regressions |
+| P6B-D7 | Retain PDF functionality and defer commercial design to P7D | P6B-F7 | Accept the exact Dataset B JSON/PDF pair for P7A |
+| P6B-D8 | Verify financial integrity, top-N selection, privacy and citations | P6B-F8 | Approve the P7D commercial refinement objectives |
+| P6B-D9 | Retain synchronous PDF rendering provisionally | P6B-F9 | Authorize the Commercial Report Feature Freeze upon successful integrated CI |
+| P6B-D10 | Defer payment, final entitlements and controlled regeneration to P8/P9 | P6B-F10 | Authorize controlled P6B Git publication and integration |
+
+The freeze covers immutable report-1 and presentation revision 2, product boundaries, financial evidence semantics, evidence selection and traceability, exact source relationships, canonical sample version and identity, and web/PDF evidence consistency. Permitted subsequent work includes material correctness and security fixes, approved integration adapters, P7D presentation, P8 entitlements, approved controlled regeneration and P9/P10 performance, accessibility and release verification. New revisions preserve historical reports. Production access, deployment, public indexing and external AI require separate authorization.
+
+The Commercial Report Feature Freeze is active. Hosted Foundation CI passed on the integrated develop revision `c3a20d9a78baf8841cf7de40c429358e1e89486a`. [Integration verification](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49059617199)
+
+## P7A backend integration checkpoint
+
+P7A-I-C-FINAL retains P7A-D1 through P7A-D10 and authorizes publishing the combined integration branch for Claude’s review. P6B-F7 identifies the approved static JSON/PDF pair. The numerical presentation candidate requires separate acceptance. The public route and PDF adapter use the F7 bytes. Promotion to develop, publishing articles, activating indexing and production release each remain separate owner decisions. [Routing contract](docs/design/PUBLIC_WEBSITE_ROUTE_CONTRACT.md)
+
+## P6B numerical presentation correction
+
+P6B-C-NUMERIC authorizes a local, display-only correction under the existing P6B decisions. Numerical formatting for new reports is implemented at revision 3 and verified against both synthetic datasets. D-058, D-059, D1–D10 and F1–F10 retain their existing approval scope. F7 continues to identify the exact original pair. Supplementary acceptance of the candidate and authorization for Git publication are pending. [Candidate hashes and verification](docs/architecture/P6B_NUMERICAL_PRESENTATION_REPORT.md)
+
+## Supplementary owner approval
+
+F11–F13 approve Numerical Presentation Standard revision 3 and the corrected Dataset B pair. The public release source is `docs/samples/p6b-v2/B/`. The original F7 artifacts are retained under `docs/samples/p6b-v1/B/` for historical verification. Both feature freezes remain active. Earlier review gates above are historical.
+
+## P7A final owner decisions and delivery
+
+The owner approved F11–F13 and P7A-F1–F3 and authorized F4–F6 subject to combined regression, actual-route browser verification and hosted CI. Codex implemented the bounded public template and browser checks under the owner's explicit assignment. The historical F7 pair is retained in `docs/samples/p6b-v1/B/`. New public delivery uses `docs/samples/p6b-v2/B/`. Both feature freezes remain active. Production activation, indexing enablement and subsequent phases remain separate decisions.

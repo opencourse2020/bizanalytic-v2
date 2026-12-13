@@ -1,0 +1,34 @@
+{% load static %}{% comment %}
+  App-shell primary navigation: desktop sidebar (>= lg) plus mobile off-canvas.
+  Usage: {% include "components/app_sidebar.html" with active="dashboard" %}
+  active: dashboard | reports | opportunities | advisory | billing | settings
+  Pair with {% include "components/app_menu_button.html" %} inside .bz-topbar.
+  Prototype hrefs point to the static previews; production routes are not defined in P3.
+  Log out is a POST form with CSRF (P4 contract, accounts:logout). In P7 set action to
+  {% url 'accounts:logout' %} and drop data-bz-prototype-get.
+{% endcomment %}
+<aside class="bz-sidebar d-none d-lg-flex" aria-label="Primary">
+  <div class="d-flex align-items-center gap-2 bz-logo mb-4">
+    <img src="{% static 'images/favicon.svg' %}" alt="" width="26" height="26"> BizAnalytic
+  </div>
+  <nav class="d-flex flex-column gap-1">
+    {% include "components/app_nav_links.html" %}
+  </nav>
+  <div class="mt-auto">
+    <form class="bz-logout-form" method="post" action="auth.html" data-bz-prototype-get>{% csrf_token %}<button type="submit" class="bz-sidebar-link"><span class="bz-sidebar-icon" aria-hidden="true">&#8592;</span> Log out</button></form>
+  </div>
+</aside>
+
+<div class="offcanvas offcanvas-start bz-offcanvas-nav" tabindex="-1" id="bzAppNavOffcanvas" aria-labelledby="bzAppNavOffcanvasLabel">
+  <div class="offcanvas-header">
+    <h2 class="offcanvas-title h5 text-white" id="bzAppNavOffcanvasLabel">BizAnalytic</h2>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close menu"></button>
+  </div>
+  <div class="offcanvas-body">
+    <nav class="d-flex flex-column gap-1" aria-label="Primary (mobile)">
+      {% include "components/app_nav_links.html" %}
+      <hr class="bz-offcanvas-divider">
+      <form class="bz-logout-form" method="post" action="auth.html" data-bz-prototype-get>{% csrf_token %}<button type="submit" class="bz-sidebar-link"><span class="bz-sidebar-icon" aria-hidden="true">&#8592;</span> Log out</button></form>
+    </nav>
+  </div>
+</div>

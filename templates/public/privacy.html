@@ -1,0 +1,15 @@
+{% extends "public/legal_base.html" %}
+{% comment %}
+  Privacy policy presentation (P7A). Route: public:privacy at /privacy/.
+  Placeholder state only: the policy text needs owner approval. No GDPR, SOC 2, ISO 27001 or other
+  compliance claims, and no retention or processing commitments.
+{% endcomment %}
+{% block seo %}{% include "components/seo_head.html" with title="Privacy policy · BizAnalytic" description="The BizAnalytic privacy policy." noindex=True %}{% endblock %}
+{% block legal_title %}Privacy policy{% endblock %}
+{% block legal_status %}<span class="bz-chip bz-chip-neutral">In preparation</span>{% endblock %}
+{% block legal_body %}
+        <div class="bz-pending bz-pending-compact" role="status">
+          <p class="bz-pending-kicker">Not yet published</p>
+          <p class="mb-0">The privacy policy will be published here once it has been approved. It will describe what data is collected, how it is used and stored, and the choices available to you.</p>
+        </div>
+{% endblock %}

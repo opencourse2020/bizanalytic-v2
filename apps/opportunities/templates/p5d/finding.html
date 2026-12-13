@@ -1,0 +1,12 @@
+{% extends "p5d/base.html" %}{% block content %}
+<a href="{% url 'opportunities:detail' workspace.pk job.pk %}">All findings</a>
+<h1>{{ item.title }}</h1><p>{{ item.condition }}. {{ item.significance }}.</p>
+<p>{{ item.rule }} · {{ item.period|join:" to " }} · {{ item.strength }} evidence · {{ item.priority }} · {{ item.explanation }}</p>
+<h2>Financial interpretation</h2><p>{{ item.financial.classification }} · {{ item.financial.amount|default_if_none:"Unavailable" }} {{ item.currency }} {{ item.amount_basis|default_if_none:"" }} · Conditional net {{ item.financial.net|default_if_none:"unestablished" }}</p>
+<p>{{ job.evidence.financial_basis }} {{ job.evidence.aggregate.reason }}</p>
+<h2>Next action</h2><p>{{ item.action }}. {{ item.validation }}. Provisional effort {{ item.effort }}.</p>
+<ul>{% for l in item.limitations %}<li>{{ l }}</li>{% endfor %}</ul>
+<h2>Evidence</h2><p>{{ item.scope }} · {{ item.coverage }}</p><pre>{{ item.values }}</pre><p>{{ item.assumptions }} · {{ item.references }}</p>
+{% for relation,refs in item.overlap.items %}<details><summary>{{ relation }} · {{ refs|length }}</summary>{% for id in refs %}<p><a href="{% url 'opportunities:finding' workspace.pk job.pk id %}">{{ id }}</a></p>{% endfor %}</details>{% endfor %}
+<h2>Review · {{ status }}</h2><form method="post" action="{% url 'opportunities:review' workspace.pk job.pk item.id %}">{% csrf_token %}{{ form.as_p }}<button>Record review</button></form>
+{% for event in events %}<p>{{ event.created_at }} · {{ event.status }}</p>{% endfor %}{% endblock %}

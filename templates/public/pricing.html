@@ -1,0 +1,114 @@
+{% extends "layouts/public.html" %}
+{% comment %}
+  Central pricing page (P7A). Route: public:pricing at /pricing/.
+  Hybrid architecture (owner decision, 2026-12-07):
+    #self-service – LogiFlex Free Diagnostic ($0) and Advanced Analysis ($49 one-time purchase, provisional until P8)
+    #advisory     – Freight and E-commerce Advisory, custom quote
+  No subscriptions. No allowances, refund, payment, retention or service-level terms: none approved.
+{% endcomment %}
+{% block seo %}{% include "components/seo_head.html" with title="Pricing · LogiFlex and advisory · BizAnalytic" description="LogiFlex: a free diagnostic and a one-time advanced analysis purchase, no subscription. Freight and E-commerce Advisory: custom quotes after a consultation." %}{% endblock %}
+{% block main %}
+  <header class="bz-pricing-header">
+    <div class="bz-container">
+      <div class="row g-5 align-items-center">
+        <div class="col-lg-7 t-stagger">
+          <p class="bz-kicker t-stagger-line t-stagger-line--1">Pricing</p>
+          <h1 class="bz-display-h1 mb-4 t-stagger-line t-stagger-line--2">List prices for the software. Custom quotes for <span class="bz-accent-serif">people</span>.</h1>
+          <p class="bz-lead mb-0 t-stagger-line t-stagger-line--3">LogiFlex is self-service: start with a free diagnostic and buy the full analysis as a one-time purchase. Freight and E-commerce Advisory are professional services, scoped and quoted after a consultation. Nothing here is a subscription.</p>
+        </div>
+        <div class="col-lg-5">
+          <nav class="bz-pricing-jump" aria-label="Pricing sections">
+            <a href="#self-service" class="bz-pricing-jump-item">
+              <span class="bz-pricing-jump-kind">Self-service analytics</span>
+              <span class="bz-pricing-jump-name">LogiFlex</span>
+              <span class="bz-pricing-jump-price">Free to start, then $49 one-time purchase (provisional)</span>
+              <span class="bz-pricing-jump-arrow" aria-hidden="true">&darr;</span>
+            </a>
+            <a href="#advisory" class="bz-pricing-jump-item bz-pricing-jump-item-people">
+              <span class="bz-pricing-jump-kind">Professional advisory</span>
+              <span class="bz-pricing-jump-name">Freight and E-commerce Advisory</span>
+              <span class="bz-pricing-jump-price">Custom quote after a consultation</span>
+              <span class="bz-pricing-jump-arrow" aria-hidden="true">&darr;</span>
+            </a>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="py-6 pt-2 bz-anchor-target" id="self-service" aria-labelledby="selfServiceHeading">
+    <div class="bz-container">
+      <div class="row g-4 align-items-end bz-pricing-section-head">
+        <div class="col-lg-7">
+          <p class="bz-kicker">Section A · LogiFlex</p>
+          <h2 class="bz-display-h2 mb-0" id="selfServiceHeading">Run it yourself. Pay only for the full analysis.</h2>
+        </div>
+        <div class="col-lg-5">
+          <p class="bz-text-muted mb-0">Upload a shipment export and see what it supports for free. When the diagnostic shows something worth a closer look, buy the advanced analysis. Both depend on what your data contains.</p>
+        </div>
+      </div>
+      {% include "components/pricing_logiflex.html" %}
+    </div>
+  </section>
+
+  <section class="bz-pricing-people py-6 bz-anchor-target" id="advisory" aria-labelledby="advisoryHeading">
+    <div class="bz-container">
+      <div class="row g-4 align-items-end bz-pricing-section-head">
+        <div class="col-lg-7">
+          <p class="bz-kicker bz-kicker-light">Section B · Professional advisory</p>
+          <h2 class="bz-display-h2 mb-0" id="advisoryHeading">When a decision needs a <span class="bz-accent-serif">specialist</span>, we quote the work.</h2>
+        </div>
+        <div class="col-lg-5">
+          <p class="bz-lead mb-0">Advisory is consulting, not a plan tier. Each engagement is scoped to your situation, and you see the price in a written proposal before anything starts.</p>
+        </div>
+      </div>
+
+      <div class="bz-service-grid">
+        {% include "components/pricing_service_card.html" with service="freight" %}
+        {% include "components/pricing_service_card.html" with service="ecommerce" %}
+      </div>
+
+      <ol class="bz-quote-steps" aria-label="How a quote works">
+        <li>Inquiry</li>
+        <li>Consultation</li>
+        <li>Written proposal with scope and price</li>
+        <li>Engagement, only once you accept</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="py-6" aria-labelledby="pricingFaqHeading">
+    <div class="bz-container">
+      <div class="row g-5">
+        <div class="col-lg-4">
+          <p class="bz-kicker">Questions</p>
+          <h2 class="bz-display-h2" id="pricingFaqHeading">Pricing, plainly</h2>
+        </div>
+        <div class="col-lg-8">
+          <div class="bz-faq">
+            <details open>
+              <summary>Is there a subscription?</summary>
+              <p>No. The Free Diagnostic costs nothing, the Advanced Analysis is a one-time purchase, and advisory is quoted per engagement.</p>
+            </details>
+            <details>
+              <summary>What does the one-time purchase cover?</summary>
+              <p>The Advanced Analysis is a one-time purchase, not a subscription. Exactly what one purchase includes, such as how re-uploads, later versions of an export and regenerated reports are treated, is set with the final prices, before paid launch.</p>
+            </details>
+            <details>
+              <summary>Can I use LogiFlex and advisory together?</summary>
+              <p>Yes. You can share a report with an advisory specialist, only with your explicit permission. Advisory is quoted separately from report purchases.</p>
+            </details>
+            <details>
+              <summary>How is an advisory quote put together?</summary>
+              <p>After a consultation you receive a written proposal with the scope and price. There is no commitment until you accept it.</p>
+            </details>
+            <details>
+              <summary>Are these prices final?</summary>
+              <p>Not yet. The $49 one-time purchase price is provisional. The free allowance, refund terms and what one purchase covers will be published before paid launch.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

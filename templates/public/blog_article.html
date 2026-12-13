@@ -1,0 +1,52 @@
+{% extends "layouts/public.html" %}
+{% comment %}
+  Blog article (P7A). Route: public:blog_article at /blog/<slug>/.
+  Context: article – {slug, title, excerpt, meta_description, category, status, published_on,
+  related ("logiflex" | "freight" | "ecommerce"), body_template}. The body is a frontend-authored
+  Django template under templates/blog/articles/, autoescaped; no stored HTML and no |safe.
+  Drafts are noindex, show their status and carry no date or Article structured data.
+{% endcomment %}
+{% block seo %}{% if article.status == "published" %}{% include "components/seo_head.html" with title=article.title|add:" · BizAnalytic" description=article.meta_description og_type="article" %}{% else %}{% include "components/seo_head.html" with title=article.title|add:" · BizAnalytic" description=article.meta_description og_type="article" noindex=True %}{% endif %}{% endblock %}
+{% block structured_data %}{% if article.status == "published" and article.published_on %}
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "{{ article.title|escapejs }}", "description": "{{ article.meta_description|escapejs }}", "datePublished": "{{ article.published_on|date:'Y-m-d' }}"{% if article.category %}, "articleSection": "{{ article.category|escapejs }}"{% endif %}}</script>{% endif %}{% endblock %}
+{% block main %}
+{% url 'public:blog_index' as u_blog %}{% url 'public:logiflex' as u_logiflex %}{% url 'public:freight_advisory' as u_freight %}{% url 'public:ecommerce_advisory' as u_ecommerce %}{% url 'accounts:register' as u_register %}
+  <article class="bz-article" aria-labelledby="articleTitle">
+    <header class="bz-page-hero bz-page-hero-compact">
+      <div class="bz-container bz-article-container">
+        {% if u_blog %}<nav aria-label="Breadcrumb"><ol class="bz-crumbs"><li><a href="{{ u_blog }}">Blog</a></li><li aria-current="page">{{ article.title }}</li></ol></nav>{% endif %}
+        <p class="bz-article-meta">
+          {% if article.category %}<span>{{ article.category }}</span>{% endif %}
+          {% if article.status == "published" and article.published_on %}<time datetime="{{ article.published_on|date:'Y-m-d' }}">{{ article.published_on|date:"F j, Y" }}</time>{% else %}<span class="bz-chip bz-chip-warning">Draft · not yet published</span>{% endif %}
+        </p>
+        <h1 id="articleTitle" class="bz-display-h1 mb-3">{{ article.title }}</h1>
+        <p class="bz-lead mb-0">{{ article.excerpt }}</p>
+      </div>
+    </header>
+    <div class="bz-container bz-article-container">
+      <div class="bz-prose bz-article-body">
+        {% include article.body_template %}
+      </div>
+
+      <aside class="bz-article-cta" aria-labelledby="articleCtaTitle">
+        {% if article.related == "freight" and u_freight %}
+          <h2 id="articleCtaTitle" class="bz-article-cta-title">Working through a freight decision?</h2>
+          <p>Freight Advisory specialists start from your shipment data and add the contract and operational context.</p>
+          <a href="{{ u_freight }}" class="t-learn bz-link-arrow">About Freight Advisory {% include "components/icon_chevron.html" %}</a>
+        {% elif article.related == "ecommerce" and u_ecommerce %}
+          <h2 id="articleCtaTitle" class="bz-article-cta-title">Reviewing fulfillment or shipping costs?</h2>
+          <p>E-commerce Advisory specialists work from your order and shipment records.</p>
+          <a href="{{ u_ecommerce }}" class="t-learn bz-link-arrow">About E-commerce Advisory {% include "components/icon_chevron.html" %}</a>
+        {% else %}
+          <h2 id="articleCtaTitle" class="bz-article-cta-title">Try it on your own shipments</h2>
+          <p>LogiFlex checks what your export supports and gives you a free diagnostic.</p>
+          <div class="d-flex flex-wrap gap-4 align-items-center">
+            {% if u_register %}<a href="{{ u_register }}" class="btn btn-bz-primary">Start free diagnostic</a>{% endif %}
+            {% if u_logiflex %}<a href="{{ u_logiflex }}" class="t-learn bz-link-arrow">About LogiFlex {% include "components/icon_chevron.html" %}</a>{% endif %}
+          </div>
+        {% endif %}
+      </aside>
+      {% if u_blog %}<p class="bz-home-note"><a href="{{ u_blog }}">All articles</a></p>{% endif %}
+    </div>
+  </article>
+{% endblock %}

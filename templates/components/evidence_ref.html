@@ -1,0 +1,6 @@
+{% comment %}
+  Compact evidence reference (REPORT_PROTOTYPE_SPECIFICATION.md section 7). A native in-page link to
+  the matching "Authorized evidence" entry; the anchor is namespaced (evidence-F12) and the visible
+  label stays the backend-issued F-number. Never renumbered, never built from private mappings.
+  Usage: {% include "components/evidence_ref.html" with ref="F12" label="gross observed charges" %}
+{% endcomment %}<a class="bz-evidence-ref" href="#evidence-{{ ref }}" aria-label="Evidence {{ ref }}{% if label %}, {{ label }}{% endif %}">{{ ref }}</a>

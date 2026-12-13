@@ -1,0 +1,9 @@
+{% comment %}
+  Public sample report provenance banner. The label is fixed by the P7A brief:
+  "Sample report · Synthetic data · Rule-based interpretation". Shown on the pending state and on
+  the delivered sample alike, so the page never looks like a customer's report.
+  Usage: {% include "components/sample_provenance.html" %}
+{% endcomment %}<div class="bz-provenance" role="note" aria-label="Report provenance">
+  <span class="bz-provenance-label">Sample report · Synthetic data · Rule-based interpretation</span>
+  <span class="bz-provenance-detail">Generated from a fictional shipper's synthetic shipments. No customer data, no live AI output.</span>
+</div>

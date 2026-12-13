@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Workspace</title></head>
+<body>
+<main>
+  <h1>{{ workspace.name }}</h1>
+  <a href="{% url 'accounts:settings' %}">Account settings</a>
+  <a href="{% url 'ingestion:history' workspace.pk %}">Datasets</a>
+</main>
+</body>
+</html>

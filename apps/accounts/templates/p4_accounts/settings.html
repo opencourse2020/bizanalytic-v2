@@ -1,0 +1,12 @@
+{% extends "p4_accounts/form.html" %}
+{% block content %}
+<p>{{ user.email }}</p>
+<p>Email status: {% if user.verified_at %}Verified{% else %}Unverified{% endif %}</p>
+{{ block.super }}
+<a href="{% url 'accounts:password_change' %}">Change password</a>
+<a href="{% url 'accounts:close' %}">Request closure</a>
+<form method="post" action="{% url 'accounts:logout' %}">
+  {% csrf_token %}
+  <button type="submit">Sign out</button>
+</form>
+{% endblock %}

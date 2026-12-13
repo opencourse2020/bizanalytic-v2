@@ -1,0 +1,67 @@
+{% comment %}
+  Quote and scope section for an advisory service page: how pricing works, scope boundaries and
+  the consultation CTA. Usage: {% include "components/advisory_engagement.html" with service="freight" %}
+  service: freight | ecommerce. Renders <section id="engagement"> with its own h2.
+
+  P7A: the P3 engagement models and deliverable lists were removed because deliverables, durations
+  and response times need owner approval. Scope boundaries describe what the service covers, not
+  contractual commitments. No prices, savings figures or client results.
+{% endcomment %}{% url 'public:pricing' as u_pricing %}
+<section class="bz-home-section bz-home-section-white bz-anchor-target" id="engagement" aria-labelledby="engagementHeading">
+  <div class="bz-container">
+    <div class="row g-4 align-items-end bz-pricing-section-head">
+      <div class="col-lg-7">
+        <p class="bz-kicker">Scope and pricing</p>
+        <h2 class="bz-display-h2 mb-0" id="engagementHeading">Every engagement is <span class="bz-accent-serif">quoted</span>, not packaged.</h2>
+      </div>
+      <div class="col-lg-5">
+        <p class="bz-text-muted mb-0">After a consultation you receive a written proposal with the scope and price. There is no commitment until you accept it, and nothing is a subscription.</p>
+      </div>
+    </div>
+
+    <div class="bz-scope">
+      <div class="bz-scope-in">
+        <h3 class="bz-scope-title">Typically in scope</h3>
+        <ul>
+          {% if service == "ecommerce" %}
+          <li>Fulfillment and shipping cost structure</li>
+          <li>Carrier, service level and fulfillment partner choices</li>
+          <li>Delivery performance against the promise made to customers</li>
+          <li>Returns flows and their logistics cost</li>
+          <li>Fulfillment process changes and their trade-offs</li>
+          {% else %}
+          <li>Freight spend by carrier, lane, mode and charge type</li>
+          <li>Carrier and lane performance on comparable loads</li>
+          <li>Carrier bid, contract renewal and allocation decisions</li>
+          <li>Fuel and accessorial exposure</li>
+          <li>Prioritizing which improvements to pursue first</li>
+          {% endif %}
+        </ul>
+      </div>
+      <div class="bz-scope-out">
+        <h3 class="bz-scope-title">Outside scope</h3>
+        <ul>
+          {% if service == "ecommerce" %}
+          <li>Storefront, marketing or checkout design</li>
+          <li>Running fulfillment operations for you</li>
+          {% else %}
+          <li>Signing or negotiating contracts on your behalf</li>
+          <li>Freight audit and payment processing</li>
+          {% endif %}
+          <li>Guaranteed savings</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="bz-quote-cta">
+      <div>
+        <h3>Discuss your situation</h3>
+        <p>Tell us what you are trying to decide. Sharing a LogiFlex report is optional and needs your explicit permission.</p>
+      </div>
+      <div class="bz-quote-cta-actions">
+        {% include "components/advisory_cta.html" with service=service classes="btn btn-bz-primary btn-lg" %}
+        {% if u_pricing %}<a href="{{ u_pricing }}#advisory" class="t-learn bz-link-arrow bz-link-arrow-light">Compare all pricing {% include "components/icon_chevron.html" %}</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,96 @@
+{% extends "layouts/public.html" %}
+{% comment %}
+  About page (P7A). Route: public:about at /about/.
+  Purpose, analytical approach, and how software and advisory relate. Deliberately contains no
+  founding date, team members, locations, customer counts, years of experience, certifications,
+  partnerships or awards: none is owner-confirmed. A founder section needs owner-approved copy.
+{% endcomment %}
+{% block seo %}{% include "components/seo_head.html" with title="About · BizAnalytic" description="BizAnalytic is a business analytics and professional advisory brand. Its first offerings help shippers understand transportation and fulfillment costs with evidence they can check." %}{% endblock %}
+{% block main %}
+{% url 'public:logiflex' as u_logiflex %}{% url 'public:freight_advisory' as u_freight %}{% url 'public:ecommerce_advisory' as u_ecommerce %}{% url 'public:contact' as u_contact %}{% url 'public:sample_report' as u_sample %}
+
+  <header class="bz-page-hero">
+    <div class="bz-container">
+      <p class="bz-kicker">About BizAnalytic</p>
+      <h1 class="bz-display-h1 mb-3">Analytics that shows its <span class="bz-accent-serif">work</span>.</h1>
+      <p class="bz-lead mb-0">BizAnalytic is a business analytics and professional advisory brand. Its first offerings help shippers and online sellers understand what transportation and fulfillment cost them, and decide what to do about it, with evidence they can check.</p>
+    </div>
+  </header>
+
+  <section class="bz-home-section" aria-labelledby="purposeHeading">
+    <div class="bz-container">
+      <div class="row gy-5 gx-lg-5">
+        <div class="col-lg-5">
+          <p class="bz-kicker">Purpose</p>
+          <h2 id="purposeHeading" class="bz-home-h2">Decisions about freight deserve better than averages and anecdotes.</h2>
+        </div>
+        <div class="col-lg-7 bz-prose">
+          <p>Shipping and fulfillment are among the larger costs many businesses carry, and among the least examined. The records usually exist: every load, invoice and delivery date sits in an export somewhere. What is missing is a way to turn them into evidence a finance or procurement team will accept.</p>
+          <p>BizAnalytic exists to close that gap. The software does the repeatable analysis and keeps every figure attached to the shipments behind it. People do the part that needs judgment: contracts, capacity, operations and the commercial context of a decision.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bz-home-section bz-home-section-white" aria-labelledby="approachHeading">
+    <div class="bz-container">
+      <div class="row gy-5 gx-lg-5">
+        <div class="col-lg-5">
+          <p class="bz-kicker">Analytical approach</p>
+          <h2 id="approachHeading" class="bz-home-h2 mb-3">Six rules every result follows</h2>
+          {% if u_sample %}<a href="{{ u_sample }}" class="t-learn bz-link-arrow">See them in the sample report {% include "components/icon_chevron.html" %}</a>{% endif %}
+        </div>
+        <div class="col-lg-7">
+          <ol class="bz-numbered-rules">
+            <li><strong>Deterministic calculations.</strong> Figures come from documented formulas with stated denominators. The same data produces the same result.</li>
+            <li><strong>Evidence-linked interpretation.</strong> Every interpretive statement references the figures it rests on. Interpretation explains figures; it never creates them.</li>
+            <li><strong>Explicit coverage.</strong> Reports say how many records each figure uses and what was excluded. Missing is never treated as zero.</li>
+            <li><strong>Labelled kinds of number.</strong> Observed, descriptive and modeled figures are kept apart and named as such.</li>
+            <li><strong>Conditional optimization.</strong> Carrier allocation scenarios run only on the rates and limits supplied, and their results are conditional on them.</li>
+            <li><strong>Private workspaces.</strong> Each account's data is processed in its own workspace, and shared with advisory staff only with the owner's permission.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bz-home-section" aria-labelledby="portfolioHeading">
+    <div class="bz-container">
+      <div class="bz-home-heading">
+        <p class="bz-kicker">Software and advisory</p>
+        <h2 id="portfolioHeading">One brand, two ways of working</h2>
+        <p class="bz-home-body mb-0">LogiFlex is the self-service product. Freight Advisory and E-commerce Advisory are human-led services. They share the same evidence standards, and a customer can move from one to the other without starting again.</p>
+      </div>
+      <ul class="bz-index">
+        <li class="bz-index-row t-learn">
+          <span class="bz-index-num" aria-hidden="true">01</span>
+          <div class="bz-index-name">
+            <h3>{% if u_logiflex %}<a href="{{ u_logiflex }}" class="stretched-link">LogiFlex</a>{% else %}LogiFlex{% endif %}</h3>
+            <span class="bz-index-tag">Self-service analytics</span>
+          </div>
+          <p class="bz-index-desc">Freight analytics and decision intelligence you run yourself, from your own shipment export.</p>
+          {% include "components/icon_chevron.html" with extra_class="bz-index-arrow" %}
+        </li>
+        <li class="bz-index-row t-learn">
+          <span class="bz-index-num" aria-hidden="true">02</span>
+          <div class="bz-index-name">
+            <h3>{% if u_freight %}<a href="{{ u_freight }}" class="stretched-link">Freight Advisory</a>{% else %}Freight Advisory{% endif %}</h3>
+            <span class="bz-index-tag">Professional consulting</span>
+          </div>
+          <p class="bz-index-desc">Transportation and logistics consulting for shippers and procurement teams.</p>
+          {% include "components/icon_chevron.html" with extra_class="bz-index-arrow" %}
+        </li>
+        <li class="bz-index-row t-learn">
+          <span class="bz-index-num" aria-hidden="true">03</span>
+          <div class="bz-index-name">
+            <h3>{% if u_ecommerce %}<a href="{{ u_ecommerce }}" class="stretched-link">E-commerce Advisory</a>{% else %}E-commerce Advisory{% endif %}</h3>
+            <span class="bz-index-tag">Professional consulting</span>
+          </div>
+          <p class="bz-index-desc">Fulfillment and logistics consulting for online sellers.</p>
+          {% include "components/icon_chevron.html" with extra_class="bz-index-arrow" %}
+        </li>
+      </ul>
+      {% if u_contact %}<p class="bz-home-note">Questions about BizAnalytic? <a href="{{ u_contact }}">Contact us</a>.</p>{% endif %}
+    </div>
+  </section>
+{% endblock %}

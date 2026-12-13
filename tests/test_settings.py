@@ -13,6 +13,7 @@ def deployment(tmp_path):
         **{k: v for k, v in os.environ.items() if k in ("SYSTEMROOT", "PATH", "TEMP", "TMP")},
         "DJANGO_SECRET_KEY": secrets.token_urlsafe(64),
         "DJANGO_ALLOWED_HOSTS": "demo.invalid",
+        "PUBLIC_CANONICAL_ORIGIN": "https://demo.invalid",
         "DJANGO_DEBUG": "1",
         "POSTGRES_DB": "synthetic",
         "POSTGRES_USER": "synthetic",
@@ -56,6 +57,10 @@ def test_secure_deployment(deployment, stage):
 @pytest.mark.parametrize(
     ("key", "value", "error"),
     [
+        ("PUBLIC_CANONICAL_ORIGIN", "", "PUBLIC_CANONICAL_ORIGIN"),
+        ("PUBLIC_CANONICAL_ORIGIN", "http://demo.invalid", "PUBLIC_CANONICAL_ORIGIN"),
+        ("PUBLIC_CANONICAL_ORIGIN", "https://user@demo.invalid/path", "PUBLIC_CANONICAL_ORIGIN"),
+        ("PUBLIC_CONTACT_EMAIL", "invalid", "PUBLIC_CONTACT_EMAIL"),
         ("DJANGO_SECRET_KEY", "", "Missing DJANGO_SECRET_KEY"),
         ("POSTGRES_PASSWORD", "", "Missing POSTGRES_PASSWORD"),
         ("CELERY_BROKER_URL", "", "Missing CELERY_BROKER_URL"),

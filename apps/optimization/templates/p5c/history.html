@@ -1,0 +1,10 @@
+{% extends "p5c/base.html" %}{% block content %}
+<h1>Carrier allocation</h1>
+{% for run in analyses %}<form method="post" action="{% url 'optimization:readiness' workspace.pk run.pk %}">{% csrf_token %}{{ run }} · {{ run.context.options.currency }}
+<button>Screen exact cohorts</button> <a href="{% url 'optimization:create' workspace.pk run.pk %}">Create scenario</a></form>{% empty %}Complete analytics first.{% endfor %}
+{% if analyses.has_previous %}<a href="?analyses={{ analyses.previous_page_number }}">Newer analyses</a>{% endif %}
+{% if analyses.has_next %}<a href="?analyses={{ analyses.next_page_number }}">Older analyses</a>{% endif %}
+<h2>Executions</h2>{% for job in jobs %}<p><a href="{% url 'optimization:detail' workspace.pk job.pk %}">{{ job }} · {{ job.scenario }} · {{ job.state }}</a></p>{% endfor %}
+{% if jobs.has_previous %}<a href="?page={{ jobs.previous_page_number }}">Newer jobs</a>{% endif %}
+{% if jobs.has_next %}<a href="?page={{ jobs.next_page_number }}">Older jobs</a>{% endif %}
+{% endblock %}

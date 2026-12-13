@@ -1,0 +1,9 @@
+ShipmentID,Date_ship,OriginCity,DestinationCity,FreightCost_USD,Currency
+SYN-X01,2026-09-10,Origin A,Destination A,(50.00),USD
+SYN-X02,2026-09-11,Origin A,Destination A,0,USD
+SYN-X03,2026-09-11,Origin A,Destination A,,USD
+SYN-X04,2026-09-11,Origin A,Destination A,10,USD
+SYN-X04,2026-09-11,Origin A,Destination A,10,USD
+SYN-X05,2026-09-11,Origin A,Destination A,10,USD
+SYN-X05,2026-09-11,Origin A,Destination A,20,USD
+SYN-X06,2026-09-11,Origin A,,25,USD

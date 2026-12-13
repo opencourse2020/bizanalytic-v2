@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Freight reports</title></head>
+<body><main><h1>Freight reports</h1>
+<h2>Create a report</h2>
+<ul>{% for run in analyses %}<li><a href="{% url 'reports:generate' workspace.pk run.pk %}">{{ run }}</a> · {{ run.context.options.period_start }} to {{ run.context.options.period_end }}</li>{% empty %}<li>Complete an analysis first.</li>{% endfor %}</ul>
+{% if analyses.has_previous %}<a href="?analyses={{ analyses.previous_page_number }}&amp;page={{ reports.number }}">Previous analyses</a>{% endif %}
+{% if analyses.has_next %}<a href="?analyses={{ analyses.next_page_number }}&amp;page={{ reports.number }}">Next analyses</a>{% endif %}
+<h2>Report history</h2>
+<ul>{% for report in reports %}<li><a href="{% url 'reports:detail' workspace.pk report.pk %}">{{ report }}</a> · {{ report.created_at }}</li>{% empty %}<li>No saved reports.</li>{% endfor %}</ul>
+{% if reports.has_previous %}<a href="?page={{ reports.previous_page_number }}&amp;analyses={{ analyses.number }}">Previous reports</a>{% endif %}
+{% if reports.has_next %}<a href="?page={{ reports.next_page_number }}&amp;analyses={{ analyses.number }}">Next reports</a>{% endif %}
+</main></body></html>

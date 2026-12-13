@@ -1,0 +1,150 @@
+/* BizAnalytic V2 - Design tokens (P3 concept)
+   Original palette synthesized from the brief: analytical precision (ref 1),
+   consulting credibility (ref 2), guided clarity (ref 3) and decision-oriented
+   financial reporting (ref 4). Values are CSS custom properties so Bootstrap
+   and custom components share one source of truth. */
+
+:root {
+  /* ---- Brand: Ink Navy (credibility, headers, dark surfaces) ---- */
+  --bz-navy-950: #0B1A2C;
+  --bz-navy-900: #112B45;
+  --bz-navy-800: #1B3A5C;
+  --bz-navy-700: #274C74;
+  --bz-navy-600: #34608F;
+
+  /* ---- Brand: Signal Blue (interactive, primary actions) ---- */
+  --bz-blue-700: #1A4BC4;
+  --bz-blue-600: #2458D9;
+  --bz-blue-500: #3E72EC;
+  --bz-blue-100: #E6EDFC;
+  --bz-blue-50:  #F2F6FE;
+
+  /* ---- Accent: Ledger Gold (financial opportunity, used sparingly) ---- */
+  --bz-gold-700: #93651E;
+  --bz-gold-600: #B8842B;
+  --bz-gold-100: #FBF0DE;
+
+  /* ---- Secondary data color: Evidence Teal ---- */
+  --bz-teal-700: #0B655C;
+  --bz-teal-600: #0E8074;
+  --bz-teal-100: #E1F3F1;
+
+  /* ---- Neutrals ---- */
+  --bz-gray-950: #121A26;
+  --bz-gray-800: #2B3544;
+  --bz-gray-700: #3B4858;
+  --bz-gray-600: #5B6676;
+  --bz-gray-500: #768293;
+  --bz-gray-400: #92A0B3;
+  --bz-gray-300: #B7C1CE;
+  --bz-gray-200: #DCE3EC;
+  --bz-gray-100: #EEF2F7;
+  --bz-gray-50:  #F7F9FC;
+  --bz-white: #FFFFFF;
+
+  /* ---- Semantic status ---- */
+  --bz-success-700: #146344;
+  --bz-success-600: #1E8A5F;
+  --bz-success-bg:  #E6F4ED;
+  --bz-warning-700: #93651E;
+  --bz-warning-600: #C77A1F;
+  --bz-warning-bg:  #FCF1DE;
+  --bz-danger-700:  #8F2B25;
+  --bz-danger-600:  #C23B34;
+  --bz-danger-bg:   #FBEAE8;
+  --bz-info-600: var(--bz-blue-600);
+  --bz-info-bg:  var(--bz-blue-50);
+
+  /* ---- Categorical chart palette (colorblind-conscious order) ---- */
+  --bz-chart-1: var(--bz-blue-600);
+  --bz-chart-2: var(--bz-gold-600);
+  --bz-chart-3: var(--bz-teal-600);
+  --bz-chart-4: #6E4FA3;
+  --bz-chart-5: var(--bz-gray-600);
+  --bz-chart-6: #B4542C;
+
+  /* ---- Typography ---- */
+  --bz-font-ui: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --bz-font-display-accent: Georgia, "Iowan Old Style", "Times New Roman", serif;
+
+  --bz-fs-display: 3rem;
+  --bz-fs-h1: 2.25rem;
+  --bz-fs-h2: 1.75rem;
+  --bz-fs-h3: 1.375rem;
+  --bz-fs-h4: 1.125rem;
+  --bz-fs-body-lg: 1.125rem;
+  --bz-fs-body: 1rem;
+  --bz-fs-small: 0.875rem;
+  --bz-fs-micro: 0.75rem;
+  --bz-lh-tight: 1.15;
+  --bz-lh-normal: 1.5;
+
+  /* ---- Spacing scale (4px base) ---- */
+  --bz-space-1: 0.25rem;
+  --bz-space-2: 0.5rem;
+  --bz-space-3: 0.75rem;
+  --bz-space-4: 1rem;
+  --bz-space-5: 1.5rem;
+  --bz-space-6: 2rem;
+  --bz-space-7: 3rem;
+  --bz-space-8: 4rem;
+  --bz-space-9: 6rem;
+
+  /* ---- Radius ---- */
+  --bz-radius-sm: 0.375rem;
+  --bz-radius-md: 0.625rem;
+  --bz-radius-lg: 1rem;
+  --bz-radius-pill: 999px;
+
+  /* ---- Elevation ---- */
+  --bz-shadow-sm: 0 1px 2px rgba(11, 26, 44, 0.06);
+  --bz-shadow-md: 0 4px 16px rgba(11, 26, 44, 0.08);
+  --bz-shadow-lg: 0 16px 40px rgba(11, 26, 44, 0.14);
+
+  /* ---- Form controls ----
+     The boundary of an input, select, checkbox or radio is what identifies it, so it
+     needs 3:1 against the surface (WCAG 1.4.11). gray-500 measures 3.9:1 on white and
+     3.7:1 on gray-50; gray-300 (1.8:1) and Bootstrap's #dee2e6 (1.3:1) do not pass. */
+  --bz-control-border: var(--bz-gray-500);
+
+  /* ---- Focus ring (accessibility) ----
+     Solid, two layers: a 2px white gap, then 2px blue-600 (6.05:1 on white). The white
+     layer keeps the ring visible on navy surfaces. The old 45% alpha ring was 1.8:1.
+     The inset form is for overlays that sit flush with their container's edge. */
+  --bz-focus-ring: 0 0 0 2px var(--bz-white), 0 0 0 4px var(--bz-blue-600);
+  --bz-focus-ring-inset: inset 0 0 0 2px var(--bz-blue-600);
+
+  /* ---- Motion (transitions.dev motion-token scale, DS-13) ----
+     Names kept exactly as the transitions.dev skill ships them so its snippets and
+     `transitions refine` / `transitions polish` audits read them unchanged.
+     Match a value on USAGE, not on the nearest number. */
+  --duration-stagger: 40ms;    /* per-item stagger offset */
+  --duration-micro: 80ms;      /* tooltip/path delay, shake segment, large stagger */
+  --duration-quick: 150ms;     /* modal/dropdown close, text swap, tooltip appear, hover in */
+  --duration-fast: 250ms;      /* icon swap, dropdown/modal open, tabs sliding, page slide, accordion */
+  --duration-medium: 350ms;    /* panel close, toast close, off-canvas menu */
+  --duration-slow: 400ms;      /* panel open, skeleton content reveal, input clear */
+  --duration-very-slow: 500ms; /* emphasis moments, badge appear, text reveal, success check */
+
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1); /* surface open + close, slide, resize, hover */
+  --ease-in-out: ease-in-out;   /* icon swap, text swap, text reveal, skeleton reveal */
+  --ease-out: ease-out;         /* tooltip open / close */
+  --ease-linear: linear;        /* shimmer, skeleton pulse, spinner */
+  --ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);        /* badge pop open */
+  --ease-bounce-strong: cubic-bezier(0.34, 3.85, 0.64, 1); /* bouncy hover-out */
+
+  --distance-micro: 4px;   /* text swap */
+  --distance-small: 6px;   /* error shake (small segment) */
+  --distance-base: 8px;    /* page slide, panel switch, error shake (large segment) */
+  --distance-medium: 12px; /* text reveal */
+  --distance-large: 30px;  /* check badge appear */
+
+  --scale-large: 0.96;  /* modal open / close */
+  --scale-medium: 0.97; /* dropdown open */
+  --scale-small: 0.98;  /* tooltip open */
+  --scale-tiny: 0.99;   /* dropdown close */
+
+  --blur-small: 2px;  /* panel reveal, icon swap, text swap, skeleton reveal */
+  --blur-medium: 3px; /* page slide, text reveal */
+  --blur-large: 8px;  /* success check open */
+}

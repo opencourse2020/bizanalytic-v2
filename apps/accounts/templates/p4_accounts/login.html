@@ -1,0 +1,12 @@
+{% extends "p4_accounts/form.html" %}
+{% block content %}
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button type="submit">Sign in</button>
+</form>
+<a href="{% url 'accounts:register' %}">Create account</a>
+<a href="{% url 'accounts:password_reset' %}">Reset password</a>
+<a href="{% url 'accounts:verify_resend' %}">Resend verification</a>
+{% endblock %}

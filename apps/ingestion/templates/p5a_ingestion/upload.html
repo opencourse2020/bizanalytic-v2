@@ -1,0 +1,11 @@
+{% extends "p5a_ingestion/base.html" %}
+{% block content %}
+<h1>{% if dataset %}Upload a new version{% else %}Upload shipment data{% endif %}</h1>
+<p>Use CSV or XLSX with a header row and one record per shipment. For identifiers and postcodes, export text to preserve leading zeros.</p>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button>Inspect source</button>
+</form>
+<a href="{% url 'ingestion:history' workspace.pk %}">Dataset history</a>
+{% endblock %}

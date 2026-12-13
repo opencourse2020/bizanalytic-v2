@@ -1,0 +1,14 @@
+{% extends "p5a_ingestion/base.html" %}
+{% block content %}
+<h1>Datasets</h1>
+<a href="{% url 'ingestion:upload' workspace.pk %}">Upload shipment data</a>
+<ul>
+{% for dataset in datasets %}
+  <li><a href="{% url 'ingestion:dataset' workspace.pk dataset.pk %}">{{ dataset.name }}</a></li>
+{% empty %}
+  <li>No datasets yet.</li>
+{% endfor %}
+</ul>
+{% if datasets.has_previous %}<a href="?page={{ datasets.previous_page_number }}">Previous page</a>{% endif %}
+{% if datasets.has_next %}<a href="?page={{ datasets.next_page_number }}">Next page</a>{% endif %}
+{% endblock %}

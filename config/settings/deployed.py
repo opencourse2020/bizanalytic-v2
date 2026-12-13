@@ -22,6 +22,7 @@ ALLOWED_HOSTS = [host.strip() for host in required("DJANGO_ALLOWED_HOSTS").split
 if any(not re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)*", host) for host in ALLOWED_HOSTS):
     raise ImproperlyConfigured("Explicit hostnames required")
 CSRF_TRUSTED_ORIGINS = [f"https://{host}" for host in ALLOWED_HOSTS]
+IDENTITY_ORIGIN = CSRF_TRUSTED_ORIGINS[0]
 for key in ("POSTGRES_DB", "POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_HOST", "POSTGRES_PORT"):
     required(key)
 for key in ("PRIVATE_ROOT", "STATIC_ROOT"):

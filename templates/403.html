@@ -1,2 +1,16 @@
-<!doctype html>
-<html lang="en"><title>403</title><main><h1>Access denied</h1></main></html>
+{% extends "layouts/base.html" %}
+{% load static %}
+{% block title %}Access denied — BizAnalytic{% endblock %}
+{% block content %}
+<main id="main-content" class="bz-error-page">
+  <div class="bz-error-card">
+    <div class="d-flex justify-content-center mb-3">
+      <img src="{% static 'images/favicon.svg' %}" alt="" width="32" height="32">
+    </div>
+    <p class="bz-error-code mb-2">403</p>
+    <h1 class="h4">Access denied</h1>
+    <p class="bz-text-muted">You don't have permission to view this page, or your session may have expired. If you believe this is wrong, sign in again or contact support.</p>
+    <a href="/" class="btn btn-bz-primary mt-2">Back to homepage</a>
+  </div>
+</main>
+{% endblock %}

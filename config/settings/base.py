@@ -1,7 +1,8 @@
 import os
 from pathlib import Path
 
-from django.core.exceptions import ImproperlyConfigured
+from django.core.exceptions import ImproperlyConfigured, ValidationError
+from django.core.validators import validate_email
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 DEBUG = False
@@ -23,15 +24,25 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "apps.core",
     "apps.accounts",
+    "apps.workspaces",
+    "apps.ingestion",
+    "apps.analytics",
+    "apps.optimization",
+    "apps.opportunities",
+    "apps.interpretation",
+    "apps.reports",
 ]
 MIDDLEWARE = [
+    "apps.core.public.indexing_headers",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
+    "apps.ingestion.middleware.IngestionUploadMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "apps.accounts.limits.IdentityRateLimitMiddleware",
 ]
 TEMPLATES = [
     {
@@ -41,6 +52,7 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
+                "apps.core.public.site_context",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
             ]
@@ -56,6 +68,12 @@ AUTH_PASSWORD_VALIDATORS = [
         "NumericPasswordValidator",
     )
 ]
+LOGIN_URL = "accounts:login"
+LOGIN_REDIRECT_URL = "workspaces:home"
+LOGOUT_REDIRECT_URL = "accounts:login"
+PASSWORD_RESET_TIMEOUT = 60 * 60
+IDENTITY_ORIGIN = "http://127.0.0.1:8000"
+
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 SECURE_CONTENT_TYPE_NOSNIFF = True
@@ -82,6 +100,20 @@ CELERY_RESULT_SERIALIZER = "json"
 CELERY_TASK_IGNORE_RESULT = True
 CELERY_WORKER_HIJACK_ROOT_LOGGER = False
 
+INGESTION_LIMITS = {
+    field: int(os.environ[env])
+    for field, env in {
+        "bytes": "INGESTION_MAX_BYTES",
+        "rows": "INGESTION_MAX_ROWS",
+        "columns": "INGESTION_MAX_COLUMNS",
+        "sheets": "INGESTION_MAX_SHEETS",
+        "archive_bytes": "INGESTION_MAX_ARCHIVE_BYTES",
+    }.items()
+    if env in os.environ
+}
+if any(value < 1 for value in INGESTION_LIMITS.values()):
+    raise ImproperlyConfigured("Ingestion limits must be positive")
+
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = (BASE_DIR / os.getenv("STATIC_ROOT", "staticfiles")).resolve()
@@ -92,6 +124,7 @@ for public in (STATIC_ROOT, *STATICFILES_DIRS, *(BASE_DIR / "apps").glob("*/stat
         raise ImproperlyConfigured("Separate private and static storage roots")
 MEDIA_ROOT = PRIVATE_ROOT / "uploads"
 REPORT_ROOT = PRIVATE_ROOT / "reports"
+REPORTS_VERIFY_ADVANCED = os.getenv("REPORTS_VERIFY_ADVANCED") == "1"
 PROCESSING_ROOT = PRIVATE_ROOT / "tmp"
 STORAGES = {
     "default": {"BACKEND": "apps.core.storage.PrivateStorage"},
@@ -113,3 +146,13 @@ LOGGING = {
         for name in ("django", "django.server", "celery")
     },
 }
+
+PUBLIC_CANONICAL_ORIGIN = os.getenv("PUBLIC_CANONICAL_ORIGIN", "")
+PUBLIC_CONTACT_EMAIL = os.getenv("PUBLIC_CONTACT_EMAIL", "")
+PUBLIC_INDEXING_ENABLED = os.getenv("PUBLIC_INDEXING_ENABLED") == "1"
+
+if PUBLIC_CONTACT_EMAIL:
+    try:
+        validate_email(PUBLIC_CONTACT_EMAIL)
+    except ValidationError as exc:
+        raise ImproperlyConfigured("Invalid PUBLIC_CONTACT_EMAIL") from exc

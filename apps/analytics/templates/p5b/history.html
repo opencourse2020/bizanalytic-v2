@@ -1,0 +1,12 @@
+{% extends "p5b/base.html" %}
+{% block content %}
+<h1>Freight analytics</h1>
+<h2>Finalized versions</h2>
+<ul>{% for v in versions %}<li><a href="{% url 'analytics:start' workspace.pk v.dataset_id v.number %}">{{ v }}</a></li>{% empty %}<li>No ready versions.</li>{% endfor %}</ul>
+{% if versions.has_previous %}<a href="?versions={{ versions.previous_page_number }}">Newer versions</a>{% endif %}
+{% if versions.has_next %}<a href="?versions={{ versions.next_page_number }}">Older versions</a>{% endif %}
+<h2>Runs</h2>
+<ul>{% for r in runs %}<li><a href="{% url 'analytics:detail' workspace.pk r.pk %}">{{ r }} · {{ r.get_state_display }} · {{ r.created_at }}</a></li>{% empty %}<li>No runs.</li>{% endfor %}</ul>
+{% if runs.has_previous %}<a href="?page={{ runs.previous_page_number }}">Newer runs</a>{% endif %}
+{% if runs.has_next %}<a href="?page={{ runs.next_page_number }}">Older runs</a>{% endif %}
+{% endblock %}

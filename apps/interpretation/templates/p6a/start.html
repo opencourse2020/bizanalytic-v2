@@ -1,0 +1,4 @@
+<!doctype html><title>Confirm interpretation</title><h1>{{ run }} · version {{ run.context.number }}</h1>
+<p>Select optional executions matching the opportunity generation. Leave both empty for analytical evidence alone.</p>
+{% for g in form.fields.generation.queryset %}<p>{{ g }} uses {% for r in g.pins.executions %}execution {{ r.execution }} {% empty %}analytics only{% endfor %}</p>{% endfor %}
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Request interpretation</button></form>
