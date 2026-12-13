@@ -1,0 +1,5 @@
+{% comment %}
+  Primary advisory call to action. Links to the P8B intake (advisory:inquiry) once it is routed,
+  otherwise to the Contact page's advisory section. Never a form, never a fake confirmation.
+  Usage: {% include "components/advisory_cta.html" with service="freight" classes="btn btn-bz-primary btn-lg" %}
+{% endcomment %}{% url 'advisory:inquiry' as u_inquiry %}{% url 'public:contact' as u_contact %}{% if u_inquiry %}<a href="{{ u_inquiry }}?service={% if service == 'ecommerce' %}ecommerce{% else %}freight{% endif %}" class="{{ classes|default:'btn btn-bz-primary' }}">Request a consultation</a>{% elif u_contact %}<a href="{{ u_contact }}#advisory" class="{{ classes|default:'btn btn-bz-primary' }}">Ask about a consultation</a>{% endif %}

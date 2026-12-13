@@ -1,0 +1,250 @@
+{% extends "layouts/public.html" %}
+{% comment %}
+  Production homepage (P7A), from the owner-approved P3 homepage art direction.
+  Route: core:home at / (Codex adapter: point core:home at this template; see
+  docs/design/PUBLIC_WEBSITE_ROUTE_CONTRACT.md).
+  Figures in the two report sheets are synthetic examples produced by the P5B/P5C engines on
+  synthetic data and labelled as such. Reconcile them with the canonical P6B sample when it lands.
+  No market statistics, customer results, savings claims or testimonials.
+{% endcomment %}
+{% block seo %}{% include "components/seo_head.html" with title="BizAnalytic · Turn freight data into better business decisions" description="Understand your transportation costs, uncover improvement opportunities and evaluate smarter carrier allocation strategies, without investing in complex enterprise software." %}{% endblock %}
+{% block main_class %}bz-home{% endblock %}
+{% block main %}
+{% url 'accounts:register' as u_register %}{% url 'public:sample_report' as u_sample %}{% url 'public:logiflex' as u_logiflex %}{% url 'public:freight_advisory' as u_freight %}{% url 'public:ecommerce_advisory' as u_ecommerce %}{% url 'public:pricing' as u_pricing %}
+
+  <section class="bz-home-hero" aria-labelledby="homeHeading">
+    <div class="bz-container">
+      <div class="row align-items-center gy-5 gx-lg-5">
+        <div class="col-lg-6 t-stagger">
+          <p class="bz-kicker mb-4 t-stagger-line t-stagger-line--1">Freight analytics &amp; logistics advisory</p>
+          <h1 id="homeHeading" class="bz-home-title mb-4 t-stagger-line t-stagger-line--2">Turn freight data into better business <span class="bz-accent-serif">decisions</span>.</h1>
+          <p class="bz-home-lead mb-4 t-stagger-line t-stagger-line--3">Understand your transportation costs, uncover improvement opportunities and evaluate smarter carrier allocation strategies — without investing in complex enterprise software.</p>
+          <div class="d-flex flex-wrap align-items-center gap-4 mb-4 t-stagger-line t-stagger-line--4">
+            {% if u_register %}<a href="{{ u_register }}" class="btn btn-bz-primary btn-lg">Start free diagnostic</a>{% endif %}
+            {% if u_sample %}<a href="{{ u_sample }}" class="t-learn bz-link-arrow">Explore a sample report {% include "components/icon_chevron.html" %}</a>{% endif %}
+          </div>
+          <ul class="bz-proof-line t-stagger-line t-stagger-line--5" aria-label="How LogiFlex is sold">
+            <li>Free diagnostic</li>
+            <li>One-time advanced analysis</li>
+            <li>No subscription</li>
+          </ul>
+        </div>
+
+        <div class="col-lg-6">
+          <figure class="bz-sheet-stack mb-0" aria-labelledby="heroSheetTitle">
+            <article class="bz-sheet">
+              <header class="bz-sheet-head">
+                <span class="bz-sheet-ref">Carrier allocation · Q1 2027 plan</span>
+                <span class="bz-chip bz-chip-info">Conditional scenario</span>
+              </header>
+              <h2 id="heroSheetTitle" class="bz-sheet-title">Re-split 132 planned loads across four carriers</h2>
+              <p class="bz-ledger-figure mb-0">$2,605</p>
+              <p class="bz-sheet-caption">Lower modeled cost than the current split, for one quarter at the rates supplied · not a realized saving</p>
+              <dl class="bz-ledger">
+                <div><dt>Modeled baseline</dt><dd>$275,595</dd></div>
+                <div><dt>Scenario</dt><dd>$272,990</dd></div>
+                <div><dt>Transition costs</dt><dd>Unknown</dd></div>
+              </dl>
+              <p class="bz-sheet-axis">Optimal under the stated limits · 4 what-if sensitivities reported separately · on-time rates are modeled, not guaranteed</p>
+              <footer class="bz-sheet-foot">
+                <span class="bz-synthetic-tag">Synthetic example</span>
+                <span>Fictional shipper · scenario</span>
+              </footer>
+            </article>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bz-home-section" aria-labelledby="problemsHeading">
+    <div class="bz-container">
+      <div class="row gy-5 gx-lg-5">
+        <div class="col-lg-5">
+          <p class="bz-kicker">The problem</p>
+          <h2 id="problemsHeading" class="bz-home-h2 mb-3">Shipment records hold the answers. They rarely <span class="bz-accent-serif">read</span> like them.</h2>
+          <p class="bz-home-body mb-0">Most shippers already export every load, invoice and delivery date. Turning those rows into a decision a finance or procurement team will accept is the hard part.</p>
+        </div>
+        <div class="col-lg-7">
+          <ol class="bz-problem-list">
+            <li><strong>Where does the freight budget actually go?</strong> Spend sits across carriers, lanes, modes and surcharges, with no single view of it.</li>
+            <li><strong>Which carrier is better on this lane?</strong> Comparing carriers fairly means comparing like-for-like loads, not overall averages.</li>
+            <li><strong>Why did the cost change?</strong> Volume, mix, fuel and accessorial charges move together and are hard to separate.</li>
+            <li><strong>Are deliveries on time?</strong> Service performance is often tracked apart from cost, if it is tracked at all.</li>
+            <li><strong>What should we do next?</strong> A spreadsheet of rows is not a recommendation anyone can act on.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="offerings" class="bz-home-section bz-home-section-white" aria-labelledby="offeringsHeading">
+    <div class="bz-container">
+      <div class="bz-home-heading">
+        <p class="bz-kicker">Software and advisory</p>
+        <h2 id="offeringsHeading">Start with the data. Add people when it matters.</h2>
+        <p class="bz-home-body mb-0">LogiFlex is software you run yourself. Freight and E-commerce Advisory are professional services delivered by people, using the same evidence where you choose to share it.</p>
+      </div>
+      <ul class="bz-index">
+        <li class="bz-index-row t-learn">
+          <span class="bz-index-num" aria-hidden="true">01</span>
+          <div class="bz-index-name">
+            <h3>{% if u_logiflex %}<a href="{{ u_logiflex }}" class="stretched-link">LogiFlex</a>{% else %}LogiFlex{% endif %}</h3>
+            <span class="bz-index-tag">Self-service analytics</span>
+          </div>
+          <p class="bz-index-desc">Upload a shipment export and see what it supports for free. Buy the advanced analysis as a one-time purchase when you need the full evidence.</p>
+          {% include "components/icon_chevron.html" with extra_class="bz-index-arrow" %}
+        </li>
+        <li class="bz-index-row t-learn">
+          <span class="bz-index-num" aria-hidden="true">02</span>
+          <div class="bz-index-name">
+            <h3>{% if u_freight %}<a href="{{ u_freight }}" class="stretched-link">Freight Advisory</a>{% else %}Freight Advisory{% endif %}</h3>
+            <span class="bz-index-tag">Professional consulting</span>
+          </div>
+          <p class="bz-index-desc">Transportation spend, carrier and lane performance, and procurement decisions, assessed by people who start from your shipment data.</p>
+          {% include "components/icon_chevron.html" with extra_class="bz-index-arrow" %}
+        </li>
+        <li class="bz-index-row t-learn">
+          <span class="bz-index-num" aria-hidden="true">03</span>
+          <div class="bz-index-name">
+            <h3>{% if u_ecommerce %}<a href="{{ u_ecommerce }}" class="stretched-link">E-commerce Advisory</a>{% else %}E-commerce Advisory{% endif %}</h3>
+            <span class="bz-index-tag">Professional consulting</span>
+          </div>
+          <p class="bz-index-desc">Fulfillment and shipping costs, carrier and service choices, delivery performance and returns logistics for online sellers.</p>
+          {% include "components/icon_chevron.html" with extra_class="bz-index-arrow" %}
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="bz-home-section" aria-labelledby="howHeading">
+    <div class="bz-container">
+      <div class="bz-home-heading">
+        <p class="bz-kicker">How LogiFlex works</p>
+        <h2 id="howHeading">From your export to a decision, in five steps</h2>
+      </div>
+      <ol class="bz-pipeline bz-pipeline-5">
+        <li>
+          <span class="bz-pipeline-step">01 · Upload</span>
+          <p class="bz-pipeline-value">CSV or XLSX</p>
+          <p>A shipment-level export from your TMS, ERP or carrier portals. You confirm how its columns map to shipment fields.</p>
+        </li>
+        <li>
+          <span class="bz-pipeline-step">02 · Readiness</span>
+          <p class="bz-pipeline-value">Quality checked</p>
+          <p>Rows that cannot be used are set aside with a reason, and you see which analyses the remaining data supports.</p>
+        </li>
+        <li>
+          <span class="bz-pipeline-step">03 · Diagnose</span>
+          <p class="bz-pipeline-value">Free diagnostic</p>
+          <p>Core spend, carrier and delivery figures, with a preview of what a deeper analysis could cover.</p>
+        </li>
+        <li>
+          <span class="bz-pipeline-step">04 · Analyze</span>
+          <p class="bz-pipeline-value">Advanced analysis</p>
+          <p>When the diagnostic shows something worth a closer look, buy the full evidence for that dataset once.</p>
+        </li>
+        <li>
+          <span class="bz-pipeline-step">05 · Advise</span>
+          <p class="bz-pipeline-value">Optional</p>
+          <p>Ask a specialist when a decision needs contracts, operations or commercial judgment that data alone cannot supply.</p>
+        </li>
+      </ol>
+      <p class="bz-home-note">Not every dataset supports every analysis. Carrier comparisons need comparable loads, delivery analysis needs delivery dates, and allocation scenarios need the rates and limits you supply. The readiness review tells you which apply before you pay for anything.</p>
+    </div>
+  </section>
+
+  <section id="methodology" class="bz-home-section bz-home-section-white" aria-labelledby="anatomyHeading">
+    <div class="bz-container">
+      <div class="row gy-5 gx-lg-5 align-items-start">
+        <div class="col-lg-5">
+          <p class="bz-kicker">Evidence and methodology</p>
+          <h2 id="anatomyHeading" class="bz-home-h2 mb-3">Every number says what <span class="bz-accent-serif">kind</span> it is.</h2>
+          <p class="bz-home-body mb-4">What you paid, how carriers compared and what a different allocation might cost are three different questions. A result never blurs them.</p>
+          <h3 class="bz-rules-title">House rules</h3>
+          <ul class="bz-rules">
+            <li>Figures come from documented, deterministic calculations, never from AI.</li>
+            <li>Every interpretation points back to the evidence it rests on.</li>
+            <li>Coverage is explicit: missing data is reported as missing, never filled in.</li>
+            <li>Allocation scenarios are conditional on the rates and limits supplied. A modeled difference is never called a saving.</li>
+            <li>Your data is processed in a private workspace for your account, and shared with advisory staff only with your permission.</li>
+          </ul>
+          {% if u_sample %}<a href="{{ u_sample }}" class="t-learn bz-link-arrow mt-2">See how a sample report presents evidence {% include "components/icon_chevron.html" %}</a>{% endif %}
+        </div>
+
+        <div class="col-lg-7">
+          <article class="bz-anatomy" aria-labelledby="anatomyCardTitle">
+            <header class="bz-sheet-head">
+              <span class="bz-sheet-ref">Chicago → Dallas · dry van</span>
+              <span class="bz-chip bz-chip-neutral">3 carrier labels</span>
+            </header>
+            <h3 id="anatomyCardTitle" class="bz-sheet-title">What history shows, and what a scenario models</h3>
+            <p class="bz-ledger-figure mb-0">$159.84</p>
+            <p class="bz-sheet-caption">Spread between carrier averages on identical loads · descriptive, not a saving</p>
+
+            <div class="bz-compare">
+              <div class="bz-compare-row" aria-hidden="true">
+                <span class="bz-compare-label">Carrier B</span>
+                <span class="bz-compare-track"><span class="bz-compare-bar bz-compare-bar-b" style="width:100%"></span></span>
+                <span class="bz-compare-value">$2,753</span>
+              </div>
+              <div class="bz-compare-row" aria-hidden="true">
+                <span class="bz-compare-label">Carrier A</span>
+                <span class="bz-compare-track"><span class="bz-compare-bar" style="width:96%"></span></span>
+                <span class="bz-compare-value">$2,652</span>
+              </div>
+              <div class="bz-compare-row" aria-hidden="true">
+                <span class="bz-compare-label">Carrier C</span>
+                <span class="bz-compare-track"><span class="bz-compare-bar" style="width:94%"></span></span>
+                <span class="bz-compare-value">$2,594</span>
+              </div>
+              <div class="visually-hidden"><table>
+                <caption>Average all-in charge per load, 60 identical Chicago to Dallas loads, October to December 2026 (synthetic example)</caption>
+                <thead><tr><th scope="col">Carrier</th><th scope="col">Average charge per load</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Carrier B</th><td>$2,753</td></tr>
+                  <tr><th scope="row">Carrier A</th><td>$2,652</td></tr>
+                  <tr><th scope="row">Carrier C</th><td>$2,594</td></tr>
+                </tbody>
+              </table></div>
+              <p class="bz-sheet-axis mb-0">Average all-in charge per load · 60 identical 40,000 lb truckloads · Oct–Dec 2026</p>
+            </div>
+
+            <ol class="bz-annotations">
+              <li><strong>Observed.</strong> 60 identical Dallas loads in Q4 2026, at all-in charges as invoiced.</li>
+              <li><strong>Descriptive.</strong> Carrier B averaged $159.84 more per load than Carrier C. That is history, not today's rates.</li>
+              <li><strong>Modeled.</strong> With quoted rates for 64 planned loads, the scenario moves 8 loads to Carrier C, inside its capacity, Carrier B's 12-load commitment and a 92% on-time target.</li>
+              <li><strong>Unknown.</strong> Transition and implementation costs are not modeled, and are not treated as zero.</li>
+            </ol>
+            <footer class="bz-sheet-foot">
+              <span class="bz-synthetic-tag">Synthetic example</span>
+              <span>Fictional shipper · Q4 history, Q1 plan</span>
+            </footer>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bz-home-band" aria-labelledby="closingHeading">
+    <div class="bz-container">
+      <div class="row gy-5 gx-lg-5 align-items-center">
+        <div class="col-lg-6">
+          <h2 id="closingHeading" class="bz-home-h2 text-white mb-3">See what your own data <span class="bz-accent-serif">supports</span>.</h2>
+          <p class="mb-4">Create an account, upload an export and get a free diagnostic. When the data raises a question that needs judgment, a specialist can take it from there.</p>
+          <div class="d-flex flex-wrap align-items-center gap-4">
+            {% if u_register %}<a href="{{ u_register }}" class="btn btn-bz-primary btn-lg">Start free diagnostic</a>{% endif %}
+            {% if u_pricing %}<a href="{{ u_pricing }}" class="t-learn bz-link-arrow bz-link-arrow-light">Compare pricing {% include "components/icon_chevron.html" %}</a>{% endif %}
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <ul class="bz-band-links">
+            {% if u_sample %}<li><a class="t-learn" href="{{ u_sample }}"><span>Explore a sample report</span>{% include "components/icon_chevron.html" %}</a></li>{% endif %}
+            {% if u_freight %}<li><a class="t-learn" href="{{ u_freight }}"><span>About Freight Advisory</span>{% include "components/icon_chevron.html" %}</a></li>{% endif %}
+            {% if u_ecommerce %}<li><a class="t-learn" href="{{ u_ecommerce }}"><span>About E-commerce Advisory</span>{% include "components/icon_chevron.html" %}</a></li>{% endif %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

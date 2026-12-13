@@ -1,5 +1,10 @@
-<a class="nav-link{% if active == 'logiflex' %} active{% endif %}" href="offering-detail.html"{% if active == 'logiflex' %} aria-current="page"{% endif %}>LogiFlex</a>
-<a class="nav-link{% if active == 'freight' %} active{% endif %}" href="freight-advisory.html"{% if active == 'freight' %} aria-current="page"{% endif %}>Freight Advisory</a>
-<a class="nav-link{% if active == 'ecommerce' %} active{% endif %}" href="ecommerce-advisory.html"{% if active == 'ecommerce' %} aria-current="page"{% endif %}>E-commerce Advisory</a>
-<a class="nav-link{% if active == 'pricing' %} active{% endif %}" href="pricing.html"{% if active == 'pricing' %} aria-current="page"{% endif %}>Pricing</a>
-<a class="nav-link{% if active == 'sample' %} active{% endif %}" href="report.html"{% if active == 'sample' %} aria-current="page"{% endif %}>Sample report</a>
+{% comment %}
+  Primary public links, shared by the desktop bar and the mobile menu. Each link renders only when
+  its named route resolves ({% url … as %} never raises), so an unrouted page is absent, not dead.
+{% endcomment %}{% url 'public:logiflex' as u_logiflex %}{% url 'public:freight_advisory' as u_freight %}{% url 'public:ecommerce_advisory' as u_ecommerce %}{% url 'public:pricing' as u_pricing %}{% url 'public:sample_report' as u_sample %}{% with current=request.resolver_match.view_name %}
+{% if u_logiflex %}<a class="nav-link{% if current == 'public:logiflex' %} active{% endif %}" href="{{ u_logiflex }}"{% if current == 'public:logiflex' %} aria-current="page"{% endif %}>LogiFlex</a>{% endif %}
+{% if u_freight %}<a class="nav-link{% if current == 'public:freight_advisory' %} active{% endif %}" href="{{ u_freight }}"{% if current == 'public:freight_advisory' %} aria-current="page"{% endif %}>Freight Advisory</a>{% endif %}
+{% if u_ecommerce %}<a class="nav-link{% if current == 'public:ecommerce_advisory' %} active{% endif %}" href="{{ u_ecommerce }}"{% if current == 'public:ecommerce_advisory' %} aria-current="page"{% endif %}>E-commerce Advisory</a>{% endif %}
+{% if u_pricing %}<a class="nav-link{% if current == 'public:pricing' %} active{% endif %}" href="{{ u_pricing }}"{% if current == 'public:pricing' %} aria-current="page"{% endif %}>Pricing</a>{% endif %}
+{% if u_sample %}<a class="nav-link{% if current == 'public:sample_report' %} active{% endif %}" href="{{ u_sample }}"{% if current == 'public:sample_report' %} aria-current="page"{% endif %}>Sample report</a>{% endif %}
+{% endwith %}

@@ -1,7 +1,8 @@
 /* BizAnalytic V2 - Homepage (P3 revision)
    Same tokens and direction as the design system; the page is built around
    report artifacts (sheets, ledger figures, evidence) instead of generic
-   feature grids. Loaded only by marketing/homepage_prototype.html. */
+   feature grids. Loaded on every public page by layouts/public.html (P7A), because the other
+   public pages reuse these editorial pieces; pages/public.css holds what they add. */
 
 /* ---------- Shared homepage type ---------- */
 /* .bz-kicker and .bz-link-arrow moved to components.css (now shared with pricing). */

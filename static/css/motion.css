@@ -10,7 +10,7 @@
    there retunes everything.
 
    Installed:
-     Texts reveal (18)       hero copy on public pages               .t-stagger / .t-stagger-line--N
+     Texts reveal (18)       hero copy on public pages (CSS only)    .t-stagger / .t-stagger-line--N
      Learn more hover (24)   text links with a trailing chevron      .t-learn / .t-learn-chevron
      Panel reveal (07)       prototype state panels (app.js)         .t-panel-slide[data-open]
      Success check (10)      completion moments                      .t-success-check[data-state]
@@ -76,61 +76,28 @@
 /* ======================================================================
    Texts reveal (18-texts-reveal.md)
    ====================================================================== */
-/* Lines start translated down + blurred + invisible; .is-shown
-   on the parent flips them to their resting state. The second
-   line's transition-delay holds it back by --stagger-stagger
-   so the eye lands on the headline first. */
-.t-stagger-line {
-  display: block;
-  opacity: 0;
-  transform: translateY(var(--stagger-distance));
-  filter: blur(var(--stagger-blur));
-  transition:
-    opacity   var(--stagger-dur) var(--stagger-ease),
-    transform var(--stagger-dur) var(--stagger-ease),
-    filter    var(--stagger-dur) var(--stagger-ease);
-  will-change: transform, opacity, filter;
+/* P7A progressive enhancement. The P3 version hid the lines until app.js added .is-shown, so
+   hero copy depended on JavaScript (with a 2.5 s CSS failsafe). Now the resting state is the
+   visible state: the lines are ordinary visible text, and the reveal is a CSS animation that
+   runs only when the visitor has no reduced-motion preference. No class, script or timer is
+   involved, so blocked or failed JavaScript cannot hide anything, and reduced motion shows the
+   text at once. Same tokens, distance, blur, easing and stagger as the transitions.dev snippet. */
+.t-stagger-line { display: block; }
+@keyframes t-stagger-in {
+  from { opacity: 0; transform: translateY(var(--stagger-distance)); filter: blur(var(--stagger-blur)); }
+  to   { opacity: 1; transform: none; filter: none; }
 }
-.t-stagger-line--2 { transition-delay: var(--stagger-stagger); }
-/* Failsafe: if app.js never runs (blocked or failed while JavaScript is on), the lines
-   settle visible after 2.5 s. <noscript> in the base layout covers JavaScript being off. */
-@keyframes t-stagger-failsafe { to { opacity: 1; transform: none; filter: none; } }
-.t-stagger-line { animation: t-stagger-failsafe 1ms linear 2.5s forwards; }
-
-.t-stagger.is-shown .t-stagger-line {
-  opacity: 1;
-  transform: translateY(0);
-  filter: blur(0);
+@media (prefers-reduced-motion: no-preference) {
+  .t-stagger-line { animation: t-stagger-in var(--stagger-dur) var(--stagger-ease) both; }
+  .t-stagger-line--2 { animation-delay: var(--stagger-stagger); }
+  .t-stagger-line--3 { animation-delay: calc(var(--stagger-stagger) * 2); }
+  .t-stagger-line--4 { animation-delay: calc(var(--stagger-stagger) * 3); }
+  .t-stagger-line--5 { animation-delay: calc(var(--stagger-stagger) * 4); }
 }
-/* Exit decouples from the stagger: same fade for every line,
-   no Y return, no blur — so the disappearance reads as a
-   single quiet fade instead of a reverse reveal. */
-.t-stagger.is-hiding .t-stagger-line {
-  opacity: 0;
-  transform: translateY(0);
-  filter: blur(0);
-  transition:
-    opacity 200ms ease,
-    transform 0s linear,
-    filter 0s linear;
-  transition-delay: 0s;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .t-stagger-line { transition: none !important; }
-}
-
-/* BizAnalytic: lines 3-5 (the skill documents adding --N with a calc delay). */
-.t-stagger-line--3 { transition-delay: calc(var(--stagger-stagger) * 2); }
-.t-stagger-line--4 { transition-delay: calc(var(--stagger-stagger) * 3); }
-.t-stagger-line--5 { transition-delay: calc(var(--stagger-stagger) * 4); }
 /* BizAnalytic: keep the layout of lines that are not plain blocks. */
 .bz-kicker.t-stagger-line { display: flex; }
 .bz-proof-line.t-stagger-line { display: flex; }
 .bz-link-arrow.t-stagger-line { display: inline-flex; }
-/* BizAnalytic: once revealed, drop the transform, filter and will-change so hero text is not kept
-   on its own layer or under a (zero) blur filter. */
-.t-stagger.is-settled .t-stagger-line { transform: none; filter: none; will-change: auto; }
 
 /* ======================================================================
    Learn more hover (24-learn-more-hover.md)

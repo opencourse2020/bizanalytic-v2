@@ -12,4 +12,5 @@ urlpatterns = [
     path("workspace/", include("apps.workspaces.urls")),
     path("workspace/<int:workspace_id>/datasets/", include("apps.ingestion.urls")),
     path("", include("apps.core.urls")),
+    path("", include("apps.core.public_urls")),
 ]

@@ -11,7 +11,7 @@ The integrated P2 revision `f31076d` passed Foundation CI. The owner authorizes 
 | P0 Knowledge extraction | Codex | Complete and owner-approved | P1 preparation authorized in P1-S |
 | P1 Requirements | Shared | Closed and owner-approved | All 11 product decisions recorded |
 | P2 Foundation | Codex | Complete and owner-approved | Local acceptance checks passed |
-| P3 Design system | Claude | Complete and owner-approved (P3-CL-FINAL, D-044–D-048); integration into `develop` authorized | Not production readiness or WCAG certification. [P3 completion report](docs/design/P3_COMPLETION_REPORT.md) |
+| P3 Design system | Claude | Complete and owner-approved (P3-CL-FINAL, D-044–D-048); integrated into `develop` at `a8c884c` with passing hosted CI | Not production readiness or WCAG certification. [P3 completion report](docs/design/P3_COMPLETION_REPORT.md) |
 | P4 Accounts and workspaces | Codex | Complete and owner-approved | Integrated into `develop` with passing hosted CI. |
 | P5A Ingestion | Codex | Complete and owner-approved | Integrated at `2a730ab` with passing hosted CI. |
 | P5B Deterministic analytics | Codex | Complete and owner-approved | [P5B verification](docs/architecture/P5B_COMPLETION_REPORT.md) |
@@ -20,7 +20,7 @@ The integrated P2 revision `f31076d` passed Foundation CI. The owner authorizes 
 | P5 Core Intelligence | Codex | P5A–P5D owner-approved | Initial-release feature freeze in effect under D-052. |
 | P6A AI interpretation | Codex | Owner-approved and locally verified | [P6A completion](docs/architecture/P6A_COMPLETION_REPORT.md) |
 | P6B Reports | Codex | Closed, owner-approved and integrated. Commercial Report Feature Freeze active. | [P6B completion report](docs/architecture/P6B_COMPLETION_REPORT.md) |
-| P7 Frontend | Claude | P7A branch `frontend/p7a-public-website` prepared from verified `develop`; implementation awaits P7A-CL | Integrated responsive journeys. Backlog for P7A–P7D in the [P3 completion report](docs/design/P3_COMPLETION_REPORT.md) |
+| P7 Frontend | Claude / Codex | Owner-approved P7A finalization integrated into develop. | [Final verification](docs/architecture/P7A_FINAL_ACCEPTANCE_REPORT.md) |
 | P8 Billing and consulting | Shared | Pending | Test-mode billing and lead flows |
 | P9 QA and security | Shared | Pending | Release acceptance |
 | P10 Staging and pilot | Codex | Pending | No V1 impact, pilot approval |
@@ -29,6 +29,34 @@ The integrated P2 revision `f31076d` passed Foundation CI. The owner authorizes 
 ## P6B implementation before owner acceptance
 
 Private diagnostic and advanced reports use immutable snapshots. The advanced PDF renders the same approved presentation as the web report, with explicit evidence coverage, citation links and rule-based availability. P6B uses the verified P6A integration at `31126d1`. Production and commercial entitlement integration remain future work. The commercial adjustment adds verified diagnostic boundaries, full-population ranking and a [static synthetic sample](docs/samples/p6b-v1/README.md). All 230 local PostgreSQL-backed tests passed, including the previous 225. The 19-page incomplete reference and 35-page commercial sample passed PDF inspection. D-058, D-059 and release of the static sample pair await owner review. [Completion and release gates](docs/architecture/P6B_COMPLETION_REPORT.md)
+
+## 2026-12-12 P7A checkpoint
+
+**Status: FRONTEND OWNER-APPROVED — BACKEND INTEGRATION PENDING.** This is conditional acceptance, and P7A is not closed.
+
+Completed and evidence:
+
+- The production public website templates are built: 12 page templates serving 13 URLs, a public layout, real navigation, and an SEO head that is noindex by default.
+- The owner approved ten P7A decisions under P7A-CL-CHECKPOINT. They are recorded as P7A-D1 to P7A-D10 under a dated entry in [DECISIONS.md](DECISIONS.md). Permanent IDs are reconciled at integration, because Codex's P6B branch may hold unpublished IDs.
+- Pricing wording is now "$49 one-time purchase", still Provisional (P7A-D8). Entitlement units, free allowance, refunds, regeneration rights and dataset-version billing remain P8A decisions.
+- The indexing refinements (P7A-D4) are in the [route contract](docs/design/PUBLIC_WEBSITE_ROUTE_CONTRACT.md). The pending sample, privacy and terms pages force `noindex`.
+- Checks re-run at the checkpoint:
+  - lock, ruff, format, Django check and migration drift are clean;
+  - 47 templates compile;
+  - 29 P7A tests passed;
+  - in the browser, the corrected pricing was verified at 375 and 1440 px.
+- Full suite locally: 176 passed and 71 errors. All 71 are `OperationalError`: the local PostgreSQL refuses the connection without a password. That known limitation stands. No authorized isolated PostgreSQL is available, and Codex's credentials were not used, so the database tests were not executed here. Hosted CI runs them.
+- Publication (P7A-D10): the checkpoint `f2a332b` is pushed to `frontend/p7a-public-website`. [Hosted CI run 49022942908](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49022942908) passed with 247 tests, including the database tests. Nothing is merged into `develop` or `main`.
+- Reports: the [completion report](docs/design/P7A_COMPLETION_REPORT.md), the [specification](docs/design/PUBLIC_WEBSITE_SPECIFICATION.md) and the [route contract](docs/design/PUBLIC_WEBSITE_ROUTE_CONTRACT.md).
+
+Blocked on:
+
+- Codex's routing adapter, built against the published frontend commit;
+- the P6B canonical sample (P7A-D9);
+- the P8B inquiry;
+- owner copy inputs: legal text, contact address, About facts, P8A pricing terms and blog publication.
+
+Next authorized action: Codex builds the backend adapter. Claude re-checks the pages on real routes once it lands. P7B is not started and awaits a separate authorization.
 
 ## P6A local verification
 
@@ -292,7 +320,100 @@ Blockers and risks:
 
 Pending owner decisions: none for P3. P7A starts with P7A-CL.
 
-Next authorized action: integrate into `develop` after the frontend CI passes, then create `frontend/p7a-public-website` from the verified `develop` commit. No P7A implementation and no merge into `main`.
+Integration result:
+- Frontend commit `d881983`: hosted CI run 47951010069 passed.
+- Merged into `develop` as `a8c884c`. Hosted CI run 47951277403 passed with the full PostgreSQL and Redis suite (144 tests).
+- `frontend/p7a-public-website` was created from `a8c884c` and published.
+
+Next authorized action: await P7A-CL. No P7A implementation and no merge into `main`.
+
+## 2026-12-08 P3: P5D contract review and P5C checkpoint completion
+Date / agent / phase / branch / commit: 2026-12-08 / Claude Code / P5C checkpoint (not P7A) / `frontend/p7a-public-website` / base `a8c884c`, committed 2026-12-08 on owner authorization (not pushed)
+
+Completed and evidence:
+- The four P5D contracts were read from Codex's local commit `6866e4e`, which is not yet pushed or integrated.
+- The P5C prototype now uses the approved offer source tokens with friendly labels, the approved group order and 10/20/30 pagination.
+- P7D requirements are recorded in the P5C handoff (section 9) and the report prototype specification (section 6).
+
+Tests and actual results: listed in the session's verification; see HANDOFF.
+
+Blockers and risks: decision IDs collide. P3-CL-FINAL's D-044–D-048 are on `develop`, and P5D's D-044–D-049 are in `6866e4e`. Codex should renumber at sync; proposed D-049–D-054.
+
+Pending owner decisions:
+- none outstanding. The ID clash was resolved by Codex renumbering P5D to D-049–D-054, and the `develop` sync was done on 2026-12-08 (see the next entry).
+
+Next authorized action: owner review. No P5D prototype, opportunity routes or P7A implementation.
+
+## 2026-12-08 P3: synchronized with develop after P5D
+Date / agent / phase / branch / commit: 2026-12-08 / Claude Code / P5C checkpoint upkeep (not P7A) / `frontend/p7a-public-website` / merge of `develop` `095b061` into `ccee772`, owner-authorized
+
+Completed and evidence:
+- `develop` `095b061` merges P5D (`6866e4e`); its hosted CI run 48070160870 passed.
+- Codex renumbered the P5D decisions to D-049–D-054, so they no longer clash with P3's D-044–D-048.
+- `HANDOFF.md` conflicted only because both sides appended entries. Both were kept in date order: P3-CL-FINAL, then Codex's three P5D entries, then Claude Code's P5D review. `DECISIONS.md` and `PROJECT_STATUS.md` merged cleanly.
+- Note: the P5D row in the phase table still reads "Develop CI pending at integration"; Codex owns that row.
+
+Tests and actual results: see HANDOFF.
+
+Blockers and risks: none.
+
+Pending owner decisions: whether to push the branch.
+
+Next authorized action: await P7A-CL. No P7A implementation.
+
+## 2026-12-08 P3: P6A presentation requirements recorded
+Date / agent / phase / branch / commit: 2026-12-08 / Claude Code / documentation only (not P7A) / `frontend/p7a-public-website` / base `87d41c2`, committed as `fbbbf4a` (pushed; CI run 48196518423 passed, 172 tests)
+
+Completed and evidence: P6A presentation requirements are recorded in [section 7 of the report specification](docs/design/REPORT_PROTOTYPE_SPECIFICATION.md), with the eight sections mapped to existing components. The catalogue and UX inventory are updated, and HANDOFF has the entry and five questions for Codex.
+
+Tests and actual results: documentation only; links checked.
+
+Blockers and risks: P6A is not integrated yet; its contracts are uncommitted drafts pending owner review, so the requirements must be re-checked at integration.
+
+Pending owner decisions:
+- P6A acceptance and integration;
+- the `develop` sync after P6A integration.
+
+Next authorized action: await P7A-CL and P6A integration. No P7A, P6B or P7D implementation.
+
+## 2026-12-09 P3: P6A presentation decisions applied
+Date / agent / phase / branch / commit: 2026-12-09 / Claude Code / documentation only (not P7A) / `frontend/p7a-public-website` / base `87d41c2`, committed as `fbbbf4a` (pushed; CI run 48196518423 passed, 172 tests)
+
+Completed and evidence: the owner's P6A presentation decisions are applied in [section 7 of the report specification](docs/design/REPORT_PROTOTYPE_SPECIFICATION.md): origin labels, completed versus failed status with proposed customer messages for the observed codes, F-number references, backend-supplied entity names, the eight sections and the three empty states, and the public sample rule. Checked against P6A as committed at `b527754` on `backend/p6a-ai-interpretation`. HANDOFF lists seven contract discrepancies for Codex.
+
+Tests and actual results: documentation only; links checked.
+
+Blockers and risks: the "P6A/P6B Frontend Integration Clarifications" entry named by the owner was not found. P6A is not on `develop`. No authorized display-name field exists yet, so P7D cannot show carrier and lane names without a P6B change.
+
+Pending owner decisions:
+- P6A integration, then the `develop` sync;
+- confirmation of the customer status wording and section headings.
+
+Next authorized action: await Codex's answers, P6A integration and P7A-CL. No P7A, P6B or P7D implementation.
+
+## 2026-12-10 P3: data visuals on dashboard, report and opportunities
+Date / agent / phase / branch / commit: 2026-12-10 / Claude Code / owner-requested prototype work (not P7A) / `frontend/p7a-public-website` / base `d35a452`, committed as `7bcc21f` (pushed; CI run 48568253958 passed, 172 tests)
+
+Completed and evidence:
+- Dependency-free HTML/CSS data visuals were added:
+  - **Report:** charges-per-unit quartile strips, monthly columns, and carrier and lane share bars, generated by `gen_report.py`.
+  - **Dashboard:** a "Latest analysis" card with a table toggle, a chart skeleton in the loading state, and evidence strength pips.
+  - **Opportunities:** strength pips, and a per-shipment comparison in the Carrier B dialog.
+- Only existing figures are used, every visual has a table, and nothing is stacked or summed.
+- New components are catalogued. Details are in HANDOFF.
+
+Tests and actual results:
+- `pytest` locally: 110 passed, 62 errors. All 62 are the database tests; the local Postgres has no password configured.
+- CI run 48568253958 on `7bcc21f` passed all 172 tests.
+- The chart palette passes the dataviz validator.
+- Browser checks at 1280, 768 and 375 px on all three pages pass: the viewport is not widened and there are no new console errors.
+- Print was not verified.
+
+Blockers and risks: the dashboard and opportunities pages still show pre-contract totals and annualized ranges (D-047), and the visuals do not use them.
+
+Pending owner decisions: none for this work. The owner reviewed the visuals and authorized the commit and push.
+
+Next authorized action: await P7A-CL. No P7A, P7B or P7D implementation.
 
 ## Session update template
 Date / agent / phase / branch / commit:
@@ -310,3 +431,27 @@ Next authorized action:
 ## P6B owner acceptance and integration gate
 
 The Commercial Report Feature Freeze is active. Hosted Foundation CI passed on the integrated develop revision `c3a20d9a78baf8841cf7de40c429358e1e89486a`. [Integration verification](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49059617199) The earlier owner-review entries record the preceding checkpoints. [Decision record](DECISIONS.md#p6b-final-owner-acceptance)
+
+## P7A combined local verification
+
+P7A backend integration passed 282 PostgreSQL-backed tests in 121.25 seconds on the combined branch. Claude’s public sample presentation and browser checks remain pending. [P7A integration report](docs/architecture/P7A_INTEGRATION_REPORT.md)
+
+## P7A final evidence reconciliation
+
+The verified published integration revision is `dc89638198546d025847474ebba3dd3f236ec5bb`. Real-route inspection still shows the pending sample page. The download returns the F7 bytes. The separately verified revision-3 candidate awaits recorded supplementary decisions. The reported Claude final revision and its browser sign-off have not been located. Historical checkpoint results above remain scoped to their respective revisions. [Final acceptance evidence and screenshots](docs/architecture/P7A_FINAL_ACCEPTANCE_REPORT.md)
+
+## P6B numerical correction checkpoint
+
+The integrated P6B freeze and its F7 artifact identities remain in effect. On the bounded local correction branch, presentation revision 3 passed 255 PostgreSQL tests in 136.46 seconds. The numerical portion of CR-03 is implemented. The remaining P7D visual work is deferred. The owner decision is whether to accept the corrected Dataset B pair and authorize publication. [Candidate evidence and comparison](docs/architecture/P6B_NUMERICAL_PRESENTATION_REPORT.md)
+
+## Supplementary owner approval
+
+F11–F13 approve Numerical Presentation Standard revision 3 and the corrected Dataset B pair. The public release source is `docs/samples/p6b-v2/B/`. The original F7 artifacts are retained under `docs/samples/p6b-v1/B/` for historical verification. Both feature freezes remain active. Earlier review gates above are historical.
+
+## P7A final owner decisions and delivery
+
+The owner approved F11–F13 and P7A-F1–F3 and authorized F4–F6 subject to combined regression, actual-route browser verification and hosted CI. Codex implemented the bounded public template and browser checks under the owner's explicit assignment. The historical F7 pair is retained in `docs/samples/p6b-v1/B/`. New public delivery uses `docs/samples/p6b-v2/B/`. Both feature freezes remain active. Production activation, indexing enablement and subsequent phases remain separate decisions.
+
+## P7A final integration
+
+P7A-F6 integrates verified branch revision `1f4f8da7a2ee0a2e272b8f6a194103e142b9fc64` into develop. The owner-approved corrected public sample passed the combined suite and actual-route browser verification. The separate numerical, frontend and F7 history is retained. [Combined hosted CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49170007215)

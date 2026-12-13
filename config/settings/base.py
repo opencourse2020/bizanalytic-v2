@@ -1,7 +1,8 @@
 import os
 from pathlib import Path
 
-from django.core.exceptions import ImproperlyConfigured
+from django.core.exceptions import ImproperlyConfigured, ValidationError
+from django.core.validators import validate_email
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 DEBUG = False
@@ -32,6 +33,7 @@ INSTALLED_APPS = [
     "apps.reports",
 ]
 MIDDLEWARE = [
+    "apps.core.public.indexing_headers",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -50,6 +52,7 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
+                "apps.core.public.site_context",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
             ]
@@ -143,3 +146,13 @@ LOGGING = {
         for name in ("django", "django.server", "celery")
     },
 }
+
+PUBLIC_CANONICAL_ORIGIN = os.getenv("PUBLIC_CANONICAL_ORIGIN", "")
+PUBLIC_CONTACT_EMAIL = os.getenv("PUBLIC_CONTACT_EMAIL", "")
+PUBLIC_INDEXING_ENABLED = os.getenv("PUBLIC_INDEXING_ENABLED") == "1"
+
+if PUBLIC_CONTACT_EMAIL:
+    try:
+        validate_email(PUBLIC_CONTACT_EMAIL)
+    except ValidationError as exc:
+        raise ImproperlyConfigured("Invalid PUBLIC_CONTACT_EMAIL") from exc

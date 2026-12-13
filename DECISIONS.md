@@ -106,6 +106,23 @@ For deployment, provision the same pinned patch in the dedicated V2 environment 
 | D-058 | Owner-approved under P6B-C-FINAL | Adopt report-1 with immutable workspace-scoped diagnostic and advanced snapshots and a shared web/PDF presentation. | Proposal includes bounded diagnostic and advanced products under PD-02/06/07, pinned optional sources, distinct anchor namespaces, immutable earlier revisions and offline fallback. P8 would own entitlement-aware interpretation orchestration and controlled regeneration. [Commercial matrix](docs/contracts/REPORT_GENERATION_CONTRACT.md) |
 | D-059 | Owner-approved under P6B-C-FINAL | Use ReportLab pdf-1 for private, on-demand advanced PDF attachments. | Proposal keeps synchronous in-memory rendering and a recoverable busy/error response. Validate fonts, tagging and concurrent deployment load before production. Separately request owner approval to release the versioned static synthetic JSON/PDF pair for P7A and for P7D visual refinement. [Sample publication boundary](docs/samples/p6b-v1/README.md) |
 
+### P7A owner acceptance · 2026-12-12 (permanent IDs pending)
+
+The owner approved these ten decisions under P7A-CL-CHECKPOINT after reviewing the [P7A completion report](docs/design/P7A_COMPLETION_REPORT.md), the [specification](docs/design/PUBLIC_WEBSITE_SPECIFICATION.md), the [route contract](docs/design/PUBLIC_WEBSITE_ROUTE_CONTRACT.md) and the handoff. Codex's `backend/p6b-report-generation` branch may hold decision IDs that are not yet published, so no permanent `D-0xx` IDs are allocated here. The labels P7A-D1 to P7A-D10 are provisional; Codex and Claude reconcile them to permanent IDs at integration. Status: **frontend owner-approved, backend integration pending**. This is conditional acceptance, and P7A is not closed.
+
+| Label | Status | Decision | Consequence and follow-up |
+|---|---|---|---|
+| P7A-D1 | Approved | Accept the completed P7A frontend implementation. | Conditional on backend integration and a browser re-check on real routes. |
+| P7A-D2 | Approved | Approve the public routing contract. | Codex builds the adapter against the published frontend commit. |
+| P7A-D3 | Approved | Public pages share `layouts/public.html`, separate from the workspace shell. Links resolve with `{% url ... as %}`, so unrouted pages are omitted, not linked. | — |
+| P7A-D4 | Approved | Indexing architecture: off by default, explicit HTTPS canonical origin in production, `X-Robots-Tag: noindex` outside production, and sitemap exclusion of unpublished articles, the pending sample and pending legal pages. | Codex implements. Staging access protection is a P10 requirement. `robots.txt` is not an authorization or privacy mechanism. |
+| P7A-D5 | Approved | The blog uses a lightweight in-code registry with template bodies. No CMS and no stored HTML. | Codex chooses the registry location. Each article needs owner approval to publish. |
+| P7A-D6 | Approved | Advisory CTAs fall back to Contact until P8B adds `advisory:inquiry`. | The CTAs switch automatically once the route resolves. |
+| P7A-D7 | Approved | CSS-only progressive enhancement: content and navigation never wait for JavaScript. | — |
+| P7A-D8 | Approved | Provisional pricing wording: "$49 one-time purchase" replaces "$49 per dataset". The visible Provisional label stays. | Entitlement unit, free allowance, refunds, regeneration rights and dataset-version billing remain P8A decisions. |
+| P7A-D9 | Approved | The public sample must use the canonical P6B sanitized synthetic sample. | The pending state stays until then. No alternative sample evidence. |
+| P7A-D10 | Approved | Controlled Git publication: commit and push `frontend/p7a-public-website`, and verify hosted CI. | No merge into `develop` or `main` at this checkpoint. |
+
 ### D-012 · Revised P0 strategy
 
 Use V1 as a read-only source of functional, commercial and analytical knowledge. Preserve prior evidence. End exhaustive legacy investigation and exclude legacy remediation. Design and implement V2 independently. Validate new V2 functionality against approved requirements and independent evidence. Detailed architecture belongs to P2, analytical design and validation to P5, AI and reporting validation to P6, and migration planning to P11. See the [approved completion report](docs/p0-discovery/final/P0_COMPLETION_REPORT.md) and the [open launch policies](docs/p0-discovery/final/08_OWNER_DECISIONS.md).
@@ -143,3 +160,19 @@ P6B-C-FINAL confirms the following earlier P6B decisions and records final accep
 The freeze covers immutable report-1 and presentation revision 2, product boundaries, financial evidence semantics, evidence selection and traceability, exact source relationships, canonical sample version and identity, and web/PDF evidence consistency. Permitted subsequent work includes material correctness and security fixes, approved integration adapters, P7D presentation, P8 entitlements, approved controlled regeneration and P9/P10 performance, accessibility and release verification. New revisions preserve historical reports. Production access, deployment, public indexing and external AI require separate authorization.
 
 The Commercial Report Feature Freeze is active. Hosted Foundation CI passed on the integrated develop revision `c3a20d9a78baf8841cf7de40c429358e1e89486a`. [Integration verification](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49059617199)
+
+## P7A backend integration checkpoint
+
+P7A-I-C-FINAL retains P7A-D1 through P7A-D10 and authorizes publishing the combined integration branch for Claude’s review. P6B-F7 identifies the approved static JSON/PDF pair. The numerical presentation candidate requires separate acceptance. The public route and PDF adapter use the F7 bytes. Promotion to develop, publishing articles, activating indexing and production release each remain separate owner decisions. [Routing contract](docs/design/PUBLIC_WEBSITE_ROUTE_CONTRACT.md)
+
+## P6B numerical presentation correction
+
+P6B-C-NUMERIC authorizes a local, display-only correction under the existing P6B decisions. Numerical formatting for new reports is implemented at revision 3 and verified against both synthetic datasets. D-058, D-059, D1–D10 and F1–F10 retain their existing approval scope. F7 continues to identify the exact original pair. Supplementary acceptance of the candidate and authorization for Git publication are pending. [Candidate hashes and verification](docs/architecture/P6B_NUMERICAL_PRESENTATION_REPORT.md)
+
+## Supplementary owner approval
+
+F11–F13 approve Numerical Presentation Standard revision 3 and the corrected Dataset B pair. The public release source is `docs/samples/p6b-v2/B/`. The original F7 artifacts are retained under `docs/samples/p6b-v1/B/` for historical verification. Both feature freezes remain active. Earlier review gates above are historical.
+
+## P7A final owner decisions and delivery
+
+The owner approved F11–F13 and P7A-F1–F3 and authorized F4–F6 subject to combined regression, actual-route browser verification and hosted CI. Codex implemented the bounded public template and browser checks under the owner's explicit assignment. The historical F7 pair is retained in `docs/samples/p6b-v1/B/`. New public delivery uses `docs/samples/p6b-v2/B/`. Both feature freezes remain active. Production activation, indexing enablement and subsequent phases remain separate decisions.

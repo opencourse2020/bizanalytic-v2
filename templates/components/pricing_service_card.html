@@ -1,16 +1,14 @@
 {% comment %}
   Professional advisory service summary for the central pricing page: custom quote, who it's for,
-  what you receive, the outcomes it works toward, and consultation-oriented CTAs.
+  what it covers, and consultation-oriented CTAs.
   Usage: {% include "components/pricing_service_card.html" with service="freight" %}
   service: freight | ecommerce. The including section supplies the h2; the service name is an h3.
-
   Advisory is never shown as a subscription tier or with a price (owner decision, 2026-12-07).
-  Outcomes are qualitative: no savings figures, testimonials or customer results (CLAUDE.md).
-  The deliverables, audiences and outcomes are proposed copy pending owner approval.
-{% endcomment %}
+  No savings figures, testimonials, response times or deliverable commitments (CLAUDE.md, P7A).
+{% endcomment %}{% url 'public:freight_advisory' as u_freight %}{% url 'public:ecommerce_advisory' as u_ecommerce %}{% url 'advisory:inquiry' as u_inquiry %}{% url 'public:contact' as u_contact %}
 <article class="bz-service" aria-labelledby="service-{{ service }}-name">
   <header>
-    <p class="bz-service-kind">Professional service &middot; human-managed</p>
+    <p class="bz-service-kind">Professional service &middot; human-led</p>
     <h3 class="bz-service-name" id="service-{{ service }}-name">{% if service == "ecommerce" %}E-commerce Advisory{% else %}Freight Advisory{% endif %}</h3>
     <p class="bz-service-price">Custom quote</p>
     <p class="bz-service-unit">Scoped after a consultation. No commitment until you accept a written proposal.</p>
@@ -20,50 +18,36 @@
     {% if service == "ecommerce" %}
     <div>
       <dt>Who it's for</dt>
-      <dd>Online brands shipping parcels through one or more carriers or a 3PL, and the operations teams choosing between them.</dd>
+      <dd>Online sellers shipping their own orders or through a fulfillment partner, and the teams responsible for fulfillment cost and delivery.</dd>
     </div>
     <div>
-      <dt>You receive</dt>
+      <dt>Covers</dt>
       <dd><ul>
-        <li>A review of parcel rates, zones and dimensional pricing</li>
-        <li>Surcharge exposure by carrier, with actions ranked by effort</li>
-        <li>Carrier or 3PL selection support, when in scope</li>
-      </ul></dd>
-    </div>
-    <div>
-      <dt>Works toward</dt>
-      <dd><ul>
-        <li>Lower parcel cost per order where the evidence supports it</li>
-        <li>Surcharges you can predict and explain</li>
-        <li>Delivery promises your network can keep</li>
+        <li>Fulfillment and shipping cost assessment</li>
+        <li>Carrier and service selection</li>
+        <li>Delivery performance and returns logistics</li>
       </ul></dd>
     </div>
     {% else %}
     <div>
       <dt>Who it's for</dt>
-      <dd>Shippers and procurement teams moving LTL, truckload or intermodal freight across several carriers.</dd>
+      <dd>Shippers and procurement teams moving freight across several carriers and lanes.</dd>
     </div>
     <div>
-      <dt>You receive</dt>
+      <dt>Covers</dt>
       <dd><ul>
-        <li>A review of carrier mix, rates, lanes and contract terms</li>
-        <li>Recommendations ranked by expected impact and effort</li>
-        <li>Carrier bid or contract-renewal support, when in scope</li>
-      </ul></dd>
-    </div>
-    <div>
-      <dt>Works toward</dt>
-      <dd><ul>
-        <li>Lower freight cost per shipment where the evidence supports it</li>
-        <li>Carrier and lane decisions you can explain to finance</li>
-        <li>Fewer surprise accessorial and fuel charges</li>
+        <li>Transportation expenditure and cost structure</li>
+        <li>Carrier and lane performance, procurement and allocation</li>
+        <li>Prioritized improvement opportunities and management recommendations</li>
       </ul></dd>
     </div>
     {% endif %}
   </dl>
 
   <div class="bz-service-cta">
-    <a href="advisory.html#{% if service == 'ecommerce' %}ecommerce{% else %}freight{% endif %}" class="btn btn-bz-primary">Request a consultation<span class="visually-hidden"> for {% if service == "ecommerce" %}E-commerce{% else %}Freight{% endif %} Advisory</span></a>
-    <a href="{% if service == 'ecommerce' %}ecommerce-advisory.html{% else %}freight-advisory.html{% endif %}#engagement" class="t-learn bz-link-arrow">Engagement models<span class="visually-hidden"> for {% if service == "ecommerce" %}E-commerce{% else %}Freight{% endif %} Advisory</span> <span class="t-learn-chevron" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" focusable="false"><path class="t-learn-arm t-learn-arm-top" d="M6 4L10 8"/><path class="t-learn-arm t-learn-arm-bot" d="M10 8L6 12"/></svg></span></a>
+    {% if u_inquiry %}<a href="{{ u_inquiry }}?service={% if service == 'ecommerce' %}ecommerce{% else %}freight{% endif %}" class="btn btn-bz-primary">Request a consultation<span class="visually-hidden"> for {% if service == "ecommerce" %}E-commerce{% else %}Freight{% endif %} Advisory</span></a>
+    {% elif u_contact %}<a href="{{ u_contact }}#advisory" class="btn btn-bz-primary">Ask about a consultation<span class="visually-hidden"> for {% if service == "ecommerce" %}E-commerce{% else %}Freight{% endif %} Advisory</span></a>{% endif %}
+    {% if service == "ecommerce" and u_ecommerce %}<a href="{{ u_ecommerce }}" class="t-learn bz-link-arrow">About E-commerce Advisory {% include "components/icon_chevron.html" %}</a>
+    {% elif service != "ecommerce" and u_freight %}<a href="{{ u_freight }}" class="t-learn bz-link-arrow">About Freight Advisory {% include "components/icon_chevron.html" %}</a>{% endif %}
   </div>
 </article>

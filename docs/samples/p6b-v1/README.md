@@ -31,7 +31,7 @@ From the backend worktree, use the locked environment, the project's local loopb
 uv run --locked --env-file .env pytest -q -s tests/test_p6b_references.py
 ```
 
-To deliberately regenerate these six files per case, run the following in the backend worktree. The export harness only constructs the two synthetic cases. Timing measurements cover report creation including persistence and separate synchronous PDF rendering. They exclude the upstream pipeline.
+On the numerical correction branch, export mode writes only revision-3 report documents to the sibling `p6b-numeric-candidate` directory. The harness verifies the inputs and expected evidence against this historical directory and reproduces its PDFs from the saved documents. The accepted F7 files stay here. To reproduce the separate candidates, run the following in the backend worktree. Timing measurements cover report creation including persistence and separate synchronous PDF rendering. They exclude the upstream pipeline.
 
 ```powershell
 $env:P6B_EXPORT_REFERENCES = '1'
@@ -49,3 +49,7 @@ For P7A, the release candidate consists exclusively of [B/report.json](B/report.
 Validate the trusted asset version `public-sample-1`, `synthetic: true`, `version: report-1`, `pdf_version: pdf-1` and `kind: advanced`. Render the supplied `title`, `subtitle`, `scope` and ordered `sections`. Each section has a title and ordered entries. Render each entry's title and lines as text. Its optional `ref` is a page-local anchor. Link each citation's visible `label` to its supplied local `target`. Use no HTML from the asset and preserve the backend-provided order and financial qualifications.
 
 The sample uses `interpretation_origin: fallback` and `interpretation_reason: disabled`. The synthetic marker and repeated PDF banner identify fictional provenance independently. Keep this marker visible. There are no customer, workspace, private map, execution, fingerprint or dataset version identifiers in the public package. New public versions require a newly reviewed JSON/PDF pair. A failed load should show the sample as unavailable.
+
+## Supplementary owner approval
+
+F11–F13 approve Numerical Presentation Standard revision 3 and the corrected Dataset B pair. The public release source is `docs/samples/p6b-v2/B/`. The original F7 artifacts are retained under `docs/samples/p6b-v1/B/` for historical verification. Both feature freezes remain active. Earlier review gates above are historical.
