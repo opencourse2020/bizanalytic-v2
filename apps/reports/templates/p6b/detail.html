@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>{{ document.title }}</title></head>
+<body><main><a href="{% url 'reports:history' workspace.pk %}">Report history</a>
+<h1>{{ document.title }}</h1>
+<p>{{ document.subtitle }}</p><p>{{ document.scope }} · Dataset version {{ document.dataset_version }}</p>
+{% if download %}<p><a href="{% url 'reports:download' workspace.pk report_id %}">Download PDF</a></p>{% endif %}
+{% for section in document.sections %}
+<section aria-labelledby="section-{{ forloop.counter }}"><h2 id="section-{{ forloop.counter }}">{{ section.title }}</h2>
+{% for item in section.entries %}
+<article><h3{% if item.ref %} id="{{ item.ref }}" tabindex="-1"{% endif %}>{{ item.title }}</h3>
+{% for line in item.lines %}<p>{{ line }}</p>{% endfor %}
+{% for link in item.citations %}<a href="#{{ link.target }}" aria-label="Evidence {{ link.label }}">{{ link.label }}</a>{% endfor %}</article>
+{% endfor %}</section>{% endfor %}
+</main></body></html>

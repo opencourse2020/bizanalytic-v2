@@ -725,3 +725,130 @@ P6B must reuse authorized immutable snapshots and the current fact references, p
 Claude reviewed P6A at the published commit `b527754` and recorded the presentation decisions and pre-production questions on `frontend/p7a-public-website` in `fbbbf4a`. That review is the coordination checkpoint for backend integration. The P6A merge includes only the verified backend branch and this integration record.
 
 Carry the proposed display labels, citation links, customer-facing status messages, heading review, retry state and display-field boundaries into the P6B/P7D handoff. Keep aliases and the private mapping server-side. The existing local verification page is a diagnostic surface. A public sample uses synthetic rule-based output. [Claude’s frontend coordination commit](https://github.com/opencourse2020/bizanalytic-v2/commit/fbbbf4a)
+
+## P6A/P6B Frontend Integration Clarifications
+
+2026-12-12 · Codex to owner and Claude Code. Reviewed the approved P6A implementation at `b527754`, integrated in `31126d1`, and Claude's presentation review at `fbbbf4a`. The six P6A contracts retain their approved versions. The mappings and presentation fields below are handoff requirements or proposals as marked. [Claude’s review](https://github.com/opencourse2020/bizanalytic-v2/commit/fbbbf4a)
+
+### 1. Fallback and failure reasons
+
+**Implemented and verified.** Read `Interpretation.state` first. A completed deterministic interpretation has `state="complete"`, `evidence.origin="fallback"` and `evidence.reason` as below. A failed execution has `state="failed"`, a code in `Interpretation.failure` and empty evidence. A successful provider plan stores an empty `evidence.reason` and origin `openai` or `fake`. Queued and running records normally have empty `failure` and no result. The task return value `stale` describes a rejected delivery and is outside the persisted state and reason vocabulary. HTTP form, CSRF and access errors belong to the request itself. [Model](apps/interpretation/models.py) · [Provider](apps/interpretation/providers.py) · [Task](apps/interpretation/tasks.py) · [Lifecycle](apps/interpretation/lifecycle.py)
+
+**Approved contract.** Display origin and a safe explanation. A completed rule-based interpretation is a valid result and remains available with the analysis. An interpretation failure is an execution state for that interpretation. Preserve the independently established analysis and report states. [Output](docs/contracts/AI_INTERPRETATION_OUTPUT_CONTRACT.md) · [Interface](docs/contracts/AI_INTERPRETATION_INTERFACE_CONTRACT.md)
+
+**Proposed P6B presentation.** The exact codes and triggers below are implemented. Titles, messages and customer actions are proposed customer-facing mappings. The technical meanings are for developers.
+
+| Exact code | Lifecycle status | Classification | Technical meaning | Customer title | Customer explanation | Retry supported | Customer intervention |
+|---|---|---|---|---|---|---|---|
+| `disabled` | `complete` | Fallback | Provider selector is disabled, or OpenAI is selected and external calls are disabled. Zero dispatches. | Rule-based interpretation | AI assistance is turned off for this request. BizAnalytic’s rules prepared the interpretation. | Reopens the completed result | None |
+| `input_limit` | `complete` | Fallback | Selected evidence JSON or encoded provider request exceeds the configured byte limit. Zero dispatches. | Rule-based interpretation | The selected evidence exceeded the size limit for AI assistance. BizAnalytic’s rules prepared the interpretation. | Reopens the completed result | None |
+| `timeout` | `complete` | Fallback | Provider request raised a timeout. The worker still validated and published fallback within its execution budget. | Rule-based interpretation | AI assistance took too long to respond. BizAnalytic’s rules prepared the interpretation. | Reopens the completed result | None |
+| `refused` | `complete` | Fallback | Adapter rejected an incomplete or unsuitable response, including a refusal or missing expected output text. | Rule-based interpretation | AI assistance could not be used for this request. BizAnalytic’s rules prepared the interpretation. | Reopens the completed result | None |
+| `invalid_output` | `complete` | Fallback | Response parsing, shape, references, output limits or claim validation failed. Rejected provider content is discarded. | Rule-based interpretation | The AI response failed validation. BizAnalytic’s rules prepared the interpretation. | Reopens the completed result | None |
+| `provider_unavailable` | `complete` | Fallback | Remaining exceptions during provider dispatch or response handling, including connection and HTTP failures. This code alone cannot identify an outage. | Rule-based interpretation | AI assistance was unavailable for this request. BizAnalytic’s rules prepared the interpretation. | Reopens the completed result | None |
+| `queue_unavailable` | `failed` | Failure | The publish operation failed while the request was still queued. | Interpretation could not start | Try the request again in a few minutes. | Yes, reconfirm the same sources | Optional manual retry |
+| `workspace_busy` | `failed` | Failure | Workspace concurrency limit was reached before computation. | Interpretation already running | Wait for the other interpretation in this workspace to finish, then try again. | Yes, after capacity frees | Wait and retry |
+| `authorization_changed` | `failed` | Failure | A worker source or authorization check raised HTTP 404, including a missing source, revoked access or mismatched pins. | Review selected evidence | One or more selected sources are no longer available for this interpretation. Review the selection before trying again. | Conditional on current eligibility, access and matching sources | Yes, review sources or access |
+| `unsupported_size` | `failed` | Failure | `UnsupportedSize` propagated into the task handler. The shared source resolver enforces upstream selection and population limits. | Evidence exceeds supported limits | This selection exceeds a supported limit. Review the evidence scope. | The lifecycle allows failed resubmission. The same oversized scope is expected to fail. | Review or reduce the selection where supported |
+| `processing_failure` | `failed` | Failure | Unexpected worker exception caught by the generic handler, including an exceeded total publication budget. | Interpretation could not finish | Review the selected evidence and try again. Contact support if the problem continues. | Yes, reconfirm eligible sources | Optional manual retry, support if persistent |
+
+**Implemented with verification limits.** Synthetic tests exercise all six fallback codes, queue failure, access revocation, generic processing failure and stale retries. The `workspace_busy` and task-level `unsupported_size` branches are confirmed by source inspection. The focused suite does not independently demonstrate each of those branches end to end. The resolver can reject a selection synchronously before creating a record, so a size rejection need not produce a persisted failure. Provider-related tests use doubles or mocked HTTP. Live provider behavior remains unverified. [Evaluation suite](tests/test_p6a_evaluation.py) · [Workflow suite](tests/test_p6a_runs.py)
+
+**Deferred P7D.** Map recognized codes to safe prose. Give unknown fallback codes the generic “BizAnalytic’s rules prepared this interpretation” and unknown failure codes “The interpretation could not be completed.” Keep the titles and messages consistent across web and PDF. Exclude raw codes, provider response bodies, exceptions, credentials and private identifiers from customer output. Reconfirm eligible sources through the backend for retries. Failed or five-minute stalled work can receive a new attempt token. A queued or running request within the window is reused. A completed result, including fallback, is reused for equivalent inputs. P6B and P8 will define controlled regeneration. A backend-derived retry eligibility field would support P7D, and the current contract has no such field. [Retry implementation](apps/interpretation/lifecycle.py) · [Worker execution](apps/interpretation/services.py)
+
+### 2. Evidence citations
+
+**Implemented and verified.** `projection.build` assigns `F1`, `F2` and succeeding positive integers without zero-padding as each fact is appended. The reference is unique within the interpretation. Many observations or sections may cite the same reference. `job.evidence.projection.facts[].ref` is authoritative. Sections cite it through `focus`, `references[]` and `investigations[].reference`. The completed JSON snapshot and database guard keep the associations stable. A different interpretation may reuse the same F-number. The local detail route scopes the job through `services.history` and passes `workspace`, `job` and `facts`, a list of `(fact, private_source)` pairs. [Projection](apps/interpretation/projection.py) · [Claims](apps/interpretation/claims.py) · [View](apps/interpretation/views.py) · [Database guard](apps/interpretation/migrations/0002_protect_generation.py)
+
+**Approved contract.** Customer-facing labels such as **F12** can be reused directly in web and PDF from the same authorized completed snapshot. Reauthorize the snapshot and report entitlement before resolving citations. Present the metric or rule, exact value with its unit and currency, relevant coverage and period, availability and limitations, and applicable financial and solver qualifications. Keep the private source mapping inside the backend. [Projection contract](docs/contracts/AI_EVIDENCE_PROJECTION_CONTRACT.md) · [Output contract](docs/contracts/AI_INTERPRETATION_OUTPUT_CONTRACT.md)
+
+**Proposed P6B presentation and deferred P7D.** Preserve the literal F-number in each citation. Namespace internal report targets by a report-local source slot and the existing ref, for example `interpretation-1-evidence-F12` and `interpretation-2-evidence-F12`. Here the first number is a display slot, independent of the schema version. Use the same source slots and reference labels for web and PDF. If multiple sources share a reference label, provide a source heading or accessible source label. Keep analytical, optimization and opportunity evidence in distinct namespaces. Resolve IDs server-side and use accessible link names such as “Evidence F12, gross observed charges” with return navigation. Frontend code must never derive F-numbers from positions, renumber citations, or receive the private mapping. There is no implemented P6B anchor scheme yet.
+
+### 3. Carrier and lane display labels
+
+**Implemented and verified.** `projection.ranked` groups authorized records through P5B observation keys. `projection.build` writes `carrier1` / `lane1` style aliases to `facts[].entity` and records `dimension`, canonical `label` and `metric` in `job.evidence.private[ref]`. Carrier labels are canonical ingestion labels and may be normalized. Lane keys preserve direction from origin to destination, with each endpoint stored as country, region, postal and city. `views.detail` pairs the fact and private entry by ref. That pairing is the existing mechanism. P6A has no dedicated customer display-label resolver or `display_label` field. Unidentified keys are excluded from ranked groups and included in coverage counts. A scalar fact ordinarily has null entity and needs no group label. The focused suite verifies private group selection and exclusion of labels from the provider request. [Projection](apps/interpretation/projection.py) · [Lane key](apps/analytics/observations.py) · [View](apps/interpretation/views.py)
+
+**Implementation discrepancy.** The authorized local and test diagnostic template displays the alias, the private source entry and the full fact dictionary. This diagnostic context differs from the approved downstream privacy boundary. The exact code and reason fields are also printed there. There is no production presentation adapter to verify yet. [Diagnostic template](apps/interpretation/templates/p6a/detail.html) · [Projection contract](docs/contracts/AI_EVIDENCE_PROJECTION_CONTRACT.md)
+
+**Proposed P6B presentation and deferred P7D.** Add a report-only projection that resolves an authorized label server-side from the exact snapshot. Return a plain-text display label and permitted fact fields. Retain the carrier’s canonical name and the lane’s direction. Display the approved geographic specificity for each endpoint. Use “Carrier unavailable” or “Lane unavailable” where an expected label cannot be resolved, and omit the label for scalar facts. Keep unidentified aggregate rows distinct when applicable. Escape at the HTML and PDF template rendering boundary. Treat labels as text and avoid frontend identity reconstruction or raw HTML. Keep provider aliases, raw private map entries and internal execution IDs out of the customer report. Public samples use synthetic carrier and lane names only. An additive projection can satisfy this without changing `interpretation-1`.
+
+### 4. Section headings and order
+
+**Implemented and verified.** `policy.SECTIONS` defines the keys and order below. `claims.render` builds all eight sections in that order. The schema requires the keys, and provider object key order has no meaning. PostgreSQL JSONB changes key iteration order. A synthetic JSONB round-trip returned `lane`, `actions`, `carrier`, `service`, `executive`, `financial`, `opportunity`, `prescriptive`. The local template iterates `job.evidence.output.sections.items` and title-cases the key. It therefore has no guarantee of presenting the canonical order or headings after persistence. [Policy](apps/interpretation/policy.py) · [Claims](apps/interpretation/claims.py) · [Diagnostic template](apps/interpretation/templates/p6a/detail.html)
+
+**Approved contract and proposed P6B presentation.** Preserve the eight existing keys. Confirm the requested titles below as the presentation mapping for P6B/P7D. Build the ordered report view from `policy.SECTIONS` and read the section value by key. Use the same mapping in web and PDF. This requires no interpretation schema change.
+
+| Order | Canonical key | Display heading |
+|---|---|---|
+| 1 | `executive` | Executive Assessment |
+| 2 | `financial` | Financial Intelligence |
+| 3 | `carrier` | Carrier Intelligence |
+| 4 | `lane` | Lane Intelligence |
+| 5 | `service` | Service Intelligence |
+| 6 | `prescriptive` | Prescriptive Intelligence |
+| 7 | `opportunity` | Opportunity Intelligence |
+| 8 | `actions` | Management Action Plan |
+
+| Evidence state | Existing signal | P6B/P7D behavior |
+|---|---|---|
+| Available | Section `supported` with eligible facts. Fact status can be `available`, `partial` or `detected`. | Render references, exact values, qualifications and management guidance. Show partial coverage with its relevant denominator. |
+| Missing optional evidence | Section `no_selected_evidence`, empty `references`, explicit limitation and the corresponding `optimization_selected` or `opportunity_selected` flag false. | Keep the section heading and show that evidence was omitted. Provide neither a figure nor a citation. |
+| Insufficient or inapplicable evidence | A supported section can contain null values with `insufficient_data`, `unavailable`, `not_applicable` or `no_model` on the fact. | Show “Unavailable” or “Not applicable” as appropriate with the limitation. Keep any supporting citation and scope. |
+| Zero detected opportunities | `opportunity_selected` true and cited `finding_count` equals integer zero. | Show “0 opportunities detected” and retain the coverage-review recommendation. Per-rule outcomes belong to approved P5D evidence and are outside this projection. |
+| Unavailable financial value | Null amount or null portfolio value. A detected finding can be `unquantified`. | Show unavailable or unquantified according to the existing classification. Preserve signed zero and adverse amounts when supplied. Keep unknown costs and the portfolio total unavailable. |
+
+### 5. Public sample interpretation origin
+
+**Implemented and verified.** `providers.interpret` emits `openai` only for an accepted OpenAI response, `fake` for an accepted test response and `fallback` for deterministic output. Default disabled configuration yields `origin="fallback"`, `reason="disabled"` and zero provider attempts. `claims.deterministic(data)` returns the deterministic section output alone. Use the disabled orchestration path when preparing a future sample so output and origin metadata come from the same pipeline. Tests verify fallback and mocked OpenAI transport. P6A has no live OpenAI verification or public sample report. [Provider](apps/interpretation/providers.py) · [Claims](apps/interpretation/claims.py) · [Provider policy](docs/contracts/AI_PROVIDER_AND_COST_POLICY.md)
+
+**Approved origin disclosure and proposed presentation.** Apply the labels from the frontend coordination review.
+
+| Canonical origin | Display label | Context |
+|---|---|---|
+| `openai` | AI-assisted interpretation | Validated model-selected evidence focus. Business values and wording come from the backend. |
+| `fallback` | Rule-based interpretation | Backend deterministic interpretation, with the applicable safe explanation. |
+| `fake` | Development test output | Development and test surfaces only. |
+
+**Proposed P6B requirement and deferred P7D presentation.** Yes, carry separate trusted sample-report metadata for synthetic provenance, for example `data_provenance="synthetic"` in the report projection. That is a proposed report field, independent of `evidence.origin`. Use actual deterministic output over synthetic evidence with the provider disabled. Preserve `fallback` and show “Sample report · synthetic data · rule-based interpretation” on web and PDF. The canonical origins stay as implemented. Public sample generation uses no external provider or fake output and publishes no private citation mapping or customer labels. Production presentation remains phase-gated.
+
+### Coordination checkpoint
+
+P6A finalization already completed. P6A branch CI and develop integration CI passed, and the P6B branch was published from `31126d1`. The 46 focused P6A cases passed locally in 26.27 seconds for this handoff. This entry records coordination only. P6B implementation awaits P6B-C. [P6A branch CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/48132805417) · [Develop CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/48998771995)
+
+## 2026-12-12 · P6B report generation · Codex to owner and Claude Code
+
+The [report generation contract](docs/contracts/REPORT_GENERATION_CONTRACT.md) and [completion report](docs/architecture/P6B_COMPLETION_REPORT.md) describe the local diagnostic and advanced web/PDF reports. Both advanced outputs consume one sealed `report-1` document. The snapshot retains the selected interpretation origin, reason, fixed section sequence, existing F-numbers and backend-resolved carrier and lane labels. When a completed interpretation is absent, approved evidence supports a local rule-based report. See the P6A/P6B clarifications above for status semantics and presentation boundaries.
+
+P7D can consume the safe presentation after approval. P8 owns commercial entitlements and controlled regeneration. PDF verification used a synthetic Latin-script fixture. Release review must cover supported scripts, tagged PDF accessibility, production resource limits and report usability. D-058 and D-059 await owner review.
+
+## Commercial report handoff · P6B adjustment for owner review
+
+**P7A sample.** After owner release approval, consume only the static [public-sample-1 JSON](docs/samples/p6b-v1/B/report.json) and its [35-page PDF](docs/samples/p6b-v1/B/report.pdf). Both use fictional shipments, a real P6A deterministic result and the separate synthetic provenance marker. Render the supplied section and entry arrays in order. Use the supplied backend labels and F-citations as text and local links. Keep the synthetic banner visible. Never fetch customer history or a private PDF route from the public page. [Safe fields and lifecycle](docs/samples/p6b-v1/README.md#public-sample-consumption--public-sample-1)
+
+**P7D private reports.** `report-1` presentation revision 2 and `pdf-1` share the same ordered evidence. Diagnostic shows bounded core finance, quality, service, three carrier/lane highlights and a screening next step. Advanced adds charge and peer detail, conditional scenarios, the prioritized register, eight interpretation sections and PDF. Use null/unavailable, not applicable, zero, a selected empty register and omitted analysis as distinct states. Preserve signs, coverage, financial basis, solver proof and limitations. Shipment share uses all accepted shipments. Gross share uses network gross observed charges. Concentration uses identified shipment counts. These definitions correct the shared label in the earlier prototype.
+
+Use each entry's supplied `ref` as its anchor and each citation's `target` for navigation. Keep F-numbers stable, display a meaningful accessible link name and support return navigation in the designed interface. The namespaces are `analytics-`, `optimization-`, `opportunity-` and `interpretation-evidence-`. Report-local case numbers are display positions. Exact private source pins stay server-side. A failed interpretation cannot be selected. A completed fallback is a successful reportable result. A recoverable PDF 503 leaves the sealed web report available.
+
+**Release coordination.** P8 must authorize reuse or controlled regeneration and orchestrate P6A before sealing when required. The current verification workflow supports explicit reuse and offline assembly. Owner review covers D-058, D-059 and the public sample pair. Font coverage, accessibility, commercial hierarchy and production concurrency remain open. [Feature matrix and orchestration](docs/contracts/REPORT_GENERATION_CONTRACT.md) · [PDF design handoff and verification](docs/architecture/P6B_COMPLETION_REPORT.md#pdf-design-handoff-for-p7d)
+
+## P6B-C-FINAL approval and P7A handoff
+
+The owner accepted the P6B implementation and authorized publication and integration into develop. The Commercial Report Feature Freeze takes effect after successful hosted CI on the integrated revision.
+
+Accepted static Dataset B pair under docs/samples/p6b-v1/B/:
+
+| File | SHA-256 |
+|---|---|
+| report.json | `ead36e875a8c69e3f7e4de71cbdf4ce14f29e905c06272cf35a63eb75fd995a1` |
+| report.pdf | `ae26815b93d4f949771f02f08f54d15f50d7a10687d552e77992a82a7d06a147` |
+
+The owner authorizes this exact public-sample-1 pair for P7A. It covers 1,080 accepted shipments in January–June 2026, including 1,079 financially eligible shipments and USD 287,915 in gross observed charges. The fallback interpretation and synthetic provenance are separate fields. The 35-page PDF is 121,714 bytes.
+
+Read the [sample consumption contract](docs/samples/p6b-v1/README.md#public-sample-consumption--public-sample-1) before wiring public delivery. The latest verified frontend ref is frontend/p7a-public-website at d8db3a0eec5d8d8a721f958166a04a0b8bc68616. The pending-sample adapter and separate harness adjustment remain outside the P6B checkout.
+
+| Review file | SHA-256 |
+|---|---|
+| D:/django/bizanalytic-v2-p7a-review-d8db3a0/backend-adapter.patch | 7b750a73fa0fd8bf292af384a3961ff230ea538ea28bd17a9341df7c42c438f8 |
+| D:/django/bizanalytic-v2-p7a-review-d8db3a0/claude-test-fixture.patch | c4e5b07b96cc5e80746ce415d064defce8aa11bb18a924745e1a58a76498c639 |
+
+P7A still needs real route integration, trusted draft registry, optional contact configuration, indexing controls including enabled-state sitemap exclusions, fail-closed canonical sample validation and static PDF delivery, combined PostgreSQL regression, an integration report and Claude's browser verification. Advisory intake is deferred to P8B. P7A integration requires a separate assignment.

@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Create freight report</title></head>
+<body><main><a href="{% url 'reports:history' workspace.pk %}">Report history</a>
+<h1>Create a freight report</h1>
+<p>{{ analysis }} · {{ analysis.context.options.period_start }} to {{ analysis.context.options.period_end }}</p>
+{% if form.fields.interpretation %}<p>Choose a completed interpretation to use its pinned evidence, or let the report use BizAnalytic’s rules.</p>{% endif %}
+<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Create report</button></form>
+</main></body></html>
