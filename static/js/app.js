@@ -47,24 +47,7 @@
     });
   }
 
-  // Texts reveal (18): hero copy rises in line by line once the first frame is painted.
-  // A timer backs up the double requestAnimationFrame: where frames are throttled or paused
-  // (unfocused windows, some renderers), the copy still appears within 250 ms instead of
-  // waiting on a frame. Whichever fires first wins.
-  var staggers = document.querySelectorAll(".t-stagger");
-  if (staggers.length) {
-    var revealed = false;
-    var reveal = function () {
-      if (revealed) return;
-      revealed = true;
-      staggers.forEach(function (s) { s.classList.add("is-shown"); });
-      window.setTimeout(function () {
-        staggers.forEach(function (s) { s.classList.add("is-settled"); });
-      }, cssMs("--stagger-dur", 500) + cssMs("--stagger-stagger", 40) * 4 + 50);
-    };
-    requestAnimationFrame(function () { requestAnimationFrame(reveal); });
-    window.setTimeout(reveal, 250);
-  }
+  // Texts reveal (18) is CSS only since P7A (motion.css): hero copy is visible without this file.
   playChecks(document);
 
   // Accessible chart -> data table toggles. Each toggle button controls an

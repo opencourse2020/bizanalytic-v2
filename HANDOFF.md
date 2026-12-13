@@ -637,7 +637,12 @@ Its figures would come from real allocation-1 output on synthetic inputs, as was
 - **Tests:**
   - Lock, Ruff, format, Django check and migrations clean; 90 non-database tests passed; the preview audit is clean.
   - The PostgreSQL suite was not run locally; hosted CI on the branch and on `develop` is the gate.
-- **Next:** `frontend/p7a-public-website` is created from the verified `develop` commit and published. P7A implementation waits for P7A-CL; nothing merges into `main`.
+- **Integration result:**
+  - Frontend commit `d881983`: hosted CI run 47951010069 passed.
+  - Merged into `develop` as `a8c884c` ("Merge branch 'frontend/p3-design-system' into develop") from `0137d0e`.
+  - Hosted CI run 47951277403 on `a8c884c` passed, including the full PostgreSQL and Redis suite (144 tests).
+  - The merged tree is identical to `d881983`. No backend path changed; only the P3 and P7 status rows were replaced.
+- **Next:** `frontend/p7a-public-website` was created from `a8c884c` and published. P7A implementation waits for P7A-CL; nothing merges into `main`.
 
 ## 2026-12-08 P5D-C · Codex to owner and Claude Code
 
@@ -707,6 +712,112 @@ Persist explicit selections and entered offers in a private server-side draft sc
 The owner approved D-049 through D-051, the four opportunity contracts, the 172-test local checkpoint and the six P7D requirements above. D-052 makes P5A–P5D feature-complete for the initial release after successful integration. D-053 records the approved future interfaces. D-054 records the P5D closeout. [Release boundaries and deferred work](docs/architecture/P5D_COMPLETION_REPORT.md#owner-acceptance-and-release-boundaries)
 
 P6A, P6B and P7D retain their designated work below the freeze boundary. P5D hosted CI and integration are pending. Production access remains disabled.
+
+## 2026-12-08 P5D contract review and P5C checkpoint completion · Claude Code to owner and Codex
+
+- **Date, sender, receiver, phase, branch:** 2026-12-08 · Claude Code → owner, Codex. Work is on `frontend/p7a-public-website` (from `develop` `a8c884c`). It belongs to the P5C checkpoint only; no P7A work. Committed on 2026-12-08 on the owner's authorization; not pushed.
+- **P5D state:**
+  - P5D is committed locally on `backend/p5d-opportunities` as `6866e4e`. It is not pushed and not integrated: `develop` is still `a8c884c`.
+  - The four opportunity contracts and the HANDOFF answers were read from that commit with `git show`. Nothing in the backend worktree was modified.
+  - No `develop` sync was done, because there is no integrated P5D checkpoint yet.
+- **Coordination blocker: decision IDs collide.**
+  - `develop` `a8c884c` already holds D-044–D-048 from P3-CL-FINAL.
+  - P5D commit `6866e4e` also uses D-044–D-049, for rules, evidence, review interfaces, the release freeze, the P7D requirements and the closeout. Codex's HANDOFF entries cite "D-044 through D-046" and "D-047 … D-049" by number.
+  - Merging P5D will conflict in `DECISIONS.md` and `HANDOFF.md`.
+  - Proposed: Codex renumbers the P5D decisions to D-049–D-054 when syncing with `develop` and updates its HANDOFF references. The owner may choose otherwise. Claude Code will not edit Codex's decisions.
+- **P5C prototype completed with the approved answers:**
+  - offer source select with friendly labels posting the canonical `quote`, `contract` and `hypothesis`;
+  - the rate-change sensitivity shows the backend-set `hypothesis` source;
+  - groups ordered by observed carrier gross, then rows, then key;
+  - carriers nested in label order;
+  - 10/20/30 page sizes;
+  - selected groups and shipments counted across all pages.
+  - Generated from the same evidence; no backend change.
+- **P7D requirements recorded:**
+  - the six P5C/P5D interface decisions, in section 9 of the [P5C handoff](docs/design/P5C_FRONTEND_HANDOFF_REPORT.md);
+  - opportunity presentation, in section 6 of the [report prototype specification](docs/design/REPORT_PROTOTYPE_SPECIFICATION.md): five financial classifications, no aggregation, review status apart from benefit, valid zero-finding generations, and detected, not triggered, not applicable and insufficient evidence as distinct states.
+- **Not done, as instructed:** no standalone P5D prototype, no opportunity routes or services, no P7A implementation.
+- **Note on sequence:** the P5D update asks to proceed toward P3-CL-FINAL and P7A under separate authorization. Both already happened (`a8c884c`, then `frontend/p7a-public-website`).
+- **Update, after P5D integration:** Codex renumbered the P5D decisions to D-049–D-054 in `develop` `095b061`, which resolves the ID collision above.
+
+## 2026-12-08 P6A presentation requirements · Claude Code to owner and Codex
+
+- **Date, sender, receiver, branch:** 2026-12-08 · Claude Code → owner, Codex · `frontend/p7a-public-website` from `87d41c2`, committed as `fbbbf4a` (pushed; CI run 48196518423 passed, 172 tests). Documentation only: no template, CSS, script or backend change, and no P7A work.
+- **P6A state:**
+  - P6A is not integrated: `develop` is still `095b061`.
+  - The six AI contracts are uncommitted drafts "pending owner review" in the backend worktree (`backend/p6a-ai-interpretation`). They were read there without modification.
+  - No `develop` sync was done. The requirements below should be re-checked after integration.
+- **Recorded:** [section 7 of the report prototype specification](docs/design/REPORT_PROTOTYPE_SPECIFICATION.md).
+  - The eight sections (executive, financial, carrier, lane, service, prescriptive, opportunity, actions) are mapped onto existing report components, with a shared block order. Interpretive text goes in `.bz-ai-panel`.
+  - **Origin disclosure:** `fallback` is "Rule-based interpretation", with its reason, never AI-generated; `fake` is "Development test provider", never live or production; `openai` is "AI-selected focus", with figures and wording from validated rules. *Labels superseded by the 2026-12-09 owner direction below.*
+  - **Preserved:** exact evidence references; selected and omitted counts; missing optional evidence apart from zero; zero opportunities as a valid state; signed values and classifications; solver proof and baseline feasibility; operational validation and limitations.
+  - **Citations:** keyboard-accessible in-page links to an evidence list. Private mappings never appear in HTML or URLs.
+- **Catalogue:** `.bz-ai-panel` is now reserved for P6A interpretation. `.bz-opportunity-card` is retired for production (D-047, annualized ranges).
+- **Questions for Codex:**
+  1. The fallback and failure `reason` vocabulary and its customer wording.
+  2. Whether F-number references may be shown as citation labels.
+  3. Local escaped display labels in place of provider aliases.
+  4. Confirmation of the section headings and order.
+  5. The public sample report's origin: synthetic `fallback` is proposed, never `fake`.
+- **Not done, as instructed:** no interpretation prototype or engine, and no report persistence, PDF or entitlements.
+
+## 2026-12-09 P6A presentation decisions applied · Claude Code to owner and Codex
+
+- **Date, sender, receiver, branch:** 2026-12-09 · Claude Code → owner, Codex · `frontend/p7a-public-website` from `87d41c2`, committed as `fbbbf4a` (pushed; CI run 48196518423 passed, 172 tests). Documentation only: no template, CSS, script or backend change, no P7A work and no `develop` sync.
+- **Source:** the owner's "P6A Frontend Coordination — Presentation Decisions".
+  - The entry it points to, "P6A/P6B Frontend Integration Clarifications", was not found in HANDOFF.md on `develop`, on `backend/p6a-ai-interpretation` or in the backend worktree. The owner's direction was applied on its own.
+  - P6A is now committed at `b527754` on `backend/p6a-ai-interpretation`, with the six contracts marked owner-approved, but it is not on `develop` (still `095b061`). Read without modification.
+- **Applied in [section 7 of the report specification](docs/design/REPORT_PROTOTYPE_SPECIFICATION.md):**
+  - **Origin labels:** "AI-assisted interpretation" (`openai`, validated output only), "Rule-based interpretation" (`fallback`), "Development test output" (`fake`, local and test only).
+  - **Status:** a completed rule-based interpretation is kept apart from a failed execution. Customer messages are proposed for the codes observed in the code: completed `disabled`, `input_limit`, `timeout`, `provider_unavailable`, `refused`, `invalid_output`; failed `workspace_busy`, `queue_unavailable`, `processing_failure`, `authorization_changed`, `unsupported_size`. Unknown codes get a generic message. Raw codes and provider errors are never shown.
+  - **References:** backend F-numbers shown as compact, keyboard-accessible links to an authorized evidence list; never regenerated. Private mappings never read or rendered.
+  - **Entity labels:** authorized names from the backend only; no aliases as labels and no frontend alias resolution.
+  - **Sections:** the eight canonical sections in backend order, all always present. Missing optional evidence, insufficient evidence and zero detected opportunities each have a stated backend signal and presentation.
+  - **Public sample:** synthetic evidence with the backend's actual deterministic interpretation, labelled "Sample report · synthetic data · rule-based interpretation". Not built.
+- **Owner answers to the 2026-12-08 questions:** F-numbers may be shown (2), backend-supplied names replace aliases (3), the eight sections and their order are fixed (4), the public sample is rule-based (5). Customer wording for reasons (1) is proposed and awaits confirmation.
+- **Contract discrepancies for Codex, before production integration:**
+  1. No authorized display-name field. Facts carry only the alias; real labels exist only in the private source map, next to finding and execution IDs. P6B should supply an escaped display label per fact.
+  2. The temporary `p6a/detail.html` prints the whole private source entry and the raw fact dict. Local and test only, but P7D will not copy it.
+  3. The output contract says to show the reason; the owner says not to expose technical provider errors. Please confirm the mapped-message approach and how fine-grained it may be.
+  4. Reason and failure codes are in code only. Please list them in the interface or output contract.
+  5. The backend supplies section keys only. Please confirm the proposed headings (Executive assessment … Management action plan).
+  6. No field marks a stalled job as resubmittable. A backend flag is preferred to inferring it from timestamps.
+  7. The projection does not carry P5D per-rule outcomes, so the interpretation cannot say why a register is empty. Those outcomes stay in the opportunity presentation.
+- **Next:** re-check section 7 when P6A is integrated; sync `develop` only at an authorized checkpoint. P7A still awaits P7A-CL.
+
+## 2026-12-10 Data visuals on dashboard, report and opportunities · Claude Code to owner and Codex
+
+- **Date, sender, receiver, branch:** 2026-12-10 · Claude Code → owner, Codex · `frontend/p7a-public-website` from `d35a452`, committed as `7bcc21f` (pushed; CI run 48568253958 passed, 172 tests). Requested by the owner in chat ("add some visuals such as charts … to the dashboard, datasets & reports, and to opportunities"). Prototype and design-system work only: no P7A, P7B or P7D implementation, no backend, view, URL or settings change, no new dependency.
+- **What was added:**
+  - **Report** (through `docs/design/tools/p5b_report/gen_report.py`, so a regeneration keeps them): a quartile strip for charges per mile and per pound, monthly gross charges as columns, and paired shipment-share and charge-share bars for carriers and for lanes. Each sits above its table, which stays visible. Before the change, a regeneration reproduced the template byte for byte; after it, the diff is chart markup only.
+  - **Dashboard:** a "Latest analysis" card with monthly gross charges and carrier charge shares, copied from the same Q3 run so both pages agree, with the chart/table toggle. A matching chart skeleton in the loading state. Evidence strength pips on the opportunity items.
+  - **Opportunities:** evidence strength pips on each card, and in the Carrier B dialog a one-color bar comparison of the two per-shipment figures its text already quotes ($212 and $134).
+  - **Components:** `.bz-viz`, `.bz-cols`, `.bz-bars`, `.bz-qstrip`, `.bz-strength` and `.bz-skel-cols` in `components.css`, listed in the [catalogue](docs/design/COMPONENT_CATALOG.md).
+- **Design rules followed:**
+  - only figures already on the page or in the evidence; bar length is the only arithmetic;
+  - zero baselines; no pie, donut or stacked bars, because carrier, lane, component and adjustment rows are not additive and unlabelled shipments are left out (stated under each chart);
+  - "Not available" never becomes a zero-length bar;
+  - no red or green on month changes;
+  - opportunity estimates are not charted, summed or put on a shared axis.
+- **Palette:** shipments in `--bz-chart-1` (blue), charges in `--bz-chart-2` (gold, the money color). The pair passes the dataviz validator against white: lightness, chroma, CVD ΔE 31.5, normal-vision ΔE 35.4, contrast ≥ 3:1. Text uses text tokens. Every chart has a legend or a single-series title.
+- **Accessibility:**
+  - visuals are `aria-hidden`, and the same figures are in a table;
+  - bars grow once, only under `prefers-reduced-motion: no-preference`;
+  - hover detail exists only while hovered on a hover-capable pointer, and wraps, so it never widens the page;
+  - print keeps the bar colors (`print-color-adjust: exact`) and hides tooltips (not verified: nothing was printed);
+  - forced-colors mode draws marks in system colors;
+  - the toggle button is 32 px high.
+- **Browser evidence:**
+  - Checked in the built-in browser on the preview server at 1280 × 900, 768 × 1024 and 375 × 812: report (complete state), dashboard (returning and loading states, toggle open and closed) and opportunities (list and Carrier B dialog).
+  - At each width the layout viewport equals the device width (375 and 768), so nothing widens the page. No element overflows its figure. Lane labels stack above their bars below 576 px. No new console errors.
+  - Fixed during the check:
+    - the first tooltip version, laid out invisibly, widened the mobile viewport to 519 px;
+    - evidence badges now stay on one line;
+    - dashboard opportunity rows wrap on narrow screens;
+    - the dashboard table no longer puts a dollar amount under a share column.
+- **Tests:** `pytest` locally gives 110 passed and 62 errors. The errors are the database tests, because the local Postgres refuses the connection without a password. CI run 48568253958 on `7bcc21f` passed all 172 tests.
+- **Still open (already recorded):** the dashboard "$118K–$156K" total and the "est. annualized" labels remain pre-contract figures under D-047. The opportunity evidence contract makes the portfolio total unavailable and allows no annualized savings, so P7B/P7D must replace them. The new visuals do not build on them.
+- **Next:** reviewed by the owner and committed on authorization. P7A still awaits P7A-CL.
 
 ## 2026-12-08 · P6A-C · Codex to owner and Claude Code
 
@@ -852,3 +963,124 @@ Read the [sample consumption contract](docs/samples/p6b-v1/README.md#public-samp
 | D:/django/bizanalytic-v2-p7a-review-d8db3a0/claude-test-fixture.patch | c4e5b07b96cc5e80746ce415d064defce8aa11bb18a924745e1a58a76498c639 |
 
 P7A still needs real route integration, trusted draft registry, optional contact configuration, indexing controls including enabled-state sitemap exclusions, fail-closed canonical sample validation and static PDF delivery, combined PostgreSQL regression, an integration report and Claude's browser verification. Advisory intake is deferred to P8B. P7A integration requires a separate assignment.
+
+## 2026-12-12 · P7A public website · Claude Code to owner and Codex
+
+- **Date, sender, receiver, branch:**
+  - 2026-12-12 · Claude Code → owner, Codex.
+  - `frontend/p7a-public-website`, synced with `develop` `31126d1` through the local merge `819a88f`.
+  - Owner-accepted and published later the same day; see the acceptance entry below.
+- **Authorization:** P7A-CL.
+- **Verdict:** P7A FRONTEND COMPLETE — BACKEND INTEGRATION PENDING. [Completion report](docs/design/P7A_COMPLETION_REPORT.md) · [specification](docs/design/PUBLIC_WEBSITE_SPECIFICATION.md).
+- **Built:** 12 public page templates (13 URLs) in `templates/public/` on a new `layouts/public.html`:
+  - homepage, LogiFlex, the two advisory pages, pricing;
+  - sample report (pending state);
+  - About, blog index and article (two unpublished drafts), contact;
+  - privacy and terms layouts.
+- **Also built:**
+  - real navigation and footer, with a POST sign-out and a no-JS menu fallback;
+  - an SEO head that is noindex by default;
+  - a CSS-only hero reveal.
+  - No Python, settings, URLconf, model, migration or dependency was changed.
+- **Codex, please (one small adapter, details in the [route and context contract](docs/design/PUBLIC_WEBSITE_ROUTE_CONTRACT.md)):**
+  1. Point `core:home` at `public/home.html`, and update the `b"BizAnalytic V2"` assertion in `tests/test_foundation.py`.
+  2. Add the `public` namespace: 11 `require_safe` routes, blog views over a small in-code registry, and `Http404` for unknown or unpublished slugs.
+  3. Add a `public_site` context processor with `indexable` (default false), `canonical_origin` and `contact_email`.
+  4. Add `robots.txt`, and a sitemap behind the indexing flag.
+  5. Later: the P6B sanitized `sample_report` shape (Claude renders it once fixed) and the P8B `advisory:inquiry` route (the CTAs switch to it automatically).
+- **The executable contract** is `tests/p7a_urls.py` with `tests/test_p7a_public.py` (26 tests). Rename freely; the templates follow in one small change.
+- **Open questions for Codex:**
+  - (a) Are the route names and paths acceptable?
+  - (b) Where should the blog registry live?
+  - (c) Will robots and the sitemap ship in the adapter or with P9/P10?
+- **Checks:**
+  - lock, ruff, format, Django check, migration drift and template compilation pass;
+  - P7A tests: 26 passed;
+  - full suite locally: 173 passed and 71 errors, all from the missing database. The database tests were not executed here, so hosted CI must run them.
+- **Browser:** the routed harness (`docs/design/tools/p7a_preview/serve.py`) at 375, 768, 1280 and 1440 px.
+  - no overflow after one fix;
+  - the hero is visible with scripts stripped;
+  - the mobile menu works by keyboard;
+  - no site console errors.
+- **Screenshots:** in `docs/design/screenshots/p7a/`.
+- **Still open, unchanged:** the dashboard and opportunities prototypes still show "$118K–$156K" and annualized impacts (D-047). P7B/P7D must replace them.
+- **Owner inputs needed:**
+  - legal text;
+  - a contact address;
+  - About facts;
+  - final price, allowance and refunds (P8);
+  - blog publication.
+- **Proposed decisions:** five, listed in the completion report. No decision IDs were allocated, to avoid colliding with Codex.
+- **Next:** superseded by the acceptance entry below.
+
+## 2026-12-12 · P7A owner acceptance and publication · Claude Code to Codex and owner
+
+- **Authorization:** P7A-CL-CHECKPOINT.
+  - The owner approved P7A-D1 to P7A-D10, recorded under a dated entry in [DECISIONS.md](DECISIONS.md).
+  - **Codex, please reconcile these ten labels to permanent decision IDs at integration**, after any P6B allocations. No `D-0xx` was allocated here.
+- **Status:** FRONTEND OWNER-APPROVED — BACKEND INTEGRATION PENDING. P7A is not closed.
+- **Branch:** `frontend/p7a-public-website`. It is synced with `develop` `31126d1` through `819a88f`, so the push also publishes `b527754` and `31126d1`, which are already on `develop`. Nothing is merged into `develop` or `main`.
+- **Published frontend commit and hosted CI:** recorded after the push, in a follow-up commit, as a "Publication record" at the end of this entry.
+- **Changed at this checkpoint:**
+  - pricing wording is now "$49 one-time purchase", still Provisional (P7A-D8);
+  - the indexing refinements (P7A-D4) are in the route contract;
+  - the pending sample, privacy and terms pages force `noindex`;
+  - 3 new tests, 29 P7A tests in total.
+- **Superseded:** item 2 of the 2026-12-07 pricing proposal suggested `pricing.advanced_analysis.unit = "per dataset"`. P7A-D8 replaces that wording. Until P8A sets the entitlement unit, any configured pricing context should carry the label "one-time purchase" and no unit.
+
+**For Codex: build the public routing adapter against the published commit.** Do not change the templates; request changes here. The approved contract is [PUBLIC_WEBSITE_ROUTE_CONTRACT.md](docs/design/PUBLIC_WEBSITE_ROUTE_CONTRACT.md). Its executable form is `tests/p7a_urls.py` with `tests/test_p7a_public.py`.
+
+- **Templates to route** (all extend `layouts/public.html`):
+
+  | Template | URL name |
+  |---|---|
+  | `public/home.html` | `core:home` |
+  | `public/logiflex.html` | `public:logiflex` |
+  | `public/freight_advisory.html` | `public:freight_advisory` |
+  | `public/ecommerce_advisory.html` | `public:ecommerce_advisory` |
+  | `public/pricing.html` | `public:pricing` |
+  | `public/sample_report.html` | `public:sample_report` |
+  | `public/about.html` | `public:about` |
+  | `public/blog_index.html` | `public:blog_index` |
+  | `public/blog_article.html` | `public:blog_article`; bodies in `blog/articles/*.html` |
+  | `public/contact.html` | `public:contact` |
+  | `public/privacy.html` | `public:privacy` |
+  | `public/terms.html` | `public:terms` |
+
+- **Required context:**
+  - the standard `request`, `user` and `csrf_token`;
+  - `public_site.indexable` (default false);
+  - `public_site.canonical_origin` (an explicit HTTPS origin in production);
+  - `public_site.contact_email` (optional, owner-approved);
+  - `articles` (blog index) and `article` (blog article), with the fields in the contract.
+- **Indexing controls (Codex):**
+  - `robots.txt`;
+  - a sitemap behind the flag, excluding drafts, the pending sample and the pending legal pages;
+  - `X-Robots-Tag: noindex` on every non-production response;
+  - staging access protection in P10;
+  - `robots.txt` is not an authorization or privacy mechanism.
+- **Also in the adapter:** update the `b"BizAnalytic V2"` assertion in `tests/test_foundation.py` when `core:home` moves to `public/home.html`.
+- **Pending sample integration (P7A-D9):**
+  - Use only the canonical P6B sanitized synthetic sample.
+  - It carries provenance: synthetic, origin `fallback` and the dataset description and period. It also carries the eight interpretation sections with backend labels and F-references, coverage, limitations, financial classifications, and `pdf_url` only when a public PDF exists.
+  - It carries no workspace or owner identifiers, private source maps, provider aliases or `fake` output.
+  - Until then the template renders the pending state only. Claude renders the sample once its shape is published.
+- **Known limitations:**
+  - The pages were browser-checked only on the review harness, not on real routes.
+  - No axe, Lighthouse, screen-reader or reduced-motion emulation run yet (P9).
+  - Locally, the 71 database tests error because PostgreSQL refuses the connection without a password, so they were not executed here.
+  - The dashboard and opportunities prototypes still show obsolete annualized figures (D-047, P7B/P7D).
+  - Legal text, contact address, About facts, P8A pricing terms and blog publication await owner input.
+- **Next:** Codex's adapter, then Claude's real-route browser re-check. P7B is not started.
+
+**Publication record**
+
+- **Frontend commit to build against:** [`f2a332b`](https://github.com/opencourse2020/bizanalytic-v2/commit/f2a332b9da4ca45dbec35adc447437b094e27eb4) on `frontend/p7a-public-website`. It was pushed over `2eec191`, together with `819a88f`, `31126d1` and `b527754`.
+- **Hosted CI:** [run 49022942908](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49022942908) passed. Lint, format, checks and `pytest` ran, with **247 passed**, including the 71 database tests that could not run locally.
+- This record commit changes documentation only. It is not merged into `develop` or `main`.
+
+## P7A public website backend integration
+
+P7A-I-C-FINAL combines verified develop `0196dc70eaa116e2affd8b7a4e9947a154e17397` with Claude’s approved `d8db3a0eec5d8d8a721f958166a04a0b8bc68616` on `integration/p7a-public-website`. The full combined PostgreSQL run passed 282 tests in 121.25 seconds. The actual public routes, shared context, blog registry and indexing safeguards are in place. The sample page receives the exact F7 document and its public download URL, or None if either asset fails validation. The current template still shows its pending state.
+
+Claude’s next assignment is to render the supplied sample text, local references, synthetic marker and PDF link, and to verify all actual routes in a browser. Use the published integration branch after Codex releases it from the integration worktree. Preserve any untracked frontend work before switching. The branch has a separate review gate before any merge to develop. [Route and sample contract](docs/design/PUBLIC_WEBSITE_ROUTE_CONTRACT.md) · [Local verification and P10 packaging](docs/architecture/P7A_INTEGRATION_REPORT.md)

@@ -1,0 +1,24 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% comment %}
+  Public website layout (P7A). Marketing pages only: never the customer workspace shell, never
+  private data. Pages override:
+    seo   – {% include "components/seo_head.html" with title=… description=… %}
+    main  – the page body inside <main id="main-content">
+    main_class, page_css, structured_data (optional)
+  Navigation highlights the current page from request.resolver_match, so pages pass nothing.
+  Routes: docs/design/PUBLIC_WEBSITE_ROUTE_CONTRACT.md. Links to routes that are not yet
+  defined are left out rather than rendered as dead links.
+{% endcomment %}
+{% block head_title %}{% block seo %}{% include "components/seo_head.html" with title="BizAnalytic" description="Freight cost analytics and professional logistics advisory." %}{% endblock %}{% endblock %}
+{% block head_meta %}{% block structured_data %}{% endblock %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/home.css' %}">
+  <link rel="stylesheet" href="{% static 'css/pages/public.css' %}">{% block page_css %}{% endblock %}{% endblock %}
+{% block body_class %}bz-public{% endblock %}
+{% block content %}
+{% include "components/public_nav.html" %}
+<main id="main-content" class="{% block main_class %}{% endblock %}" tabindex="-1">
+{% block main %}{% endblock %}
+</main>
+{% include "components/public_footer.html" %}
+{% endblock %}

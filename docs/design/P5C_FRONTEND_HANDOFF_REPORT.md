@@ -88,7 +88,7 @@ The preview is `docs/design/preview/allocation.html`; the template is `templates
    - KPIs for accepted, grouped and alternative groups, plus historical gross with its own period.
    - A screening-only callout.
    - The group table: a readable lane label with the hash kept as an 8-character code (the full hash is in `title`), a rowgroup checkbox, and nested carrier rows.
-   - Pagination is 10 per page, with "Page 1 of 2" and a note that selections are kept across pages.
+   - Pagination defaults to 10 per page with a 10/20/30 page-size choice, "Page 1 of 2", and the selected groups and shipments counted across all pages (updated 2026-12-08).
 2. **Configure scenario (`#configure`).** A 7-step wizard, with all steps shown at once for review:
    - plan scope;
    - demand and service, as percentages with "On-time rate" or "Not applicable";
@@ -133,7 +133,7 @@ The preview is `docs/design/preview/allocation.html`; the template is `templates
 | `na` constraints | An explicit choice, rendered as "—" with visually hidden "Not applicable" |
 | The backend owns scenario-1 | The wizard collects structured values; field names are proposals; percentages are converted to basis points by the backend |
 | Group hashes are kept | The canonical hash stays visible as a code. The readable label comes from `definition` only, not reconstructed |
-| Offer source values | Not hard-coded: shown read-only with "Accepted values await Codex confirmation" |
+| Offer source values | Confirmed by Codex on 2026-12-08 as `quote`, `contract` and `hypothesis`. A select shows "Carrier quote", "Contract rate" and "Hypothesis (rate not yet quoted)" and posts the canonical tokens unchanged. The rate-change sensitivity shows the source the backend set (`hypothesis`) |
 | P5D links | None; no live navigation to opportunities |
 | No frontend solving | Nothing is computed in JavaScript; the generator only formats evidence |
 
@@ -175,6 +175,8 @@ The screenshots are in `docs/design/screenshots/p5c/`:
 
 ## 8. Remaining questions and blockers
 
+**Update 2026-12-08.** Codex answered questions 1–5 in HANDOFF ("P5C/P5D contract answers"). The owner approved the answers as P7D requirements under P5D-C-FINAL. The prototype now follows answers 1, 3 and 5 where a static page can; P7D implements all six (see section 9). The original questions are kept below.
+
 1. **Offer source enum (Codex).** The code accepts `quote`, `contract` and `hypothesis`, but these are unconfirmed for customers. The UI shows the value read-only until they are confirmed.
 2. **Readable group projection (Codex).** Which `definition` fields are guaranteed, which may be null, and the wording of directional lane labels. The prototype uses origin → destination, mode, equipment, weight and distance.
 3. **Wizard field names (Codex).** All names are proposals; the backend assembles scenario-1.
@@ -188,7 +190,36 @@ The screenshots are in `docs/design/screenshots/p5c/`:
 8. **Mixed synthetic periods on the homepage.** "$1.17M observed" comes from the P5B Q3 dataset. The hero and anatomy come from the P5C Q4 history and Q1 plan. Each is labelled, but they are not one dataset.
 9. **Homepage link to the allocation prototype.** It works in the preview only. A public route needs P7 and an owner decision.
 
-## 9. Git status
+## 9. Approved P7D requirements (2026-12-08)
+
+These come from Codex's six P5C/P5D answers and the owner's P5D update. P7D implements them; the prototype shows only what a static page can.
+
+1. **Scenario construction.**
+   - Django forms and formsets collect the business inputs. A backend adapter builds and validates the exact scenario-1 envelope through the existing validator.
+   - Browser checks are hints only.
+   - Any change invalidates confirmation, and the signed revision is checked again on POST.
+2. **Percentages.**
+   - Plain text with up to two decimals, 0–100 inclusive, converted exactly with `Decimal` × 100: 95.25% becomes 9525, 0.01% becomes 1.
+   - 95.251% and 100.01% are rejected, never rounded.
+   - Zero, an explicit "Not applicable" and an omitted optional P5D target stay three distinct states.
+3. **Group labels.**
+   - The lane label reads city, region, postal, country → the same for the destination, skipping blank parts and keeping direction.
+   - Attributes come from `definition`; missing ones stay unavailable.
+   - `group_id` is the only selection value. Labels can collide and are never used to rebuild identity.
+4. **Offer source.** The canonical tokens are `quote`, `contract` and `hypothesis`, in one backend-owned choices definition. The page shows friendly labels and posts the tokens unchanged.
+5. **Pagination.**
+   - Pages of 10 (default), 20 or 30.
+   - Order: descending observed carrier gross (`Decimal`), then eligible rows, then canonical key. This orders by exposure only, never by saving or feasibility.
+   - Carrier rows nest under each group in stable label order.
+   - Selections and offers persist in a private server-side draft across pages.
+   - Totals are never computed from the current page.
+6. **Optimization references.**
+   - From a modeled opportunity finding, "View supporting optimization" opens that exact execution and case (`?case=0` is the base), with a return link to the finding.
+   - Hidden for non-modeled findings.
+   - A missing or incompatible source shows a generic unavailable state and is never redirected.
+   - Never the latest run, never a silent default to the base.
+
+## 10. Git status
 
 Branch `frontend/p3-design-system`, based on `bbddd7e`; nothing pushed or merged.
 

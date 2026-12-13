@@ -1,9 +1,11 @@
 from django.urls import path
 
-from . import views
+from . import public, views
 
 app_name = "core"
 urlpatterns = [
-    path("", views.home, name="home"),
+    path("", public.page, {"template": "home"}, name="home"),
+    path("robots.txt", public.robots, name="robots"),
+    path("sitemap.xml", public.sitemap, name="sitemap"),
     path("health/live/", views.live, name="live"),
 ]

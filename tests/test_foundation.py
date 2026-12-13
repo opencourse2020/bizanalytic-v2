@@ -36,8 +36,8 @@ def test_landing(client):
     assert reverse("core:home") == "/"
     response = client.get("/")
     assert response.status_code == 200
-    assert "core/home.html" in [t.name for t in response.templates]
-    assert b"BizAnalytic V2" in response.content
+    assert "public/home.html" in [t.name for t in response.templates]
+    assert b"homeHeading" in response.content
 
 
 def test_request_guards(client):

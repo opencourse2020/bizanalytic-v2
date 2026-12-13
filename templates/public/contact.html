@@ -1,0 +1,62 @@
+{% extends "layouts/public.html" %}
+{% comment %}
+  Contact page (P7A). Route: public:contact at /contact/.
+  No form here: inquiry persistence, email delivery and consent belong to P8B (advisory:inquiry).
+  An email address appears only when the backend supplies an owner-approved
+  public_site.contact_email. No invented address, phone, office or response time, and no fake
+  success confirmation.
+{% endcomment %}
+{% block seo %}{% include "components/seo_head.html" with title="Contact · BizAnalytic" description="How to reach BizAnalytic about LogiFlex, Freight Advisory or E-commerce Advisory." %}{% endblock %}
+{% block main %}
+{% url 'accounts:register' as u_register %}{% url 'accounts:login' as u_login %}{% url 'advisory:inquiry' as u_inquiry %}{% url 'public:sample_report' as u_sample %}{% url 'public:pricing' as u_pricing %}{% url 'public:freight_advisory' as u_freight %}{% url 'public:ecommerce_advisory' as u_ecommerce %}
+
+  <header class="bz-page-hero">
+    <div class="bz-container">
+      <p class="bz-kicker">Contact</p>
+      <h1 class="bz-display-h1 mb-3">Talk to <span class="bz-accent-serif">us</span>.</h1>
+      <p class="bz-lead mb-0">Choose the route that fits your question. Advisory conversations start with an inquiry; LogiFlex starts with an account.</p>
+    </div>
+  </header>
+
+  <section class="bz-home-section" aria-label="Contact routes">
+    <div class="bz-container">
+      <div class="bz-contact-grid">
+        <section class="bz-contact-route bz-anchor-target" id="advisory" aria-labelledby="contactAdvisory">
+          <p class="bz-kicker">Freight or E-commerce Advisory</p>
+          <h2 id="contactAdvisory" class="bz-contact-title">Ask about a consultation</h2>
+          {% if u_inquiry %}
+            <p>Describe your situation and choose whether to share a report. Sharing needs your explicit permission.</p>
+            <div class="d-flex flex-wrap gap-3">
+              <a href="{{ u_inquiry }}?service=freight" class="btn btn-bz-primary">Freight Advisory inquiry</a>
+              <a href="{{ u_inquiry }}?service=ecommerce" class="btn btn-bz-outline">E-commerce Advisory inquiry</a>
+            </div>
+          {% elif public_site.contact_email %}
+            <p>Email us with a short description of the decision you face. Please do not send shipment files or other sensitive data by email.</p>
+            <p class="bz-contact-email"><a href="mailto:{{ public_site.contact_email }}">{{ public_site.contact_email }}</a></p>
+          {% else %}
+            <div class="bz-pending bz-pending-compact" role="status">
+              <p class="bz-pending-kicker">Not yet open</p>
+              <p class="mb-0">Online advisory inquiries are not open yet. This page will offer an inquiry form once it is available.</p>
+            </div>
+          {% endif %}
+          <p class="small bz-text-muted mt-3 mb-0">
+            {% if u_freight %}<a href="{{ u_freight }}">About Freight Advisory</a>{% endif %}{% if u_freight and u_ecommerce %} · {% endif %}{% if u_ecommerce %}<a href="{{ u_ecommerce }}">About E-commerce Advisory</a>{% endif %}
+          </p>
+        </section>
+
+        <section class="bz-contact-route" aria-labelledby="contactLogiflex">
+          <p class="bz-kicker">LogiFlex</p>
+          <h2 id="contactLogiflex" class="bz-contact-title">Try it with your own data</h2>
+          <p>Create an account to upload a shipment export and get a free diagnostic. The sample report and pricing answer the most common questions first.</p>
+          <div class="d-flex flex-wrap gap-3 align-items-center">
+            {% if u_register %}<a href="{{ u_register }}" class="btn btn-bz-primary">Create an account</a>{% endif %}
+            {% if u_login %}<a href="{{ u_login }}" class="btn btn-bz-outline">Log in</a>{% endif %}
+          </div>
+          <p class="small bz-text-muted mt-3 mb-0">
+            {% if u_sample %}<a href="{{ u_sample }}">Sample report</a>{% endif %}{% if u_sample and u_pricing %} · {% endif %}{% if u_pricing %}<a href="{{ u_pricing }}">Pricing questions</a>{% endif %}
+          </p>
+        </section>
+      </div>
+    </div>
+  </section>
+{% endblock %}

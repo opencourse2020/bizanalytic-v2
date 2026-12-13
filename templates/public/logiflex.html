@@ -1,0 +1,174 @@
+{% extends "layouts/public.html" %}
+{% comment %}
+  LogiFlex product page (P7A). Route: public:logiflex at /logiflex/.
+  Capabilities and their data requirements follow docs/product/ANALYTICS_AND_REPORT_PRODUCTS.md.
+  Every capability is qualified by the data it needs. Not claimed: fuel efficiency without fuel
+  volume, carrier profitability, verified overcharges, realized or guaranteed savings, automatic
+  operational feasibility, contract-rate discrepancy detection.
+{% endcomment %}
+{% block seo %}{% include "components/seo_head.html" with title="LogiFlex · Self-service freight analytics · BizAnalytic" description="Upload a CSV or XLSX shipment export, check its analytical readiness and get a free freight diagnostic. Buy the advanced analysis as a one-time purchase. No subscription." %}{% endblock %}
+{% block main %}
+{% url 'accounts:register' as u_register %}{% url 'public:sample_report' as u_sample %}{% url 'public:pricing' as u_pricing %}{% url 'public:freight_advisory' as u_freight %}
+
+  <section class="bz-home-hero" aria-labelledby="logiflexHeading">
+    <div class="bz-container">
+      <div class="row align-items-center gy-5 gx-lg-5">
+        <div class="col-lg-7 t-stagger">
+          <p class="bz-kicker mb-4 t-stagger-line t-stagger-line--1">LogiFlex · self-service freight analytics</p>
+          <h1 id="logiflexHeading" class="bz-home-title bz-home-title-wide mb-4 t-stagger-line t-stagger-line--2">Freight analytics you run <span class="bz-accent-serif">yourself</span>, backed by evidence.</h1>
+          <p class="bz-home-lead mb-4 t-stagger-line t-stagger-line--3">Upload a shipment export, see what it can support, and get a free diagnostic of your transportation spend. Buy the advanced analysis as a one-time purchase when you need the full evidence.</p>
+          <div class="d-flex flex-wrap align-items-center gap-4 t-stagger-line t-stagger-line--4">
+            {% if u_register %}<a href="{{ u_register }}" class="btn btn-bz-primary btn-lg">Start free diagnostic</a>{% endif %}
+            {% if u_sample %}<a href="{{ u_sample }}" class="t-learn bz-link-arrow">Explore a sample report {% include "components/icon_chevron.html" %}</a>{% endif %}
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <aside class="bz-sheet bz-fit-sheet" aria-labelledby="fitTitle">
+            <h2 id="fitTitle" class="bz-sheet-title">Who LogiFlex is for</h2>
+            <p class="mb-3">Small and mid-sized shippers, and the people who buy their transportation: procurement, logistics and finance teams with shipment exports but no analytics team.</p>
+            <h3 class="bz-rules-title">What it is not</h3>
+            <ul class="bz-not-list">
+              <li>A transportation management system</li>
+              <li>A carrier marketplace or load board</li>
+              <li>Route planning or GPS tracking</li>
+              <li>An agent that buys freight for you</li>
+              <li>A guarantee of savings</li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bz-home-section" aria-labelledby="dataHeading">
+    <div class="bz-container">
+      <div class="row gy-5 gx-lg-5">
+        <div class="col-lg-5">
+          <p class="bz-kicker">Your data</p>
+          <h2 id="dataHeading" class="bz-home-h2 mb-3">One export, checked before it is <span class="bz-accent-serif">analyzed</span>.</h2>
+          <p class="bz-home-body">LogiFlex reads the shipment-level export you already have. You confirm how its columns map to shipment fields, and every row that cannot be used is set aside with a reason before any figure is calculated.</p>
+        </div>
+        <div class="col-lg-7">
+          <dl class="bz-spec-list">
+            <div>
+              <dt>Files</dt>
+              <dd>CSV, or an XLSX workbook where you choose the worksheet. One header row, one row per shipment.</dd>
+            </div>
+            <div>
+              <dt>Needed for any report</dt>
+              <dd>A shipment identifier, shipment date, origin and destination, and a charge amount in one declared currency.</dd>
+            </div>
+            <div>
+              <dt>Unlocks more analysis</dt>
+              <dd>Carrier names, distance, weight, delivery status and dates, promised delivery dates, and itemized fuel or accessorial charges.</dd>
+            </div>
+            <div>
+              <dt>Readiness review</dt>
+              <dd>Received, accepted and excluded rows are counted, missing values stay missing rather than becoming zero, and you see which analyses the accepted rows support.</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bz-home-section bz-home-section-white" aria-labelledby="capHeading">
+    <div class="bz-container">
+      <div class="bz-home-heading">
+        <p class="bz-kicker">What it analyzes</p>
+        <h2 id="capHeading">Each analysis runs only where your data supports it</h2>
+        <p class="bz-home-body mb-0">The diagnostic covers core visibility. The advanced analysis adds the deeper evidence. Where a required field is missing, the report says so instead of estimating.</p>
+      </div>
+      <div class="table-responsive bz-cap-scroll" tabindex="0" role="region" aria-labelledby="capCaption">
+        <table class="table bz-table bz-cap-table align-top">
+          <caption id="capCaption">LogiFlex analyses, the data each needs, and where each appears</caption>
+          <thead>
+            <tr><th scope="col">Analysis</th><th scope="col">What it shows</th><th scope="col">Needs</th><th scope="col">Where</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Freight expenditure</th><td>What you spent, by carrier, lane and month. Credits are listed apart, never netted.</td><td>Charges with a known basis and currency</td><td>Diagnostic and advanced</td></tr>
+            <tr><th scope="row">Cost efficiency</th><td>Cost per shipment, and per mile or per pound where those are supplied, kept as separate rates.</td><td>Distance or weight with units, for the rate-based views</td><td>Diagnostic and advanced</td></tr>
+            <tr><th scope="row">Carrier intelligence</th><td>Each carrier's share of shipments and spend, and comparisons on comparable loads.</td><td>Carrier names; enough comparable loads to compare</td><td>Highlights in the diagnostic; matched comparisons in advanced</td></tr>
+            <tr><th scope="row">Lane intelligence</th><td>Volume and spend by origin–destination lane, with cells too thin to compare marked as such.</td><td>Directed origin and destination</td><td>Highlights in the diagnostic; drill-down in advanced</td></tr>
+            <tr><th scope="row">Delivery performance</th><td>Completion, and on-time delivery against the promise, counted only where both dates exist.</td><td>Delivery status; promised and actual delivery dates</td><td>Diagnostic and advanced</td></tr>
+            <tr><th scope="row">Charge components</th><td>Exposure to fuel surcharges and accessorial fees. A fuel surcharge says nothing about fuel use or efficiency.</td><td>Fuel and fee amounts itemized separately</td><td>Summary in the diagnostic; detail in advanced</td></tr>
+            <tr><th scope="row">Statistical screening</th><td>Charges that differ from comparable peers, ranked for review. A flag is a reason to check an invoice, not a verified overcharge.</td><td>Enough comparable shipments</td><td>Advanced</td></tr>
+            <tr><th scope="row">Conditional carrier allocation</th><td>A modeled carrier split for planned loads under the rates, capacities and commitments you supply. Whether it is workable is for you to confirm.</td><td>Your planned demand, rates and limits</td><td>Advanced, optional</td></tr>
+            <tr><th scope="row">Opportunity intelligence</th><td>Evidence-based opportunities with priority, evidence strength and a stated financial classification. Estimates appear only where the evidence supports them.</td><td>The analyses above</td><td>Preview in the diagnostic; full register in advanced</td></tr>
+            <tr><th scope="row">Business interpretation</th><td>A plain-language reading of the results, with references to the evidence behind each point. It explains figures; it never creates them.</td><td>A completed analysis</td><td>Advanced</td></tr>
+            <tr><th scope="row">Professional PDF</th><td>The advanced analysis as a document to share with finance, procurement or a carrier.</td><td>A completed advanced analysis</td><td>Advanced</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="bz-home-note">LogiFlex does not measure carrier profitability, check invoices against contract rates, or confirm that a scenario is operationally feasible. Those need evidence an upload cannot supply; advisory work can help.</p>
+    </div>
+  </section>
+
+  <section class="bz-home-section" id="pricing" aria-labelledby="logiflexPricingHeading">
+    <div class="bz-container">
+      <div class="row g-4 align-items-end bz-pricing-section-head">
+        <div class="col-lg-7">
+          <p class="bz-kicker">Pricing</p>
+          <h2 class="bz-display-h2 mb-0" id="logiflexPricingHeading">Free to start. A one-time purchase for the <span class="bz-accent-serif">full</span> analysis.</h2>
+        </div>
+        <div class="col-lg-5">
+          <p class="bz-text-muted mb-0">The diagnostic shows what your data supports. The advanced analysis turns it into prioritized, evidence-linked findings.{% if u_pricing %} <a href="{{ u_pricing }}">See all pricing, including advisory</a>.{% endif %}</p>
+        </div>
+      </div>
+      {% include "components/pricing_logiflex.html" %}
+    </div>
+  </section>
+
+  <section class="bz-home-section bz-home-section-white" aria-labelledby="faqHeading">
+    <div class="bz-container">
+      <div class="row gy-4 gx-lg-5">
+        <div class="col-lg-4">
+          <p class="bz-kicker">Questions</p>
+          <h2 id="faqHeading" class="bz-home-h2">Asked before the first upload</h2>
+        </div>
+        <div class="col-lg-8">
+          <div class="bz-faq">
+            <details open>
+              <summary>Which files does LogiFlex accept?</summary>
+              <p>CSV and XLSX shipment-level exports. For XLSX you choose the worksheet, and it needs one header row. You map its columns to shipment fields before anything is analyzed.</p>
+            </details>
+            <details>
+              <summary>Is the free diagnostic really free?</summary>
+              <p>Yes. It needs a verified account and no payment. The size of the free allowance will be confirmed before launch.</p>
+            </details>
+            <details>
+              <summary>What if my data is not complete enough for an analysis?</summary>
+              <p>That analysis is reported as unavailable, with the reason and the field that would enable it. Missing values are never estimated or treated as zero.</p>
+            </details>
+            <details>
+              <summary>Does LogiFlex tell me how much I will save?</summary>
+              <p>No. It reports what you spent, how carriers and lanes compare, and where evidence suggests a closer look. Any modeled difference is conditional on the inputs used and is not a realized or guaranteed saving.</p>
+            </details>
+            <details>
+              <summary>Who can see my data?</summary>
+              <p>Your uploads and reports stay in a private workspace for your account. Nothing is shared with advisory staff unless you choose to share it.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bz-home-band" aria-labelledby="logiflexClosing">
+    <div class="bz-container">
+      <div class="row gy-4 gx-lg-5 align-items-center">
+        <div class="col-lg-7">
+          <h2 id="logiflexClosing" class="bz-home-h2 text-white mb-3">See a full report before you upload <span class="bz-accent-serif">yours</span>.</h2>
+          <p class="mb-0">The sample report is built from synthetic data, so you can see how figures, evidence and limitations are presented.</p>
+        </div>
+        <div class="col-lg-5">
+          <ul class="bz-band-links">
+            {% if u_sample %}<li><a class="t-learn" href="{{ u_sample }}"><span>Explore a sample report</span>{% include "components/icon_chevron.html" %}</a></li>{% endif %}
+            {% if u_register %}<li><a class="t-learn" href="{{ u_register }}"><span>Start free diagnostic</span>{% include "components/icon_chevron.html" %}</a></li>{% endif %}
+            {% if u_freight %}<li><a class="t-learn" href="{{ u_freight }}"><span>Need a specialist? Freight Advisory</span>{% include "components/icon_chevron.html" %}</a></li>{% endif %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

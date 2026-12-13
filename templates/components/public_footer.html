@@ -1,5 +1,55 @@
+{% load static %}{% comment %}
+  Public footer and site map. #site-menu is also the no-JavaScript target of the mobile menu button,
+  so it lists every public, account and legal link. Unrouted names are omitted.
+  No address, phone, company registration or certification is shown: none is approved.
+{% endcomment %}{% url 'core:home' as u_home %}{% url 'public:logiflex' as u_logiflex %}{% url 'public:freight_advisory' as u_freight %}{% url 'public:ecommerce_advisory' as u_ecommerce %}{% url 'public:pricing' as u_pricing %}{% url 'public:sample_report' as u_sample %}{% url 'public:about' as u_about %}{% url 'public:blog_index' as u_blog %}{% url 'public:contact' as u_contact %}{% url 'public:privacy' as u_privacy %}{% url 'public:terms' as u_terms %}{% url 'accounts:login' as u_login %}{% url 'accounts:register' as u_register %}{% url 'accounts:logout' as u_logout %}{% url 'workspaces:home' as u_workspace %}
 <footer class="bz-footer">
-  <div class="bz-container text-center small">
-    <p class="mb-0">&copy; 2026 BizAnalytic. Prototype content for design review — not a live product.</p>
+  <div class="bz-container">
+    <nav id="site-menu" class="row g-4 mb-4" aria-label="Site" tabindex="-1">
+      <div class="col-12 col-lg-3">
+        <a href="{{ u_home|default:'/' }}" class="d-inline-flex align-items-center gap-2 text-white fw-bold mb-3 text-decoration-none">
+          <img src="{% static 'images/favicon.svg' %}" alt="" width="22" height="22"> BizAnalytic<span class="visually-hidden"> home</span>
+        </a>
+        <p class="small mb-0">Freight cost analytics and professional logistics advisory.</p>
+      </div>
+      <div class="col-6 col-md-3 col-lg-2">
+        <h2 class="bz-footer-title">Offerings</h2>
+        <ul class="bz-footer-list">
+          {% if u_logiflex %}<li><a href="{{ u_logiflex }}">LogiFlex</a></li>{% endif %}
+          {% if u_freight %}<li><a href="{{ u_freight }}">Freight Advisory</a></li>{% endif %}
+          {% if u_ecommerce %}<li><a href="{{ u_ecommerce }}">E-commerce Advisory</a></li>{% endif %}
+          {% if u_pricing %}<li><a href="{{ u_pricing }}">Pricing</a></li>{% endif %}
+          {% if u_sample %}<li><a href="{{ u_sample }}">Sample report</a></li>{% endif %}
+        </ul>
+      </div>
+      <div class="col-6 col-md-3 col-lg-2">
+        <h2 class="bz-footer-title">Company</h2>
+        <ul class="bz-footer-list">
+          {% if u_about %}<li><a href="{{ u_about }}">About</a></li>{% endif %}
+          {% if u_blog %}<li><a href="{{ u_blog }}">Blog</a></li>{% endif %}
+          {% if u_contact %}<li><a href="{{ u_contact }}">Contact</a></li>{% endif %}
+        </ul>
+      </div>
+      <div class="col-6 col-md-3 col-lg-2">
+        <h2 class="bz-footer-title">Account</h2>
+        <ul class="bz-footer-list">
+          {% if user.is_authenticated %}
+            {% if u_workspace %}<li><a href="{{ u_workspace }}">Workspace</a></li>{% endif %}
+            {% if u_logout %}<li><form method="post" action="{{ u_logout }}" class="bz-logout-form">{% csrf_token %}<button type="submit" class="bz-footer-button">Sign out</button></form></li>{% endif %}
+          {% else %}
+            {% if u_register %}<li><a href="{{ u_register }}">Create an account</a></li>{% endif %}
+            {% if u_login %}<li><a href="{{ u_login }}">Log in</a></li>{% endif %}
+          {% endif %}
+        </ul>
+      </div>
+      <div class="col-6 col-md-3 col-lg-2">
+        <h2 class="bz-footer-title">Legal</h2>
+        <ul class="bz-footer-list">
+          {% if u_privacy %}<li><a href="{{ u_privacy }}">Privacy</a></li>{% endif %}
+          {% if u_terms %}<li><a href="{{ u_terms }}">Terms</a></li>{% endif %}
+        </ul>
+      </div>
+    </nav>
+    <p class="small mb-0 bz-footer-legal">&copy; {% now "Y" %} BizAnalytic</p>
   </div>
 </footer>

@@ -1,0 +1,8 @@
+{% comment %}
+  Interpretation origin label (owner decision 2026-12-09, REPORT_PROTOTYPE_SPECIFICATION.md section 7).
+  Usage: {% include "components/interpretation_origin.html" with origin=interpretation.origin %}
+  openai   -> AI-assisted interpretation (validated output only)
+  fallback -> Rule-based interpretation (never called AI-generated)
+  fake     -> Development test output (local and test only; never on a public page)
+  Anything else renders a neutral "origin unavailable" rather than guessing.
+{% endcomment %}{% if origin == "openai" %}<span class="bz-chip bz-chip-info">AI-assisted interpretation</span>{% elif origin == "fallback" %}<span class="bz-chip bz-chip-neutral">Rule-based interpretation</span>{% elif origin == "fake" %}<span class="bz-chip bz-chip-warning">Development test output</span>{% else %}<span class="bz-chip bz-chip-neutral">Interpretation origin unavailable</span>{% endif %}
