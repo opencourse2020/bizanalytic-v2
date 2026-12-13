@@ -435,3 +435,7 @@ The Commercial Report Feature Freeze is active. Hosted Foundation CI passed on t
 ## P7A combined local verification
 
 P7A backend integration passed 282 PostgreSQL-backed tests in 121.25 seconds on the combined branch. Claude’s public sample presentation and browser checks remain pending. [P7A integration report](docs/architecture/P7A_INTEGRATION_REPORT.md)
+
+## P7A final evidence reconciliation
+
+The verified published integration revision is `dc89638198546d025847474ebba3dd3f236ec5bb`. Real-route inspection still shows the pending sample page. The download returns the F7 bytes. The separately verified revision-3 candidate awaits recorded supplementary decisions. The reported Claude final revision and its browser sign-off have not been located. Historical checkpoint results above remain scoped to their respective revisions. [Final acceptance evidence and screenshots](docs/architecture/P7A_FINAL_ACCEPTANCE_REPORT.md)
