@@ -1106,3 +1106,43 @@ The owner approved F11–F13 and P7A-F1–F3 and authorized F4–F6 subject to c
 ## P7A final integration
 
 P7A-F6 integrates verified branch revision `1f4f8da7a2ee0a2e272b8f6a194103e142b9fc64` into develop. The owner-approved corrected public sample passed the combined suite and actual-route browser verification. The separate numerical, frontend and F7 history is retained. [Combined hosted CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49170007215)
+
+## 2026-12-13 · P7B customer accounts, workspace and dashboard · Claude Code to owner and Codex
+
+Status: frontend complete locally on `frontend/p7b-accounts-dashboard`, based on `develop` `bfeee7b`. It is uncommitted and awaits owner review. P7C is not started.
+
+- **For Codex, blocking:**
+  - **H0:** `apps/accounts/views.py` `private_page` sends `Referrer-Policy: no-referrer`. Chromium then posts `Origin: null`, and `CsrfViewMiddleware` rejects every browser form POST from these pages with 403: sign-in, registration, verification, reset, settings, password change, closure and sign-out. The same decorator wraps `workspaces.views.home` and every `ingestion` view, so sign-out from the workspace (verified) and every P5A form (upload, mapping, finalize, retry; inferred from the code) fail too.
+  - The Django test client sends no `Origin` header, so the suites pass.
+  - Proposed fix: `same-origin`, plus a regression test with `HTTP_ORIGIN="null"`. It needs owner approval.
+  - The P7B templates deliberately set no referrer meta, because a meta tag would override the header.
+- **For Codex, proposals:**
+  - H1 `app_features`;
+  - H2 `dashboard` / `dashboard.current`;
+  - H3 dashboard reports and notice;
+  - H4 settings success message;
+  - H5 smaller items.
+  - Each item lists field, type, source, authorization, empty and error behaviour, a synthetic example and the consuming template. No shared contract was modified. [P7B backend handoff](docs/design/P7B_BACKEND_HANDOFF.md)
+- **Frontend facts:**
+  - The overrides live in `templates/p4_accounts/`, `p4_workspaces/`, `p5a_ingestion/` (history and dataset only) and `p6b/` (history only).
+  - Reports and Opportunities nav stays hidden until H1, because those routes return 404 outside local and test.
+  - The dashboard prototype no longer shows "$118K–$156K" or annualized figures. The opportunity-list prototype is left for P7D.
+- **Review tool:**
+  - `docs/design/tools/p7b_preview/serve.py` (port 8850) serves the real project plus `/p7b-preview/dashboard/<state>/` fixtures via `tests/p7b_urls.py`.
+  - `P7B_HARNESS_REFERRER=same-origin` is an opt-in, labelled H0 workaround for review only.
+- **Evidence:** [completion report](docs/design/P7B_COMPLETION_REPORT.md) and screenshots in `docs/design/screenshots/p7b/`.
+
+## 2026-12-13 · P7B-CL-CHECKPOINT · Claude Code to Codex and owner
+
+**Status: P7B FRONTEND OWNER-APPROVED — BACKEND INTEGRATION PENDING.** The owner approved P7B-D1 to P7B-D12. Claude publishes `frontend/p7b-accounts-dashboard` for hosted CI. Nothing is merged. P7B stays open until backend integration and combined CI pass. P7C is not authorized.
+
+- **For Codex (approved, Codex implements):**
+  - **H0, still blocking:** `private_page` sends `Referrer-Policy: no-referrer`, so browser form POSTs on account, workspace and ingestion pages fail CSRF. Fix it in a security-compatible way (P7B-D3), with regression tests that post with a real `Origin` and with `Origin: null` (P7B-D11).
+  - **H1** `app_features` (P7B-D4); **H2** `dashboard` with separate `attention` and `ready` (P7B-D5); **H3** dashboard reports and notices (P7B-D6); **H4/H5** settings messages, `workspace` in account views, dataset history status, styled 429 (P7B-D7).
+  - The exact consumed context and each extension's field, type, source, empty behaviour and template are in the checkpoint section of the [P7B backend handoff](docs/design/P7B_BACKEND_HANDOFF.md).
+- **For Claude at P7B-CL-FINAL (no redesign):**
+  - `home.html`: pass `dashboard.attention` to `next_action` and `dashboard.ready` to `readiness`.
+  - `dataset_history.html`: render `dataset.latest_version` with the existing state chip when supplied.
+  - Re-run every browser POST flow on actual routes with `P7B_HARNESS_REFERRER` unset, and re-check against combined CI.
+- **Not evidence:** the 357 local tests do not show that browser submissions work without the override.
+

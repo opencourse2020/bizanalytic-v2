@@ -1,0 +1,12 @@
+{% comment %}
+  P7B override of apps/accounts/templates/p4_accounts/form.html (Django finds templates/ first).
+  P4 renders five routes with this one template name, so it dispatches on the route name to a
+  page template under templates/accounts/. Field names, routes and security behaviour stay in the
+  P4 views and forms (docs/contracts/ACCOUNTS_WORKSPACE_CONTRACT.md); nothing here changes them.
+    accounts:register        → accounts/register.html       (signed out)
+    accounts:verify_resend   → accounts/verify_resend.html  (signed out)
+    accounts:password_reset  → accounts/password_reset.html (signed out)
+    accounts:password_change → accounts/password_change.html (workspace shell)
+    accounts:close           → accounts/close.html          (workspace shell)
+  Any other caller falls back to a generic signed-out form.
+{% endcomment %}{% with route=request.resolver_match.url_name %}{% if route == "register" %}{% include "accounts/register.html" %}{% elif route == "verify_resend" %}{% include "accounts/verify_resend.html" %}{% elif route == "password_reset" %}{% include "accounts/password_reset.html" %}{% elif route == "password_change" %}{% include "accounts/password_change.html" %}{% elif route == "close" %}{% include "accounts/close.html" %}{% else %}{% include "accounts/generic_form.html" %}{% endif %}{% endwith %}

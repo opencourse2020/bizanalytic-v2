@@ -1,0 +1,26 @@
+{% extends "layouts/identity.html" %}
+{% comment %}
+  P7B override of p4_accounts/verify.html · accounts:verify (/account/verify/<token>/).
+  GET shows the form and does not check the token. POST `password` (the registration password).
+  Invalid, expired, superseded or replayed links and a wrong password all return 400 with
+  invalid=True, and get one generic message, so the page reveals nothing about which.
+  The token is only in the URL the customer opened: it is never printed, linked or sent to
+  analytics, and the response is no-referrer.
+{% endcomment %}
+{% block title %}Verify your email{% endblock %}
+{% block card %}{% url 'accounts:verify_resend' as u_resend %}
+<h1>Verify your email</h1>
+<p class="bz-identity-lead">Enter the password you chose when you registered. This confirms the link reached the person who signed up.</p>
+{% if invalid %}
+<div class="bz-form-error-summary" role="alert" tabindex="-1" data-bz-error-summary aria-labelledby="bz-verify-error-title">
+  <h2 class="h6 mb-1" id="bz-verify-error-title">We couldn't verify this link</h2>
+  <p class="small mb-0">Check the password and try again. Links last 24 hours, and a newer link replaces an older one.{% if u_resend %} If yours has expired, <a href="{{ u_resend }}">request a new link</a>.{% endif %}</p>
+</div>
+{% endif %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "components/app/form_field.html" with field=form.password type="password" autocomplete="current-password" label="Password" %}
+  <button type="submit" class="btn btn-bz-primary w-100">Verify email</button>
+</form>
+{% endblock %}
+{% block below_card %}{% url 'accounts:verify_resend' as u_resend %}{% if u_resend %}<p class="bz-identity-alt">Link not working? <a href="{{ u_resend }}">Send a new verification link</a></p>{% endif %}{% endblock %}

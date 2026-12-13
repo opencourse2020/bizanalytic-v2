@@ -1,0 +1,27 @@
+{% extends "layouts/identity.html" %}
+{% comment %}
+  P7B override of p4_accounts/reset_confirm.html · accounts:password_reset_confirm.
+  The view has already moved the token out of the URL (token-free set-password URL). validlink is
+  False for an invalid, expired or used link. POST new_password1, new_password2.
+  Django's own help text for new_password1 is HTML; it is not rendered. The plain help below
+  states the same validators (minimum length 8, common, numeric, similarity).
+{% endcomment %}
+{% block title %}Choose a new password{% endblock %}
+{% block card %}{% url 'accounts:password_reset' as u_reset %}
+<h1>Choose a new password</h1>
+{% if validlink %}
+<p class="bz-identity-lead">Choose a password you don't use anywhere else.</p>
+{% include "components/app/form_errors.html" with form=form %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "components/app/form_field.html" with field=form.new_password1 type="password" autocomplete="new-password" label="New password" help="At least 8 characters. Avoid common passwords, number-only passwords and anything close to your email." %}
+  {% include "components/app/form_field.html" with field=form.new_password2 type="password" autocomplete="new-password" label="Confirm new password" %}
+  <button type="submit" class="btn btn-bz-primary w-100">Set new password</button>
+</form>
+{% else %}
+<div class="alert alert-warning" role="alert">
+  <strong>This reset link can't be used.</strong> It may have expired or already been used. Reset links last one hour.
+</div>
+{% if u_reset %}<a class="btn btn-bz-primary w-100" href="{{ u_reset }}">Request a new link</a>{% endif %}
+{% endif %}
+{% endblock %}

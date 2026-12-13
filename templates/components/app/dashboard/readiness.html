@@ -1,0 +1,34 @@
+{% comment %}
+  Ready dataset summary (P7B, State C). Needs workspace and current (ready version):
+    current.version       DatasetVersion (select_related dataset)
+    current.period_label  confirmed reporting period, backend label ("2026-01-01 to 2026-06-30")
+    current.counts        {raw, accepted, excluded} labels from apps/reports/numbers.amount(n, "count")
+    current.capabilities  [{label, status, note}] from the version's P5A capability assessment;
+                          status is supported | structural_only | unsupported
+  A value the backend does not supply is shown as "Not available", never as zero.
+{% endcomment %}{% with v=current.version %}
+<section class="bz-card p-4" aria-labelledby="readiness-title">
+  <div class="bz-card-head">
+    <h2 id="readiness-title">Data readiness</h2>
+    <a href="{% url 'ingestion:dataset' workspace.pk v.dataset_id %}">All versions</a>
+  </div>
+  <dl class="bz-facts mb-4">
+    <div><dt>Dataset</dt><dd>{{ v.dataset.name }}</dd></div>
+    <div><dt>Version</dt><dd>{{ v.number }}</dd></div>
+    <div><dt>Reporting period</dt><dd>{% if current.period_label %}{{ current.period_label }}{% else %}<span class="bz-unavailable">Not available</span>{% endif %}</dd></div>
+    <div><dt>Ready since</dt><dd>{% if v.ready_at %}{{ v.ready_at|date:"M j, Y" }}{% else %}<span class="bz-unavailable">Not available</span>{% endif %}</dd></div>
+    <div><dt>Accepted shipments</dt><dd>{% if current.counts.accepted or current.counts.accepted == 0 %}{{ current.counts.accepted }}{% else %}<span class="bz-unavailable">Not available</span>{% endif %}</dd></div>
+    <div><dt>Excluded rows</dt><dd>{% if current.counts.excluded or current.counts.excluded == 0 %}{{ current.counts.excluded }}{% else %}<span class="bz-unavailable">Not available</span>{% endif %}</dd></div>
+  </dl>
+  {% if current.capabilities %}
+  <h3 class="h6 mb-2">What this data supports</h3>
+  <ul class="bz-cap-list">
+    {% for cap in current.capabilities %}
+    <li class="{% if cap.status == 'supported' %}is-supported{% elif cap.status == 'structural_only' %}is-structural{% else %}is-unsupported{% endif %}">
+      <svg class="bz-cap-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">{% if cap.status == 'supported' %}<circle cx="12" cy="12" r="9" fill="currentColor" opacity=".14"/><path d="M7.5 12.5l3 3 6-6.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>{% elif cap.status == 'structural_only' %}<circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 010 17z" fill="currentColor"/>{% else %}<circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2"/><path d="M8.5 12h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>{% endif %}</svg>
+      <span><span class="fw-semibold">{{ cap.label }}</span> <span class="visually-hidden">: </span><span class="bz-text-muted">{% if cap.status == 'supported' %}Supported{% elif cap.status == 'structural_only' %}Fields present; more evidence needed{% else %}Not supported by this data{% endif %}</span>{% if cap.note %}<span class="bz-cap-note">{{ cap.note }}</span>{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>{% endwith %}

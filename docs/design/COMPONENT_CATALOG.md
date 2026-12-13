@@ -177,6 +177,29 @@ Shared public styles. Since P7A `layouts/public.html` loads them on every public
 
 `auth.html` and `account-settings.html` hold one panel per contract route or state. Each HTML comment at the top maps a panel to its route name, so P7 can copy it into the matching `p4_accounts/` template. Field names follow the contract: `username` (the login email), `password`, `next`, `email`, `password1`/`password2`, `new_password1`/`new_password2`, `old_password`, `first_name`, `last_name`. Every form is POST with CSRF. Copy is generic on purpose: no screen says whether an address has an account, and the verify failure covers a bad link and a wrong password alike.
 
+## Customer accounts, shell and dashboard (P7B, production templates)
+
+The production templates replace the P3 account and dashboard prototypes. They override the P4, P5A and P6B app templates through `templates/` (DIRS before APP_DIRS), with no Python change. Styles are in `static/css/pages/app.css`. Menu behaviour is in `static/js/app.js`. Backend context gaps are listed in [P7B_BACKEND_HANDOFF.md](P7B_BACKEND_HANDOFF.md).
+
+| Component | Template / classes | Notes |
+|---|---|---|
+| Identity layout | `layouts/identity.html`; `.bz-identity`, `.bz-identity-aside` (≥992px), `.bz-identity-card` | Signed-out flows. `noindex`. No account data. Sets no referrer meta (see H0). |
+| App shell | `layouts/app.html`; `.bz-app-shell`, `.bz-sidebar`, `.bz-app-topbar`, `.bz-app-main`, `.bz-app-content` / `.bz-app-narrow` | Skip link to `main#main-content`. The sidebar `nav` and the mobile `nav` have separate labels. Breadcrumbs are an `ol`. |
+| Workspace nav | `components/app/nav_links.html`; `.bz-sidebar-link` | Real named routes only. `aria-current="page"` marks the open route and `"true"` marks its section. Reports and Opportunities are gated on `app_features` (H1). |
+| Mobile menu / account menu | `details.bz-disclosure[data-bz-menu]`, `.bz-mobile-nav`, `.bz-account-menu`, `.bz-avatar`, `.bz-menu-item` | Work with JavaScript off. `app.js` adds one-open-at-a-time, Escape (focus returns to the summary) and click-outside. |
+| Sign-out | `components/app/logout_form.html` | POST with CSRF. Never a link. |
+| Form field | `components/app/form_field.html` | Label, `autocomplete`, `aria-describedby` (help and error), `aria-invalid`. Never echoes password values. |
+| Error summary | `components/app/form_errors.html`; `.bz-form-error-summary[data-bz-error-summary]` | `role=alert`. Focused on load. Links to each invalid field. |
+| Messages | `components/app/messages.html` | `role=alert` for errors, `status` otherwise. |
+| Next action | `components/app/dashboard/next_action.html`; `.bz-next-action.is-warning/is-danger/is-success` | Copy and CTA from the P5A state only. Actions open existing routes. |
+| Data readiness | `components/app/dashboard/readiness.html`; `.bz-facts`, `.bz-cap-list` | Backend labels. A missing value is "Not available", never 0. |
+| Getting started / side | `components/app/dashboard/getting_started.html`, `side.html`; `.bz-journey`, `.bz-format-list` | State A and the neutral page. Opportunities card only with `app_features`; "never added together". |
+| State chip | `components/app/version_state.html` | Label from `get_state_display`, with an icon for ready, failed and pending. |
+| History lists | `components/app/{dataset,version,report}_history.html`; `.bz-history*`, `.bz-empty` | Workspace-scoped context only. Empty states have one CTA. No PDF or entitlement inference. |
+| Pager | `components/app/pagination.html`; `.bz-pager` | Previous/Next with `rel`, "Page X of Y", `keep` for a second paginated list. |
+
+The dashboard prototype (`dashboard/dashboard_prototype.html`) is kept for design previews only. The "$118K–$156K" tile and "est. annualized" amounts were removed from it under D-047. `opportunities/opportunity_list_prototype.html` still shows them; P7D owns that page.
+
 ## Ingestion screens (P5A contract, D-033)
 
 `ingestion.html` holds one panel per `ingestion:` route or version state (`select_sheet`, `mapping`, `pending`, `review`, `failed`, `ready`) plus the 400, 409 and proposed 413 responses. The comment at the top of the template maps each panel to its route. Field names, labels, choices and help text were generated from `apps.ingestion.forms`, and rule, exclusion and capability text is copied from `validation.py` and `capabilities.py`; the page adds no validation rules of its own.

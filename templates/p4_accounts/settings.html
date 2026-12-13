@@ -1,0 +1,54 @@
+{% extends "layouts/app.html" %}
+{% comment %}
+  P7B override of p4_accounts/settings.html · accounts:settings.
+  GET shows the verified email and display name; POST first_name, last_name redirects back here.
+  The settings views supply no `workspace` (a verified customer may open settings even when the
+  workspace is suspended), so the shell shows the account identity and omits workspace links.
+  The P4 view adds no success message, so no "saved" banner is shown (P7B_BACKEND_HANDOFF.md H4).
+{% endcomment %}
+{% block title %}Account settings{% endblock %}
+{% block content_class %} bz-app-narrow{% endblock %}
+{% block breadcrumbs %}{% url 'workspaces:home' as u_home %}{% if u_home %}<li><a href="{{ u_home }}">Overview</a></li>{% endif %}<li aria-current="page">Account settings</li>{% endblock %}
+{% block main %}{% url 'accounts:password_change' as u_password %}{% url 'accounts:close' as u_close %}
+<div class="bz-page-header">
+  <h1>Account settings</h1>
+  <p class="bz-text-muted mb-0">Your sign-in details and profile.</p>
+</div>
+
+<section class="bz-card p-4 mb-4" aria-labelledby="profile-title">
+  <h2 class="h5 mb-3" id="profile-title">Profile</h2>
+  <dl class="bz-facts mb-4">
+    <div><dt>Email</dt><dd>{{ user.email }} {% if user.verified_at %}<span class="bz-chip bz-chip-success ms-1"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified</span>{% else %}<span class="bz-chip bz-chip-warning ms-1">Not verified</span>{% endif %}</dd></div>
+  </dl>
+  <p class="small bz-text-muted">Your email is your sign-in address. Changing it isn't available yet.</p>
+  {% include "components/app/form_errors.html" with form=form %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-sm-6">{% include "components/app/form_field.html" with field=form.first_name autocomplete="given-name" label="First name" %}</div>
+      <div class="col-sm-6">{% include "components/app/form_field.html" with field=form.last_name autocomplete="family-name" label="Last name" %}</div>
+    </div>
+    <button type="submit" class="btn btn-bz-primary">Save profile</button>
+  </form>
+</section>
+
+<section class="bz-card p-4 mb-4" aria-labelledby="security-title">
+  <h2 class="h5 mb-3" id="security-title">Security</h2>
+  <ul class="bz-settings-links">
+    {% if u_password %}<li>
+      <div><span class="fw-semibold">Password</span><span class="d-block small bz-text-muted">Change it here. You'll stay signed in on this device.</span></div>
+      <a class="btn btn-bz-outline btn-sm" href="{{ u_password }}">Change password</a>
+    </li>{% endif %}
+    <li>
+      <div><span class="fw-semibold">Sign out</span><span class="d-block small bz-text-muted">End this session on this device.</span></div>
+      {% include "components/app/logout_form.html" %}
+    </li>
+  </ul>
+</section>
+
+{% if u_close %}<section class="bz-card bz-card-danger p-4" aria-labelledby="close-title">
+  <h2 class="h5 mb-2" id="close-title">Close account</h2>
+  <p class="small mb-3">Closing disables sign-in and ends this session. Your records are kept for review, not deleted straight away. You'll confirm with your password on the next page.</p>
+  <a class="btn btn-outline-danger btn-sm" href="{{ u_close }}">Request account closure</a>
+</section>{% endif %}
+{% endblock %}

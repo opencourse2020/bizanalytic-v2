@@ -1,0 +1,32 @@
+{% comment %}
+  Dashboard side column (P7B). Support content in priority order: what to upload (only before a
+  dataset is ready), opportunities (only when app_features.opportunities is true) and advisory.
+  Needs: workspace. Optional: show_upload_help, app_features.
+  No figure on this column is customer data; nothing here aggregates opportunity values.
+{% endcomment %}{% url 'public:sample_report' as u_sample %}{% url 'public:freight_advisory' as u_advisory %}{% url 'public:contact' as u_contact %}
+{% if show_upload_help %}
+<section class="bz-card p-4" aria-labelledby="upload-help-title">
+  <h2 class="h6 mb-2" id="upload-help-title">What to upload</h2>
+  <ul class="bz-format-list mb-3" aria-label="Accepted file formats">
+    <li><span class="bz-chip bz-chip-neutral">CSV</span></li>
+    <li><span class="bz-chip bz-chip-neutral">Excel (.xlsx)</span></li>
+  </ul>
+  <p class="small mb-2">One row per shipment. Columns such as shipment date, carrier, origin, destination and freight charges let more of the diagnostic run.</p>
+  <p class="small bz-text-muted mb-0">Extra columns are fine: you choose what each one means. Size and row limits are checked when you upload.</p>
+  {% if u_sample %}<hr class="my-3"><p class="small mb-0"><a class="fw-semibold" href="{{ u_sample }}">See a sample report</a> <span class="bz-text-muted">built from synthetic shipments, so you know what to expect.</span></p>{% endif %}
+</section>
+{% endif %}
+{% if workspace and app_features.opportunities %}
+<section class="bz-card p-4" aria-labelledby="opps-title">
+  <h2 class="h6 mb-2" id="opps-title">Opportunities</h2>
+  <p class="small mb-3">Findings from your analyses, each with its evidence, strength and the validation it needs before you act. Values are shown per finding and never added together.</p>
+  <a class="btn btn-bz-outline btn-sm" href="{% url 'opportunities:history' workspace.pk %}">Review opportunities</a>
+</section>
+{% endif %}
+{% if u_advisory or u_contact %}
+<section class="bz-card p-4" aria-labelledby="advisory-title">
+  <h2 class="h6 mb-2" id="advisory-title">Prefer to work with an advisor?</h2>
+  <p class="small mb-3">Freight advisory engagements look at carrier, lane and cost questions with you. Each one is scoped and quoted individually.</p>
+  {% if u_advisory %}<a class="btn btn-bz-ghost btn-sm px-0" href="{{ u_advisory }}">About freight advisory</a>{% elif u_contact %}<a class="btn btn-bz-ghost btn-sm px-0" href="{{ u_contact }}">Contact us</a>{% endif %}
+</section>
+{% endif %}

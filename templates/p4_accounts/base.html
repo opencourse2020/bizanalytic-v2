@@ -1,0 +1,7 @@
+{% extends "layouts/identity.html" %}
+{% comment %}
+  P7B override of p4_accounts/base.html. No P7B template extends it: every p4_accounts template
+  is overridden in templates/p4_accounts/. It stays as a safe signed-out fallback that shows the
+  P4 heading and detail, so a stray reference never renders the unstyled P4 markup.
+{% endcomment %}
+{% block card %}<h1>{{ heading }}</h1>{% if detail %}<p class="bz-identity-lead mb-0">{{ detail }}</p>{% endif %}{% endblock %}

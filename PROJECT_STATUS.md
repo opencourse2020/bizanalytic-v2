@@ -20,11 +20,31 @@ The integrated P2 revision `f31076d` passed Foundation CI. The owner authorizes 
 | P5 Core Intelligence | Codex | P5A–P5D owner-approved | Initial-release feature freeze in effect under D-052. |
 | P6A AI interpretation | Codex | Owner-approved and locally verified | [P6A completion](docs/architecture/P6A_COMPLETION_REPORT.md) |
 | P6B Reports | Codex | Closed, owner-approved and integrated. Commercial Report Feature Freeze active. | [P6B completion report](docs/architecture/P6B_COMPLETION_REPORT.md) |
-| P7 Frontend | Claude / Codex | Owner-approved P7A finalization integrated into develop. | [Final verification](docs/architecture/P7A_FINAL_ACCEPTANCE_REPORT.md) |
+| P7 Frontend | Claude / Codex | Owner-approved P7A finalization integrated into develop. P7B FRONTEND OWNER-APPROVED — BACKEND INTEGRATION PENDING (P7B-D1–D12); published on `frontend/p7b-accounts-dashboard`; H0 blocker open. | [Final verification](docs/architecture/P7A_FINAL_ACCEPTANCE_REPORT.md) · [P7B report](docs/design/P7B_COMPLETION_REPORT.md) |
 | P8 Billing and consulting | Shared | Pending | Test-mode billing and lead flows |
 | P9 QA and security | Shared | Pending | Release acceptance |
 | P10 Staging and pilot | Codex | Pending | No V1 impact, pilot approval |
 | P11 Migration and cutover | Codex | Pending | Rehearsal and owner authorization |
+
+## 2026-12-13 P7B-CL-CHECKPOINT (Claude Code)
+
+**Status: P7B FRONTEND OWNER-APPROVED — BACKEND INTEGRATION PENDING.** The owner approved P7B-D1 to P7B-D12 ([DECISIONS.md](DECISIONS.md)). This is conditional frontend acceptance; P7B stays open until backend integration and combined CI pass (P7B-D12). Claude publishes `frontend/p7b-accounts-dashboard` for hosted CI (P7B-D10); nothing is merged into `develop` or `main`. Codex implements H0–H5 against the [backend handoff](docs/design/P7B_BACKEND_HANDOFF.md), whose checkpoint section lists the exact context the templates read and the approved extensions. P7C is not authorized.
+
+The 357 local tests use the Django test client, which sends no `Origin` header. They are not evidence that browser form submissions work without the review override. P7B-D11 requires real-`Origin` regression tests and a browser re-check with the override off once H0 lands.
+
+## 2026-12-13 P7B customer accounts, workspace and dashboard (Claude Code), historical
+
+**Status at the time: frontend complete locally, ready for owner review.** Nothing was committed, pushed or merged. The branch `frontend/p7b-accounts-dashboard` was created from verified `develop` `bfeee7b`.
+
+- **Built:** production identity and app layouts; every P4 account template; the authenticated shell with real-route navigation; the decision-ordered dashboard (neutral on today's actual route, States A–E once the context exists); and dataset, version and report history. These are template overrides only, with no Python change. [Completion report](docs/design/P7B_COMPLETION_REPORT.md)
+- **Checks:**
+  - lock, ruff, format, Django check and migration drift are clean;
+  - 83 templates compile;
+  - 50 P7B tests passed;
+  - the full suite passed on a disposable local PostgreSQL 14 (357 passed: 307 baseline + 50 P7B).
+- **Browser:** actual routes at 375, 768, 1280 and 1440 px, plus keyboard, no-JS and reduced-motion checks.
+- **Blocker H0 (pre-existing, P4):** the `Referrer-Policy: no-referrer` header makes browsers send `Origin: null`. Every browser form POST from the account, workspace and ingestion pages then fails CSRF with 403: sign-in, sign-out, uploads and mapping. The automated tests miss it. The fix is Codex's, subject to owner approval. [Backend handoff](docs/design/P7B_BACKEND_HANDOFF.md)
+- **Awaiting (at the time):** owner review, the H0–H3 decisions, and authorisation to publish. These were resolved by P7B-CL-CHECKPOINT above.
 
 ## P6B implementation before owner acceptance
 

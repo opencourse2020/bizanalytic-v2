@@ -1,0 +1,10 @@
+{% comment %}
+  Django messages framework output (P7B). Announced politely; error messages use role="alert".
+  The P4 views add no messages today, so this renders nothing until a backend view adds one.
+{% endcomment %}{% if messages %}
+<div class="bz-messages">
+  {% for message in messages %}
+  <div class="alert alert-{% if message.level_tag == 'error' %}danger{% elif message.level_tag == 'debug' %}secondary{% else %}{{ message.level_tag|default:'info' }}{% endif %} mb-0"{% if message.level_tag == 'error' %} role="alert"{% else %} role="status"{% endif %}>{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}

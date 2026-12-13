@@ -1,0 +1,73 @@
+{% extends "layouts/app.html" %}
+{% comment %}
+  P7B override of apps/workspaces/templates/p4_workspaces/home.html · workspaces:home and
+  workspaces:detail. The customer dashboard, ordered by decision value:
+    1 next recommended action · 2 current dataset and readiness · 3 recent datasets (real records)
+    4 saved reports · 5 opportunities (when authorised) · 6 advisory.
+  Today the P4 view supplies only `workspace` (pk, name, status), so the page renders its neutral
+  state: it cannot tell a new workspace from one with datasets, and says nothing about either.
+  States A–E render when the backend supplies the proposed `dashboard` context and, for reports
+  and opportunities, `app_features` (docs/design/P7B_BACKEND_HANDOFF.md H1–H3):
+    A  dashboard.datasets_total == 0                       → getting started
+    B  dashboard.current.version.state != "ready"            → next action from the P5A state
+    C  dashboard.current.version.state == "ready"            → readiness and analysis action
+    D  app_features.reports and dashboard.reports            → recent saved reports
+    E  dashboard.notice / reports_unavailable / failed state → non-sensitive guidance
+  A suspended or inaccessible workspace never reaches this template: P4 returns a generic 404.
+  No KPI tiles, savings estimates, invented activity or aggregated opportunity values.
+{% endcomment %}
+{% block title %}Overview{% endblock %}
+{% block breadcrumbs_wrap %}{% endblock %}
+{% block main %}
+<div class="bz-page-header">
+  <h1>Welcome{% if user.first_name %}, {{ user.first_name }}{% endif %}</h1>
+  <p class="bz-text-muted mb-0">Your workspace overview: what to do next, and where your freight data stands.</p>
+</div>
+
+{% if dashboard.notice %}
+<div class="alert alert-{% if dashboard.notice.level == 'danger' %}danger{% elif dashboard.notice.level == 'warning' %}warning{% else %}info{% endif %} mb-4" role="{% if dashboard.notice.level == 'danger' %}alert{% else %}status{% endif %}">
+  {% if dashboard.notice.title %}<strong>{{ dashboard.notice.title }}</strong> {% endif %}{{ dashboard.notice.detail }}
+</div>
+{% endif %}
+
+<div class="bz-dash-grid">
+  <div class="bz-dash-stack">
+    {% if not dashboard %}
+      {% include "components/app/dashboard/getting_started.html" %}
+    {% elif dashboard.current %}
+      {% include "components/app/dashboard/next_action.html" with current=dashboard.current %}
+      {% if dashboard.current.version.state == "ready" %}{% include "components/app/dashboard/readiness.html" with current=dashboard.current %}{% endif %}
+    {% elif dashboard.datasets_total == 0 %}
+      {% include "components/app/dashboard/getting_started.html" with new=True %}
+    {% else %}
+      {% include "components/app/dashboard/getting_started.html" %}
+    {% endif %}
+
+    {% if dashboard.recent_datasets %}
+    <section class="bz-card p-4" aria-labelledby="recent-datasets-title">
+      <div class="bz-card-head"><h2 id="recent-datasets-title">Recent datasets</h2><a href="{% url 'ingestion:history' workspace.pk %}">All datasets</a></div>
+      {% include "components/app/dataset_history.html" with datasets=dashboard.recent_datasets workspace=workspace no_pager=True %}
+    </section>
+    {% endif %}
+
+    {% if dashboard and app_features.reports %}
+    <section class="bz-card p-4" aria-labelledby="recent-reports-title">
+      <div class="bz-card-head"><h2 id="recent-reports-title">Recent reports</h2><a href="{% url 'reports:history' workspace.pk %}">All reports</a></div>
+      {% if dashboard.reports_unavailable %}
+      <p class="mb-0 bz-unavailable" role="status">Report history is temporarily unavailable. Your saved reports are not affected; try again shortly.</p>
+      {% else %}
+      {% include "components/app/report_history.html" with reports=dashboard.reports workspace=workspace no_pager=True %}
+      {% endif %}
+    </section>
+    {% endif %}
+  </div>
+
+  <div class="bz-dash-stack">
+    {% if not dashboard or not dashboard.current or dashboard.current.version.state != "ready" %}
+      {% include "components/app/dashboard/side.html" with show_upload_help=True %}
+    {% else %}
+      {% include "components/app/dashboard/side.html" %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

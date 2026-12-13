@@ -1,0 +1,33 @@
+{% extends "layouts/app.html" %}
+{% comment %}
+  accounts:close (P4), via p4_accounts/form.html. A separate, deliberate step: POST the current
+  `password`. Success disables sign-in, records the request, ends the session and shows the
+  generic closed notice. A wrong password returns the form with a field error.
+{% endcomment %}
+{% block title %}Request account closure{% endblock %}
+{% block content_class %} bz-app-narrow{% endblock %}
+{% block breadcrumbs %}{% url 'workspaces:home' as u_home %}{% url 'accounts:settings' as u_settings %}{% if u_home %}<li><a href="{{ u_home }}">Overview</a></li>{% endif %}{% if u_settings %}<li><a href="{{ u_settings }}">Account settings</a></li>{% endif %}<li aria-current="page">Close account</li>{% endblock %}
+{% block main %}{% url 'accounts:settings' as u_settings %}
+<div class="bz-page-header">
+  <h1>Request account closure</h1>
+  <p class="bz-text-muted mb-0">Read what happens, then confirm with your current password.</p>
+</div>
+<div class="bz-card bz-card-danger p-4">
+  <h2 class="h5 mb-2">What happens</h2>
+  <ul class="small mb-4">
+    <li>Sign-in for this account is disabled straight away, and you're signed out.</li>
+    <li>Your workspace, uploads and reports are kept for review, not deleted. The retention and deletion policy has not been published yet.</li>
+    <li>There is no self-service way to reopen a closed account yet.</li>
+  </ul>
+  {% include "components/app/form_errors.html" with form=form %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <input type="email" autocomplete="username" value="{{ user.email }}" hidden readonly tabindex="-1" aria-hidden="true">
+    {% include "components/app/form_field.html" with field=form.password type="password" autocomplete="current-password" label="Current password" %}
+    <div class="bz-actions">
+      <button type="submit" class="btn btn-danger">Close my account</button>
+      {% if u_settings %}<a class="btn btn-bz-ghost" href="{{ u_settings }}">Cancel</a>{% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

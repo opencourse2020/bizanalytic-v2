@@ -1,0 +1,17 @@
+{% comment %}
+  Account menu in the top bar (P7B). A native <details> disclosure, so it opens with keyboard and
+  without JavaScript; app.js adds Escape and click-outside closing. Shows the signed-in email only
+  to its owner. Initials fall back to the email's first character.
+{% endcomment %}{% if user.is_authenticated %}{% url 'accounts:settings' as u_settings %}
+<details class="bz-disclosure bz-account-menu" data-bz-menu>
+  <summary aria-label="Account menu for {{ user.email }}">
+    <span class="bz-avatar" aria-hidden="true">{% if user.first_name %}{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}{% else %}{{ user.email|first|upper }}{% endif %}</span>
+    <span class="bz-account-name d-none d-md-inline">{% if user.first_name %}{{ user.first_name }} {{ user.last_name }}{% else %}{{ user.email }}{% endif %}</span>
+    <svg class="flex-shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </summary>
+  <div class="bz-account-panel">
+    <div class="bz-account-email">Signed in as<br><strong class="text-body">{{ user.email }}</strong></div>
+    {% if u_settings %}<a class="bz-menu-item" href="{{ u_settings }}">Account settings</a>{% endif %}
+    {% include "components/app/logout_form.html" with button_class="bz-menu-item" %}
+  </div>
+</details>{% endif %}

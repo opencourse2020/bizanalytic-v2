@@ -176,3 +176,23 @@ F11–F13 approve Numerical Presentation Standard revision 3 and the corrected D
 ## P7A final owner decisions and delivery
 
 The owner approved F11–F13 and P7A-F1–F3 and authorized F4–F6 subject to combined regression, actual-route browser verification and hosted CI. Codex implemented the bounded public template and browser checks under the owner's explicit assignment. The historical F7 pair is retained in `docs/samples/p6b-v1/B/`. New public delivery uses `docs/samples/p6b-v2/B/`. Both feature freezes remain active. Production activation, indexing enablement and subsequent phases remain separate decisions.
+
+### P7B owner acceptance · 2026-12-13 (permanent IDs pending)
+
+The owner approved these twelve decisions under P7B-CL-CHECKPOINT after reviewing the [P7B completion report](docs/design/P7B_COMPLETION_REPORT.md), the [backend handoff](docs/design/P7B_BACKEND_HANDOFF.md) and the screenshots. Codex's P8A work runs concurrently and may allocate decision IDs that are not yet published, so no permanent `D-0xx` IDs are allocated here. The labels P7B-D1 to P7B-D12 are provisional; Codex and Claude reconcile them to permanent IDs at integration. Status: **P7B FRONTEND OWNER-APPROVED — BACKEND INTEGRATION PENDING**. This is conditional frontend acceptance, not P7B closure.
+
+| ID | Status | Decision | Conditions |
+|---|---|---|---|
+| P7B-D1 | Approved | Accept the P7B visual design and frontend architecture: identity layout, authenticated shell, account lifecycle templates, the decision-ordered dashboard with neutral fallback, and the history components. | Template overrides only; no redesign at integration. |
+| P7B-D2 | Approved | Accept the 357 reported local passing tests. | These run through the Django test client, which sends no `Origin`. They do not show that browser form submissions work without the review override (see H0 and P7B-D11). |
+| P7B-D3 | Approved | Codex corrects H0 in a security-compatible way (`private_page` referrer policy). | Must keep token-bearing URLs out of cross-origin referrers. |
+| P7B-D4 | Approved | H1: feature availability context (`app_features`). | Same gates as the views it describes. |
+| P7B-D5 | Approved | H2: dashboard context with separate attention and ready states. | Additive `dashboard.attention` and `dashboard.ready`. P7B-CL-FINAL adjusts the include arguments in `home.html`. |
+| P7B-D6 | Approved | H3: report history and notices on the dashboard. | No entitlement inference before P8A. |
+| P7B-D7 | Approved | H4 and H5 usability improvements: settings success messages, `workspace` in account views, dataset history status, styled 429. | Dataset status needs a P7B-CL-FINAL template addition. |
+| P7B-D8 | Approved | Retain the P3 dashboard prototype as superseded historical evidence, with the unsupported savings figures removed. | Not a production template. |
+| P7B-D9 | Approved | Keep `.claude/launch.json` local and uncommitted. | — |
+| P7B-D10 | Approved | Claude commits and publishes `frontend/p7b-accounts-dashboard` for hosted CI. | No merge into `develop` or `main`. |
+| P7B-D11 | Approved | Require real browser POST regression tests without security overrides. | Backend tests with a real `Origin` and with `Origin: null`; Claude repeats the browser POST flows with the override off once H0 lands. |
+| P7B-D12 | Approved | Keep P7B open until backend integration and combined CI pass. | P7C is not authorized by this checkpoint. |
+
