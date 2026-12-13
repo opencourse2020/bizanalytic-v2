@@ -1,5 +1,8 @@
 # Public website route and context contract · P7A
 
+**Final revision-3 checkpoint.** The public page now renders the approved corrected document and supplies its verified PDF. The accepted JSON and PDF live in `docs/samples/p6b-v2/B/`. The original F7 references and pending-page descriptions below document the earlier checkpoint. The current page retains noindex protection and sitemap exclusion. [Final acceptance evidence](../architecture/P7A_FINAL_ACCEPTANCE_REPORT.md)
+
+
 The owner approved routing and indexing under P7A-D2 and P7A-D4. The integration branch mounts these routes in the project URLconf. The frontend harness continues to support isolated template review. [Actual routes](../../apps/core/public_urls.py) · [Integration tests](../../tests/test_public_adapter.py)
 
 ## Routes

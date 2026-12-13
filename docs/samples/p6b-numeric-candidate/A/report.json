@@ -1,0 +1,1976 @@
+{
+  "dataset_version": 1,
+  "interpretation_origin": "fallback",
+  "interpretation_reason": "disabled",
+  "kind": "advanced",
+  "pdf_version": "pdf-1",
+  "scope": "359 accepted of 360 source records · 1 excluded",
+  "sections": [
+    {
+      "entries": [
+        {
+          "citations": [],
+          "lines": [
+            "BizAnalytic’s rules prepared this interpretation. AI assistance is turned off for this request.",
+            "Selected facts · carrier 5, executive 4, financial 13, lane 2, opportunity 3, prescriptive 1, service 4",
+            "Omitted facts · none",
+            "Known groups · carrier 1",
+            "Monthly coverage · groups 3, identified 359, shown 3"
+          ],
+          "ref": null,
+          "title": "Rule-based interpretation"
+        }
+      ],
+      "title": "Interpretation scope"
+    },
+    {
+      "entries": [
+        {
+          "citations": [
+            {
+              "label": "F1",
+              "target": "interpretation-evidence-F1"
+            },
+            {
+              "label": "F2",
+              "target": "interpretation-evidence-F2"
+            },
+            {
+              "label": "F3",
+              "target": "interpretation-evidence-F3"
+            },
+            {
+              "label": "F4",
+              "target": "interpretation-evidence-F4"
+            },
+            {
+              "label": "F17",
+              "target": "interpretation-evidence-F17"
+            },
+            {
+              "label": "F27",
+              "target": "interpretation-evidence-F27"
+            },
+            {
+              "label": "F31",
+              "target": "interpretation-evidence-F31"
+            }
+          ],
+          "lines": [],
+          "ref": null,
+          "title": "Evidence"
+        },
+        {
+          "citations": [
+            {
+              "label": "F1",
+              "target": "interpretation-evidence-F1"
+            }
+          ],
+          "lines": [
+            "Coverage determines which freight decisions the evidence can support."
+          ],
+          "ref": null,
+          "title": "Interpretation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Missing activity could skew the apparent mix."
+          ],
+          "ref": null,
+          "title": "Hypothesis for validation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Reconcile accepted shipments with dispatch totals."
+          ],
+          "ref": null,
+          "title": "Recommendation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Confirm period boundaries and exclusions.",
+            "Operations lead"
+          ],
+          "ref": null,
+          "title": "Validation and responsibility"
+        },
+        {
+          "citations": [
+            {
+              "label": "F2",
+              "target": "interpretation-evidence-F2"
+            }
+          ],
+          "lines": [
+            "Resolve missing inclusive charges before using gross as a budget baseline."
+          ],
+          "ref": null,
+          "title": "Investigation"
+        },
+        {
+          "citations": [
+            {
+              "label": "F17",
+              "target": "interpretation-evidence-F17"
+            }
+          ],
+          "lines": [
+            "Check missing promise pairs before generalizing service performance."
+          ],
+          "ref": null,
+          "title": "Investigation"
+        },
+        {
+          "citations": [
+            {
+              "label": "F27",
+              "target": "interpretation-evidence-F27"
+            }
+          ],
+          "lines": [
+            "Obtain the listed missing evidence and validate a new version. Verify source fields and commercial definitions."
+          ],
+          "ref": null,
+          "title": "Investigation"
+        },
+        {
+          "citations": [
+            {
+              "label": "F31",
+              "target": "interpretation-evidence-F31"
+            }
+          ],
+          "lines": [
+            "Reconcile the monthly difference against demand and mix before changing rate assumptions."
+          ],
+          "ref": null,
+          "title": "Investigation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Coverage uses accepted shipments. Gross excludes negative adjustments and cannot establish net expenditure.",
+            "Observed gross charges only. No net or completeness claim."
+          ],
+          "ref": null,
+          "title": "Limitations"
+        }
+      ],
+      "title": "Executive Assessment"
+    },
+    {
+      "entries": [
+        {
+          "citations": [],
+          "lines": [
+            "Observed gross charges exclude negative adjustments. Net expenditure is unavailable.",
+            "Fuel and accessorial values describe charge exposure. Components can overlap totals.",
+            "Completion and on-time delivery measure different populations.",
+            "Verify coverage, comparability and contractual terms before action."
+          ],
+          "ref": null,
+          "title": "Scope and qualifications"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Source exclusions · invalid required observation 1",
+            "Financial coverage · 269 of 359 accepted shipments.",
+            "Optional inputs are assessed separately for each measure."
+          ],
+          "ref": null,
+          "title": "Data quality"
+        }
+      ],
+      "title": "Report basis"
+    },
+    {
+      "entries": [
+        {
+          "citations": [],
+          "lines": [
+            "$68,932.00",
+            "269 of 359 eligible · Partial coverage",
+            "Method · Sum inclusive totals",
+            "Observed gross charges only. No net or completeness claim."
+          ],
+          "ref": "analytics-gross_charges",
+          "title": "Gross observed freight charges"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "74.93%",
+            "269 of 359 eligible · Partial coverage",
+            "Method · Financial count / accepted",
+            "Observed gross charges only. No net or completeness claim.",
+            "Numerator 269 · Denominator 359"
+          ],
+          "ref": "analytics-financial_coverage",
+          "title": "Financial coverage"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "$256.25 per shipment",
+            "269 of 359 eligible · Partial coverage",
+            "Method · Sum / eligible count",
+            "Observed gross charges only. No net or completeness claim.",
+            "Numerator $68,932.00 · Denominator 269 shipments"
+          ],
+          "ref": "analytics-cost_per_shipment",
+          "title": "Observed cost per eligible shipment"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "Method · Sum charges / sum exposure",
+            "Observed gross charges only. No net or completeness claim.",
+            "Positive denominator required",
+            "Numerator $0.00 · Denominator 0 miles"
+          ],
+          "ref": "analytics-cost_per_mile",
+          "title": "Cost per mile"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "Method · Sum charges / sum exposure",
+            "Observed gross charges only. No net or completeness claim.",
+            "Positive denominator required",
+            "Numerator $0.00 · Denominator 0 lb"
+          ],
+          "ref": "analytics-cost_per_pound",
+          "title": "Cost per pound"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "269 shipments",
+            "269 of 359 eligible · Partial coverage",
+            "Method · Count eligible",
+            "Observed gross charges only. No net or completeness claim."
+          ],
+          "ref": "analytics-financial_count",
+          "title": "Financial count"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "100.00%",
+            "359 of 359 eligible · Available",
+            "Method · Max known count / known count",
+            "Source labels only. Mix and terms may differ.",
+            "Numerator 359 · Denominator 359"
+          ],
+          "ref": "analytics-carrier_top_share",
+          "title": "Top carrier share of identified shipments"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "1.0000",
+            "359 of 359 eligible · Available",
+            "Method · Sum squared known shipment shares",
+            "Source labels only. Mix and terms may differ.",
+            "Numerator 128,881 · Denominator 128,881"
+          ],
+          "ref": "analytics-carrier_hhi",
+          "title": "Carrier HHI · shipment basis"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "0 shipments",
+            "359 of 359 eligible · Available",
+            "Method · Count without key",
+            "Source labels only. Mix and terms may differ."
+          ],
+          "ref": "analytics-carrier_unidentified_count",
+          "title": "Carrier unidentified count"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "359 shipments",
+            "359 of 359 eligible · Available",
+            "Method · Count without key",
+            "Source labels only. Mix and terms may differ."
+          ],
+          "ref": "analytics-lane_unidentified_count",
+          "title": "Lane unidentified count"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "Method · Delivered / recognized",
+            "No timeliness inference",
+            "Positive denominator required",
+            "Numerator 0 · Denominator 0"
+          ],
+          "ref": "analytics-completion_rate",
+          "title": "Completion rate among recognized statuses"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "Method · On time / pairs",
+            "No grace or causal inference",
+            "Positive denominator required",
+            "Numerator 0 · Denominator 0"
+          ],
+          "ref": "analytics-on_time_rate",
+          "title": "On-time rate among compatible delivery pairs"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "0.00%",
+            "0 of 359 eligible · Partial coverage",
+            "Method · Pairs / accepted",
+            "No grace or causal inference",
+            "Numerator 0 · Denominator 359"
+          ],
+          "ref": "analytics-timeliness_coverage",
+          "title": "Delivery-pair coverage"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "Method · Sum component",
+            "Never add to inclusive total",
+            "Mapped nonnegative fuel, confirmed distinct (minimum 1)"
+          ],
+          "ref": "analytics-fuel_charges",
+          "title": "Fuel charges"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "Method · Sum component",
+            "Never add to inclusive total",
+            "Mapped nonnegative accessorial, confirmed distinct (minimum 1)"
+          ],
+          "ref": "analytics-accessorial_charges",
+          "title": "Accessorial charges"
+        }
+      ],
+      "title": "Freight measures"
+    },
+    {
+      "entries": [
+        {
+          "citations": [],
+          "lines": [
+            "1 of 1 identified groups by eligible gross. 0 omitted.",
+            "Identified shipments 359 of 359.",
+            "Labels and observed totals may reflect different volume, service and shipment mix."
+          ],
+          "ref": null,
+          "title": "Selection"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Gross observed freight charges · $68,932.00",
+            "269 of 359 eligible · Partial coverage",
+            "Observed cost per eligible shipment · $256.25 per shipment",
+            "269 of 359 eligible · Partial coverage",
+            "Shipment count · 359 shipments",
+            "359 of 359 eligible · Available",
+            "Share of all accepted shipments · 100.00%",
+            "Share of network gross observed charges · 100.00%"
+          ],
+          "ref": "analytics-carrier-1",
+          "title": "aster ridge"
+        }
+      ],
+      "title": "Carrier expenditure"
+    },
+    {
+      "entries": [
+        {
+          "citations": [],
+          "lines": [
+            "0 of 0 identified groups by eligible gross. 0 omitted.",
+            "Identified shipments 0 of 359.",
+            "Labels and observed totals may reflect different volume, service and shipment mix."
+          ],
+          "ref": null,
+          "title": "Selection"
+        }
+      ],
+      "title": "Lane expenditure"
+    },
+    {
+      "entries": [
+        {
+          "citations": [],
+          "lines": [
+            "0 peer-eligible shipments · 0 method hits",
+            "IQR and MAD can flag the same charge. Flags support investigation only."
+          ],
+          "ref": null,
+          "title": "Screening coverage"
+        }
+      ],
+      "title": "Unusual charges"
+    },
+    {
+      "entries": [
+        {
+          "citations": [],
+          "lines": [
+            "0 of 0 method hits, ordered by absolute peer deviation. 0 omitted.",
+            "Each hit is a screening observation. Verify the invoice and cohort before action."
+          ],
+          "ref": null,
+          "title": "Selection"
+        }
+      ],
+      "title": "Indexed charge investigations"
+    },
+    {
+      "entries": [
+        {
+          "citations": [],
+          "lines": [
+            "0 shown of 0 computed cohorts. 0 detailed cohorts stored in analytics.",
+            "0 omitted. Ranking requires complete cohort detail.",
+            "Order by descending matched mean gap. Confirm equivalent terms before comparing offers."
+          ],
+          "ref": null,
+          "title": "Coverage"
+        }
+      ],
+      "title": "Matched carrier comparisons"
+    },
+    {
+      "entries": [
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "Method · Sum component",
+            "Never add to inclusive total",
+            "Mapped nonnegative base (minimum 1)"
+          ],
+          "ref": "analytics-base_charges",
+          "title": "Base charges"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "Method · Sum component",
+            "Never add to inclusive total",
+            "Mapped nonnegative other, confirmed distinct (minimum 1)"
+          ],
+          "ref": "analytics-other_charges",
+          "title": "Other charges"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "$256.00",
+            "269 of 359 eligible · Partial coverage",
+            "Method · Median",
+            "Observed gross charges only. No net or completeness claim."
+          ],
+          "ref": "analytics-median_cost",
+          "title": "Median cost"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "$199.00",
+            "269 of 359 eligible · Partial coverage",
+            "Method · Min",
+            "Observed gross charges only. No net or completeness claim."
+          ],
+          "ref": "analytics-min_cost",
+          "title": "Min cost"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "$318.00",
+            "269 of 359 eligible · Partial coverage",
+            "Method · Max",
+            "Observed gross charges only. No net or completeness claim."
+          ],
+          "ref": "analytics-max_cost",
+          "title": "Max cost"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "$26.02",
+            "269 of 359 eligible · Partial coverage",
+            "Method · Population SD",
+            "Observed gross charges only. No net or completeness claim."
+          ],
+          "ref": "analytics-cost_sd",
+          "title": "Cost sd"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "Method · Sum charges / sum exposure",
+            "Observed gross charges only. No net or completeness claim.",
+            "Positive denominator required",
+            "Numerator $0.00 · Denominator 0 pallets"
+          ],
+          "ref": "analytics-cost_per_pallet",
+          "title": "Cost per pallet"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "Method · Sum charges / sum exposure",
+            "Observed gross charges only. No net or completeness claim.",
+            "Positive denominator required",
+            "Numerator $0.00 · Denominator 0 ft³"
+          ],
+          "ref": "analytics-cost_per_cubic_foot",
+          "title": "Cost per cubic foot"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "0.00%",
+            "0 of 359 eligible · Partial coverage",
+            "Method · Recognized / accepted",
+            "No timeliness inference",
+            "Numerator 0 · Denominator 359"
+          ],
+          "ref": "analytics-completion_coverage",
+          "title": "Completion coverage"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "Method · Mean positive delay",
+            "No grace or causal inference",
+            "Positive denominator required",
+            "Numerator 0 · Denominator 0"
+          ],
+          "ref": "analytics-mean_delay",
+          "title": "Mean delay"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "Method · Median positive delay",
+            "No grace or causal inference",
+            "P5A pair on confirmed clock and late (minimum 1)"
+          ],
+          "ref": "analytics-median_delay",
+          "title": "Median delay"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "Method · Count noncompletion statuses with actual evidence",
+            "No grace or causal inference",
+            "Recognized status, count conflicts with actual event (minimum 1)"
+          ],
+          "ref": "analytics-status_conflict_count",
+          "title": "Status conflict count"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Not applicable",
+            "0 of 359 eligible · Not applicable",
+            "Method · Unavailable",
+            "Terms absent in shipment-v1",
+            "Commercial equivalence unverified"
+          ],
+          "ref": "analytics-contract_difference",
+          "title": "Contract difference"
+        }
+      ],
+      "title": "Further analytical measures"
+    },
+    {
+      "entries": [
+        {
+          "citations": [],
+          "lines": [
+            "Summarize categories separately. Categories can overlap."
+          ],
+          "ref": null,
+          "title": "Treatment"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "Method · Count",
+            "Separate adjustments. Categories may overlap.",
+            "Observed field, count negatives (minimum 1)"
+          ],
+          "ref": "analytics-negative_accessorial_count",
+          "title": "Negative accessorial count"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "Method · Signed sum",
+            "Separate adjustments. Categories may overlap.",
+            "Observed field < 0 (minimum 1)"
+          ],
+          "ref": "analytics-negative_accessorial_value",
+          "title": "Negative accessorial value"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "Method · Count",
+            "Separate adjustments. Categories may overlap.",
+            "Observed field, count negatives (minimum 1)"
+          ],
+          "ref": "analytics-negative_base_count",
+          "title": "Negative base count"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "Method · Signed sum",
+            "Separate adjustments. Categories may overlap.",
+            "Observed field < 0 (minimum 1)"
+          ],
+          "ref": "analytics-negative_base_value",
+          "title": "Negative base value"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "Method · Count",
+            "Separate adjustments. Categories may overlap.",
+            "Observed field, count negatives (minimum 1)"
+          ],
+          "ref": "analytics-negative_fuel_count",
+          "title": "Negative fuel count"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "Method · Signed sum",
+            "Separate adjustments. Categories may overlap.",
+            "Observed field < 0 (minimum 1)"
+          ],
+          "ref": "analytics-negative_fuel_value",
+          "title": "Negative fuel value"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "Method · Count",
+            "Separate adjustments. Categories may overlap.",
+            "Observed field, count negatives (minimum 1)"
+          ],
+          "ref": "analytics-negative_other_count",
+          "title": "Negative other count"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "Method · Signed sum",
+            "Separate adjustments. Categories may overlap.",
+            "Observed field < 0 (minimum 1)"
+          ],
+          "ref": "analytics-negative_other_value",
+          "title": "Negative other value"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "0 observations",
+            "269 of 359 eligible · Partial coverage",
+            "Method · Count",
+            "Separate adjustments. Categories may overlap."
+          ],
+          "ref": "analytics-negative_reported_count",
+          "title": "Negative reported count"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "0 of 359 eligible · Insufficient evidence",
+            "Method · Signed sum",
+            "Separate adjustments. Categories may overlap.",
+            "Observed field < 0 (minimum 1)"
+          ],
+          "ref": "analytics-negative_reported_value",
+          "title": "Negative reported value"
+        }
+      ],
+      "title": "Negative financial adjustments"
+    },
+    {
+      "entries": [
+        {
+          "citations": [],
+          "lines": [
+            "Showing 2 of 2 stored comparisons.",
+            "Month evidence includes 3 of 3 observed months.",
+            "Monthly comparisons use shipment date. Missing months and unverified completeness limit interpretation."
+          ],
+          "ref": null,
+          "title": "Scope"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Available",
+            "Observed shipment months. Completeness unverified. Mix shifts are descriptive.",
+            "Unequal days. No time normalization.",
+            "Gross observed freight charges · $22,369.00 to $23,028.00 · change $659.00",
+            "Eligible shares · 75.00% to 75.00%",
+            "Observed cost per eligible shipment · $248.54 per shipment to $255.87 per shipment · change $7.32 per shipment",
+            "Eligible shares · 75.00% to 75.00%",
+            "Shipment count · 120 shipments to 120 shipments · change 0 shipments",
+            "Eligible shares · 100.00% to 100.00%",
+            "On-time rate among compatible delivery pairs · Unavailable to Unavailable · change Unavailable",
+            "Eligible shares · 0.00% to 0.00%"
+          ],
+          "ref": null,
+          "title": "2026-01 to 2026-02"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Available",
+            "Observed shipment months. Completeness unverified. Mix shifts are descriptive.",
+            "Unequal days. No time normalization.",
+            "Gross observed freight charges · $23,028.00 to $23,535.00 · change $507.00",
+            "Eligible shares · 75.00% to 74.79%",
+            "Observed cost per eligible shipment · $255.87 per shipment to $264.44 per shipment · change $8.57 per shipment",
+            "Eligible shares · 75.00% to 74.79%",
+            "Shipment count · 120 shipments to 119 shipments · change −1 shipments",
+            "Eligible shares · 100.00% to 100.00%",
+            "On-time rate among compatible delivery pairs · Unavailable to Unavailable · change Unavailable",
+            "Eligible shares · 0.00% to 0.00%"
+          ],
+          "ref": null,
+          "title": "2026-02 to 2026-03"
+        }
+      ],
+      "title": "Monthly comparisons"
+    },
+    {
+      "entries": [
+        {
+          "citations": [],
+          "lines": [
+            "Planning cases use supplied rates, demand and service assumptions.",
+            "Validate capacity, commitments, service and transition costs. Portfolio benefit unavailable."
+          ],
+          "ref": null,
+          "title": "Model boundaries"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "No verified allocation comparison is available."
+          ],
+          "ref": null,
+          "title": "Execution 1"
+        }
+      ],
+      "title": "Optimization evidence"
+    },
+    {
+      "entries": [
+        {
+          "citations": [],
+          "lines": [
+            "2 findings · 2 displayed in approved order · 0 omitted",
+            "Portfolio financial aggregate unavailable. Related findings may overlap.",
+            "Rule outcomes · OPP-01 not_applicable, OPP-02 not_applicable, OPP-03 insufficient_evidence, OPP-04 insufficient_evidence, OPP-05 insufficient_evidence, OPP-06 detected, OPP-07 insufficient_evidence, OPP-08 insufficient_evidence, OPP-09 insufficient_evidence, OPP-10 detected"
+          ],
+          "ref": null,
+          "title": "Coverage"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Priority low · Evidence strength strong · Effort low",
+            "2026-01-01 to 2026-03-31",
+            "Financial classification · unquantified",
+            "Unavailable",
+            "Overlap · overlapping 1",
+            "Coverage · accepted 359, eligible 359, eligible share 100.00%",
+            "Pinned source definitions and applied policy",
+            "Coverage gaps restrict analysis",
+            "Obtain the listed missing evidence and validate a new version",
+            "Verify source fields and commercial definitions",
+            "Financial impact remains unknown"
+          ],
+          "ref": "opportunity-finding-1",
+          "title": "Improve evidence coverage"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Priority investigate · Evidence strength strong · Effort medium",
+            "2026-01-01 to 2026-03-31",
+            "Financial classification · unquantified",
+            "Unavailable",
+            "Overlap · overlapping 1",
+            "Coverage · accepted 359, eligible 359, eligible share 100.00%",
+            "Pinned source definitions and applied policy",
+            "Single observed carrier or declared share ceiling exceeded",
+            "Review contingency plans and alternate coverage",
+            "Confirm carrier identity and operational relevance",
+            "Shipment-based HHI measures concentration only"
+          ],
+          "ref": "opportunity-finding-2",
+          "title": "Carrier dependency"
+        }
+      ],
+      "title": "Opportunity evidence"
+    },
+    {
+      "entries": [
+        {
+          "citations": [
+            {
+              "label": "F5",
+              "target": "interpretation-evidence-F5"
+            },
+            {
+              "label": "F6",
+              "target": "interpretation-evidence-F6"
+            },
+            {
+              "label": "F7",
+              "target": "interpretation-evidence-F7"
+            },
+            {
+              "label": "F8",
+              "target": "interpretation-evidence-F8"
+            },
+            {
+              "label": "F9",
+              "target": "interpretation-evidence-F9"
+            },
+            {
+              "label": "F19",
+              "target": "interpretation-evidence-F19"
+            },
+            {
+              "label": "F20",
+              "target": "interpretation-evidence-F20"
+            },
+            {
+              "label": "F21",
+              "target": "interpretation-evidence-F21"
+            },
+            {
+              "label": "F22",
+              "target": "interpretation-evidence-F22"
+            },
+            {
+              "label": "F23",
+              "target": "interpretation-evidence-F23"
+            },
+            {
+              "label": "F24",
+              "target": "interpretation-evidence-F24"
+            },
+            {
+              "label": "F31",
+              "target": "interpretation-evidence-F31"
+            },
+            {
+              "label": "F32",
+              "target": "interpretation-evidence-F32"
+            }
+          ],
+          "lines": [],
+          "ref": null,
+          "title": "Evidence"
+        },
+        {
+          "citations": [
+            {
+              "label": "F5",
+              "target": "interpretation-evidence-F5"
+            }
+          ],
+          "lines": [
+            "Gross and unit charges inform different budget decisions."
+          ],
+          "ref": null,
+          "title": "Interpretation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Changes could reflect demand, shipment mix or fee composition."
+          ],
+          "ref": null,
+          "title": "Hypothesis for validation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Reconcile material invoice components against the agreed tariff."
+          ],
+          "ref": null,
+          "title": "Recommendation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Confirm currency, inclusive scope and adjustments separately.",
+            "Finance lead"
+          ],
+          "ref": null,
+          "title": "Validation and responsibility"
+        },
+        {
+          "citations": [
+            {
+              "label": "F31",
+              "target": "interpretation-evidence-F31"
+            }
+          ],
+          "lines": [
+            "Reconcile the monthly difference against demand and mix before changing rate assumptions."
+          ],
+          "ref": null,
+          "title": "Investigation"
+        },
+        {
+          "citations": [
+            {
+              "label": "F32",
+              "target": "interpretation-evidence-F32"
+            }
+          ],
+          "lines": [
+            "Reconcile the monthly difference against demand and mix before changing rate assumptions."
+          ],
+          "ref": null,
+          "title": "Investigation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Components can overlap totals. Keep adjustments separate by field. Exposure alone establishes no recovery.",
+            "Observed gross charges only. No net or completeness claim."
+          ],
+          "ref": null,
+          "title": "Limitations"
+        }
+      ],
+      "title": "Financial Intelligence"
+    },
+    {
+      "entries": [
+        {
+          "citations": [
+            {
+              "label": "F10",
+              "target": "interpretation-evidence-F10"
+            },
+            {
+              "label": "F11",
+              "target": "interpretation-evidence-F11"
+            },
+            {
+              "label": "F12",
+              "target": "interpretation-evidence-F12"
+            },
+            {
+              "label": "F29",
+              "target": "interpretation-evidence-F29"
+            },
+            {
+              "label": "F30",
+              "target": "interpretation-evidence-F30"
+            }
+          ],
+          "lines": [],
+          "ref": null,
+          "title": "Evidence"
+        },
+        {
+          "citations": [
+            {
+              "label": "F10",
+              "target": "interpretation-evidence-F10"
+            }
+          ],
+          "lines": [
+            "Shipment dependency can constrain negotiating flexibility."
+          ],
+          "ref": null,
+          "title": "Interpretation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Different equipment or service commitments could explain price dispersion."
+          ],
+          "ref": null,
+          "title": "Hypothesis for validation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Compare like-for-like offers and review contingency capacity."
+          ],
+          "ref": null,
+          "title": "Recommendation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Verify carrier identities, service equivalence and current quotes.",
+            "Procurement lead"
+          ],
+          "ref": null,
+          "title": "Validation and responsibility"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Concentration uses identified shipment counts. Carrier labels and historical prices require commercial verification.",
+            "Source labels only. Mix and terms may differ."
+          ],
+          "ref": null,
+          "title": "Limitations"
+        }
+      ],
+      "title": "Carrier Intelligence"
+    },
+    {
+      "entries": [
+        {
+          "citations": [
+            {
+              "label": "F13",
+              "target": "interpretation-evidence-F13"
+            },
+            {
+              "label": "F14",
+              "target": "interpretation-evidence-F14"
+            }
+          ],
+          "lines": [],
+          "ref": null,
+          "title": "Evidence"
+        },
+        {
+          "citations": [
+            {
+              "label": "F13",
+              "target": "interpretation-evidence-F13"
+            }
+          ],
+          "lines": [
+            "The selected measure cannot support a quantified comparison."
+          ],
+          "ref": null,
+          "title": "Interpretation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Load characteristics and volume could drive differences."
+          ],
+          "ref": null,
+          "title": "Hypothesis for validation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Establish the missing inputs or eligibility before comparison."
+          ],
+          "ref": null,
+          "title": "Recommendation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Validate direction, equipment, service and distance basis.",
+            "Network planner"
+          ],
+          "ref": null,
+          "title": "Validation and responsibility"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Directional group totals depend on volume and mix. A shared lane alone cannot establish comparable terms.",
+            "Source labels only. Mix and terms may differ."
+          ],
+          "ref": null,
+          "title": "Limitations"
+        }
+      ],
+      "title": "Lane Intelligence"
+    },
+    {
+      "entries": [
+        {
+          "citations": [
+            {
+              "label": "F15",
+              "target": "interpretation-evidence-F15"
+            },
+            {
+              "label": "F16",
+              "target": "interpretation-evidence-F16"
+            },
+            {
+              "label": "F17",
+              "target": "interpretation-evidence-F17"
+            },
+            {
+              "label": "F18",
+              "target": "interpretation-evidence-F18"
+            }
+          ],
+          "lines": [],
+          "ref": null,
+          "title": "Evidence"
+        },
+        {
+          "citations": [
+            {
+              "label": "F15",
+              "target": "interpretation-evidence-F15"
+            }
+          ],
+          "lines": [
+            "The selected measure cannot support a quantified comparison."
+          ],
+          "ref": null,
+          "title": "Interpretation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Missing timestamps or differing promise clocks could affect coverage."
+          ],
+          "ref": null,
+          "title": "Hypothesis for validation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Establish the missing inputs or eligibility before comparison."
+          ],
+          "ref": null,
+          "title": "Recommendation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Confirm the promise clock and exclusions before assessing performance.",
+            "Service manager"
+          ],
+          "ref": null,
+          "title": "Validation and responsibility"
+        },
+        {
+          "citations": [
+            {
+              "label": "F17",
+              "target": "interpretation-evidence-F17"
+            }
+          ],
+          "lines": [
+            "Check missing promise pairs before generalizing service performance."
+          ],
+          "ref": null,
+          "title": "Investigation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Completion uses recognized statuses. On-time performance uses compatible delivery pairs. Neither assigns responsibility.",
+            "No timeliness inference"
+          ],
+          "ref": null,
+          "title": "Limitations"
+        }
+      ],
+      "title": "Service Intelligence"
+    },
+    {
+      "entries": [
+        {
+          "citations": [
+            {
+              "label": "F26",
+              "target": "interpretation-evidence-F26"
+            }
+          ],
+          "lines": [],
+          "ref": null,
+          "title": "Evidence"
+        },
+        {
+          "citations": [
+            {
+              "label": "F26",
+              "target": "interpretation-evidence-F26"
+            }
+          ],
+          "lines": [
+            "The selected measure cannot support a quantified comparison."
+          ],
+          "ref": null,
+          "title": "Interpretation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Capacity or service assumptions could change the preferred allocation."
+          ],
+          "ref": null,
+          "title": "Hypothesis for validation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Establish the missing inputs or eligibility before comparison."
+          ],
+          "ref": null,
+          "title": "Recommendation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Verify commitments, service and transition costs before considering a change.",
+            "Transport planner"
+          ],
+          "ref": null,
+          "title": "Validation and responsibility"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Conditional planning only. Require feasible baseline, capacity and comparable terms. Incumbents lack optimality proof. Transition costs remain separate.",
+            "Conditional planning only. Require feasible baseline, capacity and comparable terms. Incumbents lack optimality proof. Transition costs remain separate."
+          ],
+          "ref": null,
+          "title": "Limitations"
+        }
+      ],
+      "title": "Prescriptive Intelligence"
+    },
+    {
+      "entries": [
+        {
+          "citations": [
+            {
+              "label": "F25",
+              "target": "interpretation-evidence-F25"
+            },
+            {
+              "label": "F27",
+              "target": "interpretation-evidence-F27"
+            },
+            {
+              "label": "F28",
+              "target": "interpretation-evidence-F28"
+            }
+          ],
+          "lines": [],
+          "ref": null,
+          "title": "Evidence"
+        },
+        {
+          "citations": [
+            {
+              "label": "F27",
+              "target": "interpretation-evidence-F27"
+            }
+          ],
+          "lines": [
+            "The register guides investigations in the approved order."
+          ],
+          "ref": null,
+          "title": "Interpretation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Shared populations may explain related findings."
+          ],
+          "ref": null,
+          "title": "Hypothesis for validation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Obtain the listed missing evidence and validate a new version"
+          ],
+          "ref": null,
+          "title": "Recommendation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Verify source fields and commercial definitions",
+            "Operations lead"
+          ],
+          "ref": null,
+          "title": "Validation and responsibility"
+        },
+        {
+          "citations": [
+            {
+              "label": "F27",
+              "target": "interpretation-evidence-F27"
+            }
+          ],
+          "lines": [
+            "Obtain the listed missing evidence and validate a new version. Verify source fields and commercial definitions."
+          ],
+          "ref": null,
+          "title": "Investigation"
+        },
+        {
+          "citations": [
+            {
+              "label": "F28",
+              "target": "interpretation-evidence-F28"
+            }
+          ],
+          "lines": [
+            "Review contingency plans and alternate coverage. Confirm carrier identity and operational relevance."
+          ],
+          "ref": null,
+          "title": "Investigation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Maintain original priority and validation requirements. Findings may overlap. Portfolio benefit unavailable.",
+            "Financial impact remains unknown"
+          ],
+          "ref": null,
+          "title": "Limitations"
+        }
+      ],
+      "title": "Opportunity Intelligence"
+    },
+    {
+      "entries": [
+        {
+          "citations": [
+            {
+              "label": "F27",
+              "target": "interpretation-evidence-F27"
+            },
+            {
+              "label": "F2",
+              "target": "interpretation-evidence-F2"
+            },
+            {
+              "label": "F17",
+              "target": "interpretation-evidence-F17"
+            },
+            {
+              "label": "F31",
+              "target": "interpretation-evidence-F31"
+            }
+          ],
+          "lines": [],
+          "ref": null,
+          "title": "Evidence"
+        },
+        {
+          "citations": [
+            {
+              "label": "F27",
+              "target": "interpretation-evidence-F27"
+            }
+          ],
+          "lines": [
+            "Management decisions depend on verified scope."
+          ],
+          "ref": null,
+          "title": "Interpretation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Outstanding evidence gaps could affect priorities."
+          ],
+          "ref": null,
+          "title": "Hypothesis for validation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Obtain the listed missing evidence and validate a new version"
+          ],
+          "ref": null,
+          "title": "Recommendation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Verify source fields and commercial definitions",
+            "Operations lead"
+          ],
+          "ref": null,
+          "title": "Validation and responsibility"
+        },
+        {
+          "citations": [
+            {
+              "label": "F2",
+              "target": "interpretation-evidence-F2"
+            }
+          ],
+          "lines": [
+            "Resolve missing inclusive charges before using gross as a budget baseline."
+          ],
+          "ref": null,
+          "title": "Investigation"
+        },
+        {
+          "citations": [
+            {
+              "label": "F17",
+              "target": "interpretation-evidence-F17"
+            }
+          ],
+          "lines": [
+            "Check missing promise pairs before generalizing service performance."
+          ],
+          "ref": null,
+          "title": "Investigation"
+        },
+        {
+          "citations": [
+            {
+              "label": "F27",
+              "target": "interpretation-evidence-F27"
+            }
+          ],
+          "lines": [
+            "Obtain the listed missing evidence and validate a new version. Verify source fields and commercial definitions."
+          ],
+          "ref": null,
+          "title": "Investigation"
+        },
+        {
+          "citations": [
+            {
+              "label": "F31",
+              "target": "interpretation-evidence-F31"
+            }
+          ],
+          "lines": [
+            "Reconcile the monthly difference against demand and mix before changing rate assumptions."
+          ],
+          "ref": null,
+          "title": "Investigation"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Coverage uses accepted shipments. Gross excludes negative adjustments and cannot establish net expenditure.",
+            "Financial impact remains unknown"
+          ],
+          "ref": null,
+          "title": "Limitations"
+        }
+      ],
+      "title": "Management Action Plan"
+    },
+    {
+      "entries": [
+        {
+          "citations": [],
+          "lines": [
+            "$68,932.00",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · 269 of 359",
+            "Partial coverage",
+            "Coverage uses accepted shipments. Gross excludes negative adjustments and cannot establish net expenditure.",
+            "Observed gross charges only. No net or completeness claim."
+          ],
+          "ref": "interpretation-evidence-F1",
+          "title": "F1 · Gross observed freight charges"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "74.93%",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · 269 of 359",
+            "Partial coverage",
+            "Coverage uses accepted shipments. Gross excludes negative adjustments and cannot establish net expenditure.",
+            "Observed gross charges only. No net or completeness claim."
+          ],
+          "ref": "interpretation-evidence-F2",
+          "title": "F2 · Financial coverage"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "359 shipments",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · 359 of 359",
+            "Available",
+            "Coverage uses accepted shipments. Gross excludes negative adjustments and cannot establish net expenditure.",
+            "Excludes rejected rows"
+          ],
+          "ref": "interpretation-evidence-F3",
+          "title": "F3 · Shipment count"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "1 rows",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · 359 of 359",
+            "Available",
+            "Coverage uses accepted shipments. Gross excludes negative adjustments and cannot establish net expenditure.",
+            "Source scope only"
+          ],
+          "ref": "interpretation-evidence-F4",
+          "title": "F4 · Excluded count"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "$256.25",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · 269 of 359",
+            "Partial coverage",
+            "Components can overlap totals. Keep adjustments separate by field. Exposure alone establishes no recovery.",
+            "Observed gross charges only. No net or completeness claim."
+          ],
+          "ref": "interpretation-evidence-F5",
+          "title": "F5 · Observed cost per eligible shipment"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · 0 of 359",
+            "Insufficient evidence",
+            "Components can overlap totals. Keep adjustments separate by field. Exposure alone establishes no recovery.",
+            "Observed gross charges only. No net or completeness claim."
+          ],
+          "ref": "interpretation-evidence-F6",
+          "title": "F6 · Cost per mile"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · 0 of 359",
+            "Insufficient evidence",
+            "Components can overlap totals. Keep adjustments separate by field. Exposure alone establishes no recovery.",
+            "Never add to inclusive total"
+          ],
+          "ref": "interpretation-evidence-F7",
+          "title": "F7 · Accessorial charges"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · 0 of 359",
+            "Insufficient evidence",
+            "Components can overlap totals. Keep adjustments separate by field. Exposure alone establishes no recovery.",
+            "Never add to inclusive total"
+          ],
+          "ref": "interpretation-evidence-F8",
+          "title": "F8 · Fuel charges"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · 0 of 359",
+            "Insufficient evidence",
+            "Components can overlap totals. Keep adjustments separate by field. Exposure alone establishes no recovery.",
+            "Never add to inclusive total"
+          ],
+          "ref": "interpretation-evidence-F9",
+          "title": "F9 · Base charges"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "1.0000",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · 359 of 359",
+            "Available",
+            "Concentration uses identified shipment counts. Carrier labels and historical prices require commercial verification.",
+            "Source labels only. Mix and terms may differ."
+          ],
+          "ref": "interpretation-evidence-F10",
+          "title": "F10 · Carrier HHI · shipment basis"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "100.00%",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · 359 of 359",
+            "Available",
+            "Concentration uses identified shipment counts. Carrier labels and historical prices require commercial verification.",
+            "Source labels only. Mix and terms may differ."
+          ],
+          "ref": "interpretation-evidence-F11",
+          "title": "F11 · Top carrier share of identified shipments"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "0 shipments",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · 359 of 359",
+            "Available",
+            "Concentration uses identified shipment counts. Carrier labels and historical prices require commercial verification.",
+            "Source labels only. Mix and terms may differ."
+          ],
+          "ref": "interpretation-evidence-F12",
+          "title": "F12 · Carrier unidentified count"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · 0 of 359",
+            "Insufficient evidence",
+            "Directional group totals depend on volume and mix. A shared lane alone cannot establish comparable terms.",
+            "Source labels only. Mix and terms may differ."
+          ],
+          "ref": "interpretation-evidence-F13",
+          "title": "F13 · Lane top share"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "359 shipments",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · 359 of 359",
+            "Available",
+            "Directional group totals depend on volume and mix. A shared lane alone cannot establish comparable terms.",
+            "Source labels only. Mix and terms may differ."
+          ],
+          "ref": "interpretation-evidence-F14",
+          "title": "F14 · Lane unidentified count"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · 0 of 359",
+            "Insufficient evidence",
+            "Completion uses recognized statuses. On-time performance uses compatible delivery pairs. Neither assigns responsibility.",
+            "No timeliness inference"
+          ],
+          "ref": "interpretation-evidence-F15",
+          "title": "F15 · Completion rate among recognized statuses"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · 0 of 359",
+            "Insufficient evidence",
+            "Completion uses recognized statuses. On-time performance uses compatible delivery pairs. Neither assigns responsibility.",
+            "No grace or causal inference"
+          ],
+          "ref": "interpretation-evidence-F16",
+          "title": "F16 · On-time rate among compatible delivery pairs"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "0.00%",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · 0 of 359",
+            "Partial coverage",
+            "Completion uses recognized statuses. On-time performance uses compatible delivery pairs. Neither assigns responsibility.",
+            "No grace or causal inference"
+          ],
+          "ref": "interpretation-evidence-F17",
+          "title": "F17 · Delivery-pair coverage"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · 0 of 359",
+            "Insufficient evidence",
+            "Completion uses recognized statuses. On-time performance uses compatible delivery pairs. Neither assigns responsibility.",
+            "No grace or causal inference"
+          ],
+          "ref": "interpretation-evidence-F18",
+          "title": "F18 · Status conflict count"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · 0 of 359",
+            "Insufficient evidence",
+            "Components can overlap totals. Keep adjustments separate by field. Exposure alone establishes no recovery.",
+            "Separate adjustments. Categories may overlap."
+          ],
+          "ref": "interpretation-evidence-F19",
+          "title": "F19 · Negative reported value"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · 0 of 359",
+            "Insufficient evidence",
+            "Components can overlap totals. Keep adjustments separate by field. Exposure alone establishes no recovery.",
+            "Separate adjustments. Categories may overlap."
+          ],
+          "ref": "interpretation-evidence-F20",
+          "title": "F20 · Negative base value"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · 0 of 359",
+            "Insufficient evidence",
+            "Components can overlap totals. Keep adjustments separate by field. Exposure alone establishes no recovery.",
+            "Separate adjustments. Categories may overlap."
+          ],
+          "ref": "interpretation-evidence-F21",
+          "title": "F21 · Negative fuel value"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · 0 of 359",
+            "Insufficient evidence",
+            "Components can overlap totals. Keep adjustments separate by field. Exposure alone establishes no recovery.",
+            "Separate adjustments. Categories may overlap."
+          ],
+          "ref": "interpretation-evidence-F22",
+          "title": "F22 · Negative accessorial value"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Insufficient evidence",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · 0 of 359",
+            "Insufficient evidence",
+            "Components can overlap totals. Keep adjustments separate by field. Exposure alone establishes no recovery.",
+            "Separate adjustments. Categories may overlap."
+          ],
+          "ref": "interpretation-evidence-F23",
+          "title": "F23 · Negative other value"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "0 method hits",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · 0 of 359",
+            "Available",
+            "Components can overlap totals. Keep adjustments separate by field. Exposure alone establishes no recovery.",
+            "IQR and MAD can flag the same charge. Verify invoices and peers before attribution."
+          ],
+          "ref": "interpretation-evidence-F24",
+          "title": "F24 · Unusual charge method hits"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "2 findings",
+            "2026-01-01 to 2026-03-31",
+            "Available",
+            "Maintain original priority and validation requirements. Findings may overlap. Portfolio benefit unavailable.",
+            "Portfolio financial aggregate unavailable."
+          ],
+          "ref": "interpretation-evidence-F25",
+          "title": "F25 · Detected opportunities"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "No modeled allocation",
+            "2026-01-01 to 2026-03-31",
+            "No modeled allocation",
+            "Conditional planning only. Require feasible baseline, capacity and comparable terms. Incumbents lack optimality proof. Transition costs remain separate."
+          ],
+          "ref": "interpretation-evidence-F26",
+          "title": "F26 · Screening"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Unavailable",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · accepted 359, eligible 359",
+            "Detected",
+            "Maintain original priority and validation requirements. Findings may overlap. Portfolio benefit unavailable.",
+            "Financial impact remains unknown",
+            "Financial classification · unquantified",
+            "Amount basis · unquantified",
+            "Priority low · Evidence strength strong · Effort low",
+            "Overlap · overlapping",
+            "Verify source fields and commercial definitions"
+          ],
+          "ref": "interpretation-evidence-F27",
+          "title": "F27 · Improve evidence coverage"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "Unavailable",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · accepted 359, eligible 359",
+            "Detected",
+            "Maintain original priority and validation requirements. Findings may overlap. Portfolio benefit unavailable.",
+            "Shipment-based HHI measures concentration only",
+            "Financial classification · unquantified",
+            "Amount basis · unquantified",
+            "Priority investigate · Evidence strength strong · Effort medium",
+            "Overlap · overlapping",
+            "Confirm carrier identity and operational relevance",
+            "Ceiling · Unavailable",
+            "Shipment hhi · 1.0000",
+            "Shipment share · 100.00%"
+          ],
+          "ref": "interpretation-evidence-F28",
+          "title": "F28 · Carrier dependency"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "aster ridge",
+            "$68,932.00",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · 269 of 359",
+            "Partial coverage",
+            "Concentration uses identified shipment counts. Carrier labels and historical prices require commercial verification.",
+            "Observed gross charges only. No net or completeness claim."
+          ],
+          "ref": "interpretation-evidence-F29",
+          "title": "F29 · Gross observed freight charges"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "aster ridge",
+            "$256.25",
+            "2026-01-01 to 2026-03-31",
+            "Coverage · 269 of 359",
+            "Partial coverage",
+            "Concentration uses identified shipment counts. Carrier labels and historical prices require commercial verification.",
+            "Observed gross charges only. No net or completeness claim."
+          ],
+          "ref": "interpretation-evidence-F30",
+          "title": "F30 · Observed cost per eligible shipment"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "$507.00",
+            "2026-02 to 2026-03",
+            "Eligible shares · 75.00% to 74.79%",
+            "Available",
+            "Components can overlap totals. Keep adjustments separate by field. Exposure alone establishes no recovery.",
+            "Shipment months may be incomplete or unequal. Check volume and mix."
+          ],
+          "ref": "interpretation-evidence-F31",
+          "title": "F31 · Change in gross observed charges"
+        },
+        {
+          "citations": [],
+          "lines": [
+            "$659.00",
+            "2026-01 to 2026-02",
+            "Eligible shares · 75.00% to 75.00%",
+            "Available",
+            "Components can overlap totals. Keep adjustments separate by field. Exposure alone establishes no recovery.",
+            "Shipment months may be incomplete or unequal. Check volume and mix."
+          ],
+          "ref": "interpretation-evidence-F32",
+          "title": "F32 · Change in gross observed charges"
+        }
+      ],
+      "title": "Authorized interpretation evidence"
+    }
+  ],
+  "subtitle": "2026-01-01 to 2026-03-31 · USD",
+  "title": "Advanced freight report",
+  "version": "report-1"
+}

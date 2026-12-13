@@ -8,7 +8,7 @@ from django.test import Client
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.analytics.evidence import encode
+from apps.analytics.evidence import encode, identity
 from apps.interpretation import services as interpretation
 from apps.opportunities import services as opportunities
 from apps.optimization import services as optimization
@@ -115,7 +115,7 @@ def test_completed_interpretation_and_pdf(ready, client, advanced, settings, tmp
     assert b'href="#interpretation-evidence-F1"' in response.content
     assert b"Rule-based interpretation" in response.content
     assert b"Portfolio financial aggregate unavailable" in response.content
-    assert b"151.2340 USD" in response.content and b"50.0000 USD" in response.content
+    assert b"$151.23" in response.content and b"$50.00" in response.content
     path = report_url("download", ws, report.pk)
     pdf = client.get(path)
     payload = b"".join(pdf.streaming_content)
@@ -156,8 +156,8 @@ def test_rule_based_report_without_interpretation(ready, advanced, settings, mon
     full = services.generate(*args, "advanced")
     reduced = services.generate(*args, "diagnostic")
     for key, total in (
-        ("Gross observed freight charges", "15150.000000 USD"),
-        ("Cost per mile", "Unavailable"),
+        ("Gross observed freight charges", "$15,150.00"),
+        ("Cost per mile", "Insufficient evidence"),
     ):
         assert charge(full.document, key) == charge(reduced.document, key) == total
     assert full.interpretation_id is None
@@ -244,3 +244,38 @@ def test_pdf_escapes_report_text():
     }
     result = make_pdf(document).getvalue()
     assert result.startswith(b"%PDF-") and b"/URI" not in result
+
+
+@pytest.mark.parametrize("revision", [None, 2])
+def test_read_sealed_presentation_revision(ready, revision):
+    args, _ = ready
+    owner, ws, _ = args
+    current = services.generate(*args, "diagnostic")
+    assert current.pins["presentation_revision"] == 3
+    pins = dict(current.pins)
+    if revision is None:
+        pins.pop("presentation_revision")
+    else:
+        pins["presentation_revision"] = revision
+    historical = dict(
+        current.document,
+        scope="101 accepted of 101 source records · 0 excluded",
+        sections=[
+            section(
+                "Freight measures", [entry("Gross observed freight charges", "15150.000000 USD")]
+            )
+        ],
+    )
+    old = Report.objects.create(
+        actor=owner,
+        workspace_id=ws,
+        analysis_id=current.analysis_id,
+        kind="diagnostic",
+        pins=pins,
+        signature=identity(pins),
+        document=historical,
+    )
+    assert services.report_for(owner, ws, old.pk).document == historical
+    assert services.generate(*args, "diagnostic").pk == current.pk
+    old.refresh_from_db()
+    assert old.pins == pins and old.document == historical

@@ -20,7 +20,7 @@ The integrated P2 revision `f31076d` passed Foundation CI. The owner authorizes 
 | P5 Core Intelligence | Codex | P5A–P5D owner-approved | Initial-release feature freeze in effect under D-052. |
 | P6A AI interpretation | Codex | Owner-approved and locally verified | [P6A completion](docs/architecture/P6A_COMPLETION_REPORT.md) |
 | P6B Reports | Codex | Closed, owner-approved and integrated. Commercial Report Feature Freeze active. | [P6B completion report](docs/architecture/P6B_COMPLETION_REPORT.md) |
-| P7 Frontend | Claude / Codex | P7A frontend checkpoint accepted. Backend adapters combined on `integration/p7a-public-website`. | Claude’s live-route presentation and browser verification remain pending. [Integration report](docs/architecture/P7A_INTEGRATION_REPORT.md) |
+| P7 Frontend | Claude / Codex | P7A approved frontend checkpoint and corrected public sample integrated on the review branch. | [Final verification](docs/architecture/P7A_FINAL_ACCEPTANCE_REPORT.md) |
 | P8 Billing and consulting | Shared | Pending | Test-mode billing and lead flows |
 | P9 QA and security | Shared | Pending | Release acceptance |
 | P10 Staging and pilot | Codex | Pending | No V1 impact, pilot approval |
@@ -439,3 +439,15 @@ P7A backend integration passed 282 PostgreSQL-backed tests in 121.25 seconds on 
 ## P7A final evidence reconciliation
 
 The verified published integration revision is `dc89638198546d025847474ebba3dd3f236ec5bb`. Real-route inspection still shows the pending sample page. The download returns the F7 bytes. The separately verified revision-3 candidate awaits recorded supplementary decisions. The reported Claude final revision and its browser sign-off have not been located. Historical checkpoint results above remain scoped to their respective revisions. [Final acceptance evidence and screenshots](docs/architecture/P7A_FINAL_ACCEPTANCE_REPORT.md)
+
+## P6B numerical correction checkpoint
+
+The integrated P6B freeze and its F7 artifact identities remain in effect. On the bounded local correction branch, presentation revision 3 passed 255 PostgreSQL tests in 136.46 seconds. The numerical portion of CR-03 is implemented. The remaining P7D visual work is deferred. The owner decision is whether to accept the corrected Dataset B pair and authorize publication. [Candidate evidence and comparison](docs/architecture/P6B_NUMERICAL_PRESENTATION_REPORT.md)
+
+## Supplementary owner approval
+
+F11–F13 approve Numerical Presentation Standard revision 3 and the corrected Dataset B pair. The public release source is `docs/samples/p6b-v2/B/`. The original F7 artifacts are retained under `docs/samples/p6b-v1/B/` for historical verification. Both feature freezes remain active. Earlier review gates above are historical.
+
+## P7A final owner decisions and delivery
+
+The owner approved F11–F13 and P7A-F1–F3 and authorized F4–F6 subject to combined regression, actual-route browser verification and hosted CI. Codex implemented the bounded public template and browser checks under the owner's explicit assignment. The historical F7 pair is retained in `docs/samples/p6b-v1/B/`. New public delivery uses `docs/samples/p6b-v2/B/`. Both feature freezes remain active. Production activation, indexing enablement and subsequent phases remain separate decisions.

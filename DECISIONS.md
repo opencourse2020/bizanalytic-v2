@@ -164,3 +164,15 @@ The Commercial Report Feature Freeze is active. Hosted Foundation CI passed on t
 ## P7A backend integration checkpoint
 
 P7A-I-C-FINAL retains P7A-D1 through P7A-D10 and authorizes publishing the combined integration branch for Claude’s review. P6B-F7 identifies the approved static JSON/PDF pair. The numerical presentation candidate requires separate acceptance. The public route and PDF adapter use the F7 bytes. Promotion to develop, publishing articles, activating indexing and production release each remain separate owner decisions. [Routing contract](docs/design/PUBLIC_WEBSITE_ROUTE_CONTRACT.md)
+
+## P6B numerical presentation correction
+
+P6B-C-NUMERIC authorizes a local, display-only correction under the existing P6B decisions. Numerical formatting for new reports is implemented at revision 3 and verified against both synthetic datasets. D-058, D-059, D1–D10 and F1–F10 retain their existing approval scope. F7 continues to identify the exact original pair. Supplementary acceptance of the candidate and authorization for Git publication are pending. [Candidate hashes and verification](docs/architecture/P6B_NUMERICAL_PRESENTATION_REPORT.md)
+
+## Supplementary owner approval
+
+F11–F13 approve Numerical Presentation Standard revision 3 and the corrected Dataset B pair. The public release source is `docs/samples/p6b-v2/B/`. The original F7 artifacts are retained under `docs/samples/p6b-v1/B/` for historical verification. Both feature freezes remain active. Earlier review gates above are historical.
+
+## P7A final owner decisions and delivery
+
+The owner approved F11–F13 and P7A-F1–F3 and authorized F4–F6 subject to combined regression, actual-route browser verification and hosted CI. Codex implemented the bounded public template and browser checks under the owner's explicit assignment. The historical F7 pair is retained in `docs/samples/p6b-v1/B/`. New public delivery uses `docs/samples/p6b-v2/B/`. Both feature freezes remain active. Production activation, indexing enablement and subsequent phases remain separate decisions.

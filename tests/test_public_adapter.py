@@ -121,20 +121,30 @@ def test_drafts_and_indexing(client, settings, monkeypatch):
         assert client.head(path).status_code == 200 and client.post(path).status_code == 405
 
 
-def test_f7_sample_pair(client, settings):
-    root = settings.BASE_DIR / "docs/samples/p6b-v1/B"
+def test_approved_sample_pair(client, settings):
+    root = settings.BASE_DIR / "docs/samples/p6b-v2/B"
     raw = (root / "report.json").read_bytes()
     assert (
         sha256(raw).hexdigest()
-        == "ead36e875a8c69e3f7e4de71cbdf4ce14f29e905c06272cf35a63eb75fd995a1"
+        == "74d716d7b3d7403b664d6c0c02c9ae577c463f5c5bde9fee54deb0343e66b1b7"
     )
-    sample = client.get("/sample-report/").context["sample_report"]
+    page = client.get("/sample-report/")
+    html = page.content.decode()
+    sample = page.context["sample_report"]
+    assert "$287,915.00" in html and "99.91%" in html
+    assert f'href="{sample["pdf_url"]}"' in html
+    for section in sample["sections"]:
+        for entry in section["entries"]:
+            if entry["ref"]:
+                assert html.count(f'id="{entry["ref"]}"') == 1
+            for citation in entry["citations"]:
+                assert f'href="#{citation["target"]}"' in html
     assert sample == {**json.loads(raw), "pdf_url": reverse("public:sample_pdf")}
     response = client.get(sample["pdf_url"])
     assert response.content == (root / "report.pdf").read_bytes()
     assert (
         sha256(response.content).hexdigest()
-        == "ae26815b93d4f949771f02f08f54d15f50d7a10687d552e77992a82a7d06a147"
+        == "29bc532a2c6546eeb1cc9fb548d7e55597cc8d5657e86d3005cd0b8670daeb54"
     )
     assert response["Content-Type"] == "application/pdf" and response["X-Robots-Tag"] == "noindex"
     assert (
@@ -148,8 +158,8 @@ def test_f7_sample_pair(client, settings):
 @pytest.mark.parametrize("bad", ["report.pdf", "report.json"])
 @pytest.mark.parametrize("missing", [True, False])
 def test_incomplete_or_changed_pair_is_unavailable(client, settings, tmp_path, bad, missing):
-    source = settings.BASE_DIR / "docs/samples/p6b-v1/B"
-    root = tmp_path / "docs/samples/p6b-v1/B"
+    source = settings.BASE_DIR / "docs/samples/p6b-v2/B"
+    root = tmp_path / "docs/samples/p6b-v2/B"
     root.mkdir(parents=True)
     for name in ("report.pdf", "report.json"):
         if name != bad:

@@ -1088,3 +1088,17 @@ Claude’s next assignment is to render the supplied sample text, local referenc
 ## P7A final evidence reconciliation
 
 The verified published integration revision is `dc89638198546d025847474ebba3dd3f236ec5bb`. Real-route inspection still shows the pending sample page. The download returns the F7 bytes. The separately verified revision-3 candidate awaits recorded supplementary decisions. The reported Claude final revision and its browser sign-off have not been located. Historical checkpoint results above remain scoped to their respective revisions. [Final acceptance evidence and screenshots](docs/architecture/P7A_FINAL_ACCEPTANCE_REPORT.md)
+
+## P6B numerical presentation handoff
+
+The backend correction is local to `codex/p6b-numeric`, based on `0196dc70eaa116e2affd8b7a4e9947a154e17397`. All 255 PostgreSQL tests passed in 136.46 seconds. The numerical portion of CR-03 is implemented for revision 3. Existing report-1 snapshots and all historical evidence stay accessible under their original pins. [Verification and comparison](docs/architecture/P6B_NUMERICAL_PRESENTATION_REPORT.md)
+
+Frontend consumers should render the supplied scope, ordered entry lines and references as escaped text. Monetary, percent and percentage-point labels are already formatted. Any future chart projection needs separately authorized raw values. For public delivery, continue to use the original F7 pair in `docs/samples/p6b-v1/B/`. The new pair in `docs/samples/p6b-numeric-candidate/B/` is for supplementary owner review only. The P7A adapter patches remain separate. [Presentation contract](docs/contracts/NUMERICAL_PRESENTATION_STANDARD.md)
+
+## Supplementary owner approval
+
+F11–F13 approve Numerical Presentation Standard revision 3 and the corrected Dataset B pair. The public release source is `docs/samples/p6b-v2/B/`. The original F7 artifacts are retained under `docs/samples/p6b-v1/B/` for historical verification. Both feature freezes remain active. Earlier review gates above are historical.
+
+## P7A final owner decisions and delivery
+
+The owner approved F11–F13 and P7A-F1–F3 and authorized F4–F6 subject to combined regression, actual-route browser verification and hosted CI. Codex implemented the bounded public template and browser checks under the owner's explicit assignment. The historical F7 pair is retained in `docs/samples/p6b-v1/B/`. New public delivery uses `docs/samples/p6b-v2/B/`. Both feature freezes remain active. Production activation, indexing enablement and subsequent phases remain separate decisions.

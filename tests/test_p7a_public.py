@@ -159,7 +159,7 @@ def test_sample_report_pending_state_has_no_figures(client, harness):
     html = client.get("/sample-report/").content.decode()
     text = visible_text(html)
     assert "Sample report · Synthetic data · Rule-based interpretation" in text
-    assert "being prepared" in text
+    assert "temporarily unavailable" in text
     assert not re.search(r"\$\s?\d", text), "no financial figures before the canonical sample"
     assert not [h for h in hrefs(html) if "pdf" in h.lower()], "no PDF link without a real PDF"
 

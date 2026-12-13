@@ -1,5 +1,8 @@
 # P7A backend integration
 
+**Final revision-3 checkpoint.** The public page now renders the approved corrected document and supplies its verified PDF. The accepted JSON and PDF live in `docs/samples/p6b-v2/B/`. The original F7 references and pending-page descriptions below document the earlier checkpoint. The current page retains noindex protection and sitemap exclusion. [Final acceptance evidence](../architecture/P7A_FINAL_ACCEPTANCE_REPORT.md)
+
+
 The integration branch combines the closed P6B develop baseline `0196dc70eaa116e2affd8b7a4e9947a154e17397` with the approved frontend checkpoint `d8db3a0eec5d8d8a721f958166a04a0b8bc68616`. The P6B Commercial Report Feature Freeze remains active. The backend correction worktree and Claude’s worktree retain their separate work. [P6B baseline CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49059832484) · [Frontend checkpoint CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49023182564)
 
 ## Adapter recovery

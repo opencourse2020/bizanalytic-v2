@@ -1,5 +1,8 @@
 # P7A completion report · Production public website
 
+**Final revision-3 checkpoint.** The public page now renders the approved corrected document and supplies its verified PDF. The accepted JSON and PDF live in `docs/samples/p6b-v2/B/`. The original F7 references and pending-page descriptions below document the earlier checkpoint. The current page retains noindex protection and sitemap exclusion. [Final acceptance evidence](../architecture/P7A_FINAL_ACCEPTANCE_REPORT.md)
+
+
 **Status: FRONTEND OWNER-APPROVED — BACKEND INTEGRATION PENDING**
 
 Date 2026-12-12 · Claude Code · branch `frontend/p7a-public-website` · authorized by P7A-CL, accepted under P7A-CL-CHECKPOINT. Specification: [PUBLIC_WEBSITE_SPECIFICATION.md](PUBLIC_WEBSITE_SPECIFICATION.md). Approved routing contract for Codex: [PUBLIC_WEBSITE_ROUTE_CONTRACT.md](PUBLIC_WEBSITE_ROUTE_CONTRACT.md).

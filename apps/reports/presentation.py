@@ -7,6 +7,7 @@ from apps.analytics.registry import REGISTRY
 from apps.interpretation.policy import SECTIONS
 from apps.opportunities.registry import RULES
 
+from .numbers import amount
 from .policy import ADVANCED, KINDS, PDF_VERSION, VERSION
 
 HEADINGS = (
@@ -77,26 +78,6 @@ def text(value):
     return "".join(c if c.isprintable() else " " for c in str(value)).strip()
 
 
-def amount(value, unit=None, currency=None, status=None, *, exact=False):
-    if value is None:
-        return "Not applicable" if status == "not_applicable" else "Unavailable"
-    number = Decimal(value)
-    digits = (
-        format(number, ".6f")
-        if not exact and number.as_tuple().exponent < -6
-        else format(number, "f")
-    )
-    if number and Decimal(digits) == 0:
-        digits = format(number, "f")
-    basis = unit or ""
-    if currency and basis.startswith("currency"):
-        basis = basis.removeprefix("currency").strip()
-    if basis in ("scenario_total", "observed_total", "per_shipment"):
-        basis = basis.replace("_", " ")
-    suffix = " ".join(part for part in (currency, basis) if part)
-    return f"{digits} {suffix}".rstrip()
-
-
 def entity_label(source, dimension=None):
     dimension = source.get("dimension", dimension)
     value = source.get("label")
@@ -125,6 +106,23 @@ def entry(title, *lines, ref=None, citations=()):
     }
 
 
+def ratio_operands(record):
+    key, unit, currency = record["id"], record["unit"], record["currency"]
+    numerator, denominator = record["numerator"], record["denominator"]
+    if key == "cost_per_shipment" or unit.startswith("currency/"):
+        basis = {
+            "currency": "shipments",
+            "currency/mile": "miles",
+            "currency/pound": "lb",
+            "currency/pallet": "pallets",
+            "currency/cubic_foot": "ft³",
+        }[unit]
+        return amount(numerator, currency=currency), amount(denominator, basis)
+    if key == "mean_delay" and unit in {"days", "hours"}:
+        return amount(numerator, unit), amount(denominator, "shipments")
+    return amount(numerator, "count"), amount(denominator, "count")
+
+
 def metric(record, detail=False):
     key = record["id"]
     unit = record["unit"]
@@ -132,14 +130,13 @@ def metric(record, detail=False):
         unit = "currency per shipment"
     lines = [
         amount(record["value"], unit, record["currency"], record["status"]),
-        f"{record['eligible']} of {record['accepted']} eligible · {STATUS[record['status']]}",
+        f"{record['eligible']:,} of {record['accepted']:,} eligible · {STATUS[record['status']]}",
     ]
     if detail:
         lines.extend([f"Method · {record['method']}", *record["limitations"]])
         if record["denominator"] is not None:
-            lines.append(
-                f"Numerator {amount(record['numerator'])} · Denominator {amount(record['denominator'])}"
-            )
+            num, den = ratio_operands(record)
+            lines.append(f"Numerator {num} · Denominator {den}")
     elif record["limitations"]:
         lines.extend(record["limitations"])
     return entry(label(key), *lines, ref=f"analytics-{key}")
@@ -149,20 +146,44 @@ def coverage(fact):
     value = fact.get("coverage")
     if isinstance(value, list) and len(value) == 2:
         if fact.get("metric") == "gross_change":
-            return f"Eligible fractions · {amount(value[0])} to {amount(value[1])}"
-        return f"Coverage · {value[0]} of {value[1]}"
+            return f"Eligible shares · {amount(value[0], 'fraction')} to {amount(value[1], 'fraction')}"
+        return f"Coverage · {value[0]:,} of {value[1]:,}"
     if isinstance(value, dict):
         return "Coverage · " + ", ".join(
-            f"{k.replace('_', ' ')} {amount(v)}" for k, v in sorted(value.items())
+            (
+                f"eligible share {amount(v, 'fraction')}"
+                if k == "fraction"
+                else f"{k.replace('_', ' ')} {amount(v, 'count')}"
+            )
+            for k, v in sorted(value.items())
         )
     return None
 
 
 def display_counts(counts):
-    return ", ".join(f"{k.replace('_', ' ')} {n}" for k, n in sorted(counts.items())) or "none"
+    return ", ".join(f"{k.replace('_', ' ')} {n:,}" for k, n in sorted(counts.items())) or "none"
 
 
-def interpretation_sections(data, report_fallback=False):
+def detail_line(key, value, currency):
+    if key.endswith("_bps"):
+        return f"{label(key.removesuffix('_bps'))} · {amount(value, 'bps')}"
+    units = {
+        "shipment_hhi": "index 0–1",
+        "shipment_share": "fraction",
+        "on_time_rate": "fraction",
+        "completion_rate": "fraction",
+        "late_count": "count",
+        "gap": "per_shipment",
+        "cost_change": "currency",
+        "net": "currency",
+        "difference": "currency",
+    }
+    unit = units[key]
+    formatted = amount(value, unit, currency if unit in {"per_shipment", "currency"} else None)
+    return f"{label(key)} · {formatted}"
+
+
+def interpretation_sections(data, currency, report_fallback=False):
     origin = data["origin"]
     if origin not in ("fallback", "openai", "fake"):
         raise ValueError("Unsupported interpretation origin")
@@ -228,7 +249,7 @@ def interpretation_sections(data, report_fallback=False):
         )
         lines = [
             entity,
-            amount(fact["value"], fact["unit"], fact["currency"], fact["status"], exact=True),
+            amount(fact["value"], fact["unit"], fact["currency"], fact["status"]),
             " to ".join(fact["period"]),
             coverage(fact),
             STATUS[fact["status"]],
@@ -247,7 +268,7 @@ def interpretation_sections(data, report_fallback=False):
             )
         if fact.get("proof"):
             feasible = fact["baseline_feasible"]
-            proof = f"Outcome {fact['proof']} · Readiness level {fact['level']} · Baseline feasible {feasible}"
+            proof = f"Outcome {fact['proof']} · Readiness level {fact['level']} · Baseline feasible {amount(feasible)}"
             lines.append(proof)
         if fact["metric"] == "signed_difference":
             lines.extend(
@@ -260,10 +281,7 @@ def interpretation_sections(data, report_fallback=False):
             lines.append("Portfolio financial aggregate unavailable.")
         items = fact.get("details", {})
         if items:
-            lines.extend(
-                f"{k.replace('_', ' ').capitalize()} · {amount(v)}"
-                for k, v in sorted(items.items())
-            )
+            lines.extend(detail_line(k, v, currency) for k, v in sorted(items.items()))
         entries.append(entry(f"{ref} · {label(fact['metric'])}", *lines, ref=prefix + ref))
     sections.append(section("Authorized interpretation evidence", entries))
     return sections
@@ -277,7 +295,7 @@ def header(kind, ctx):
         "kind": kind,
         "title": dict(KINDS)[kind],
         "subtitle": f"{options['period_start']} to {options['period_end']} · {options['currency']}",
-        "scope": f"{ctx['accepted']} accepted of {ctx['raw']} source records · {ctx['excluded']} excluded",
+        "scope": f"{ctx['accepted']:,} accepted of {ctx['raw']:,} source records · {ctx['excluded']:,} excluded",
     }
 
 
@@ -309,7 +327,7 @@ def analytics_sections(kind, evidence, groups, exclusions, matches):
                 entry(
                     "Data quality",
                     f"Source exclusions · {display_counts(exclusions)}",
-                    f"Financial coverage · {scalars['gross_charges']['eligible']} of {scalars['shipment_count']['accepted']} accepted shipments.",
+                    f"Financial coverage · {scalars['gross_charges']['eligible']:,} of {scalars['shipment_count']['accepted']:,} accepted shipments.",
                     "Optional inputs are assessed separately for each measure.",
                 ),
             ],
@@ -341,8 +359,8 @@ def analytics_sections(kind, evidence, groups, exclusions, matches):
                 [
                     entry(
                         "Selection",
-                        f"{len(rows)} of {total} identified groups by eligible gross. {total - len(rows)} omitted.",
-                        f"Identified shipments {evidence['group_coverage'][axis]['identified']} of {scalars['shipment_count']['accepted']}.",
+                        f"{len(rows):,} of {total:,} identified groups by eligible gross. {total - len(rows):,} omitted.",
+                        f"Identified shipments {evidence['group_coverage'][axis]['identified']:,} of {scalars['shipment_count']['accepted']:,}.",
                         "Labels and observed totals may reflect different volume, service and shipment mix.",
                     ),
                     *rows,
@@ -356,7 +374,7 @@ def analytics_sections(kind, evidence, groups, exclusions, matches):
             [
                 entry(
                     "Screening coverage",
-                    f"{screen['peer_rows']} peer-eligible shipments · {screen['flag_count']} method hits",
+                    f"{screen['peer_rows']:,} peer-eligible shipments · {screen['flag_count']:,} method hits",
                     "IQR and MAD can flag the same charge. Flags support investigation only.",
                 )
             ],
@@ -400,7 +418,7 @@ def analytics_sections(kind, evidence, groups, exclusions, matches):
             entry(
                 "Scope",
                 f"Showing {len(selected)} of {len(evidence['comparisons'])} stored comparisons.",
-                f"Month evidence includes {months['shown']} of {months['groups']} observed months.",
+                f"Month evidence includes {months['shown']:,} of {months['groups']:,} observed months.",
                 "Monthly comparisons use shipment date. Missing months and unverified completeness limit interpretation.",
             )
         ]
@@ -415,13 +433,15 @@ def analytics_sections(kind, evidence, groups, exclusions, matches):
                     points = change["changes"][key]
                     currency = points["currency"]
                     unit = "currency per shipment" if key == "cost_per_shipment" else points["unit"]
-                    before, after, difference = (
-                        amount(points[k], unit, currency) for k in ("before", "after", "absolute")
-                    )
+                    before, after = (amount(points[k], unit, currency) for k in ("before", "after"))
+                    delta_unit = "percentage points" if unit == "fraction" else unit
+                    difference = amount(points["absolute"], delta_unit, currency)
                     lines.append(f"{label(key)} · {before} to {after} · change {difference}")
                     if points["coverage"] and all(v is not None for v in points["coverage"]):
                         a, b = points["coverage"]
-                        lines.append(f"Eligible fractions · {amount(a)} to {amount(b)}")
+                        lines.append(
+                            f"Eligible shares · {amount(a, 'fraction')} to {amount(b, 'fraction')}"
+                        )
             entries.append(entry(f"{change['from']} to {change['to']}", *lines))
         sections.append(section("Monthly comparisons", entries))
     return sections
@@ -441,7 +461,7 @@ def screening_details(screen, matches, currency):
     anomalies = [
         entry(
             "Selection",
-            f"{len(flags)} of {screen['flag_count']} method hits, ordered by absolute peer deviation. {screen['flag_count'] - len(flags)} omitted.",
+            f"{len(flags)} of {screen['flag_count']:,} method hits, ordered by absolute peer deviation. {screen['flag_count'] - len(flags):,} omitted.",
             "Each hit is a screening observation. Verify the invoice and cohort before action.",
         )
     ]
@@ -451,7 +471,7 @@ def screening_details(screen, matches, currency):
             entry(
                 f"Investigation {n} · {flag['method'].upper()}",
                 entity_label({"dimension": "lane", "label": flag["cohort"]["lane"]}),
-                f"Peer observations {flag['sample']} · Observed {amount(flag['observed'], currency=currency)}",
+                f"Peer observations {flag['sample']:,} · Observed {amount(flag['observed'], currency=currency)}",
                 f"Signed deviation from median {amount(flag['deviation'], currency=currency)}",
                 f"Screening threshold {amount(flag['threshold'], currency=currency)}",
                 *flag["limitations"],
@@ -462,8 +482,8 @@ def screening_details(screen, matches, currency):
     peers = [
         entry(
             "Coverage",
-            f"{len(shortlist)} shown of {len(matches)} computed cohorts. {len(screen['matched_carriers'])} detailed cohorts stored in analytics.",
-            f"{screen['matched_count'] - len(shortlist)} omitted. Ranking requires complete cohort detail.",
+            f"{len(shortlist)} shown of {len(matches):,} computed cohorts. {len(screen['matched_carriers']):,} detailed cohorts stored in analytics.",
+            f"{screen['matched_count'] - len(shortlist):,} omitted. Ranking requires complete cohort detail.",
             "Order by descending matched mean gap. Confirm equivalent terms before comparing offers.",
         )
     ]
@@ -472,7 +492,7 @@ def screening_details(screen, matches, currency):
             entry(
                 entity_label({"dimension": "lane", "label": key["lane"]}),
                 f"Matched mean gap {amount(gap, 'currency per shipment', currency)}",
-                f"{eligible} eligible shipments · {carriers} carriers · Mode {key['mode']}",
+                f"{eligible:,} eligible shipments · {carriers:,} carriers · Mode {key['mode']}",
                 REGISTRY["matched_cost_gap"].limitation,
             )
         )
@@ -511,8 +531,8 @@ def optimization_section(executions):
                 f"Scenario assumptions · {scope['assumptions']}",
                 "Transition and implementation costs are unknown unless separately evidenced.",
                 f"{scope['start']} to {scope['end']} · {currency}",
-                f"Outcome {result['outcome']} · Readiness level {result['level']} · Verified {result['verified']}",
-                f"Baseline feasible {baseline['feasible']} · Baseline {amount(baseline['cost'], currency=currency)}",
+                f"Outcome {result['outcome']} · Readiness level {result['level']} · Verified {amount(result['verified'])}",
+                f"Baseline feasible {amount(baseline['feasible'])} · Baseline {amount(baseline['cost'], currency=currency)}",
                 f"Modeled cost {amount(optimized.get('cost'), currency=currency)}",
                 f"Signed difference {amount(result.get('difference'), currency=currency)}",
                 "Net benefit unestablished for this raw model comparison.",
@@ -521,10 +541,10 @@ def optimization_section(executions):
             for key, group in scope["cohorts"].items():
                 lane = selected.get(key, {}).get("definition", {}).get("lane")
                 lines.append(
-                    f"{entity_label({'dimension': 'lane', 'label': lane})} · Demand {group['demand']} shipments · {group['terms']}"
+                    f"{entity_label({'dimension': 'lane', 'label': lane})} · Demand {group['demand']:,} shipments · {group['terms']}"
                 )
                 lines.append(
-                    f"Service target {group['target']} bps · Qualification {group['qualification']} bps"
+                    f"Service target {amount(group['target'], 'bps')} · Qualification {amount(group['qualification'], 'bps')}"
                     if group["service"] != "na"
                     else "Service target not applicable"
                 )
@@ -535,7 +555,7 @@ def optimization_section(executions):
                         else None
                     )
                     lines.append(
-                        f"{carrier} · Offer {amount(offer['cost'], currency=currency)} per shipment · Capacity {offer['capacity']} · Baseline {offer['baseline']} shipments · Modeled allocation {amount(assigned, 'shipments')}"
+                        f"{carrier} · Offer {amount(offer['cost'], 'contract rate', currency)} per shipment · Capacity {amount(offer['capacity'], 'count')} · Baseline {offer['baseline']:,} shipments · Modeled allocation {amount(assigned, 'shipments')}"
                     )
             if not baseline["feasible"]:
                 lines.append("The infeasible baseline cannot establish a benefit.")
@@ -565,9 +585,15 @@ def opportunity_section(generation):
     entries = [
         entry(
             "Coverage",
-            f"{generation['count']} findings · {min(12, len(findings))} displayed in approved order · {max(0, len(findings) - 12)} omitted",
+            f"{generation['count']:,} findings · {min(12, len(findings))} displayed in approved order · {max(0, len(findings) - 12):,} omitted",
             "Portfolio financial aggregate unavailable. Related findings may overlap.",
-            "Rule outcomes · " + display_counts(generation["outcomes"]),
+            "Rule outcomes · "
+            + (
+                ", ".join(
+                    f"{k.replace('_', ' ')} {v}" for k, v in sorted(generation["outcomes"].items())
+                )
+                or "none"
+            ),
         )
     ]
     if len(findings) != generation["count"]:

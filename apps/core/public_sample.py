@@ -1,4 +1,4 @@
-"""Serve the two F7-approved synthetic assets from the packaged application tree."""
+"""Serve the two revision-3 approved synthetic assets from the packaged application tree."""
 
 import json
 from hashlib import sha256
@@ -9,17 +9,17 @@ from django.shortcuts import render
 from django.urls import reverse
 from django.views.decorators.http import require_safe
 
-JSON_HASH = "ead36e875a8c69e3f7e4de71cbdf4ce14f29e905c06272cf35a63eb75fd995a1"
-PDF_HASH = "ae26815b93d4f949771f02f08f54d15f50d7a10687d552e77992a82a7d06a147"
+JSON_HASH = "74d716d7b3d7403b664d6c0c02c9ae577c463f5c5bde9fee54deb0343e66b1b7"
+PDF_HASH = "29bc532a2c6546eeb1cc9fb548d7e55597cc8d5657e86d3005cd0b8670daeb54"
 
 
 def approved_pair():
-    root = settings.BASE_DIR / "docs" / "samples" / "p6b-v1" / "B"
+    root = settings.BASE_DIR / "docs" / "samples" / "p6b-v2" / "B"
     try:
         with (root / "report.json").open("rb") as stream:
-            raw = stream.read(122336 + 1)
+            raw = stream.read(120796 + 1)
         with (root / "report.pdf").open("rb") as stream:
-            pdf = stream.read(121714 + 1)
+            pdf = stream.read(121811 + 1)
     except OSError:
         return None
     if sha256(raw).hexdigest() != JSON_HASH or sha256(pdf).hexdigest() != PDF_HASH:

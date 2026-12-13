@@ -1,5 +1,20 @@
 # P7A final acceptance evidence
 
+## Owner-authorized finalization
+
+The owner approved F11–F13 and P7A-F1–F3 and authorized F4–F6 subject to combined regression, actual-route browser verification and hosted CI. Codex implemented the bounded public template and browser checks under the owner's explicit assignment. The historical F7 pair is retained in `docs/samples/p6b-v1/B/`. New public delivery uses `docs/samples/p6b-v2/B/`. Both feature freezes remain active. Production activation, indexing enablement and subsequent phases remain separate decisions.
+
+The template renders the canonical title, subtitle, scope, sections and entries in order. Each citation resolves to its supplied page-local target. An unavailable pair suppresses all report content and the download link. The approved JSON SHA-256 is `74d716d7b3d7403b664d6c0c02c9ae577c463f5c5bde9fee54deb0343e66b1b7`. The verified browser download is 121,811 bytes with SHA-256 `29bc532a2c6546eeb1cc9fb548d7e55597cc8d5657e86d3005cd0b8670daeb54`.
+
+Actual-route checks used Edge, Django’s project URLconf and an ephemeral PostgreSQL database with a synthetic authenticated session. All 44 page visits across 375, 768, 1280 and 1440 px returned 200, with no horizontal overflow, console errors or uncaught page exceptions. Every canonical entry title and line was present, and all 106 citation links resolved to unique DOM targets. Keyboard activation followed an evidence link. With JavaScript disabled the pricing navigation, report and internal link worked. The authenticated homepage exposed workspace/logout controls and the public report text matched the anonymous response. All checked public pages retained noindex protections.
+
+[Current sample screenshot](evidence/p7a-revision-3/sample-report-1440.png) · [Current mobile homepage](evidence/p7a-revision-3/homepage-375.png) · [Numeric branch CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49118623352)
+
+The full combined PostgreSQL suite passed **307 tests in 109.84 seconds**. Ruff lint and formatting passed (145 files), Django system checks passed and migration checks found no drift or pending migrations.
+
+## Historical pre-approval findings
+
+
 **Blocked pending frontend completion evidence and owner sample disposition.** The owner reports P7A-CL-FINAL complete. The latest available published code still renders the pending template. No later final implementation, attributable final author, final commit, publication or exact-final CI run could be established from the registered worktrees, available refs, sample-template history or retained evidence package.
 
 ## Revisions and ownership
