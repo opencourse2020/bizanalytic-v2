@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "apps.optimization",
     "apps.opportunities",
     "apps.interpretation",
+    "apps.reports",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -120,6 +121,7 @@ for public in (STATIC_ROOT, *STATICFILES_DIRS, *(BASE_DIR / "apps").glob("*/stat
         raise ImproperlyConfigured("Separate private and static storage roots")
 MEDIA_ROOT = PRIVATE_ROOT / "uploads"
 REPORT_ROOT = PRIVATE_ROOT / "reports"
+REPORTS_VERIFY_ADVANCED = os.getenv("REPORTS_VERIFY_ADVANCED") == "1"
 PROCESSING_ROOT = PRIVATE_ROOT / "tmp"
 STORAGES = {
     "default": {"BACKEND": "apps.core.storage.PrivateStorage"},

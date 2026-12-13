@@ -99,6 +99,13 @@ For deployment, provision the same pinned patch in the dedicated V2 environment 
 | D-056 | Approved under P6A-C-FINAL | Use consulting-1, interpretation-1 and claims-1 with a bounded focus and lens per section, backend-rendered values and validated fallback. | Human review of relevance, actionability and uncertainty precedes release. [Validation](docs/contracts/AI_CLAIM_VALIDATION_SPECIFICATION.md) |
 | D-057 | Approved under P6A-C-FINAL | Keep external operation disabled by default and evaluate the OpenAI Responses adapter under a single-attempt policy. | Approve model, pricing, privacy, vendor retention and operating budgets before any live trials. [Provider policy](docs/contracts/AI_PROVIDER_AND_COST_POLICY.md) |
 
+### P6B decisions for owner review
+
+| ID | Status | Decision | Rationale and release gate |
+|---|---|---|---|
+| D-058 | Owner-approved under P6B-C-FINAL | Adopt report-1 with immutable workspace-scoped diagnostic and advanced snapshots and a shared web/PDF presentation. | Proposal includes bounded diagnostic and advanced products under PD-02/06/07, pinned optional sources, distinct anchor namespaces, immutable earlier revisions and offline fallback. P8 would own entitlement-aware interpretation orchestration and controlled regeneration. [Commercial matrix](docs/contracts/REPORT_GENERATION_CONTRACT.md) |
+| D-059 | Owner-approved under P6B-C-FINAL | Use ReportLab pdf-1 for private, on-demand advanced PDF attachments. | Proposal keeps synchronous in-memory rendering and a recoverable busy/error response. Validate fonts, tagging and concurrent deployment load before production. Separately request owner approval to release the versioned static synthetic JSON/PDF pair for P7A and for P7D visual refinement. [Sample publication boundary](docs/samples/p6b-v1/README.md) |
+
 ### D-012 · Revised P0 strategy
 
 Use V1 as a read-only source of functional, commercial and analytical knowledge. Preserve prior evidence. End exhaustive legacy investigation and exclude legacy remediation. Design and implement V2 independently. Validate new V2 functionality against approved requirements and independent evidence. Detailed architecture belongs to P2, analytical design and validation to P5, AI and reporting validation to P6, and migration planning to P11. See the [approved completion report](docs/p0-discovery/final/P0_COMPLETION_REPORT.md) and the [open launch policies](docs/p0-discovery/final/08_OWNER_DECISIONS.md).
@@ -115,3 +122,22 @@ Decision or recommendation:
 Consequences, affected contracts and follow-up:
 
 Supersedes:
+
+## P6B final owner acceptance
+
+P6B-C-FINAL confirms the following earlier P6B decisions and records final acceptance. The phase-local labels belong to P6B. D-058 and D-059 retain their permanent register entries.
+
+| Earlier decision | Binding requirement | Final decision | Owner acceptance |
+|---|---|---|---|
+| P6B-D1 | Retain the reports application and immutable report-1 architecture | P6B-F1 | Accept D-058 report versioning |
+| P6B-D2 | Use ReportLab provisionally | P6B-F2 | Accept D-059 ReportLab implementation |
+| P6B-D3 | Verify server-side free and advanced separation | P6B-F3 | Accept server-side commercial feature separation |
+| P6B-D4 | Clarify advanced orchestration with external AI disabled | P6B-F4 | Accept financial integrity and evidence selection |
+| P6B-D5 | Create two reproducible synthetic datasets | P6B-F5 | Accept provisional resource safeguards |
+| P6B-D6 | Generate a sanitized canonical public sample | P6B-F6 | Accept the reported 230 passing local regressions |
+| P6B-D7 | Retain PDF functionality and defer commercial design to P7D | P6B-F7 | Accept the exact Dataset B JSON/PDF pair for P7A |
+| P6B-D8 | Verify financial integrity, top-N selection, privacy and citations | P6B-F8 | Approve the P7D commercial refinement objectives |
+| P6B-D9 | Retain synchronous PDF rendering provisionally | P6B-F9 | Authorize the Commercial Report Feature Freeze upon successful integrated CI |
+| P6B-D10 | Defer payment, final entitlements and controlled regeneration to P8/P9 | P6B-F10 | Authorize controlled P6B Git publication and integration |
+
+The freeze covers immutable report-1 and presentation revision 2, product boundaries, financial evidence semantics, evidence selection and traceability, exact source relationships, canonical sample version and identity, and web/PDF evidence consistency. Permitted subsequent work includes material correctness and security fixes, approved integration adapters, P7D presentation, P8 entitlements, approved controlled regeneration and P9/P10 performance, accessibility and release verification. New revisions preserve historical reports. Production access, deployment, public indexing and external AI require separate authorization.

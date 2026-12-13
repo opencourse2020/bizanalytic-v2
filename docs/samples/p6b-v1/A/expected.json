@@ -1,0 +1,21 @@
+{
+  "accepted": 359,
+  "classifications": [
+    "unquantified"
+  ],
+  "comparisons": 2,
+  "excluded": 1,
+  "method_hits": 0,
+  "metrics": {
+    "accessorial_charges": null,
+    "completion_rate": null,
+    "financial_count": 269,
+    "fuel_charges": null,
+    "gross_charges": "68932.000000",
+    "on_time_rate": null
+  },
+  "opportunities": 2,
+  "optimization": "insufficient_evidence",
+  "peer_rows": 0,
+  "raw": 360
+}

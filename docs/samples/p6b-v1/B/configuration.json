@@ -1,0 +1,104 @@
+{
+  "accept_exclusions": false,
+  "mapping": {
+    "columns": {
+      "accessorial_cost": 17,
+      "actual_delivery_hours": 20,
+      "base_freight_cost": 15,
+      "carrier": 8,
+      "currency": 21,
+      "delivery_status": 18,
+      "destination_city": 5,
+      "destination_country": 7,
+      "destination_region": 6,
+      "distance": 10,
+      "distance_unit": 11,
+      "fuel_surcharge": 16,
+      "load_type": 22,
+      "mode": 9,
+      "origin_city": 2,
+      "origin_country": 4,
+      "origin_region": 3,
+      "planned_delivery_hours": 19,
+      "reported_freight_cost": 14,
+      "shipment_date": 1,
+      "shipment_id": 0,
+      "weight": 12,
+      "weight_unit": 13
+    },
+    "options": {
+      "charge_basis": "inclusive",
+      "components_disjoint": true,
+      "contract_basis_default": "",
+      "contract_charge_basis": "unknown",
+      "currency": "USD",
+      "date_order": "iso",
+      "decimal_style": "dot",
+      "delivery_clock": "duration",
+      "distance_basis": "actual",
+      "distance_default": "",
+      "excluded_components": [],
+      "mode_default": "truckload",
+      "period_end": "2026-06-30",
+      "period_start": "2026-01-01",
+      "shipper_confirmed": true,
+      "source_label": "Synthetic export",
+      "volume_default": "",
+      "weight_default": ""
+    }
+  },
+  "scenario": {
+    "base": {
+      "assumptions": "Ten hypothetical shipments. Written fictional offers apply for January 2027 only. Switching costs unknown.",
+      "basis": "inclusive",
+      "cohorts": {
+        "first_by_canonical_definition": {
+          "demand": 10,
+          "offers": {
+            "aster ridge": {
+              "baseline": 0,
+              "capacity": 10,
+              "cost": "210.1250",
+              "effective": "2026-12-01",
+              "eligible": true,
+              "expiry": "2027-03-01",
+              "minimum": "na",
+              "quality": 8000,
+              "reference": "Synthetic offer and eligibility",
+              "share": "na",
+              "source": "quote"
+            },
+            "birch arc": {
+              "baseline": 10,
+              "capacity": 10,
+              "cost": "230.1250",
+              "effective": "2026-12-01",
+              "eligible": true,
+              "expiry": "2027-03-01",
+              "minimum": "na",
+              "quality": 10000,
+              "reference": "Synthetic offer and eligibility",
+              "share": "na",
+              "source": "quote"
+            }
+          },
+          "qualification": 8000,
+          "service": "on_time_bps",
+          "target": 9000,
+          "terms": "Same delivery promise and clock"
+        }
+      },
+      "currency": "USD",
+      "end": "2027-01-31",
+      "provenance": "Synthetic declarations",
+      "start": "2027-01-01",
+      "totals": {
+        "aster ridge": 10,
+        "birch arc": "na"
+      },
+      "unit": "shipments"
+    },
+    "variations": []
+  },
+  "seed": 612026
+}

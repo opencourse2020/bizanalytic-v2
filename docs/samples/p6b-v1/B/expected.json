@@ -1,0 +1,24 @@
+{
+  "accepted": 1080,
+  "classifications": [
+    "conditional_reduction",
+    "descriptive_difference",
+    "observed_exposure",
+    "unquantified"
+  ],
+  "comparisons": 5,
+  "excluded": 0,
+  "method_hits": 7,
+  "metrics": {
+    "accessorial_charges": "10790.000000",
+    "completion_rate": "0.94722222222222222222222222222222222222",
+    "financial_count": 1079,
+    "fuel_charges": "26975.000000",
+    "gross_charges": "287915.000000",
+    "on_time_rate": "0.85728250244379276637341153470185728250"
+  },
+  "opportunities": 12,
+  "optimization": "optimal",
+  "peer_rows": 1079,
+  "raw": 1080
+}
