@@ -143,3 +143,11 @@ P6B-C-FINAL confirms the following earlier P6B decisions and records final accep
 The freeze covers immutable report-1 and presentation revision 2, product boundaries, financial evidence semantics, evidence selection and traceability, exact source relationships, canonical sample version and identity, and web/PDF evidence consistency. Permitted subsequent work includes material correctness and security fixes, approved integration adapters, P7D presentation, P8 entitlements, approved controlled regeneration and P9/P10 performance, accessibility and release verification. New revisions preserve historical reports. Production access, deployment, public indexing and external AI require separate authorization.
 
 The Commercial Report Feature Freeze is active. Hosted Foundation CI passed on the integrated develop revision `c3a20d9a78baf8841cf7de40c429358e1e89486a`. [Integration verification](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49059617199)
+
+## P6B numerical presentation correction
+
+P6B-C-NUMERIC authorizes a local, display-only correction under the existing P6B decisions. Numerical formatting for new reports is implemented at revision 3 and verified against both synthetic datasets. D-058, D-059, D1–D10 and F1–F10 retain their existing approval scope. F7 continues to identify the exact original pair. Supplementary acceptance of the candidate and authorization for Git publication are pending. [Candidate hashes and verification](docs/architecture/P6B_NUMERICAL_PRESENTATION_REPORT.md)
+
+## Supplementary owner approval
+
+F11–F13 approve Numerical Presentation Standard revision 3 and the corrected Dataset B pair. The public release source is `docs/samples/p6b-v2/B/`. The original F7 artifacts are retained under `docs/samples/p6b-v1/B/` for historical verification. Both feature freezes remain active. Earlier review gates above are historical.

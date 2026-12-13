@@ -852,3 +852,13 @@ Read the [sample consumption contract](docs/samples/p6b-v1/README.md#public-samp
 | D:/django/bizanalytic-v2-p7a-review-d8db3a0/claude-test-fixture.patch | c4e5b07b96cc5e80746ce415d064defce8aa11bb18a924745e1a58a76498c639 |
 
 P7A still needs real route integration, trusted draft registry, optional contact configuration, indexing controls including enabled-state sitemap exclusions, fail-closed canonical sample validation and static PDF delivery, combined PostgreSQL regression, an integration report and Claude's browser verification. Advisory intake is deferred to P8B. P7A integration requires a separate assignment.
+
+## P6B numerical presentation handoff
+
+The backend correction is local to `codex/p6b-numeric`, based on `0196dc70eaa116e2affd8b7a4e9947a154e17397`. All 255 PostgreSQL tests passed in 136.46 seconds. The numerical portion of CR-03 is implemented for revision 3. Existing report-1 snapshots and all historical evidence stay accessible under their original pins. [Verification and comparison](docs/architecture/P6B_NUMERICAL_PRESENTATION_REPORT.md)
+
+Frontend consumers should render the supplied scope, ordered entry lines and references as escaped text. Monetary, percent and percentage-point labels are already formatted. Any future chart projection needs separately authorized raw values. For public delivery, continue to use the original F7 pair in `docs/samples/p6b-v1/B/`. The new pair in `docs/samples/p6b-numeric-candidate/B/` is for supplementary owner review only. The P7A adapter patches remain separate. [Presentation contract](docs/contracts/NUMERICAL_PRESENTATION_STANDARD.md)
+
+## Supplementary owner approval
+
+F11–F13 approve Numerical Presentation Standard revision 3 and the corrected Dataset B pair. The public release source is `docs/samples/p6b-v2/B/`. The original F7 artifacts are retained under `docs/samples/p6b-v1/B/` for historical verification. Both feature freezes remain active. Earlier review gates above are historical.

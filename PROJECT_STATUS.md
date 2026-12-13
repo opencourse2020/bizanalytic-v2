@@ -310,3 +310,11 @@ Next authorized action:
 ## P6B owner acceptance and integration gate
 
 The Commercial Report Feature Freeze is active. Hosted Foundation CI passed on the integrated develop revision `c3a20d9a78baf8841cf7de40c429358e1e89486a`. [Integration verification](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49059617199) The earlier owner-review entries record the preceding checkpoints. [Decision record](DECISIONS.md#p6b-final-owner-acceptance)
+
+## P6B numerical correction checkpoint
+
+The integrated P6B freeze and its F7 artifact identities remain in effect. On the bounded local correction branch, presentation revision 3 passed 255 PostgreSQL tests in 136.46 seconds. The numerical portion of CR-03 is implemented. The remaining P7D visual work is deferred. The owner decision is whether to accept the corrected Dataset B pair and authorize publication. [Candidate evidence and comparison](docs/architecture/P6B_NUMERICAL_PRESENTATION_REPORT.md)
+
+## Supplementary owner approval
+
+F11–F13 approve Numerical Presentation Standard revision 3 and the corrected Dataset B pair. The public release source is `docs/samples/p6b-v2/B/`. The original F7 artifacts are retained under `docs/samples/p6b-v1/B/` for historical verification. Both feature freezes remain active. Earlier review gates above are historical.

@@ -6,6 +6,7 @@ import os
 import re
 from datetime import UTC, datetime
 from decimal import Decimal
+from hashlib import sha256
 from io import StringIO
 from pathlib import Path
 from time import perf_counter
@@ -16,6 +17,7 @@ from django.urls import reverse
 from django.utils.html import escape
 
 from apps.analytics import services as analytics
+from apps.analytics.evidence import identity
 from apps.ingestion import services as intake
 from apps.interpretation import services as interpretation
 from apps.opportunities import services as opportunities
@@ -29,7 +31,8 @@ from .test_p5a_workflow import confirm_options, customer, file
 from .test_p5c_runs import ready as ready
 from .test_p6b_reports import content
 
-ROOT = Path(__file__).resolve().parents[1] / "docs" / "samples" / "p6b-v1"
+ORIGINAL = Path(__file__).resolve().parents[1] / "docs" / "samples" / "p6b-v1"
+CANDIDATE = ORIGINAL.with_name("p6b-numeric-candidate")
 pytestmark = pytest.mark.django_db(transaction=True)
 
 
@@ -97,9 +100,14 @@ def test_reference_pipeline(case, settings, tmp_path, client, monkeypatch):
     job = completed(interpretation.submit(*args, opts, generation.pk))
     assert job.evidence["origin"] == "fallback" and job.evidence["reason"] == "disabled"
     start = perf_counter()
+    sources = (run, execution, generation, job)
+    signatures = [identity(source.evidence) for source in sources]
     report = services.generate(*args, "advanced", interpretation_id=job.pk)
     assembly = perf_counter() - start
     diagnostic = services.generate(*args, "diagnostic")
+    for record, signature in zip(sources, signatures, strict=True):
+        record.refresh_from_db()
+        assert identity(record.evidence) == signature
     advanced = services.report_for(owner, workspace.pk, report.pk).document
     titles = [s["title"] for s in advanced["sections"]]
     assert [t for t in titles if t in HEADINGS] == list(HEADINGS)
@@ -212,28 +220,81 @@ def test_reference_pipeline(case, settings, tmp_path, client, monkeypatch):
     )
     if case == "B":
         assert "dataset_version" not in document and document["synthetic"] is True
-        assert "0.166667 fraction" in content(document) and "0.178608 fraction" in content(document)
+        assert "16.67%" in content(document) and "17.86%" in content(document)
     print(
         f"Case {case}: assembly={assembly:.3f}s pdf={duration:.3f}s bytes={len(serialized)} PDF={len(pdf)} pages={pages}"
     )
+    original = ORIGINAL / case
+    assert (original / "shipments.csv").read_bytes().replace(b"\r\n", b"\n") == source
+    assert json.loads((original / "configuration.json").read_bytes()) == config
+    assert json.loads((original / "expected.json").read_bytes()) == expected
+    if case == "B":
+        accepted = {
+            "report.json": "ead36e875a8c69e3f7e4de71cbdf4ce14f29e905c06272cf35a63eb75fd995a1",
+            "report.pdf": "ae26815b93d4f949771f02f08f54d15f50d7a10687d552e77992a82a7d06a147",
+        }
+        for name, digest in accepted.items():
+            assert sha256((original / name).read_bytes()).hexdigest() == digest
+    historical = json.loads((original / "report.json").read_bytes())
+    assert (
+        make_pdf(historical, synthetic_sample=case == "B").getvalue()
+        == (original / "report.pdf").read_bytes()
+    )
+    assert {k: v for k, v in historical.items() if k not in {"sections", "scope"}} == {
+        k: v for k, v in document.items() if k not in {"sections", "scope"}
+    }
+    assert historical["scope"] == document["scope"].replace(",", "")
+    for old_section, new_section in zip(historical["sections"], document["sections"], strict=True):
+        assert old_section["title"] == new_section["title"]
+        for old, new in zip(old_section["entries"], new_section["entries"], strict=True):
+            assert {k: v for k, v in old.items() if k != "lines"} == {
+                k: v for k, v in new.items() if k != "lines"
+            }
+            for previous, current in zip(old["lines"], new["lines"], strict=True):
+                if previous != current:
+                    assert re.search(r"\d|Unavailable|True|False", previous)
+    for doc in (document, diagnostic.document):
+        assert not re.search(r"(?<!\d)\d+\.\d{7,}|\d[eE][+-]\d+", content(doc))
+    if case == "B":
+        facts = {
+            e["ref"]: e["lines"] for section in document["sections"] for e in section["entries"]
+        }
+        for ref, value in {
+            "F1": "$287,915.00",
+            "F2": "99.91%",
+            "F5": "$266.84",
+            "F6": "$2.71/mile",
+            "F10": "0.1667",
+            "F11": "16.67%",
+            "F13": "5.56%",
+            "F15": "94.72%",
+            "F16": "85.73%",
+            "F17": "94.72%",
+        }.items():
+            assert value in facts["interpretation-evidence-" + ref]
+        for value in (
+            "$0.2668/lb",
+            "−$40.00",
+            "Baseline $2,301.25",
+            "Modeled cost $2,201.25",
+            "Signed difference $100.00",
+            "Service target 90.00% · Qualification 80.00%",
+            "85.88% to 85.38% · change −0.50 percentage points",
+        ):
+            assert value in content(document)
     files = {
-        "shipments.csv": source,
-        "configuration.json": pretty(config),
-        "expected.json": pretty(expected),
         "diagnostic.json": pretty(diagnostic.document),
         "report.json": serialized,
         "report.pdf": pdf,
     }
-    destination = ROOT / case
+    destination = CANDIDATE / case
     if os.environ.get("P6B_EXPORT_REFERENCES") == "1":
         destination.mkdir(exist_ok=True, parents=True)
         for name, data in files.items():
             (destination / name).write_bytes(data)
     else:
-        assert (destination / "shipments.csv").read_bytes().replace(b"\r\n", b"\n") == source
-        assert json.loads((destination / "expected.json").read_bytes()) == expected
-        assert json.loads((destination / "report.json").read_bytes()) == document
-        assert (destination / "report.pdf").read_bytes() == pdf
+        for name, data in files.items():
+            assert (destination / name).read_bytes() == data
 
 
 def test_empty_opportunity_and_glyph_boundaries():
@@ -266,8 +327,8 @@ def test_infeasible_and_adverse_comparison(ready, settings):
     document = services.generate(*args, "advanced", [execution.pk]).document
     report_text = content(document)
     assert "101 eligible shipments · 101 carriers" in report_text
-    assert "Signed difference -50.0000 USD" in report_text
-    assert "Outcome infeasible" in report_text and "Baseline feasible False" in report_text
+    assert "Signed difference −$50.00" in report_text
+    assert "Outcome infeasible" in report_text and "Baseline feasible No" in report_text
     assert "The infeasible baseline cannot establish a benefit" in report_text
     assert "Modeled cost Unavailable" in report_text
 

@@ -95,7 +95,7 @@ def resolve(
         chosen,
         dict(
             report=VERSION,
-            presentation_revision=2,
+            presentation_revision=3,
             pdf=PDF_VERSION if kind == ADVANCED else None,
             kind=kind,
             **sources,
@@ -179,7 +179,7 @@ def assemble(run, rows, models, generation, chosen, pins):
         document["interpretation_origin"] = snapshot["origin"]
         document["interpretation_reason"] = snapshot["reason"]
         scope, summary, *interpretive_sections = interpretation_sections(
-            snapshot, report_fallback=chosen is None
+            snapshot, run.context["options"]["currency"], report_fallback=chosen is None
         )
         document["sections"] = [scope, summary, *document["sections"], *interpretive_sections]
     if len(encode(document)) > MAX_BYTES:
@@ -252,6 +252,8 @@ def report_for(user, ws, pk):
     )
     if "presentation_revision" not in pins:
         current.pop("presentation_revision")  # Previously sealed report-1 documents.
+    elif pins["presentation_revision"] == 2:
+        current["presentation_revision"] = 2  # Read the sealed document with its original identity.
     if (
         pins != current
         or report.signature != identity(pins)
