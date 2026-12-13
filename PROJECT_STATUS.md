@@ -1,6 +1,6 @@
 # Project status
 
-Updated 2026-12-12 for P6B on `backend/p6b-report-generation`. P5C is owner-approved and integrated at `0137d0e` (D-042 and D-043). P2, P4, P5A and P5B are complete and owner-approved (D-025, D-029, D-033 and D-037). The integrated P4 baseline `bf910d4` passed hosted Foundation CI.
+Updated 2026-12-13 after P6B integration on `develop`. P5C is owner-approved and integrated at `0137d0e` (D-042 and D-043). P2, P4, P5A and P5B are complete and owner-approved (D-025, D-029, D-033 and D-037). The integrated P4 baseline `bf910d4` passed hosted Foundation CI.
 
 All reported local acceptance checks passed on the approved CPython 3.13.18 baseline. The results include 19 applied migrations, 22 passing PostgreSQL tests, live Redis worker execution, HTTP checks, and local workflow validation. The two documented HSTS warnings carry forward to production-specific verification in P9/P10. [P2 completion report](docs/architecture/P2_COMPLETION_REPORT.md)
 
@@ -19,14 +19,14 @@ The integrated P2 revision `f31076d` passed Foundation CI. The owner authorizes 
 | P5D Opportunity Intelligence | Codex | Complete and owner-approved locally | Integrated at `095b061` with passing hosted CI. [P5D report](docs/architecture/P5D_COMPLETION_REPORT.md) |
 | P5 Core Intelligence | Codex | P5A–P5D owner-approved | Initial-release feature freeze in effect under D-052. |
 | P6A AI interpretation | Codex | Owner-approved and locally verified | [P6A completion](docs/architecture/P6A_COMPLETION_REPORT.md) |
-| P6B Reports | Codex | Owner-approved, integration verification pending | [P6B completion report](docs/architecture/P6B_COMPLETION_REPORT.md) |
+| P6B Reports | Codex | Closed, owner-approved and integrated. Commercial Report Feature Freeze active. | [P6B completion report](docs/architecture/P6B_COMPLETION_REPORT.md) |
 | P7 Frontend | Claude | P7A branch `frontend/p7a-public-website` prepared from verified `develop`; implementation awaits P7A-CL | Integrated responsive journeys. Backlog for P7A–P7D in the [P3 completion report](docs/design/P3_COMPLETION_REPORT.md) |
 | P8 Billing and consulting | Shared | Pending | Test-mode billing and lead flows |
 | P9 QA and security | Shared | Pending | Release acceptance |
 | P10 Staging and pilot | Codex | Pending | No V1 impact, pilot approval |
 | P11 Migration and cutover | Codex | Pending | Rehearsal and owner authorization |
 
-## P6B implementation
+## P6B implementation before owner acceptance
 
 Private diagnostic and advanced reports use immutable snapshots. The advanced PDF renders the same approved presentation as the web report, with explicit evidence coverage, citation links and rule-based availability. P6B uses the verified P6A integration at `31126d1`. Production and commercial entitlement integration remain future work. The commercial adjustment adds verified diagnostic boundaries, full-population ranking and a [static synthetic sample](docs/samples/p6b-v1/README.md). All 230 local PostgreSQL-backed tests passed, including the previous 225. The 19-page incomplete reference and 35-page commercial sample passed PDF inspection. D-058, D-059 and release of the static sample pair await owner review. [Completion and release gates](docs/architecture/P6B_COMPLETION_REPORT.md)
 
@@ -309,4 +309,4 @@ Next authorized action:
 
 ## P6B owner acceptance and integration gate
 
-The owner accepted the P6B implementation and authorized publication and integration into develop. The Commercial Report Feature Freeze takes effect after successful hosted CI on the integrated revision. The earlier owner-review entries record the preceding checkpoints. [Decision record](DECISIONS.md#p6b-final-owner-acceptance)
+The Commercial Report Feature Freeze is active. Hosted Foundation CI passed on the integrated develop revision `c3a20d9a78baf8841cf7de40c429358e1e89486a`. [Integration verification](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49059617199) The earlier owner-review entries record the preceding checkpoints. [Decision record](DECISIONS.md#p6b-final-owner-acceptance)

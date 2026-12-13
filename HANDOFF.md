@@ -833,7 +833,7 @@ Use each entry's supplied `ref` as its anchor and each citation's `target` for n
 
 ## P6B-C-FINAL approval and P7A handoff
 
-The owner accepted the P6B implementation and authorized publication and integration into develop. The Commercial Report Feature Freeze takes effect after successful hosted CI on the integrated revision.
+The Commercial Report Feature Freeze is active. Hosted Foundation CI passed on the integrated develop revision `c3a20d9a78baf8841cf7de40c429358e1e89486a`. [Integration verification](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49059617199)
 
 Accepted static Dataset B pair under docs/samples/p6b-v1/B/:
 

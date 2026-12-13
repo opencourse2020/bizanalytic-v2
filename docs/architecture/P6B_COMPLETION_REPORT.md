@@ -78,7 +78,7 @@ Adjusted application files are `apps/reports/presentation.py`, `services.py` and
 
 ## Final owner acceptance and deferred work
 
-The owner accepted the P6B implementation and authorized publication and integration into develop. The Commercial Report Feature Freeze takes effect after successful hosted CI on the integrated revision.
+The Commercial Report Feature Freeze is active. Hosted Foundation CI passed on the integrated develop revision `c3a20d9a78baf8841cf7de40c429358e1e89486a`. [Integration verification](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49059617199)
 
 Accepted static Dataset B pair under docs/samples/p6b-v1/B/:
 
@@ -109,3 +109,5 @@ Preserve analytical definitions, validated financial evidence, coverage qualific
 ### Finalization verification
 
 The isolated backend PostgreSQL service was restarted after the initial connection timed out. With uv 0.13.13, `uv lock --check` resolved 38 packages. Both Ruff checks passed for 136 files. Under `uv run --locked --env-file .env`, Django `check`, `makemigrations --check --dry-run` and `migrate --check` passed. The full `pytest -q --tb=short` run passed all 230 tests in 137.07 seconds. The separate `pytest -q tests/test_p6b_references.py --tb=short` run passed all five tests in 9.80 seconds. Both runs used `P6B_EXPORT_REFERENCES=0`. The staged and local Dataset B files matched the accepted SHA-256 values. The sample directory pins the public JSON line endings and treats the reference PDFs as binary to preserve checkout bytes.
+
+The P6B implementation was published at `c4d9c126258e1116fa568465a49a47eb6a0e52a1`. After integration CI passed, both Git blobs and checked-out Dataset B files matched the approved hashes. [Branch verification](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49059438456) · [Integration verification](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49059617199)

@@ -141,3 +141,5 @@ P6B-C-FINAL confirms the following earlier P6B decisions and records final accep
 | P6B-D10 | Defer payment, final entitlements and controlled regeneration to P8/P9 | P6B-F10 | Authorize controlled P6B Git publication and integration |
 
 The freeze covers immutable report-1 and presentation revision 2, product boundaries, financial evidence semantics, evidence selection and traceability, exact source relationships, canonical sample version and identity, and web/PDF evidence consistency. Permitted subsequent work includes material correctness and security fixes, approved integration adapters, P7D presentation, P8 entitlements, approved controlled regeneration and P9/P10 performance, accessibility and release verification. New revisions preserve historical reports. Production access, deployment, public indexing and external AI require separate authorization.
+
+The Commercial Report Feature Freeze is active. Hosted Foundation CI passed on the integrated develop revision `c3a20d9a78baf8841cf7de40c429358e1e89486a`. [Integration verification](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49059617199)
