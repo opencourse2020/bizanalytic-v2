@@ -1,0 +1,6 @@
+{% comment %}
+  Dataset-version state chip (P7B). Reads the existing P5A state machine only
+  (docs/contracts/INGESTION_CONTRACT.md · States); the label is the backend's own display value.
+  Usage: {% include "components/app/version_state.html" with state=version.state label=version.get_state_display %}
+  Colour is never the only signal: the label text carries the meaning, and ready/failed add an icon.
+{% endcomment %}<span class="bz-chip {% if state == 'ready' %}bz-chip-success{% elif state == 'failed' %}bz-chip-danger{% elif state == 'pending' %}bz-chip-info{% else %}bz-chip-warning{% endif %}">{% if state == 'ready' %}<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>{% elif state == 'failed' %}<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 7v6M12 17v.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>{% elif state == 'pending' %}<span class="bz-pending-dot" aria-hidden="true"></span>{% endif %}{{ label }}</span>

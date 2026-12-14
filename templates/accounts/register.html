@@ -1,0 +1,20 @@
+{% extends "layouts/identity.html" %}
+{% comment %}
+  accounts:register (P4). POST email, password1, password2. Success always lands on the generic
+  check-email notice, including for an address that already has an account, so the page never
+  reveals whether an account exists. Rendered through p4_accounts/form.html.
+{% endcomment %}
+{% block title %}Create your account{% endblock %}
+{% block card %}
+<h1>Create your account</h1>
+<p class="bz-identity-lead">Set up a private workspace for your freight data. We'll send a link to confirm your email before you sign in.</p>
+{% include "components/app/form_errors.html" with form=form title="Check your details" %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "components/app/form_field.html" with field=form.email type="email" autocomplete="email" label="Work email" help="You sign in with this address. There is no separate username." %}
+  {% include "components/app/form_field.html" with field=form.password1 type="password" autocomplete="new-password" label="Password" help="At least 8 characters. Avoid common passwords, number-only passwords and anything close to your email." %}
+  {% include "components/app/form_field.html" with field=form.password2 type="password" autocomplete="new-password" label="Confirm password" help="You'll enter this password again when you open the verification link." %}
+  <button type="submit" class="btn btn-bz-primary w-100">Create account</button>
+</form>
+{% endblock %}
+{% block below_card %}{% url 'accounts:login' as u_login %}{% if u_login %}<p class="bz-identity-alt">Already have an account? <a href="{{ u_login }}">Sign in</a></p>{% endif %}{% endblock %}

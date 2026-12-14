@@ -1,0 +1,11 @@
+{% comment %}
+  Previous/next pager for a Django Page (P7B). Renders nothing for a single page.
+  Usage: {% include "components/app/pagination.html" with page=datasets label="Dataset pages" %}
+  Optional: param (query parameter, default "page"); keep and keep_value (one other query
+  parameter to preserve, e.g. keep="analyses" keep_value=analyses.number on the report history).
+{% endcomment %}{% if page.has_other_pages %}{% with p=param|default:"page" %}
+<nav class="bz-pager" aria-label="{{ label|default:'Pages' }}">
+  {% if page.has_previous %}<a class="btn btn-bz-outline btn-sm" href="?{{ p }}={{ page.previous_page_number }}{% if keep %}&amp;{{ keep }}={{ keep_value }}{% endif %}" rel="prev">Previous<span class="visually-hidden"> page</span></a>{% else %}<span aria-hidden="true"></span>{% endif %}
+  <span class="bz-pager-status">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn btn-bz-outline btn-sm" href="?{{ p }}={{ page.next_page_number }}{% if keep %}&amp;{{ keep }}={{ keep_value }}{% endif %}" rel="next">Next<span class="visually-hidden"> page</span></a>{% else %}<span aria-hidden="true"></span>{% endif %}
+</nav>{% endwith %}{% endif %}

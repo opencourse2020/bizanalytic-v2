@@ -1,0 +1,7 @@
+{% comment %}
+  P7B override of p4_accounts/notice.html. The P4 notices pass `heading` and `detail`; the route
+  name picks the presentation. Copy stays generic: no notice confirms whether an address has an
+  account (account-enumeration resistance).
+    check_email, verified, password_reset_complete, closed → accounts/notice.html (signed out)
+    password_change_done                                     → accounts/password_changed.html (shell)
+{% endcomment %}{% with route=request.resolver_match.url_name %}{% if route == "password_change_done" %}{% include "accounts/password_changed.html" %}{% else %}{% include "accounts/notice.html" %}{% endif %}{% endwith %}

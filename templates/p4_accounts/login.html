@@ -1,0 +1,33 @@
+{% extends "layouts/identity.html" %}
+{% comment %}
+  P7B override of p4_accounts/login.html · accounts:login.
+  POST the email in Django's `username` field, `password`, and the hidden `next`. Django's
+  generic invalid-login error also covers unverified, closed, staff and throttled accounts, so the
+  copy never says which applies. autocomplete="username" + "current-password" let password
+  managers fill and save the pair.
+{% endcomment %}
+{% block title %}Sign in{% endblock %}
+{% block card %}{% url 'accounts:password_reset' as u_reset %}{% url 'accounts:register' as u_register %}
+<h1>Sign in</h1>
+<p class="bz-identity-lead">Use the email and password you registered with.</p>
+{% if form.errors %}
+<div class="bz-form-error-summary" role="alert" tabindex="-1" data-bz-error-summary aria-labelledby="bz-error-summary-title">
+  <h2 class="h6 mb-1" id="bz-error-summary-title">We couldn't sign you in</h2>
+  {% for error in form.non_field_errors %}<p class="small mb-1">{{ error }}</p>{% endfor %}
+  {% for field in form.visible_fields %}{% if field.errors %}<p class="small mb-1"><a href="#{{ field.id_for_label }}">{{ field.label }}: {{ field.errors.0 }}</a></p>{% endif %}{% endfor %}
+  <p class="small mb-0">If you registered recently, open the verification link in your email first.</p>
+</div>
+{% endif %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% include "components/app/form_field.html" with field=form.username type="email" autocomplete="username" label="Email" %}
+  {% include "components/app/form_field.html" with field=form.password type="password" autocomplete="current-password" label="Password" %}
+  <button type="submit" class="btn btn-bz-primary w-100 mb-3">Sign in</button>
+  <div class="bz-identity-links">
+    {% if u_reset %}<a href="{{ u_reset }}">Forgot your password?</a>{% endif %}
+    {% if u_register %}<a href="{{ u_register }}">Create an account</a>{% endif %}
+  </div>
+</form>
+{% endblock %}
+{% block below_card %}{% url 'accounts:verify_resend' as u_resend %}{% if u_resend %}<p class="bz-identity-alt">No verification email? <a href="{{ u_resend }}">Send a new link</a></p>{% endif %}{% endblock %}
