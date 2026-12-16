@@ -176,3 +176,7 @@ F11–F13 approve Numerical Presentation Standard revision 3 and the corrected D
 ## P7A final owner decisions and delivery
 
 The owner approved F11–F13 and P7A-F1–F3 and authorized F4–F6 subject to combined regression, actual-route browser verification and hosted CI. Codex implemented the bounded public template and browser checks under the owner's explicit assignment. The historical F7 pair is retained in `docs/samples/p6b-v1/B/`. New public delivery uses `docs/samples/p6b-v2/B/`. Both feature freezes remain active. Production activation, indexing enablement and subsequent phases remain separate decisions.
+
+## P8A commercial policy checkpoint
+
+P8A-C authorizes local commercial infrastructure for the approved free diagnostic and one-time advanced product. The owner reported the United States in response to the merchant-country inquiry. The settlement bank and Stripe approval remain unconfirmed. The implementation uses configurable sandbox terms and pins each purchase to a workspace-owned immutable dataset version. Final price, allowance, currency, regeneration, reversals, duration, retention, tax, invoicing and live activation await explicit decisions. The local implementation and this record confer no new commercial approvals. [Decision checklist](docs/product/P8A_OWNER_DECISIONS.md)

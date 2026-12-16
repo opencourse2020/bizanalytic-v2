@@ -1,5 +1,9 @@
 # Project status
 
+## P8A commercial infrastructure · local owner review
+
+The backend worktree contains the uncommitted test-mode commercial implementation on `backend/p8a-commercial-infrastructure`, based on integrated P7A revision `bfeee7b7dd47e6fad097cd6b819777b184b7aa7b`. It adds verified one-time payment, workspace-scoped report entitlement, diagnostic consumption and retryable delivery of immutable reports. The combined PostgreSQL run passed all 315 tests, including eight commercial tests. The Core Intelligence Feature Freeze and Commercial Report Feature Freeze remain active. Live activation and commercial terms require separate decisions. See the [P8A completion report](docs/architecture/P8A_COMPLETION_REPORT.md) and [owner decision checkpoint](docs/product/P8A_OWNER_DECISIONS.md). Earlier phase entries below remain historical.
+
 Updated 2026-12-13 after P6B integration on `develop`. P5C is owner-approved and integrated at `0137d0e` (D-042 and D-043). P2, P4, P5A and P5B are complete and owner-approved (D-025, D-029, D-033 and D-037). The integrated P4 baseline `bf910d4` passed hosted Foundation CI.
 
 All reported local acceptance checks passed on the approved CPython 3.13.18 baseline. The results include 19 applied migrations, 22 passing PostgreSQL tests, live Redis worker execution, HTTP checks, and local workflow validation. The two documented HSTS warnings carry forward to production-specific verification in P9/P10. [P2 completion report](docs/architecture/P2_COMPLETION_REPORT.md)

@@ -3,11 +3,12 @@ from functools import wraps
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 
+from apps.commerce.services import enabled as commercial_sandbox
 from apps.ingestion.models import DatasetVersion
 from apps.ingestion.services import version_for
 from apps.workspaces.access import require_workspace
@@ -71,6 +72,10 @@ def start(request, workspace, dataset_id, number):
 def detail(request, workspace, run_id):
     runs = services.history(request.user, workspace.pk)
     run = get_object_or_404(runs, pk=run_id)
+    if commercial_sandbox():
+        if run.state == services.State.COMPLETE:
+            return redirect("commerce:offer", workspace.pk, run.pk)
+        return JsonResponse({"analysis": run.pk, "state": run.state})
     result = {}
     if run.state == services.State.COMPLETE:
         result = runs.values("evidence__scalars", "evidence__limitations").get(pk=run_id)

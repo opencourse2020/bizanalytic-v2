@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404
 
 from apps.analytics.evidence import encode, identity
 from apps.analytics.registry import PARAMETERS
+from apps.commerce import services as commerce
 from apps.ingestion.services import ready_shipments
 from apps.interpretation import services as interpretation
 from apps.interpretation.claims import deterministic
@@ -190,12 +191,28 @@ def assemble(run, rows, models, generation, chosen, pins):
 def generate(
     user, ws, analysis, kind, execution_ids=(), generation_id=None, interpretation_id=None
 ):
+    if commerce.enabled():
+        if execution_ids or generation_id is not None or interpretation_id is not None:
+            raise Http404
+        if kind == ADVANCED:
+            return commerce.fulfill(user, ws, analysis)
+        if kind == DIAGNOSTIC:
+            return commerce.diagnostic(user, ws, analysis)
+        raise Http404
+    return _generate(user, ws, analysis, kind, execution_ids, generation_id, interpretation_id)
+
+
+def _generate(
+    user, ws, analysis, kind, execution_ids=(), generation_id=None, interpretation_id=None
+):
     args = (user, ws, analysis, kind, execution_ids, generation_id, interpretation_id)
     run, models, generation, chosen, pins = resolve(*args)
     signature = identity(pins)
-    existing = history(user, ws).filter(signature=signature)
-    if existing.exists():
-        return existing.get()
+    existing = Report.objects.filter(
+        signature=signature, actor=user, workspace_id=ws, analysis=run, kind=kind
+    ).first()
+    if existing is not None:
+        return existing
     document = assemble(run, rows_for(user, ws, run.context), models, generation, chosen, pins)
     with transaction.atomic():
         *_, current = resolve(*args, lock=True)
@@ -226,7 +243,7 @@ def history(user, ws):
         pass
     else:
         kinds.append(ADVANCED)
-    return (
+    reports = (
         Report.objects.filter(
             workspace_id=ws,
             actor=user,
@@ -236,6 +253,8 @@ def history(user, ws):
         .defer("pins", "document")
         .order_by("-pk")
     )
+
+    return commerce.permitted_reports(user, ws, reports) if commerce.enabled() else reports
 
 
 def report_for(user, ws, pk):

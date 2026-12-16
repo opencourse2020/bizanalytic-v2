@@ -1,5 +1,9 @@
 # Cross-agent handoff
 
+## P8A backend handoff · local review
+
+P7B frontend work can consume the [P8A frontend contract](docs/contracts/P8A_FRONTEND_HANDOFF.md) after integration. Customer navigation starts with the allowance and preflight, continues through hosted sandbox Checkout and status, and opens an immutable report after fulfillment. Use the backend's action list, snapshot amount, currency and scope. Receipt processing and delivery can complete at different times. The production UI and provider-account verification remain pending. The backend implementation is local to `D:/django/bizanalytic-v2-backend` on `backend/p8a-commercial-infrastructure`. [Verification and release dependencies](docs/architecture/P8A_COMPLETION_REPORT.md)
+
 ## Initial handoff
 From: project planning / To: Codex
 Phase: P0-C
