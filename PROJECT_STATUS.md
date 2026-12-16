@@ -1,6 +1,8 @@
 # Project status
 
-## P7B combined checkpoint · 2026-12-16
+## P7B COMBINED INTEGRATION PUBLISHED — FRONTEND RECONCILIATION PENDING
+
+The published implementation is `c9ed0153be9d22eb6d9960968c11c3e4ce04fae7` on `integration/p7b-workspace-dashboard`. Local and hosted PostgreSQL runs each had 386 passes and two known frontend failures. Both browser checks passed. Claude should use the [integration report and checkout instructions](docs/architecture/P7B_INTEGRATION_REPORT.md). P7B remains open under F12.
 
 The combined branch uses approved frontend e5858ac and backend ecd63b1 on develop bfeee7b. PR 7 remains recorded on docs/p0-knowledge-extraction. Both feature freezes remain active. P8A stays isolated. Earlier checkpoint entries below are historical. Final acceptance requires Claude's reconciliation, browser verification and successful integrated CI.
 
