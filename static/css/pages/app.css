@@ -176,6 +176,7 @@
 .bz-next-action.is-warning { border-left-color: var(--bz-warning-600); }
 .bz-next-action.is-danger { border-left-color: var(--bz-danger-600); }
 .bz-next-action.is-success { border-left-color: var(--bz-success-600); }
+.bz-next-action.is-info { border-left-color: var(--bz-info-600); }
 .bz-next-action h2 { font-size: var(--bz-fs-h3); margin-bottom: var(--bz-space-2); }
 .bz-next-action p { max-width: 40rem; }
 .bz-actions { display: flex; flex-wrap: wrap; gap: var(--bz-space-2); align-items: center; }
@@ -261,3 +262,13 @@ a.bz-history-title:hover { text-decoration: underline; }
   border: 2px solid var(--bz-gray-500); color: var(--bz-gray-300);
   font-size: var(--bz-fs-micro); font-weight: 700;
 }
+
+/* P7B final: the latest report, shown with its own dataset version (dashboard.latest_report). */
+.bz-latest-report {
+  padding: var(--bz-space-4);
+  border: 1px solid var(--bz-gray-200);
+  border-radius: var(--bz-radius-md);
+  background: var(--bz-gray-50);
+}
+.bz-latest-report h3 a { color: inherit; }
+

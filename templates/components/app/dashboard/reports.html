@@ -1,0 +1,40 @@
+{% comment %}
+  Dashboard reports (P7B, H3). Rendered only when app_features.reports is true. Three distinct
+  states: dashboard.reports_unavailable (operational failure, neutral status, no detail),
+  an empty successful history, and accessible completed reports. dashboard.latest_report is shown
+  with its own dataset and version identity (dataset_id, document.dataset_version): it may belong
+  to an older dataset than the one needing attention, so nothing here links it to another slot.
+  Links open the authoritative detail route only; no PDF, purchase, regeneration or entitlement
+  is inferred from the list.
+  Needs: workspace, dashboard (reports, latest_report, reports_unavailable).
+{% endcomment %}{% with latest=dashboard.latest_report %}
+<section class="bz-card p-4" aria-labelledby="recent-reports-title">
+  <div class="bz-card-head"><h2 id="recent-reports-title">Reports</h2><a href="{% url 'reports:history' workspace.pk %}">All reports</a></div>
+  {% if dashboard.reports_unavailable %}
+  <p class="mb-0 bz-unavailable" role="status">Report history is temporarily unavailable. Your saved reports are not affected; try again shortly.</p>
+  {% elif latest %}
+  <div class="bz-latest-report">
+    <p class="bz-section-label mb-1">Latest report</p>
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
+      <h3 class="h6 mb-1"><a href="{% url 'reports:detail' workspace.pk latest.pk %}">{{ latest.document.title|default:latest.get_kind_display }}</a></h3>
+      {% if latest.document.title and latest.document.title != latest.get_kind_display %}<span class="bz-chip {% if latest.kind == 'advanced' %}bz-chip-info{% else %}bz-chip-neutral{% endif %}">{{ latest.get_kind_display }}</span>{% endif %}
+    </div>
+    <div class="bz-history-meta">
+      {% if latest.document.subtitle %}<span>{{ latest.document.subtitle }}</span>{% endif %}
+      {% if latest.document.dataset_version %}<span>Built from dataset version {{ latest.document.dataset_version }}</span>{% endif %}
+      <span>Created {{ latest.created_at|date:"M j, Y" }}</span>
+    </div>
+    {% if latest.document.scope %}<div class="bz-history-meta"><span>{{ latest.document.scope }}</span></div>{% endif %}
+    <div class="bz-actions mt-3">
+      <a class="btn btn-bz-outline btn-sm" href="{% url 'reports:detail' workspace.pk latest.pk %}">Open report</a>
+      {% if latest.dataset_id %}<a class="btn btn-bz-ghost btn-sm" href="{% url 'ingestion:dataset' workspace.pk latest.dataset_id %}">View source dataset</a>{% endif %}
+    </div>
+  </div>
+  {% if dashboard.reports|length > 1 %}
+  <h3 class="h6 mt-4 mb-2">Earlier reports</h3>
+  {% include "components/app/report_history.html" with reports=dashboard.reports|slice:"1:" workspace=workspace no_pager=True %}
+  {% endif %}
+  {% else %}
+  {% include "components/app/report_history.html" with reports=dashboard.reports workspace=workspace no_pager=True %}
+  {% endif %}
+</section>{% endwith %}

@@ -1,18 +1,18 @@
 {% extends "layouts/app.html" %}
 {% comment %}
   P7B override of apps/workspaces/templates/p4_workspaces/home.html · workspaces:home and
-  workspaces:detail. The customer dashboard, ordered by decision value:
-    1 next recommended action · 2 current dataset and readiness · 3 recent datasets (real records)
-    4 saved reports · 5 opportunities (when authorised) · 6 advisory.
-  Today the P4 view supplies only `workspace` (pk, name, status), so the page renders its neutral
-  state: it cannot tell a new workspace from one with datasets, and says nothing about either.
-  States A–E render when the backend supplies the proposed `dashboard` context and, for reports
-  and opportunities, `app_features` (docs/design/P7B_BACKEND_HANDOFF.md H1–H3):
-    A  dashboard.datasets_total == 0                       → getting started
-    B  dashboard.current.version.state != "ready"            → next action from the P5A state
-    C  dashboard.current.version.state == "ready"            → readiness and analysis action
-    D  app_features.reports and dashboard.reports            → recent saved reports
-    E  dashboard.notice / reports_unavailable / failed state → non-sensitive guidance
+  workspaces:detail. Context: workspace and dashboard from apps/workspaces/dashboard.py, plus
+  app_features from the navigation context processor (docs/contracts/WORKSPACE_DASHBOARD_CONTRACT.md).
+  The slots are independent business states selected by the backend; the template never compares
+  versions, dates or states to choose between them:
+    dashboard.attention  customer-actionable unfinished version  → next action (customer task)
+    dashboard.pending    waiting validation, nothing to do yet   → in-progress status (no task)
+    dashboard.ready      most recent ready version               → readiness, always when present
+    dashboard.latest_report  its own dataset and version          → latest report
+  An unfinished newer upload therefore never hides an older ready version. With no slot, a zero
+  datasets_total is the first-upload state; otherwise the neutral dataset prompt. A context with
+  only the compatibility field `current` renders it as the next action and nothing else.
+  No dashboard context at all renders the neutral fallback and claims nothing about contents.
   A suspended or inaccessible workspace never reaches this template: P4 returns a generic 404.
   No KPI tiles, savings estimates, invented activity or aggregated opportunity values.
 {% endcomment %}
@@ -34,13 +34,30 @@
   <div class="bz-dash-stack">
     {% if not dashboard %}
       {% include "components/app/dashboard/getting_started.html" %}
+    {% elif dashboard.attention %}
+      {% include "components/app/dashboard/next_action.html" with current=dashboard.attention %}
+    {% elif dashboard.pending %}
+      {% include "components/app/dashboard/processing.html" with card=dashboard.pending %}
+    {% elif dashboard.ready %}
+      {% include "components/app/dashboard/next_action.html" with current=dashboard.ready %}
     {% elif dashboard.current %}
       {% include "components/app/dashboard/next_action.html" with current=dashboard.current %}
-      {% if dashboard.current.version.state == "ready" %}{% include "components/app/dashboard/readiness.html" with current=dashboard.current %}{% endif %}
     {% elif dashboard.datasets_total == 0 %}
       {% include "components/app/dashboard/getting_started.html" with new=True %}
     {% else %}
       {% include "components/app/dashboard/getting_started.html" %}
+    {% endif %}
+
+    {% if dashboard.ready %}
+      {% if dashboard.attention or dashboard.pending %}
+        {% include "components/app/dashboard/readiness.html" with current=dashboard.ready show_actions=True %}
+      {% else %}
+        {% include "components/app/dashboard/readiness.html" with current=dashboard.ready %}
+      {% endif %}
+    {% endif %}
+
+    {% if dashboard and app_features.reports %}
+      {% include "components/app/dashboard/reports.html" %}
     {% endif %}
 
     {% if dashboard.recent_datasets %}
@@ -49,24 +66,13 @@
       {% include "components/app/dataset_history.html" with datasets=dashboard.recent_datasets workspace=workspace no_pager=True %}
     </section>
     {% endif %}
-
-    {% if dashboard and app_features.reports %}
-    <section class="bz-card p-4" aria-labelledby="recent-reports-title">
-      <div class="bz-card-head"><h2 id="recent-reports-title">Recent reports</h2><a href="{% url 'reports:history' workspace.pk %}">All reports</a></div>
-      {% if dashboard.reports_unavailable %}
-      <p class="mb-0 bz-unavailable" role="status">Report history is temporarily unavailable. Your saved reports are not affected; try again shortly.</p>
-      {% else %}
-      {% include "components/app/report_history.html" with reports=dashboard.reports workspace=workspace no_pager=True %}
-      {% endif %}
-    </section>
-    {% endif %}
   </div>
 
   <div class="bz-dash-stack">
-    {% if not dashboard or not dashboard.current or dashboard.current.version.state != "ready" %}
-      {% include "components/app/dashboard/side.html" with show_upload_help=True %}
-    {% else %}
+    {% if dashboard.ready or dashboard.current.version.state == "ready" %}
       {% include "components/app/dashboard/side.html" %}
+    {% else %}
+      {% include "components/app/dashboard/side.html" with show_upload_help=True %}
     {% endif %}
   </div>
 </div>

@@ -1,10 +1,15 @@
 {% comment %}
-  Ready dataset summary (P7B, State C). Needs workspace and current (ready version):
+  Ready dataset summary (P7B). home.html passes dashboard.ready whenever it exists, independently
+  of dashboard.attention and dashboard.pending, so an unfinished newer upload never hides it.
+  Needs workspace and current (the ready version card):
     current.version       DatasetVersion (select_related dataset)
     current.period_label  confirmed reporting period, backend label ("2026-01-01 to 2026-06-30")
     current.counts        {raw, accepted, excluded} labels from apps/reports/numbers.amount(n, "count")
     current.capabilities  [{label, status, note}] from the version's P5A capability assessment;
                           status is supported | structural_only | unsupported
+    current.analysis_available  the analytics start route is permitted for this version
+  Optional show_actions: true when another version holds the next-action slot, so this card
+  carries the ready version's own actions (analysis only when analysis_available is true).
   A value the backend does not supply is shown as "Not available", never as zero.
 {% endcomment %}{% with v=current.version %}
 <section class="bz-card p-4" aria-labelledby="readiness-title">
@@ -12,14 +17,22 @@
     <h2 id="readiness-title">Data readiness</h2>
     <a href="{% url 'ingestion:dataset' workspace.pk v.dataset_id %}">All versions</a>
   </div>
+  {% if show_actions %}<p class="small bz-text-muted">Your latest ready version stays available while other uploads are checked.</p>{% endif %}
   <dl class="bz-facts mb-4">
     <div><dt>Dataset</dt><dd>{{ v.dataset.name }}</dd></div>
     <div><dt>Version</dt><dd>{{ v.number }}</dd></div>
     <div><dt>Reporting period</dt><dd>{% if current.period_label %}{{ current.period_label }}{% else %}<span class="bz-unavailable">Not available</span>{% endif %}</dd></div>
     <div><dt>Ready since</dt><dd>{% if v.ready_at %}{{ v.ready_at|date:"M j, Y" }}{% else %}<span class="bz-unavailable">Not available</span>{% endif %}</dd></div>
+    <div><dt>Source rows</dt><dd>{% if current.counts.raw or current.counts.raw == 0 %}{{ current.counts.raw }}{% else %}<span class="bz-unavailable">Not available</span>{% endif %}</dd></div>
     <div><dt>Accepted shipments</dt><dd>{% if current.counts.accepted or current.counts.accepted == 0 %}{{ current.counts.accepted }}{% else %}<span class="bz-unavailable">Not available</span>{% endif %}</dd></div>
     <div><dt>Excluded rows</dt><dd>{% if current.counts.excluded or current.counts.excluded == 0 %}{{ current.counts.excluded }}{% else %}<span class="bz-unavailable">Not available</span>{% endif %}</dd></div>
   </dl>
+  {% if show_actions %}
+  <div class="bz-actions mb-4">
+    {% if current.analysis_available %}<a class="btn btn-bz-primary" href="{% url 'analytics:start' workspace.pk v.dataset_id v.number %}">Analyse this version</a>{% endif %}
+    <a class="btn {% if current.analysis_available %}btn-bz-outline{% else %}btn-bz-primary{% endif %}" href="{% url 'ingestion:version' workspace.pk v.dataset_id v.number %}">View ready version</a>
+  </div>
+  {% endif %}
   {% if current.capabilities %}
   <h3 class="h6 mb-2">What this data supports</h3>
   <ul class="bz-cap-list">

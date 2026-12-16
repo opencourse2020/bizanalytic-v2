@@ -1,8 +1,11 @@
 """Synthetic P7B dashboard states, shared by tests/test_p7b_dashboard.py and tests/p7b_urls.py.
 
-Every value is invented for presentation testing. Shapes follow the proposed `dashboard` and
-`app_features` context in docs/design/P7B_BACKEND_HANDOFF.md (H1–H3); counts are already-formatted
-labels, as the backend formatter would supply them. Nothing here is customer data or a real result.
+Every value is invented for presentation testing. Shapes follow the approved `dashboard` and
+`app_features` context in docs/contracts/WORKSPACE_DASHBOARD_CONTRACT.md: independent attention,
+pending and ready version cards, `current` as the compatibility field (first of attention, ready,
+pending), report summaries with their own dataset_id and version_id, and counts as
+already-formatted labels. These are fixture-only presentation states, not functional evidence;
+the database-backed scenarios are in tests/test_p7b_final.py. Nothing here is customer data.
 """
 
 from datetime import UTC, datetime
@@ -79,87 +82,145 @@ CAPABILITIES = [
 ALL_FEATURES = {"reports": True, "opportunities": True, "analytics": True}
 
 
-def current(state, **extra):
-    base = {"version": version(state), "counts": COUNTS if state in ("review", "ready") else {}}
+def card(state, *, number=2, dataset_pk=11, name="Q3 shipments (synthetic)", **extra):
+    base = {
+        "version": version(state, number=number, dataset_pk=dataset_pk, name=name),
+        "counts": COUNTS if state in ("review", "ready") else {},
+    }
     return base | extra
 
 
+def slots(*, attention=None, ready=None, pending=None, **rest):
+    """A dashboard as the adapter returns it: current is the first of attention, ready, pending."""
+    return {
+        "attention": attention,
+        "ready": ready,
+        "pending": pending,
+        "current": attention or ready or pending,
+        **rest,
+    }
+
+
+def summary(pk, kind, title, *, dataset_pk=11, version_pk=902, number=2):
+    item = report(pk, kind, title)
+    item.dataset_id, item.version_id = dataset_pk, version_pk
+    item.document = {**item.document, "dataset_version": number}
+    return item
+
+
+READY = card(
+    "ready",
+    period_label="2026-07-01 to 2026-09-30",
+    capabilities=CAPABILITIES,
+    analysis_available=True,
+)
+OLDER_READY = card(
+    "ready",
+    number=1,
+    dataset_pk=10,
+    name="October LTL (synthetic)",
+    period_label="2026-10-01 to 2026-10-31",
+    capabilities=CAPABILITIES,
+    analysis_available=True,
+)
+
+
 STATES = {
-    # State A: the backend confirmed there is no dataset.
-    "new": {"dashboard": {"datasets_total": 0, "recent_datasets": [], "reports": []}},
-    # Neutral: today's real route, with no dashboard context.
+    # The backend confirmed there is no dataset.
+    "new": {"dashboard": slots(datasets_total=0, recent_datasets=[], reports=[])},
+    # Fallback: no dashboard context at all (a view that supplies only `workspace`).
     "neutral": {},
-    # State B: action required, one per P5A state.
-    "select-sheet": {"dashboard": {"datasets_total": 1, "current": current("select_sheet")}},
-    "mapping": {"dashboard": {"datasets_total": 1, "current": current("mapping")}},
-    "pending": {"dashboard": {"datasets_total": 1, "current": current("pending")}},
+    # Datasets exist but none has a version yet.
+    "shells": {"dashboard": slots(datasets_total=1, recent_datasets=RECENT[:1], reports=[])},
+    # Attention: one per actionable P5A state.
+    "select-sheet": {"dashboard": slots(datasets_total=1, attention=card("select_sheet"))},
+    "mapping": {"dashboard": slots(datasets_total=1, attention=card("mapping"))},
+    "pending-stale": {
+        "dashboard": slots(datasets_total=1, attention=card("pending", retry_available=True))
+    },
     "review-exclusions": {
-        "dashboard": {
-            "datasets_total": 2,
-            "current": current("review", has_exclusions=True),
-            "recent_datasets": RECENT,
-        }
+        "dashboard": slots(
+            datasets_total=2,
+            attention=card("review", has_exclusions=True),
+            recent_datasets=RECENT,
+        )
     },
     "review-blocked": {
-        "dashboard": {"datasets_total": 1, "current": current("review", blocked=True)}
+        "dashboard": slots(datasets_total=1, attention=card("review", blocked=True))
     },
-    "review-clean": {"dashboard": {"datasets_total": 1, "current": current("review")}},
+    "review-clean": {"dashboard": slots(datasets_total=1, attention=card("review"))},
     "failed": {
-        "dashboard": {
-            "datasets_total": 1,
-            "current": current(
+        "dashboard": slots(
+            datasets_total=1,
+            attention=card(
                 "failed",
                 retry_available=True,
                 failure="Processing could not be queued. Try again in a moment.",
             ),
-        }
+        )
     },
-    # State C: ready, without and with an available analysis route.
+    "failed-no-retry": {
+        "dashboard": slots(datasets_total=1, attention=card("failed", retry_available=False))
+    },
+    # Waiting: background validation, no customer task.
+    "pending": {"dashboard": slots(datasets_total=1, pending=card("pending"))},
+    # Ready, without and with an available analysis route.
     "ready": {
-        "dashboard": {
-            "datasets_total": 2,
-            "current": current(
-                "ready",
-                period_label="2026-07-01 to 2026-09-30",
-                capabilities=CAPABILITIES,
-                analysis_available=False,
-            ),
-            "recent_datasets": RECENT,
-        }
+        "dashboard": slots(
+            datasets_total=2, ready={**READY, "analysis_available": False}, recent_datasets=RECENT
+        )
     },
-    # State D: ready with saved reports, in an environment that exposes reports.
+    # An older ready version and a newer upload that needs attention, at the same time.
+    "mixed": {
+        "app_features": ALL_FEATURES,
+        "dashboard": slots(
+            datasets_total=2,
+            attention=card("mapping", number=1),
+            ready=OLDER_READY,
+            recent_datasets=RECENT,
+            reports=[],
+        ),
+    },
+    # An older ready version while a newer upload is validated in the background.
+    "ready-pending": {
+        "dashboard": slots(
+            datasets_total=2, pending=card("pending", number=3), ready=READY, recent_datasets=RECENT
+        )
+    },
+    # Ready with saved reports; the latest report belongs to an older dataset version.
     "reports": {
         "app_features": ALL_FEATURES,
-        "dashboard": {
-            "datasets_total": 2,
-            "current": current(
-                "ready",
-                period_label="2026-07-01 to 2026-09-30",
-                capabilities=CAPABILITIES,
-                analysis_available=True,
-            ),
-            "recent_datasets": RECENT,
-            "reports": [
-                report(31, "advanced", "Freight report · Q3 shipments (synthetic)"),
-                report(30, "diagnostic", "Freight diagnostic · Q3 shipments (synthetic)"),
+        "dashboard": slots(
+            datasets_total=2,
+            attention=card("mapping", number=3),
+            ready=READY,
+            recent_datasets=RECENT,
+            reports=[
+                summary(31, "advanced", "Freight report · October LTL (synthetic)", dataset_pk=10),
+                summary(30, "diagnostic", "Freight diagnostic · Q3 shipments (synthetic)"),
             ],
-        },
+            latest_report=None,
+        ),
     },
-    # State E: a temporarily unavailable section and a non-sensitive notice.
+    # A temporarily unavailable report history and its fixed notice.
     "unavailable": {
         "app_features": ALL_FEATURES,
-        "dashboard": {
-            "datasets_total": 1,
-            "current": current("ready", analysis_available=True),
-            "reports_unavailable": True,
-            "notice": {
+        "dashboard": slots(
+            datasets_total=1,
+            ready=card("ready", analysis_available=True),
+            reports=[],
+            reports_unavailable=True,
+            notice={
                 "level": "warning",
-                "title": "Some information is temporarily unavailable.",
-                "detail": "Refresh in a few minutes.",
+                "title": "Report history unavailable",
+                "detail": "Try again later.",
             },
-        },
+        ),
     },
+    # Compatibility: a context that supplies only `current`.
+    "legacy-current": {"dashboard": {"datasets_total": 1, "current": card("mapping")}},
 }
+STATES["reports"]["dashboard"]["latest_report"] = STATES["reports"]["dashboard"]["reports"][0]
 
 
 def context(state):

@@ -1,5 +1,16 @@
 # Project status
 
+## P7B final acceptance · 2026-12-16 (Claude Code)
+
+**P7B final acceptance evidence is submitted for owner approval.** Claude reconciled the two failing frontend expectations on the combined branch `integration/p7b-workspace-dashboard` (start `c9ed015`) and rendered the dashboard's attention, pending, ready and latest-report states independently. The customer workflows were verified in an actual browser with native POSTs and no override.
+
+- Only templates, one stylesheet, tests and documentation changed. There is no backend change, and both feature freezes hold.
+- The commit is pushed fast-forward to the integration branch. The exact SHA and the hosted CI run are recorded in `HANDOFF.md`.
+- Nothing is merged into `develop` or `main`, and no pull request was opened.
+- It builds on Codex's `dd08088`, which added [the integration report](docs/architecture/P7B_INTEGRATION_REPORT.md). P7C is not authorized.
+
+[Final acceptance report](docs/design/P7B_FINAL_ACCEPTANCE_REPORT.md)
+
 ## P7B COMBINED INTEGRATION PUBLISHED — FRONTEND RECONCILIATION PENDING
 
 The published implementation is `c9ed0153be9d22eb6d9960968c11c3e4ce04fae7` on `integration/p7b-workspace-dashboard`. Local and hosted PostgreSQL runs each had 386 passes and two known frontend failures. Both browser checks passed. Claude should use the [integration report and checkout instructions](docs/architecture/P7B_INTEGRATION_REPORT.md). P7B remains open under F12.
@@ -34,7 +45,7 @@ The integrated P2 revision `f31076d` passed Foundation CI. The owner authorizes 
 | P5 Core Intelligence | Codex | P5A–P5D owner-approved | Initial-release feature freeze in effect under D-052. |
 | P6A AI interpretation | Codex | Owner-approved and locally verified | [P6A completion](docs/architecture/P6A_COMPLETION_REPORT.md) |
 | P6B Reports | Codex | Closed, owner-approved and integrated. Commercial Report Feature Freeze active. | [P6B completion report](docs/architecture/P6B_COMPLETION_REPORT.md) |
-| P7 Frontend | Claude / Codex | Owner-approved P7A finalization integrated into develop. P7B FRONTEND OWNER-APPROVED — BACKEND INTEGRATION PENDING (P7B-D1–D12); published on `frontend/p7b-accounts-dashboard`; H0 blocker open. | [Final verification](docs/architecture/P7A_FINAL_ACCEPTANCE_REPORT.md) · [P7B report](docs/design/P7B_COMPLETION_REPORT.md) |
+| P7 Frontend | Claude / Codex | Owner-approved P7A finalization integrated into develop. P7B frontend and backend combined on `integration/p7b-workspace-dashboard`; final acceptance evidence submitted for owner approval (P7B-CL-FINAL). Not merged into `develop`. | [Final verification](docs/architecture/P7A_FINAL_ACCEPTANCE_REPORT.md) · [P7B report](docs/design/P7B_COMPLETION_REPORT.md) · [P7B final acceptance](docs/design/P7B_FINAL_ACCEPTANCE_REPORT.md) |
 | P8 Billing and consulting | Shared | Pending | Test-mode billing and lead flows |
 | P9 QA and security | Shared | Pending | Release acceptance |
 | P10 Staging and pilot | Codex | Pending | No V1 impact, pilot approval |

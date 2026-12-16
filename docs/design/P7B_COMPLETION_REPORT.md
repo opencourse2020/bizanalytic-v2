@@ -1,6 +1,23 @@
 # P7B completion report · Customer accounts, workspace and dashboard
 
-Date: 2026-12-13. Author: Claude Code. Assignment: P7B-CL, then P7B-CL-CHECKPOINT. Status: **P7B FRONTEND OWNER-APPROVED — BACKEND INTEGRATION PENDING.**
+Date: 2026-12-13, updated 2026-12-16. Author: Claude Code. Assignment: P7B-CL, then P7B-CL-CHECKPOINT, then P7B-CL-FINAL. Status: **final acceptance evidence submitted for owner approval** (see section 0a). The checkpoint status below is kept as history.
+
+## 0a. Final acceptance update (P7B-CL-FINAL, 2026-12-16)
+
+- Starting point: combined branch `integration/p7b-workspace-dashboard` at `c9ed015` (frontend `e5858ac` plus backend `ecd63b1` on develop `bfeee7b`). It had 386 of 388 tests passing locally and a failing hosted CI run, [49682771605](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49682771605), caused by the two documented expectations in `tests/test_p7b_accounts.py`.
+- Both expectations were reconciled to the dashboard contract without deleting, skipping or weakening them. The absence cases they used to cover became separate tests: production, suspended, no workspace, staff, and unauthorized access.
+- The dashboard now renders `attention`, `pending`, `ready` and `latest_report` independently:
+  - a newer unfinished upload never hides an older ready version;
+  - pending work is a status, not a task;
+  - the latest report names its own dataset version.
+  The two adjustments listed in section 0 (P7B-D5, P7B-D7) are done.
+- H0 is resolved on the combined branch by Codex's backend: native browser POSTs succeed with no override.
+- Evidence, the 20-scenario matrix, browser results, screenshots and regression counts: [P7B final acceptance report](P7B_FINAL_ACCEPTANCE_REPORT.md).
+- History kept: PR 7 merged into `docs/p0-knowledge-extraction` at `b964b62`, not `develop`; the two failures above are resolved by this assignment.
+
+### Checkpoint status (historical)
+
+Status at P7B-CL-CHECKPOINT: **P7B FRONTEND OWNER-APPROVED — BACKEND INTEGRATION PENDING.**
 
 ## 0. Checkpoint update (P7B-CL-CHECKPOINT)
 

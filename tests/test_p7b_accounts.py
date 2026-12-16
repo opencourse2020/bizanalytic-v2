@@ -164,8 +164,13 @@ def test_settings_shell_password_change_and_closure_pages(client):
     assert 'autocomplete="family-name"' in field(settings_page, "last_name")
     logout = reverse("accounts:logout")
     assert f'action="{logout}"' in settings_page and f'href="{logout}"' not in settings_page
-    # Settings views supply no workspace, so no workspace-scoped link is built.
-    assert reverse("ingestion:history", args=[workspace.pk]) not in settings_page
+    # P7B-CL-FINAL reconciliation (WORKSPACE_DASHBOARD_CONTRACT.md "Navigation and authority",
+    # H5): an eligible owner's active workspace is supplied on account pages, so the shell links
+    # to its datasets, and in the test environment app_features enables the three tool links.
+    # Absence cases (suspended, none, staff, production) are separate tests below.
+    assert f'href="{reverse("ingestion:history", args=[workspace.pk])}"' in settings_page
+    for name in ("analytics:history", "reports:history", "opportunities:history"):
+        assert f'href="{reverse(name, args=[workspace.pk])}"' in settings_page, name
     assert 'aria-current="page"' in settings_page
 
     change = client.get(reverse("accounts:password_change")).content.decode()
@@ -211,7 +216,12 @@ def test_logout_is_post_only(client):
     assert urlsplit(response.url).path == reverse("accounts:login")
 
 
-def test_workspace_dashboard_actual_route_is_neutral(client):
+def test_workspace_dashboard_actual_route_is_explicit_empty_state(client):
+    # P7B-CL-FINAL reconciliation (WORKSPACE_DASHBOARD_CONTRACT.md "Frontend integration"): the
+    # adapter now supplies dashboard with datasets_total 0 and no version, so the actual route
+    # shows the explicit first-upload state instead of the pre-adapter neutral prompt, and the
+    # navigation shows the features app_features permits in the test environment. The neutral
+    # fallback for a missing dashboard context stays covered in tests/test_p7b_dashboard.py.
     user, workspace = customer()
     client.force_login(user)
     response = client.get(reverse("workspaces:home"))
@@ -219,14 +229,65 @@ def test_workspace_dashboard_actual_route_is_neutral(client):
     assert response.status_code == 200
     assert_page(html)
     assert workspace.name in html
-    assert "Upload freight data or continue where you left off" in html
-    assert reverse("ingestion:upload", args=[workspace.pk]) in html
-    assert reverse("ingestion:history", args=[workspace.pk]) in html
-    # Local/test-only routes stay out of navigation without a capability context.
-    assert reverse("reports:history", args=[workspace.pk]) not in html
-    assert reverse("opportunities:history", args=[workspace.pk]) not in html
+    assert response.context["dashboard"]["datasets_total"] == 0
+    assert "Upload your first freight dataset" in html
+    assert "Upload freight data or continue where you left off" not in html
+    assert "Data readiness" not in html and "Next step" in html
+    assert f'href="{reverse("ingestion:upload", args=[workspace.pk])}"' in html
+    assert f'href="{reverse("ingestion:history", args=[workspace.pk])}"' in html
+    for name in ("analytics:history", "reports:history", "opportunities:history"):
+        assert f'href="{reverse(name, args=[workspace.pk])}"' in html, name
+    assert "No saved reports yet" in html  # reports enabled, successful empty history
+    assert "temporarily unavailable" not in html
     for banned in ("$118", "annualized", "savings"):
         assert banned not in html.lower()
+
+
+def test_production_hides_tool_navigation_but_keeps_datasets(client, settings):
+    user, workspace = customer()
+    client.force_login(user)
+    settings.ENVIRONMENT = "production"
+    for route in ("workspaces:home", "accounts:settings"):
+        html = client.get(reverse(route)).content.decode()
+        assert f'href="{reverse("ingestion:history", args=[workspace.pk])}"' in html, route
+        for name in ("analytics:history", "reports:history", "opportunities:history"):
+            assert reverse(name, args=[workspace.pk]) not in html, (route, name)
+        assert 'id="recent-reports-title"' not in html  # no report card when the flag is off
+    for name in ("analytics:history", "reports:history", "opportunities:history"):
+        assert client.get(reverse(name, args=[workspace.pk])).status_code == 404
+
+
+def test_settings_without_an_accessible_workspace(client):
+    user, workspace = customer()
+    Workspace.objects.filter(pk=workspace.pk).update(status=Workspace.Status.SUSPENDED)
+    client.force_login(user)
+    response = client.get(reverse("accounts:settings"))
+    html = response.content.decode()
+    assert response.status_code == 200 and response.context["workspace"] is None
+    assert_page(html)
+    assert f"/workspace/{workspace.pk}/" not in html  # no link into the suspended workspace
+    assert client.get(reverse("workspaces:detail", args=[workspace.pk])).status_code == 404
+
+    lone = User.objects.create_user(
+        "lone.p7b@example.invalid", PASSWORD, verified_at=timezone.now()
+    )
+    client.force_login(lone)
+    response = client.get(reverse("accounts:settings"))
+    html = response.content.decode()
+    assert response.status_code == 200 and response.context["workspace"] is None
+    assert "/workspace/" not in html.replace('href="/workspace/"', "")
+    assert not any(response.context["app_features"].values())
+
+
+def test_staff_receive_no_customer_workspace_navigation(client):
+    user, workspace = customer()
+    User.objects.filter(pk=user.pk).update(is_staff=True)
+    client.force_login(User.objects.get(pk=user.pk))
+    response = client.get(reverse("accounts:settings"))
+    html = response.content.decode()
+    assert response.context["workspace"] is None
+    assert f"/workspace/{workspace.pk}/" not in html
+    assert client.get(reverse("workspaces:detail", args=[workspace.pk])).status_code in (302, 404)
 
 
 def test_other_workspace_is_not_disclosed(client):

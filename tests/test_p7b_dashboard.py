@@ -1,8 +1,8 @@
 """P7B dashboard and history components: fixture-rendered states (no database).
 
-These render the production templates with the synthetic context in tests/p7b_states.py. They
-prove presentation behaviour for each proposed dashboard state; the actual-route tests are in
-tests/test_p7b_accounts.py.
+These render the production templates with the synthetic context in tests/p7b_states.py, shaped
+like docs/contracts/WORKSPACE_DASHBOARD_CONTRACT.md. They prove presentation behaviour only; the
+database-backed actual-route scenarios are in tests/test_p7b_final.py and tests/test_p7b_accounts.py.
 """
 
 import re
@@ -67,11 +67,12 @@ def test_new_workspace_state_a():
     [
         ("select-sheet", "Choose the worksheet to import", "Select worksheet"),
         ("mapping", "Confirm your column mapping", "Confirm mapping"),
-        ("pending", "Checking your shipments", "View progress"),
+        ("pending-stale", "Validation is taking longer than expected", "Retry validation"),
         ("review-exclusions", "Review excluded rows, then finalize", "Review exclusions"),
         ("review-blocked", "Fix the blocking issues", "Review issues"),
         ("review-clean", "Finalize your dataset", "Finalize dataset"),
         ("failed", "Processing didn't finish", "Retry or remap"),
+        ("failed-no-retry", "Processing didn't finish", "Open version"),
     ],
 )
 def test_action_required_states_b(state, heading, action):
@@ -84,11 +85,11 @@ def test_action_required_states_b(state, heading, action):
 
 def test_zero_count_is_shown_not_treated_as_unavailable():
     ctx = p7b_states.context("ready")
-    current = {
-        **ctx["dashboard"]["current"],
-        "counts": {"raw": "1,284", "accepted": "1,284", "excluded": 0},
+    ready = {
+        **ctx["dashboard"]["ready"],
+        "counts": {"raw": "1,284", "accepted": "1,284", "excluded": "0"},
     }
-    ctx = {**ctx, "dashboard": {**ctx["dashboard"], "current": current}}
+    ctx = {**ctx, "dashboard": {**ctx["dashboard"], "ready": ready, "current": ready}}
     request = RequestFactory().get("/workspace/")
     request.user = p7b_states.USER
     html = render_to_string("p4_workspaces/home.html", ctx, request=request)
@@ -116,9 +117,12 @@ def test_ready_state_c_without_analysis_route():
 def test_reports_state_d_requires_feature_and_shows_saved_labels():
     html = render("reports")
     start = reverse("analytics:start", args=[WORKSPACE.pk, 11, 2])
-    assert f'href="{start}">Analyse this dataset</a>' in html
-    assert "Recent reports" in html
+    assert f'href="{start}">Analyse this version</a>' in html
+    assert "Latest report" in html and "Earlier reports" in html
     assert reverse("reports:detail", args=[WORKSPACE.pk, 31]) in html
+    # The latest report keeps its own dataset (10), not the dataset that needs attention (11).
+    assert "Built from dataset version 2" in html
+    assert f'href="{reverse("ingestion:dataset", args=[WORKSPACE.pk, 10])}">View source' in html
     assert "1,284 accepted of 1,310 source records · 26 excluded" in html
     assert "/pdf/" not in html  # no entitlement inferred from the history list
     assert reverse("reports:history", args=[WORKSPACE.pk]) in html
@@ -127,7 +131,7 @@ def test_reports_state_d_requires_feature_and_shows_saved_labels():
 
 def test_unavailable_state_e():
     html = render("unavailable")
-    assert "Some information is temporarily unavailable." in html
+    assert "Report history unavailable" in html
     assert "Report history is temporarily unavailable." in html
     assert 'role="status"' in html
     assert "Not available" in html  # missing period and counts are not shown as zero
@@ -138,8 +142,61 @@ def test_navigation_hides_local_only_routes_without_capability():
     assert reverse("ingestion:history", args=[WORKSPACE.pk]) in html
     assert reverse("reports:history", args=[WORKSPACE.pk]) not in html
     assert reverse("opportunities:history", args=[WORKSPACE.pk]) not in html
+    assert reverse("analytics:history", args=[WORKSPACE.pk]) not in html
     assert reverse("accounts:settings") in html
     assert "Billing" not in html and "Purchase" not in html
+
+
+def test_mixed_attention_and_older_ready_render_together():
+    html = render("mixed")
+    mapping = reverse("ingestion:version", args=[WORKSPACE.pk, 11, 1])
+    ready = reverse("ingestion:version", args=[WORKSPACE.pk, 10, 1])
+    start = reverse("analytics:start", args=[WORKSPACE.pk, 10, 1])
+    assert "Confirm your column mapping" in html and f'href="{mapping}">Confirm mapping</a>' in html
+    assert "Data readiness" in html and "October LTL (synthetic)" in html
+    assert "2026-10-01 to 2026-10-31" in html
+    assert f'href="{start}">Analyse this version</a>' in html
+    assert f'href="{ready}">View ready version</a>' in html
+    assert "stays available while other uploads are checked" in html
+    assert reverse("analytics:history", args=[WORKSPACE.pk]) in html
+    assert "No saved reports yet" in html
+
+
+def test_pending_is_a_status_not_a_customer_task():
+    html = render("pending")
+    assert "In progress" in html and "Checking your shipments" in html
+    assert "You don't need to do anything now" in html
+    assert "Next step" not in html and "Retry" not in html and "%" not in html
+    both = render("ready-pending")
+    assert "Checking your shipments" in both and "Data readiness" in both
+    assert reverse("analytics:start", args=[WORKSPACE.pk, 11, 2]) in both
+
+
+def test_compatibility_and_shell_fallbacks():
+    legacy = render("legacy-current")
+    assert "Confirm your column mapping" in legacy and "Data readiness" not in legacy
+    shells = render("shells")
+    assert "Upload freight data or continue where you left off" in shells
+    assert "first freight dataset" not in shells and "Data readiness" not in shells
+
+
+def test_dataset_rows_show_latest_and_ready_independently():
+    rows = [
+        p7b_states.dataset(11, "Q3 shipments (synthetic)"),
+        p7b_states.dataset(10, "October LTL (synthetic)"),
+    ]
+    rows[0].latest_version, rows[0].has_ready_version = (
+        p7b_states.version("mapping", number=2),
+        True,
+    )
+    rows[1].latest_version, rows[1].has_ready_version = p7b_states.version("ready", number=1), True
+    html = render_to_string(
+        "p5a_ingestion/history.html",
+        {"workspace": WORKSPACE, "datasets": rows},
+        request=history_request(),
+    )
+    assert "Latest: version 2" in html and "Confirm mapping" in html
+    assert html.count("Earlier ready version available") == 1
 
 
 def history_request():

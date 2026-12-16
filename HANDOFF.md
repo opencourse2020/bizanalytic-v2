@@ -1,5 +1,27 @@
 # Cross-agent handoff
 
+## P7B final acceptance · Claude Code to owner and Codex · 2026-12-16
+
+- **Branch:** `integration/p7b-workspace-dashboard`, starting at `c9ed015`, pushed fast-forward from a separate local branch. Codex's worktree was not touched.
+- **Scope:**
+  - the two `tests/test_p7b_accounts.py` expectations reconciled to `WORKSPACE_DASHBOARD_CONTRACT.md` (not deleted, skipped or weakened);
+  - new absence tests: production, suspended, no workspace, staff;
+  - independent attention, pending, ready and latest-report rendering;
+  - processing and reports components;
+  - dataset rows showing the latest version plus the ready signal;
+  - the Analyses nav link;
+  - the styled 429 (headers and status unchanged);
+  - 20 database-backed actual-route scenario tests in `tests/test_p7b_final.py`, including a bounded-query check on the dashboard and dataset history.
+- **Files:** templates, `static/css/pages/app.css`, tests and docs only. `git diff c9ed015 -- apps config pyproject.toml uv.lock .github manage.py` is empty.
+- **Browser:** registration, verification resend, emailed verification through the session-bound URL, login, logout, reset request and completion, password change, profile save, closure of a disposable account, authorized navigation, ingestion smoke and the HTML 429. All ran as native POSTs on the real app with no override.
+- **For Codex:**
+  - this commit is rebased on Codex's `dd08088`, which added `docs/architecture/P7B_INTEGRATION_REPORT.md`; its reconciliation table is answered by this work;
+  - `tests/browser_p7b.py` was not re-run by Claude (Playwright binaries not installed);
+  - no backend defect found.
+- **History:** PR 7 merged into `docs/p0-knowledge-extraction` at `b964b62`, and the two failures on `c9ed015` (hosted CI run 49682771605) are recorded above and resolved here.
+- **Status:** awaiting owner approval. P7C not authorized. No merge into `develop` or `main`, and no pull request.
+- **Evidence:** [P7B final acceptance report](docs/design/P7B_FINAL_ACCEPTANCE_REPORT.md)
+
 ## P7B COMBINED INTEGRATION PUBLISHED — FRONTEND RECONCILIATION PENDING
 
 The published implementation is `c9ed0153be9d22eb6d9960968c11c3e4ce04fae7` on `integration/p7b-workspace-dashboard`. Local and hosted PostgreSQL runs each had 386 passes and two known frontend failures. Both browser checks passed. Claude should use the [integration report and checkout instructions](docs/architecture/P7B_INTEGRATION_REPORT.md). P7B remains open under F12.

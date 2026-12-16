@@ -1,6 +1,7 @@
 {% comment %}
-  Dashboard next action for the current dataset version (P7B, States B, C and E).
-  Needs: workspace, current (dashboard.current, see P7B_BACKEND_HANDOFF.md H2):
+  Dashboard next action (P7B). home.html passes dashboard.attention (a customer-actionable
+  unfinished version) or, when nothing needs attention or is waiting, dashboard.ready.
+  Needs: workspace, current (a version card, docs/contracts/WORKSPACE_DASHBOARD_CONTRACT.md):
     current.version          DatasetVersion (select_related dataset), workspace-authorised
     current.blocked          validation blocks finalization (review state)
     current.has_exclusions   rows would be excluded (review state)
@@ -8,8 +9,11 @@
     current.failure          safe failure message (failed state), may be empty
     current.counts           backend count labels {raw, accepted, excluded}, review/ready only
     current.analysis_available  the analytics start route is permitted for this version
-  The action is chosen from the existing P5A state only. Every action opens an existing route; the
-  transitions themselves stay on the P5A version page (P7C).
+  The action is chosen from the existing P5A state and the backend flags only. Every action opens
+  an existing route; the transitions themselves stay on the P5A version page (P7C).
+  A "pending" state here is the backend's actionable case (waiting past the retry delay with a
+  saved mapping). Ordinary background validation arrives as dashboard.pending and is rendered by
+  processing.html, never as a customer task.
 {% endcomment %}{% with v=current.version %}{% with state=v.state %}
 <section class="bz-card bz-next-action{% if state == 'failed' %} is-danger{% elif state == 'ready' %} is-success{% elif state == 'pending' %}{% else %} is-warning{% endif %}" aria-labelledby="next-step-title">
   <p class="bz-section-label mb-2">Next step</p>
@@ -20,8 +24,8 @@
     <h2 id="next-step-title">Confirm your column mapping</h2>
     <p>Match each column to a shipment field, then confirm the period, currency and charge basis.</p>
   {% elif state == "pending" %}
-    <h2 id="next-step-title"><span class="bz-pending-dot" aria-hidden="true"></span>Checking your shipments</h2>
-    <p>Validation is running. This page doesn't refresh itself: open the version to follow progress.</p>
+    <h2 id="next-step-title">Validation is taking longer than expected</h2>
+    <p>Checking this version hasn't finished. {% if current.retry_available %}You can retry it from the version page.{% else %}Open the version to see its status.{% endif %}</p>
   {% elif state == "review" %}
     {% if current.blocked %}
     <h2 id="next-step-title">Fix the blocking issues</h2>
@@ -61,7 +65,7 @@
     {% url 'ingestion:version' workspace.pk v.dataset_id v.number as u_version %}
     {% if state == "select_sheet" %}<a class="btn btn-bz-primary" href="{{ u_version }}">Select worksheet</a>
     {% elif state == "mapping" %}<a class="btn btn-bz-primary" href="{{ u_version }}">Confirm mapping</a>
-    {% elif state == "pending" %}<a class="btn btn-bz-primary" href="{{ u_version }}">View progress</a>
+    {% elif state == "pending" %}<a class="btn btn-bz-primary" href="{{ u_version }}">{% if current.retry_available %}Retry validation{% else %}View progress{% endif %}</a>
     {% elif state == "review" %}<a class="btn btn-bz-primary" href="{{ u_version }}">{% if current.blocked %}Review issues{% elif current.has_exclusions %}Review exclusions{% else %}Finalize dataset{% endif %}</a>
     {% elif state == "failed" %}<a class="btn btn-bz-primary" href="{{ u_version }}">{% if current.retry_available %}Retry or remap{% else %}Open version{% endif %}</a>
     {% elif state == "ready" %}{% if current.analysis_available %}<a class="btn btn-bz-primary" href="{% url 'analytics:start' workspace.pk v.dataset_id v.number %}">Analyse this dataset</a>{% endif %}<a class="btn {% if current.analysis_available %}btn-bz-outline{% else %}btn-bz-primary{% endif %}" href="{{ u_version }}">View dataset</a>
