@@ -1,5 +1,17 @@
 # Cross-agent handoff
 
+## P7B combined checkpoint · 2026-12-16
+
+The combined branch uses approved frontend e5858ac and backend ecd63b1 on develop bfeee7b. PR 7 remains recorded on docs/p0-knowledge-extraction. Both feature freezes remain active. P8A stays isolated. Earlier checkpoint entries below are historical. Final acceptance requires Claude's reconciliation, browser verification and successful integrated CI. Claude owns the settings and empty-workspace test updates, independent attention, waiting and ready cards, report provenance and dataset version rendering. Use docs/contracts/WORKSPACE_DASHBOARD_CONTRACT.md.
+
+## P7B baseline amendment · 2026-12-16
+
+Integration is blocked. PR 7 landed on docs/p0-knowledge-extraction at b964b62. Remote develop remains bfeee7b. The isolated combined run on the published merge tree passed 386 tests with two pre-adapter expectations failing in tests/test_p7b_accounts.py. Both browser tests passed. Confirm the intended develop baseline and reconcile settings navigation and empty-workspace expectations with Claude before integration. [Evidence and next steps](docs/architecture/P7B_BACKEND_COMPLETION_REPORT.md)
+
+## P7B backend to Claude Code and owner
+
+Use dashboard.attention, dashboard.ready and dashboard.latest_report independently. Show a waiting state from dashboard.pending only when appropriate. Read dataset.latest_version and has_ready_version on each history row. Verification emails now lead through a no-referrer handoff to a session-bound form. Consume Django success messages and the generic HTML 429. Repeat the actual-route checks on the combined templates and confirm hosted CI before phase closure. [Dashboard contract](docs/contracts/WORKSPACE_DASHBOARD_CONTRACT.md) · [Backend acceptance evidence and P8A preservation](docs/architecture/P7B_BACKEND_COMPLETION_REPORT.md)
+
 ## Initial handoff
 From: project planning / To: Codex
 Phase: P0-C

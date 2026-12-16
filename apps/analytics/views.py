@@ -1,6 +1,5 @@
 from functools import wraps
 
-from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.http import Http404
@@ -10,7 +9,7 @@ from django.views.decorators.http import require_http_methods, require_safe
 
 from apps.ingestion.models import DatasetVersion
 from apps.ingestion.services import version_for
-from apps.workspaces.access import require_workspace
+from apps.workspaces.access import private_tools_available, require_workspace
 
 from . import services
 from .forms import RunForm
@@ -21,7 +20,7 @@ def private(view):
     @login_required
     @wraps(view)
     def authorized(request, workspace_id, **kwargs):
-        if settings.ENVIRONMENT not in ("local", "test"):
+        if not private_tools_available():
             raise Http404
         workspace = require_workspace(request.user, workspace_id)
         return view(request, workspace, **kwargs)

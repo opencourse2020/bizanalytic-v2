@@ -23,14 +23,18 @@ State = AnalyticalRun.State
 LEASE = timedelta(minutes=5)
 
 
+def analysis_available(version):
+    return (
+        version.state == DatasetVersion.State.READY
+        and version.schema_version == SCHEMA_VERSION
+        and version.source.dataset_id == version.dataset_id
+        and version.accepted_count <= PARAMETERS["row_limit"]
+        and bool(version.mapping.get("options", {}).get("shipper_confirmed"))
+    )
+
+
 def snapshot(version):
-    if (
-        version.state != DatasetVersion.State.READY
-        or version.schema_version != SCHEMA_VERSION
-        or version.source.dataset_id != version.dataset_id
-        or version.accepted_count > PARAMETERS["row_limit"]
-        or not version.mapping["options"]["shipper_confirmed"]
-    ):
+    if not analysis_available(version):
         raise Http404
     context = dict(
         workspace=version.dataset.workspace_id,

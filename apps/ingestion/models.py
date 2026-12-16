@@ -11,6 +11,11 @@ class Dataset(models.Model):
     def __str__(self):
         return f"Dataset {self.pk}"
 
+    @property
+    def latest_version(self):
+        prefetched = getattr(self, "recent_versions", ())
+        return prefetched[0] if prefetched else None
+
 
 class SourceFile(models.Model):
     dataset = models.ForeignKey(Dataset, on_delete=models.PROTECT)
