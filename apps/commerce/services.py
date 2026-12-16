@@ -1,4 +1,5 @@
 from datetime import timedelta
+from time import monotonic, sleep
 
 from django.conf import settings
 from django.db import transaction
@@ -50,6 +51,46 @@ def compatible_interpretation(user, ws, analysis):
 
 def prepare(user, ws, analysis):
     scope(user, ws)
+    run = source(user, ws, analysis)
+    chosen = None
+    if not Purchase.objects.filter(version=run.version, workspace_id=ws).exists():
+        get_object_or_404(Offer, active=True)
+        chosen = compatible_interpretation(user, ws, analysis)
+        if chosen is None:
+            from apps.interpretation import services as interpretation
+            from apps.interpretation.policy import configuration
+
+            policy = configuration()
+            if policy["external"] or policy["provider"] != "disabled":
+                raise provider.Unavailable("local_interpretation_required")
+            generations = list(
+                interpretation.generations(user, ws, analysis).values("pk", "pins")[:2]
+            )
+            selected = ()
+            generation = None
+            if len(generations) == 1:
+                generation = generations[0]["pk"]
+                selected = tuple(item["execution"] for item in generations[0]["pins"]["executions"])
+            elif not generations:
+                from apps.opportunities.services import available
+
+                candidates = list(available(user, ws, analysis).values_list("pk", flat=True)[:2])
+                if len(candidates) == 1:
+                    selected = (candidates[0],)
+            job = interpretation.submit(user, ws, analysis, selected, generation)
+            job.refresh_from_db(fields=["state"])
+            # Coalesce near-simultaneous checkout submissions without holding database locks.
+            deadline = monotonic() + 2
+            while job.state in {"queued", "running"} and monotonic() < deadline:
+                sleep(0.1)
+                job.refresh_from_db(fields=["state"])
+            if job.state != "complete":
+                raise provider.Unavailable(
+                    "interpretation_pending"
+                    if job.state in {"queued", "running"}
+                    else "interpretation_retry"
+                )
+            chosen = job.pk
     with transaction.atomic():
         run = source(user, ws, analysis, lock=True)
         order = Purchase.objects.filter(version=run.version, workspace_id=ws).first()
@@ -59,7 +100,7 @@ def prepare(user, ws, analysis):
                 workspace_id=ws,
                 version=run.version,
                 analysis=run,
-                interpretation_id=compatible_interpretation(user, ws, analysis),
+                interpretation_id=chosen,
                 price=offer.price,
                 currency=offer.currency,
                 minor_units=offer.minor_units,
@@ -120,6 +161,8 @@ def process(event):
         return
     if kind in ADJUSTMENTS:
         receipt.intent = obj.get("payment_intent") or ""
+        if receipt.intent:
+            Purchase.objects.select_for_update().filter(paid_intent=receipt.intent).first()
         receipt.provider_status = (
             ("full_refund" if obj.get("refunded") else "partial_refund")
             if kind == "charge.refunded"
@@ -137,7 +180,10 @@ def process(event):
         .get(pk=attempt.purchase_id)
     )
     attempt.refresh_from_db()
-    session = provider.retrieve(obj["id"])
+    session_id = obj["id"]
+    if not isinstance(session_id, str) or not session_id.startswith("cs_test_"):
+        raise ValueError("purchase_mismatch")
+    session = provider.retrieve(session_id)
     lines = session["line_items"]
     if (
         session["id"] != obj["id"]
@@ -149,11 +195,13 @@ def process(event):
         or order.analysis.workspace_id != order.workspace_id
         or order.analysis.version_id != order.version_id
         or order.analysis.version.dataset.workspace_id != order.workspace_id
+        or type(session["amount_total"]) is not int
         or session["amount_total"] != order.minor_units
         or session["currency"] != order.currency
         or lines["has_more"]
         or len(lines["data"]) != 1
         or lines["data"][0]["price"]["id"] != order.price
+        or type(lines["data"][0]["quantity"]) is not int
         or lines["data"][0]["quantity"] != 1
     ):
         raise ValueError("purchase_mismatch")
@@ -161,7 +209,9 @@ def process(event):
     if session["payment_status"] == "paid" and session["status"] == "complete":
         intent = session["payment_intent"]
         if (
-            not intent
+            not isinstance(intent, str)
+            or not intent.startswith("pi_")
+            or len(intent) > 255
             or attempt.state in {"failed", "expired"}
             or order.paid_intent not in (None, intent)
         ):
@@ -232,6 +282,8 @@ def fulfill(user, ws, analysis):
         )
         if order.report_id:
             return order.report
+        if Receipt.objects.filter(intent=order.paid_intent, kind__in=ADJUSTMENTS).exists():
+            raise provider.Unavailable("adjustment_review_required")
         try:
             with transaction.atomic():
                 report = _generate(

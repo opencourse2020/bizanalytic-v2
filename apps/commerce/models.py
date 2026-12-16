@@ -20,6 +20,9 @@ class Offer(models.Model):
                 fields=["active"], condition=Q(active=True), name="one_active_offer"
             ),
             models.CheckConstraint(condition=Q(minor_units__gt=0), name="positive_offer_amount"),
+            models.CheckConstraint(
+                condition=Q(currency__regex=r"^[a-z]{3}$"), name="offer_iso_code_shape"
+            ),
         ]
 
     def __str__(self):
@@ -100,3 +103,44 @@ class DiagnosticUse(models.Model):
 
     def __str__(self):
         return f"Diagnostic {self.report_id}"
+
+
+class Delivery(models.Model):
+    """Analysis pins its actor, workspace and immutable source version."""
+
+    analysis = models.ForeignKey("analytics.AnalyticalRun", on_delete=PROTECT)
+    kind = models.CharField(max_length=12)
+    state = models.CharField(max_length=12, default="queued")
+    attempt = models.UUIDField(default=uuid4)
+    updated = models.DateTimeField(auto_now=True)
+    failure = models.CharField(max_length=40, blank=True)
+    report = models.ForeignKey("reports.Report", null=True, on_delete=PROTECT)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["analysis", "kind"], name="one_delivery_per_product"),
+            models.CheckConstraint(
+                condition=Q(kind__in=["advanced", "diagnostic"]), name="delivery_product"
+            ),
+            models.CheckConstraint(
+                condition=(
+                    Q(state="complete", report__isnull=False)
+                    | Q(state__in=["queued", "running", "failed"], report__isnull=True)
+                ),
+                name="delivery_result_state",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Delivery {self.pk}"
+
+
+class Reconciliation(models.Model):
+    """Authenticated provider exceptions with bounded metadata for support."""
+
+    event = models.CharField(max_length=255, primary_key=True)
+    reason = models.CharField(max_length=48)
+    received = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.event

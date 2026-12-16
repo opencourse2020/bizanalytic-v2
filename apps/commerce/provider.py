@@ -53,6 +53,7 @@ def create(attempt):
     result = api.checkout.sessions.create(
         {
             "mode": "payment",
+            "payment_method_types": ["card"],
             "currency": order.currency,
             "line_items": [{"price": order.price, "quantity": 1}],
             "client_reference_id": str(order.pk),
@@ -64,7 +65,10 @@ def create(attempt):
         options={"idempotency_key": str(attempt.pk)},
     )
     if (
-        result.livemode is not False
+        not isinstance(result.url, str)
+        or not isinstance(result.id, str)
+        or not result.id.startswith("cs_test_")
+        or result.livemode is not False
         or urlsplit(result.url).netloc != "checkout.stripe.com"
         or urlsplit(result.url).scheme != "https"
     ):

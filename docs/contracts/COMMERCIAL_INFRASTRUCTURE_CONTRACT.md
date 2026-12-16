@@ -20,7 +20,7 @@ Preflight requires an existing completed authoritative analysis. The offer inclu
 
 A signed event triggers an independent server-side Checkout Session retrieval. The service checks provider mode, purchase and attempt references, local ownership relationships, amount, currency, the single price and quantity, and the completed paid session. Event deduplication and grant occur in one transaction. The original event body, card details, addresses, analytical values and freight data are excluded from the commercial ledger.
 
-Fulfillment resolves the stored analysis and pinned interpretation. At purchase creation the service selects the most recent compatible completed interpretation for the authorized analysis, verifying its evidence pins with P6B. If none exists, P6B creates its approved local deterministic interpretation. The first successful fulfillment seals or reuses an exact matching immutable report. Its ID controls future web/PDF access. A service-fault retry uses the existing purchase. Commercial mode closes legacy report-generation pages and raw analytical, opportunity, optimization and interpretation views. The application makes no external interpretation call during checkout or fulfillment.
+Fulfillment resolves the stored analysis and pinned interpretation. At purchase creation the service selects the most recent compatible completed interpretation for the authorized analysis, verifying its evidence pins with P6B. New purchases initiate the deterministic P6A workflow when needed. Existing purchases retain their original pins. The first successful fulfillment seals or reuses an exact matching immutable report. Its ID controls future web/PDF access. A service-fault retry uses the existing purchase. Commercial mode closes legacy report-generation pages and raw analytical, opportunity, optimization and interpretation views. The application makes no external interpretation call during checkout or fulfillment.
 
 ## Local configuration
 
@@ -37,3 +37,9 @@ The lock pins the official Stripe Python SDK at 17.1.0. It provides the typed Ch
 ## Optional provider sandbox exercise
 
 Use an isolated Stripe sandbox, its one-time fixed Price and a test customer. Set the local variables above through an ignored environment file. Register matching Price details through the staff offer screen. Forward the listed Checkout and adjustment events from the sandbox listener to the local webhook. Use an authorized synthetic workspace with completed analytical evidence. Initiate checkout, complete it with a Stripe test payment method, wait for verified state, request fulfillment twice and compare report IDs. Inspect the event and purchase from read-only administration. Discard the local listener secret after the exercise. The automated suite uses synthetic provider responses and the real SDK signature verifier.
+
+Delivery and Reconciliation extend the original five records. Delivery provides a durable queue identity and attempt token. Reconciliation stores only verified event IDs, safe rejection reasons and timestamps. Sandbox Checkout currently offers card payments. The signed webhook caps the raw body at 256 KiB. Private browser POSTs retain Django CSRF checks. [Delivery and retry contract](COMMERCIAL_REPORT_ORCHESTRATION_CONTRACT.md)
+
+## Approved pilot settings
+
+Configure a matching one-time USD Price at 4900 minor units through the existing Offer and set DIAGNOSTIC_ALLOWANCE=1 only for authorized isolated use. Commerce remains off by default. The cap is lifetime per verified workspace. Existing orders retain their terms after Offer changes. Acquisition is US-focused and checkout is card-only. External sandbox acceptance, merchant verification and explicit activation remain separate release gates.

@@ -1,13 +1,18 @@
 import hashlib
 import hmac
 import json
+import os
 import time
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from types import SimpleNamespace
 from unittest.mock import Mock
+from urllib.parse import urlsplit
+from uuid import uuid4
 
 import pytest
+from celery import Celery
+from celery.contrib.testing.worker import start_worker
 from django.db import IntegrityError, connections, transaction
 from django.http import Http404
 from django.test import Client
@@ -15,12 +20,13 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.analytics import services as analytics
-from apps.commerce import provider, services
+from apps.commerce import delivery, provider, services
 from apps.commerce.models import Attempt, DiagnosticUse, Offer, Purchase, Receipt
 from apps.ingestion import services as intake
 from apps.interpretation import services as interpretations
 from apps.reports import services as reports
 from apps.workspaces.models import Workspace
+from config import celery_app
 
 from .p5a_fixtures import MINIMAL
 from .test_p5a_workflow import customer, file, submit
@@ -379,3 +385,281 @@ def test_two_versions_competing_for_one_diagnostic_and_paid_scope(shop, monkeypa
         services.fulfill(user, ws, second)
     with pytest.raises(IntegrityError), transaction.atomic():
         Purchase.objects.filter(pk=order.pk).update(version=version)
+
+
+def test_actual_commercial_worker(shop, client, monkeypatch):
+    order, _, event = payload(shop, monkeypatch)
+    assert signed(client, event).status_code == 200
+    broker = (
+        os.getenv("CELERY_BROKER_URL") or f"redis://127.0.0.1:{os.getenv('REDIS_PORT', '56379')}/0"
+    )
+    assert (
+        urlsplit(broker).hostname in {"127.0.0.1", "localhost"}
+        and urlsplit(broker).scheme == "redis"
+    )
+    app = Celery("p8a-worker", broker=broker, set_as_current=False)
+    queue = "p8a-verify-" + uuid4().hex
+    app.conf.update(
+        task_default_queue=queue,
+        task_always_eager=False,
+        task_ignore_result=True,
+        task_serializer="json",
+        accept_content=["json"],
+    )
+
+    def wait(job):
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline:
+            job.refresh_from_db()
+            if job.state in {"failed", "complete"}:
+                return job
+            time.sleep(0.1)
+        pytest.fail("Commercial worker timed out")
+
+    try:
+        with start_worker(
+            app, pool="solo", queues=[queue], perform_ping_check=False, loglevel="WARNING"
+        ):
+            from apps.commerce.tasks import deliver
+
+            assert deliver.app is app and not app.conf.task_always_eager
+            diag = wait(delivery.submit(*shop, "diagnostic"))
+            assert (
+                diag.state == "complete" and DiagnosticUse.objects.get().report_id == diag.report_id
+            )
+            with monkeypatch.context() as m:
+                m.setattr(reports, "assemble", Mock(side_effect=RuntimeError("synthetic outage")))
+                failed = wait(delivery.submit(*shop, "advanced"))
+                assert failed.state == "failed"
+            order.refresh_from_db()
+            assert order.paid_intent and order.fulfillment_failed
+            old = str(failed.attempt)
+            advanced = wait(delivery.submit(*shop, "advanced"))
+            assert (
+                advanced.state == "complete"
+                and advanced.report.interpretation_id == order.interpretation_id
+            )
+            assert delivery.execute(advanced.pk, old) == "stale"
+            assert signed(client, event).status_code == 200
+            assert delivery.submit(*shop, "advanced").report_id == advanced.report_id
+            assert Purchase.objects.count() == Attempt.objects.count() == 1
+    finally:
+        celery_app.set_current()
+        celery_app.set_default()
+        app.close()
+
+
+def test_queued_delivery_rechecks_authority(shop, monkeypatch):
+    monkeypatch.setattr(delivery, "dispatch", lambda *args: None)
+    job = delivery.submit(*shop, "diagnostic")
+    Workspace.objects.filter(pk=shop[1]).update(status="suspended")
+    assert delivery.execute(job.pk, str(job.attempt)) == "failed"
+    assert not DiagnosticUse.objects.exists()
+
+
+def test_webhook_limit_and_reconciliation(shop, client, monkeypatch):
+    from apps.commerce.models import Reconciliation
+
+    response = client.post(
+        reverse("commerce:webhook"), b"x" * 262145, content_type="application/octet-stream"
+    )
+    assert response.status_code == 413
+    order, data, event = payload(shop, monkeypatch)
+    data["amount_total"] += 1
+    assert signed(client, event).status_code == 400
+    assert Reconciliation.objects.get(event=event["id"]).reason == "purchase_mismatch"
+    order.refresh_from_db()
+    assert order.paid_intent is None
+    event["data"]["object"]["metadata"] = {"attempt": str(uuid4())}
+    assert signed(client, dict(event, id="evt_unknown")).status_code == 400
+    assert Reconciliation.objects.get(event="evt_unknown").reason == "unknown_attempt"
+
+
+def test_ambiguous_checkout_reuses_attempt(shop, monkeypatch):
+    calls = []
+
+    def intermittent(attempt):
+        calls.append(attempt.pk)
+        if len(calls) == 1:
+            raise provider.Unavailable("timeout")
+        return "cs_test_recovered", "https://checkout.stripe.com/example"
+
+    monkeypatch.setattr(provider, "create", intermittent)
+    with pytest.raises(provider.Unavailable):
+        services.checkout(*shop)
+    services.checkout(*shop)
+    assert len(calls) == 2 and calls[0] == calls[1]
+    assert Purchase.objects.count() == Attempt.objects.count() == 1
+
+
+def test_dashboard_shows_only_delivered_report(shop, client, monkeypatch):
+    from apps.workspaces.dashboard import dashboard
+
+    user, ws, analysis = shop
+    order, _, event = payload(shop, monkeypatch)
+    private = reports._generate(*shop, "advanced", interpretation_id=order.interpretation_id)
+    client.force_login(user)
+    assert not dashboard(user, order.workspace)["reports"]
+    assert client.get(reverse("reports:download", args=[ws, private.pk])).status_code == 404
+    services.process(event)
+    item = delivery.submit(*shop, "advanced")
+    assert item.report_id == private.pk
+    state = dashboard(user, order.workspace)
+    assert state["latest_report"]["version_id"] == order.version_id
+    assert (
+        client.get(reverse("commerce:delivery", args=[ws, analysis, "advanced"])).json()["state"]
+        == "complete"
+    )
+    assert client.get(reverse("reports:history", args=[ws])).status_code == 200
+
+
+def test_provider_requires_config_and_unambiguous_session(ready, settings, monkeypatch):
+    settings.COMMERCE_SANDBOX = True
+    Offer.objects.create(price="price_fixture", currency="usd", minor_units=1234, active=True)
+    _, attempt = services.prepare(*ready[0])
+    settings.STRIPE_TEST_SECRET = ""
+    with pytest.raises(provider.Unavailable, match="unconfigured"):
+        provider.client()
+    price = SimpleNamespace(
+        id=attempt.purchase.price,
+        livemode=False,
+        active=True,
+        type="one_time",
+        currency="usd",
+        unit_amount=1234,
+        billing_scheme="per_unit",
+    )
+    api = Mock()
+    api.prices.retrieve.return_value = price
+    api.checkout.sessions.create.return_value = SimpleNamespace(id=None, url=None, livemode=False)
+    monkeypatch.setattr(provider, "client", lambda: SimpleNamespace(v1=api))
+    with pytest.raises(provider.Unavailable, match="invalid_provider_response"):
+        provider.create(attempt)
+    assert not Purchase.objects.get().paid_intent
+
+
+def test_paid_reconciliation_and_adjustment_hold(shop, client, monkeypatch):
+    from apps.commerce.reconciliation import counts
+
+    order, data, event = payload(shop, monkeypatch)
+    services.process(event)
+    assert not any(counts().values())
+    services.process(
+        dict(
+            event,
+            id="evt_ref",
+            type="charge.refunded",
+            data={
+                "object": {
+                    "id": "ch_test",
+                    "payment_intent": data["payment_intent"],
+                    "refunded": True,
+                }
+            },
+        )
+    )
+    client.force_login(shop[0])
+    status = client.get(reverse("commerce:status", args=[shop[1], order.pk])).json()
+    assert status["entitled"] and status["actions"] == ["contact_support"]
+    assert delivery.submit(*shop, "advanced").failure == "adjustment_review_required"
+    assert not Purchase.objects.get().report_id
+
+
+def test_delivery_database_guards(shop):
+    from apps.commerce.models import Delivery
+
+    run = services.source(*shop)
+    private = reports._generate(*shop, "advanced")
+    with pytest.raises(IntegrityError), transaction.atomic():
+        Delivery.objects.create(analysis=run, kind="advanced", state="complete", report=private)
+    completed = delivery.submit(*shop, "diagnostic")
+    with pytest.raises(IntegrityError), transaction.atomic():
+        Delivery.objects.filter(pk=completed.pk).update(state="queued", report=None)
+    with pytest.raises(IntegrityError), transaction.atomic():
+        Offer.objects.create(price="price_upper", currency="123", minor_units=10)
+
+
+def test_pilot_read_safety_and_workspace_access(shop, settings, client, monkeypatch):
+    from apps.commerce.models import Delivery
+
+    user, ws, analysis = shop
+    Offer.objects.filter(active=True).update(minor_units=4900)
+    paths = [
+        reverse("commerce:offer", args=[ws, analysis]),
+        reverse("commerce:allowance", args=[ws]),
+    ]
+    for path in paths:
+        assert client.get(path).status_code == 404
+    unverified, _ = customer("commercial-unverified", verified=False)
+    client.force_login(unverified)
+    assert client.get(paths[0]).status_code == 404
+    client.force_login(user)
+    checkout = reverse("commerce:checkout", args=[ws, analysis])
+    for method in (client.get, client.head):
+        for path in paths:
+            assert method(path).status_code == 200
+        assert method(checkout).status_code == 405
+    preflight = client.get(paths[0]).json()
+    assert preflight["offer"] == {"currency": "usd", "minor_units": 4900}
+    assert preflight["remaining_diagnostics"] == 1 and "limitations" in preflight
+    assert (
+        not Purchase.objects.exists()
+        and not Delivery.objects.exists()
+        and not DiagnosticUse.objects.exists()
+    )
+    order, _ = services.checkout(*shop)
+    status = reverse("commerce:status", args=[ws, order.pk])
+    assert client.get(status).json()["entitled"] is False
+    assert client.head(status).status_code == 200
+    assert not Delivery.objects.exists() and not DiagnosticUse.objects.exists()
+    assert not Purchase.objects.get().paid_intent
+    settings.ENVIRONMENT = "production"
+    assert all(client.get(path).status_code == 404 for path in [*paths, status])
+
+
+def test_pre_payment_rejects_external_interpretation(shop, settings, monkeypatch):
+    settings.INTERPRETATION = {"provider": "openai", "model": "synthetic", "external": True}
+    disabled = Mock(side_effect=AssertionError("unexpected interpretation submission"))
+    monkeypatch.setattr(interpretations, "submit", disabled)
+    with pytest.raises(provider.Unavailable, match="local_interpretation_required"):
+        services.checkout(*shop)
+    disabled.assert_not_called()
+    assert not Purchase.objects.exists() and not Attempt.objects.exists()
+
+
+def test_malformed_paid_evidence_never_grants(shop, client, monkeypatch):
+    order, data, event = payload(shop, monkeypatch)
+    for field, bad in (
+        ("payment_intent", 123),
+        ("payment_intent", ""),
+        ("amount_total", 1234.0),
+        ("payment_intent", None),
+    ):
+        original = data[field]
+        data[field] = bad
+        assert signed(client, event).status_code == 400
+        data[field] = original
+        order.refresh_from_db()
+        assert not order.paid_intent
+    assert signed(client, event).status_code == 200
+    assert Purchase.objects.get().paid_intent == "pi_fixture"
+
+
+def test_broker_dispatch_failure_recovers_paid_delivery(shop, monkeypatch):
+    from kombu.exceptions import OperationalError
+
+    from apps.commerce.tasks import deliver
+
+    order, _, event = payload(shop, monkeypatch)
+    services.process(event)
+    with monkeypatch.context() as fault:
+        fault.setattr(
+            deliver, "apply_async", Mock(side_effect=OperationalError("synthetic outage"))
+        )
+        job = delivery.submit(*shop, "advanced")
+        assert job.state == "failed" and job.failure == "queue_unavailable"
+    order.refresh_from_db()
+    assert order.paid_intent and not order.report_id
+    retry = delivery.submit(*shop, "advanced")
+    assert retry.pk == job.pk and retry.attempt != job.attempt and retry.state == "complete"
+    assert Purchase.objects.count() == Attempt.objects.count() == 1

@@ -9,6 +9,6 @@ class SandboxEvidenceBoundary(MiddlewareMixin):
         match = request.resolver_match
         if enabled() and (
             match.namespace in {"optimization", "opportunities", "interpretation"}
-            or match.view_name in {"analytics:history", "reports:generate", "reports:history"}
+            or match.view_name in {"analytics:history", "reports:generate"}
         ):
             raise Http404

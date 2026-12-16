@@ -1,5 +1,19 @@
 # Project status
 
+## P8A owner acceptance · final local verification
+
+The owner approved P8A-A01–A12, P8A-D01–D15 and P8A-G01–G10 on 2026-12-16. Final local verification passed 442 PostgreSQL tests, including 20 commercial tests and a real Redis/Celery delivery test. Both actual-browser regressions passed. The approved pilot configures USD 49 and one lifetime diagnostic per verified workspace. Twelve months of access is provisional direction subject to legal and retention review. P8A awaits exact-head hosted CI, controlled integration and develop CI. Production commerce remains disabled.
+
+[Final acceptance evidence](docs/architecture/P8A_FINAL_ACCEPTANCE_REPORT.md) · [Commercial decisions](docs/product/P8A_OWNER_DECISIONS.md)
+
+
+## P8A resumption · local owner review
+
+The preserved backend implementation is synchronized with P7B-closed develop at `1232c3033cdd60095daf9bd7dc1a78de80f099b7`. Local recovery commit `accb937` and synchronization merge `cf9ca92` preserve its ancestry. The working implementation passed 438 PostgreSQL tests, including 16 commercial tests and actual Redis/Celery delivery. Both separate browser tests passed. The two feature freezes remain active. Production commerce stays disabled. External Stripe verification and commercial policy remain open.
+
+[Recovery inventory](docs/architecture/P8A_RECOVERY_AND_SYNCHRONIZATION_REPORT.md) · [Completion report](docs/architecture/P8A_COMPLETION_REPORT.md) · [Owner decision register](docs/product/P8A_OWNER_DECISIONS.md) · [Frontend route and state contract](docs/contracts/P8A_FRONTEND_HANDOFF.md)
+
+
 ## P7B closure and next workstreams
 
 P7B CLOSED — OWNER-APPROVED AND INTEGRATED INTO DEVELOP WITH PASSING CI
@@ -68,7 +82,7 @@ The integrated P2 revision `f31076d` passed Foundation CI. The owner authorizes 
 | P6A AI interpretation | Codex | Owner-approved and locally verified | [P6A completion](docs/architecture/P6A_COMPLETION_REPORT.md) |
 | P6B Reports | Codex | Closed, owner-approved and integrated. Commercial Report Feature Freeze active. | [P6B completion report](docs/architecture/P6B_COMPLETION_REPORT.md) |
 | P7 Frontend | Claude / Codex | P7A integrated. P7B closed with passing develop CI. P7C authorized under A12. | [Closeout report](docs/architecture/P7B_CLOSEOUT_REPORT.md) |
-| P8 Billing and consulting | Shared | P8A resumption authorized under A12. Preserve the existing local implementation. | Test-mode billing and lead flows |
+| P8 Billing and consulting | Shared | P8A resumed under A12, synchronized locally and verified. Owner review and commercial decisions pending. | Test-mode billing and lead flows |
 | P9 QA and security | Shared | Pending | Release acceptance |
 | P10 Staging and pilot | Codex | Pending | No V1 impact, pilot approval |
 | P11 Migration and cutover | Codex | Pending | Rehearsal and owner authorization |

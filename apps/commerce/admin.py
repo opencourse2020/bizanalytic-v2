@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Attempt, DiagnosticUse, Offer, Purchase, Receipt
+from .models import Attempt, Delivery, DiagnosticUse, Offer, Purchase, Receipt, Reconciliation
 
 
 @admin.register(Offer)
@@ -62,3 +62,7 @@ class ReceiptInspection(Inspection):
 
 
 admin.site.register(DiagnosticUse, Inspection)
+
+admin.site.register(Delivery, Inspection)
+
+admin.site.register(Reconciliation, Inspection)
