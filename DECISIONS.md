@@ -237,3 +237,45 @@ The owner approved the existing P7B-D1 through P7B-D12 records on the frontend b
 | P7B-A10 | Approved | Close P7B only after successful hosted CI on the integrated develop revision. |
 | P7B-A11 | Approved | Preserve PR #7, the P8A implementation and both feature freezes. |
 | P7B-A12 | Approved | Authorize P7C and P8A resumption after successful closure. |
+
+## P7C owner decisions · P7C-CL-FINAL · 2026-12-16
+
+The owner reviewed and accepted the P7C-CL frontend under P7C-CL-FINAL, subject to the approved backend corrections, the shared H10 browser regression and controlled integration after P8A. This register records approvals. It does not mark P7C closed. Implementation status is tracked separately in the table of handoff dispositions below. No permanent `D-0xx` IDs are allocated here, because Codex's P8A records are not yet integrated.
+
+| ID | Status | Decision |
+|---|---|---|
+| P7C-D1 | Approved | Ingestion journey, stepper and state presentation. |
+| P7C-D2 | Approved | Charge-basis radio cards, reprocess disclosure and the coordinated H10 browser selectors. |
+| P7C-D3 | Approved | Optimistic concurrency control for mapping submissions (backend, see H09). |
+| P7C-D4 | Approved | Implement H01, H02, H03, H05 and H08. |
+| P7C-D5 | Approved | Controlled publication and integration, subject to successful verification. P8A integrates first. |
+| P7C-G01 | Approved | Preserve both feature freezes, except for the explicitly authorized H09 optimistic concurrency integrity correction. |
+| P7C-G02 | Approved | Preserve the P8A implementation, its approved commercial restrictions and the historical record of PR #7. |
+| P7C-G03 | Approved | Execute both shared Playwright regression tests without disabling or bypassing security controls. |
+| P7C-G04 | Approved | Require successful hosted CI on the exact integration head and successful post-merge hosted CI on develop. |
+| P7C-G05 | Approved | Keep production commerce disabled. No production deployment or integration into main is authorized. |
+
+The approvals above are owner directions. They are not evidence that a safeguard has been met. Status of each safeguard on 2026-12-16:
+
+| Safeguard | Status | Evidence |
+|---|---|---|
+| P7C-G01 | Holding | The P7C checkpoint `9485986` changes no frozen functionality. H09 is not yet implemented. |
+| P7C-G02 | Holding | Codex's P8A branch and worktree are untouched. PR #7 history is unchanged. |
+| P7C-G03 | **Not met** | `tests/browser_p7b.py` has not been executed, so no result exists yet. |
+| P7C-G04 | **Not met** | No integration head exists, so there is no hosted CI on one, and no post-merge develop CI for P7C. |
+| P7C-G05 | Holding | No commerce code is on this branch, nothing has been deployed, and `main` is untouched. |
+
+| Handoff | Disposition | Owner | Status on 2026-12-16 |
+|---|---|---|---|
+| P7C-H01 upload limits | Approved (D4) | Codex context, then Claude templates | Pending backend; frontend fallback in place |
+| P7C-H02 styled 413 | Approved (D4); status stays 413 | Codex rendering, then Claude template | Pending backend |
+| P7C-H03 `retry_available` | Approved (D4) | Codex context, then Claude templates | Pending backend; frontend fallback in place |
+| P7C-H04 choice labels | Deferred to P9 | — | Frontend fallback retained |
+| P7C-H05 analysis transition | Approved (D4); no auto-launch or commerce bypass | Codex context, then Claude templates | Pending backend; frontend fallback in place |
+| P7C-H06 stale-form reset | Retain existing behaviour | — | No change |
+| P7C-H07 capability names | Deferred to P9 | — | Frontend fallback retained |
+| P7C-H08 version history metadata | Approved (D4) | Codex context, then Claude templates | Pending backend; page-1 fallback in place |
+| P7C-H09 mapping concurrency | Approved narrowly scoped ingestion integrity correction (D3); the only feature-freeze exception | Codex | Pending backend; must not be implemented in JavaScript |
+| P7C-H10 shared browser regression | Mandatory before integration | Codex runs; Claude supplied selectors | Selectors in the local checkpoint `9485986`; **not executed** |
+
+Both feature freezes remain active. Production commerce stays disabled.

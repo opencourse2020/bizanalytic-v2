@@ -1,5 +1,16 @@
 # Project status
 
+## P7C-CL-FINAL Stage A · 2026-12-16 (Claude Code)
+
+**P7C-CL-FINAL STAGE A WAITING FOR VERIFIED P8A CLOSURE.** The owner accepted P7C (P7C-D1 to D5) and approved safeguards P7C-G01 to G05, which are recorded in `DECISIONS.md`. G03 (shared Playwright run) and G04 (hosted CI on the integration head and on develop) are not yet met. The accepted work is preserved in local checkpoint commit `948598627cddba66bcaa8d969ce2b6199587d6b0` on `frontend/p7c-data-ingestion` (parent `1232c30`). It is not pushed.
+
+- **Why waiting:** `origin/develop` is still `1232c30` and no P8A branch, PR or hosted CI exists on the remote. P8A exists only as the local, unpublished ref `backend/p8a-commercial-infrastructure` at `cf9ca92`.
+- **Not done until P8A closes:** synchronization with develop (WP3), WP5 regression on the synchronized tree, push and hosted CI (WP7). Stage B awaits Codex's P7C backend contract.
+- **Documentation:** the decision records, these status entries and the Stage A report go into the next authorized P7C commit, after P8A closure is verified.
+- **Unchanged:** both feature freezes, production commerce disabled, P8A records untouched, P7C not closed, P7D not started.
+
+[Stage A report](docs/design/P7C_CL_FINAL_STAGE_A_REPORT.md)
+
 ## P7C-CL data ingestion journey · 2026-12-16 (Claude Code)
 
 **P7C-CL COMPLETE — READY FOR OWNER REVIEW.** This is local implementation and testing only on `frontend/p7c-data-ingestion` from develop `1232c30`. Nothing is committed, pushed or merged.

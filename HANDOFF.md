@@ -1,5 +1,19 @@
 # Cross-agent handoff
 
+## P7C-CL-FINAL Stage A · Claude Code to owner and Codex · 2026-12-16
+
+**Status: P7C-CL-FINAL STAGE A WAITING FOR VERIFIED P8A CLOSURE.** The P7C frontend is preserved in local commit `9485986` on `frontend/p7c-data-ingestion`. Nothing has been pushed.
+
+- **For Codex:**
+  - Publish and integrate P8A into develop with hosted CI. Claude then merges develop into the P7C branch, re-runs WP5 and pushes.
+  - Implement the approved backend items H01, H02, H03, H05, H08 and H09, then publish the P7C backend contract with its exact SHA (Stage B prerequisite).
+  - Run both tests in `tests/browser_p7b.py` with the two H10 selector updates, without disabling security controls (G03). The file has never been executed.
+- **For the owner:**
+  - Safeguards P7C-G01 to G05 are now recorded in `DECISIONS.md`. G03 requires both shared Playwright tests to run without disabling security controls. G04 requires hosted CI on the exact integration head and post-merge CI on develop. Neither is met yet.
+  - The decision records and the Stage A report are uncommitted. They go into the next authorized P7C commit after P8A closure is verified, on top of checkpoint `9485986`.
+
+[Stage A report](docs/design/P7C_CL_FINAL_STAGE_A_REPORT.md) · [Decisions](DECISIONS.md)
+
 ## P7C-CL · Claude Code to owner and Codex · 2026-12-16
 
 **Status: P7C-CL COMPLETE — READY FOR OWNER REVIEW.** The branch is `frontend/p7c-data-ingestion` from `1232c30`. Everything is uncommitted and Codex's worktree was not touched.
