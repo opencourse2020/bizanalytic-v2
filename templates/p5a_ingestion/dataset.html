@@ -15,6 +15,7 @@
 </div>
 <section class="bz-card p-4" aria-labelledby="versions-title">
   <div class="bz-card-head"><h2 id="versions-title">Versions</h2></div>
+  <p class="small bz-text-muted">Each upload or reprocess becomes a new version. Earlier versions, and anything already produced from them, never change.</p>
   {% include "components/app/version_history.html" with versions=versions dataset=dataset workspace=workspace %}
 </section>
 {% endblock %}

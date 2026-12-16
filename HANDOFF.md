@@ -1,5 +1,24 @@
 # Cross-agent handoff
 
+## P7C-CL · Claude Code to owner and Codex · 2026-12-16
+
+**Status: P7C-CL COMPLETE — READY FOR OWNER REVIEW.** The branch is `frontend/p7c-data-ingestion` from `1232c30`. Everything is uncommitted and Codex's worktree was not touched.
+
+- **For Codex (proposals, owner decides):**
+  - P7C-H01 upload limits in context;
+  - H02 styled 413 (status unchanged);
+  - H03 `retry_available`;
+  - H04 choice labels;
+  - H05 `analysis_available`;
+  - H06 keep confirmation answers on a mapping 409;
+  - H07 capability names;
+  - H08 latest-ready and attention beyond page 1;
+  - H09 mapping is last-write-wins (finalize is protected by `review_token`).
+- **Coordination needed (H10):** `tests/browser_p7b.py` had two selectors that P7C markup breaks. Charge basis is now radio cards and reprocess sits in a disclosure. They were updated as selector-only hunks and checked on live pages, but the file was **not executed** because Playwright is not installed. Please run or replace them before integration.
+- **For the owner:** proposed decisions P7C-D1 to D5 are in the completion report, section 15. Commit and publication await approval.
+
+[Backend handoff](docs/design/P7C_BACKEND_HANDOFF.md) · [Completion report](docs/design/P7C_COMPLETION_REPORT.md)
+
 ## P7B closure and next workstreams
 
 P7B CLOSED — OWNER-APPROVED AND INTEGRATED INTO DEVELOP WITH PASSING CI

@@ -1,0 +1,19 @@
+{% comment %}
+  One canonical field in the column mapping (P7C). Renders a bound MappingForm `column_<name>`
+  ChoiceField with its exact backend name, id, choices ("" = Unmapped, "0".."n" = source column
+  index) and selection: options come from iterating the bound field, so a header suggestion, a
+  prior mapping and a re-posted (HTTP 400) value are all selected by Django, never re-derived here.
+  Usage: {% include "components/ingestion/map_select.html" with field=mapping_form.column_carrier label="Carrier" help="..." has_prior=version.mapping %}
+  label: business label (the backend label stays the error-summary text). help: optional hint.
+  has_prior: truthy when the version already has a confirmed mapping; otherwise a preselected
+  column on an unbound form is a header-name suggestion and is marked "Suggested".
+{% endcomment %}{% with fid=field.id_for_label %}
+<div class="bz-map-row{% if field.errors %} has-error{% endif %}">
+  <label for="{{ fid }}"><span>{{ label|default:field.label }}</span>{% if field.field.required %} <span class="bz-chip bz-chip-neutral">Required</span>{% endif %}{% if not field.form.is_bound and not has_prior and field.value != "" and field.value is not None %} <span class="bz-chip bz-chip-info">Suggested<span class="visually-hidden"> from the column name. Check it</span></span>{% endif %}</label>
+  <select id="{{ fid }}" name="{{ field.html_name }}" class="form-select form-select-sm{% if field.errors %} is-invalid{% endif %}"{% if field.field.required %} required{% endif %}{% if field.errors or field.help_text or help %} aria-describedby="{% if field.errors %}{{ fid }}-error{% endif %}{% if field.help_text %} {{ fid }}-ambiguous{% endif %}{% if help %} {{ fid }}-help{% endif %}"{% endif %}{% if field.errors %} aria-invalid="true"{% endif %}>
+    {% for option in field %}<option value="{{ option.data.value }}"{% if option.data.selected %} selected{% endif %}>{{ option.data.label }}</option>{% endfor %}
+  </select>
+  {% if field.errors %}<div class="invalid-feedback d-block" id="{{ fid }}-error">{{ field.errors|join:" " }}</div>{% endif %}
+  {% if field.help_text %}<div class="form-text bz-map-ambiguous" id="{{ fid }}-ambiguous"><span class="bz-map-flag" aria-hidden="true">!</span> {{ field.help_text }}</div>{% endif %}
+  {% if help %}<div class="form-text" id="{{ fid }}-help">{{ help }}</div>{% endif %}
+</div>{% endwith %}

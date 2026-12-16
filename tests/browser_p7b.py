@@ -186,7 +186,8 @@ def test_customer_forms_in_chromium(application_origin, settings, tmp_path, monk
             fill("period_start", "2026-09-01")
             fill("period_end", "2026-09-30")
             page.locator('[name="currency"]').select_option("USD")
-            page.locator('[name="charge_basis"]').select_option("inclusive")
+            # P7C renders the charge basis as radio cards (P7C-H10).
+            page.locator('[name="charge_basis"][value="inclusive"]').check()
             page.locator('[name="mode_default"]').select_option("truckload")
             page.locator('[name="shipper_confirmed"]').check()
 
@@ -206,6 +207,8 @@ def test_customer_forms_in_chromium(application_origin, settings, tmp_path, monk
             submit('form[action$="/finalize/"] button')
             persisted(version.refresh_from_db)
             assert version.state == "ready"
+            # P7C keeps reprocess inside a disclosure on the ready page (P7C-H10).
+            page.locator('details:has(form[action$="/reprocess/"]) > summary').click()
             submit('form[action$="/reprocess/"] button')
             assert persisted(lambda: version.dataset.versions.count()) == 2
             upload(

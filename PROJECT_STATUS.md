@@ -1,5 +1,16 @@
 # Project status
 
+## P7C-CL data ingestion journey · 2026-12-16 (Claude Code)
+
+**P7C-CL COMPLETE — READY FOR OWNER REVIEW.** This is local implementation and testing only on `frontend/p7c-data-ingestion` from develop `1232c30`. Nothing is committed, pushed or merged.
+
+- **Built:** the production P5A customer journey: upload, inspect, worksheet, mapping, financial confirmations, validate, review, exclusions, finalize, analysis link. No Python, URL, setting, migration or status code changed.
+- **Checks:** 448 PostgreSQL tests passed (422 plus 26 new) and 133 of 133 templates compile. Browser journeys A–G passed on real routes with native POSTs and no overrides, with the exceptions in report section 14.
+- **Not run:** `tests/browser_p7b.py`, because Playwright is not installed. Its two selectors were updated for P7C markup and need Codex to run them (P7C-H10).
+- **Handoffs:** P7C-H01 to H10 are proposals, and none is approved. Both feature freezes hold. P8A records are unchanged. P7D has not started.
+
+[Completion report](docs/design/P7C_COMPLETION_REPORT.md) · [UX specification](docs/design/P7C_INGESTION_UX_SPECIFICATION.md) · [Backend handoff](docs/design/P7C_BACKEND_HANDOFF.md)
+
 ## P7B closure and next workstreams
 
 P7B CLOSED — OWNER-APPROVED AND INTEGRATED INTO DEVELOP WITH PASSING CI

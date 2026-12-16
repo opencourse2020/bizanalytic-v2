@@ -150,6 +150,123 @@
     });
   }
 
+  // ---- P7C ingestion enhancements. Every page works without them: native file input, native
+  // POSTs, <details> disclosures and a manual "Check for results" link stay the baseline. ----
+  document.documentElement.classList.add("bz-js");
+
+  function formatBytes(size) {
+    if (size < 1024) return size + " bytes";
+    if (size < 1024 * 1024) return (size / 1024).toFixed(1) + " KB";
+    return (size / (1024 * 1024)).toFixed(1) + " MB";
+  }
+
+  // Upload: show the chosen file's name and size (textContent only, never HTML), and let a file be
+  // dropped on the area around the native input. Limits are the server's to enforce and report.
+  document.querySelectorAll("[data-bz-upload]").forEach(function (zone) {
+    var input = zone.querySelector('input[type="file"]');
+    var out = zone.querySelector(".bz-dropzone-file");
+    if (!input) return;
+    function show() {
+      var file = input.files && input.files[0];
+      if (out) out.textContent = file ? "Selected: " + file.name + " (" + formatBytes(file.size) + ")" : "";
+    }
+    input.addEventListener("change", show);
+    ["dragenter", "dragover"].forEach(function (type) {
+      zone.addEventListener(type, function (event) {
+        event.preventDefault();
+        zone.classList.add("is-dragover");
+      });
+    });
+    ["dragleave", "dragend"].forEach(function (type) {
+      zone.addEventListener(type, function () { zone.classList.remove("is-dragover"); });
+    });
+    zone.addEventListener("drop", function (event) {
+      event.preventDefault();
+      zone.classList.remove("is-dragover");
+      var files = event.dataTransfer && event.dataTransfer.files;
+      if (!files || !files.length || typeof DataTransfer === "undefined") return;
+      var one = new DataTransfer();
+      one.items.add(files[0]);
+      input.files = one.files;
+      show();
+    });
+    show();
+  });
+
+  // Double-submit guard: the first submit goes through as a normal POST; repeats are ignored and
+  // the button says what is happening. Reset when the page is restored from the back/forward cache.
+  document.querySelectorAll("form[data-bz-submit-once]").forEach(function (form) {
+    var button = form.querySelector('[type="submit"]');
+    var original = button ? button.textContent : "";
+    form.addEventListener("submit", function (event) {
+      if (form.getAttribute("aria-busy") === "true") { event.preventDefault(); return; }
+      form.setAttribute("aria-busy", "true");
+      if (button && button.getAttribute("data-bz-busy-label")) button.textContent = button.getAttribute("data-bz-busy-label");
+      var note = form.querySelector("[data-bz-busy-note]");
+      if (note) note.hidden = false;
+    });
+    window.addEventListener("pageshow", function (event) {
+      if (!event.persisted) return;
+      form.removeAttribute("aria-busy");
+      if (button) button.textContent = original;
+    });
+  });
+
+  // A link to a section inside a closed <details> (e.g. #change-mapping) opens it.
+  document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+    link.addEventListener("click", function () {
+      var target = document.getElementById(link.getAttribute("href").slice(1));
+      var details = target && target.closest("details");
+      if (details) details.open = true;
+    });
+  });
+  // The same on arrival: /versions/1/#change-mapping opens the disclosure and shows it.
+  if (location.hash.length > 1) {
+    var arrival = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    var arrivalDetails = arrival && arrival.closest("details");
+    if (arrivalDetails && !arrivalDetails.open) {
+      arrivalDetails.open = true;
+      arrival.scrollIntoView();
+    }
+  }
+
+  // Pending validation: re-request the same version page (GET, the existing route) a bounded
+  // number of times and reload only when the backend state has changed. No progress or ETA is
+  // shown because none is measured.
+  var poll = document.querySelector("[data-bz-poll]");
+  var holder = document.querySelector("[data-bz-version-state]");
+  if (poll && holder && window.fetch && window.DOMParser) {
+    var status = poll.querySelector("[data-bz-poll-status]");
+    var current = holder.getAttribute("data-bz-version-state");
+    // Poll the version page itself, never a POST route the browser may be showing after a 409.
+    var pollUrl = poll.getAttribute("data-bz-poll") || window.location.href;
+    var attempts = 0;
+    var maxAttempts = 12;
+    var delay = 5000;
+    if (status) status.textContent = "This page checks for results automatically for about a minute.";
+    var check = function () {
+      if (document.visibilityState === "hidden") { window.setTimeout(check, delay); return; }
+      attempts += 1;
+      fetch(pollUrl, { credentials: "same-origin", cache: "no-store", headers: { Accept: "text/html" } })
+        .then(function (response) { return response.ok ? response.text() : Promise.reject(response.status); })
+        .then(function (html) {
+          var doc = new DOMParser().parseFromString(html, "text/html");
+          var next = doc.querySelector("[data-bz-version-state]");
+          if (next && next.getAttribute("data-bz-version-state") !== current) {
+            if (status) status.textContent = "Validation has finished. Loading the results.";
+            window.location.assign(pollUrl);
+            return;
+          }
+          if (attempts < maxAttempts) window.setTimeout(check, delay);
+          else if (status) status.textContent = "Still validating. Refresh the page later to check again.";
+        })
+        .catch(function () {
+          if (status) status.textContent = "Couldn't check automatically. Refresh the page to check for results.";
+        });
+    };
+    window.setTimeout(check, delay);
+  }
+
   // Deep link to a view state, e.g. advisory.html#ecommerce selects the E-commerce intake path.
   if (location.hash.length > 1) {
     var wanted = decodeURIComponent(location.hash.slice(1));

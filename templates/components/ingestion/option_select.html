@@ -1,0 +1,19 @@
+{% comment %}
+  One file-wide option from MappingForm OPTIONS (P7C): currency, date_order, decimal_style,
+  mode_default, distance/weight/volume_default, distance_basis, delivery_clock,
+  contract_basis_default, contract_charge_basis. Name, values and selection come from the bound
+  field; only the visible option text is adjusted, because the backend label() capitalises codes
+  ("Usd", "Ltl", "Mi"). P7C-H04 proposes backend labels; until then:
+    code=True  shows the stored value itself (currency codes, unit abbreviations)
+    mode values ltl/road_other read "LTL (less than truckload)" / "Other road"
+  Blank choices keep the backend text ("Confirm dataset currency", "Not declared").
+  Usage: {% include "components/ingestion/option_select.html" with field=mapping_form.currency label="Dataset currency" help="..." code=True %}
+{% endcomment %}{% with fid=field.id_for_label %}
+<div class="bz-field mb-0{% if field.errors %} has-error{% endif %}">
+  <label for="{{ fid }}">{{ label }}{% if field.field.required %} <span class="bz-chip bz-chip-neutral">Required</span>{% endif %}</label>
+  <select id="{{ fid }}" name="{{ field.html_name }}" class="form-select{% if field.errors %} is-invalid{% endif %}"{% if field.field.required %} required{% endif %}{% if field.errors or help %} aria-describedby="{% if field.errors %}{{ fid }}-error{% endif %}{% if help %} {{ fid }}-help{% endif %}"{% endif %}{% if field.errors %} aria-invalid="true"{% endif %}>
+    {% for option in field %}<option value="{{ option.data.value }}"{% if option.data.selected %} selected{% endif %}>{% if option.data.value == "" %}{{ option.data.label }}{% elif option.data.value == "ltl" %}LTL (less than truckload){% elif option.data.value == "road_other" %}Other road{% elif code %}{{ option.data.value }}{% else %}{{ option.data.label }}{% endif %}</option>{% endfor %}
+  </select>
+  {% if field.errors %}<div class="invalid-feedback d-block" id="{{ fid }}-error">{{ field.errors|join:" " }}</div>{% endif %}
+  {% if help %}<div class="form-text" id="{{ fid }}-help">{{ help }}</div>{% endif %}
+</div>{% endwith %}
