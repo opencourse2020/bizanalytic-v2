@@ -176,3 +176,28 @@ F11–F13 approve Numerical Presentation Standard revision 3 and the corrected D
 ## P7A final owner decisions and delivery
 
 The owner approved F11–F13 and P7A-F1–F3 and authorized F4–F6 subject to combined regression, actual-route browser verification and hosted CI. Codex implemented the bounded public template and browser checks under the owner's explicit assignment. The historical F7 pair is retained in `docs/samples/p6b-v1/B/`. New public delivery uses `docs/samples/p6b-v2/B/`. Both feature freezes remain active. Production activation, indexing enablement and subsequent phases remain separate decisions.
+
+## P7B backend checkpoint
+
+The owner approved the existing P7B-D1 through P7B-D12 records on the frontend branch. This checkpoint implements D3 through D7 and supplies backend browser evidence under D11. D12 keeps P7B open through combined integration and CI. The authoritative identifiers are preserved in Claude's [decision table at the reviewed revision](https://github.com/opencourse2020/bizanalytic-v2/blob/e5858ac82b4d09a3b41869bd65affb4da0686cc4/DECISIONS.md). [Backend checkpoint](docs/architecture/P7B_BACKEND_COMPLETION_REPORT.md)
+
+## P7B supplementary owner decisions · 2026-12-16
+
+| ID | Status | Decision |
+|---|---|---|
+| P7B-F1 | Approved | Accept H0 and the private-page referrer correction with CSRF enforcement. |
+| P7B-F2 | Approved | Accept session-bound verification and token-specific response protection. |
+| P7B-F3 | Approved | Accept H1–H5 backend behavior. |
+| P7B-F4 | Approved | Approve the workspace dashboard contract. |
+| P7B-F5 | Approved | Accept the 338-test local backend result. |
+| P7B-F6 | Approved | Accept both actual-browser tests. |
+| P7B-F7 | Approved | Accept the bounded dashboard query design. |
+| P7B-F8 | Approved | Accept the separate P8A recovery evidence. |
+| P7B-F9 | Approved | Defer full HTTPS lifecycle and deployment proxy checks to P9/P10. |
+| P7B-F10 | Approved | Authorize backend publication, Git correction and the combined integration branch. |
+| P7B-F11 | Approved | Authorize Claude Code to complete frontend reconciliation. |
+| P7B-F12 | Approved | Keep P7B open until final owner acceptance and successful integrated CI. |
+| P7B-F13 | Approved | Accept the December 16 baseline amendment and Git findings. |
+| P7B-F14 | Approved | Integrate the approved frontend head in the correct development sequence and preserve PR 7. |
+| P7B-F15 | Approved | Accept 386 passes and two failures as intermediate evidence only. |
+| P7B-F16 | Approved | Assign both obsolete expectations and independent dashboard state rendering to Claude Code. |

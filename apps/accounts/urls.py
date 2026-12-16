@@ -22,6 +22,11 @@ urlpatterns = [
     path("login/", private_page(views.LoginView.as_view()), name="login"),
     path("logout/", private_page(LogoutView.as_view()), name="logout"),
     path("verify/resend/", private_page(views.ResendView.as_view()), name="verify_resend"),
+    path(
+        "verify/confirm/<uuid:confirmation>/",
+        private_page(views.VerifyView.as_view()),
+        name="verify_confirm",
+    ),
     path("verify/<str:token>/", private_page(views.VerifyView.as_view()), name="verify"),
     path(
         "check-email/",

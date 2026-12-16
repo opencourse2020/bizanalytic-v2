@@ -1,6 +1,11 @@
+from django.conf import settings
 from django.http import Http404
 
 from .models import Workspace
+
+
+def private_tools_available():
+    return settings.ENVIRONMENT in ("local", "test")
 
 
 def owned_workspaces(user):

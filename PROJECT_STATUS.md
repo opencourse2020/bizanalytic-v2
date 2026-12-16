@@ -1,5 +1,13 @@
 # Project status
 
+## P7B baseline amendment · 2026-12-16
+
+Integration is blocked. PR 7 landed on docs/p0-knowledge-extraction at b964b62. Remote develop remains bfeee7b. The isolated combined run on the published merge tree passed 386 tests with two pre-adapter expectations failing in tests/test_p7b_accounts.py. Both browser tests passed. Confirm the intended develop baseline and reconcile settings navigation and empty-workspace expectations with Claude before integration. [Evidence and next steps](docs/architecture/P7B_BACKEND_COMPLETION_REPORT.md)
+
+## P7B backend checkpoint · owner review
+
+The dedicated backend branch contains the local H0–H5 correction and dashboard adapter. On 2026-12-15, 338 backend PostgreSQL tests and two separate actual-browser tests passed. P7B remains open pending frontend reconciliation, combined tests, browser acceptance and hosted CI. P8A is preserved separately. [Completion evidence](docs/architecture/P7B_BACKEND_COMPLETION_REPORT.md)
+
 Updated 2026-12-13 after P6B integration on `develop`. P5C is owner-approved and integrated at `0137d0e` (D-042 and D-043). P2, P4, P5A and P5B are complete and owner-approved (D-025, D-029, D-033 and D-037). The integrated P4 baseline `bf910d4` passed hosted Foundation CI.
 
 All reported local acceptance checks passed on the approved CPython 3.13.18 baseline. The results include 19 applied migrations, 22 passing PostgreSQL tests, live Redis worker execution, HTTP checks, and local workflow validation. The two documented HSTS warnings carry forward to production-specific verification in P9/P10. [P2 completion report](docs/architecture/P2_COMPLETION_REPORT.md)

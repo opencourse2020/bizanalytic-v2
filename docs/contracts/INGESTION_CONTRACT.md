@@ -33,3 +33,7 @@ Page context includes authorized `workspace`, `dataset`, `version`, paginated `d
 ## States
 
 `select_sheet` awaits selection when multiple visible sheets exist. `mapping` accepts confirmation. `pending` covers queued and in-progress work. `review` shows results and permits remapping or finalization when clear. `failed` allows safe retry or remapping. `ready` is immutable through these routes. Ready versions stay available while new drafts are validated. Use the [canonical schema](CANONICAL_SHIPMENT_SCHEMA.md) to explain limitations and corrections.
+
+## P7B presentation adapter
+
+Dataset history supplies latest_version and has_ready_version for each displayed authorized dataset. The latest status belongs to that version; an older ready version may still be available. Shared private forms use same-origin referrer policy and retain Django CSRF enforcement. The workspace dashboard consumes the same retry and analysis eligibility checks as the transition and start views. [Workspace dashboard contract](WORKSPACE_DASHBOARD_CONTRACT.md)

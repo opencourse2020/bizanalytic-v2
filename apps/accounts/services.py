@@ -81,11 +81,19 @@ def provision_workspace(owner):
     return Workspace.objects.get_or_create(owner=owner)[0]
 
 
+def verification_claims(token):
+    if len(token) > 1024:
+        return None
+    try:
+        return SIGNER.unsign_object(token, max_age=VERIFICATION_MAX_AGE)
+    except signing.BadSignature:
+        return None
+
+
 @transaction.atomic
 def verify(token, password):
-    try:
-        claims = SIGNER.unsign_object(token, max_age=VERIFICATION_MAX_AGE)
-    except signing.BadSignature:
+    claims = verification_claims(token)
+    if claims is None:
         return False
     user = (
         User.objects.select_for_update()
