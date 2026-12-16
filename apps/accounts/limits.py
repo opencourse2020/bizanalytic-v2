@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from django.db.models import F
-from django.http import HttpResponse
+from django.shortcuts import render
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
 
@@ -47,12 +47,13 @@ class IdentityRateLimitMiddleware:
 
     def process_view(self, request, view, args, kwargs):
         route = request.resolver_match.view_name
+        if route == "accounts:verify_confirm":
+            route = "accounts:verify"
         if request.method == "POST" and route in self.limits:
             peer = request.META.get("REMOTE_ADDR") or "unknown"
             if not allow_attempt(route, peer, self.limits[route]):
-                response = HttpResponse(
-                    "Too many requests. Try again later.", status=429, content_type="text/plain"
-                )
+                response = render(request, "429.html", status=429)
+                response["Referrer-Policy"] = "no-referrer"
                 response["Retry-After"] = str(WINDOW_SECONDS)
                 response["Cache-Control"] = "no-store"
                 return response

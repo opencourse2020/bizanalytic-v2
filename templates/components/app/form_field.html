@@ -1,0 +1,14 @@
+{% comment %}
+  One labelled input for a bound Django form field (P7B). Renders the backend field's own name,
+  id, max length and errors, so the P4 forms keep their exact field names.
+  Usage:
+    {% include "components/app/form_field.html" with field=form.email type="email" autocomplete="email" %}
+  Optional: label (overrides field.label), help, type (default "text"), autocomplete, autofocus,
+  inputmode. Password values are never echoed back into the page.
+{% endcomment %}{% with fid=field.id_for_label %}
+<div class="bz-field{% if field.errors %} has-error{% endif %}">
+  <label for="{{ fid }}">{{ label|default:field.label }}{% if not field.field.required %} <span class="fw-normal bz-text-muted">(optional)</span>{% endif %}</label>
+  <input type="{{ type|default:'text' }}" id="{{ fid }}" name="{{ field.html_name }}" class="form-control{% if field.errors %} is-invalid{% endif %}"{% if type != "password" and field.value %} value="{{ field.value }}"{% endif %}{% if autocomplete %} autocomplete="{{ autocomplete }}"{% endif %}{% if inputmode %} inputmode="{{ inputmode }}"{% endif %}{% if field.field.required %} required{% endif %}{% if field.field.max_length %} maxlength="{{ field.field.max_length }}"{% endif %}{% if type == "email" %} spellcheck="false" autocapitalize="none"{% endif %}{% if help or field.errors %} aria-describedby="{% if field.errors %}{{ fid }}-error{% endif %}{% if help and field.errors %} {% endif %}{% if help %}{{ fid }}-help{% endif %}"{% endif %}{% if field.errors %} aria-invalid="true"{% endif %}{% if autofocus %} autofocus{% endif %}>
+  {% if field.errors %}<div class="invalid-feedback" id="{{ fid }}-error">{% for error in field.errors %}{{ error }}{% if not forloop.last %} {% endif %}{% endfor %}</div>{% endif %}
+  {% if help %}<div class="form-text" id="{{ fid }}-help">{{ help }}</div>{% endif %}
+</div>{% endwith %}

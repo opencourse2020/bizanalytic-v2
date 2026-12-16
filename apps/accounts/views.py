@@ -1,13 +1,15 @@
 from functools import wraps
 from urllib.parse import urlsplit
+from uuid import uuid4
 
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth import views as auth
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import Http404, HttpResponseRedirect
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
@@ -23,7 +25,7 @@ def private_page(view):
     @wraps(view)
     def wrapped(request, *args, **kwargs):
         response = view(request, *args, **kwargs)
-        response["Referrer-Policy"] = "no-referrer"
+        response.setdefault("Referrer-Policy", "same-origin")
         return response
 
     return wrapped
@@ -74,9 +76,33 @@ class VerifyView(TemplateView):
         kwargs.pop("token", None)
         return {"form": forms.PasswordConfirmationForm(), **super().get_context_data(**kwargs)}
 
-    def post(self, request, token):
+    def get(self, request, token=None, confirmation=None):
+        if token is not None:
+            # The emailed URL hands off to a clean URL before loading any resources.
+            if services.verification_claims(token) is None:
+                response = render(
+                    request,
+                    "p4_accounts/notice.html",
+                    {
+                        "heading": "Verification link unavailable",
+                        "detail": "Request a new email verification link to continue.",
+                    },
+                )
+            else:
+                handle = uuid4()
+                request.session["verification_link"] = [str(handle), token]
+                response = redirect("accounts:verify_confirm", confirmation=handle)
+            return response
+        return super().get(request)
+
+    def post(self, request, token=None, confirmation=None):
+        if token is None:
+            handle, candidate = request.session.get("verification_link", (None, ""))
+            token = candidate if str(confirmation) == handle else ""
+
         form = forms.PasswordConfirmationForm(request.POST)
         if form.is_valid() and services.verify(token, form.cleaned_data["password"]):
+            request.session.pop("verification_link", None)
             return redirect("accounts:verified")
         return self.render_to_response(self.get_context_data(invalid=True), status=400)
 
@@ -152,6 +178,7 @@ class SettingsView(IdentityFormView):
         self.request.user.first_name = form.cleaned_data["first_name"]
         self.request.user.last_name = form.cleaned_data["last_name"]
         self.request.user.save(update_fields=["first_name", "last_name"])
+        messages.success(self.request, "Profile saved.")
         return super().form_valid(form)
 
 
@@ -174,6 +201,7 @@ class PasswordChangeView(auth.PasswordChangeView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
+        messages.success(self.request, "Password changed.")
         services.schedule_email(
             "Your BizAnalytic password was changed",
             "If you did not change your password, contact support.",

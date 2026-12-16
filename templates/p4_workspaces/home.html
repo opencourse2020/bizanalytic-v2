@@ -1,0 +1,79 @@
+{% extends "layouts/app.html" %}
+{% comment %}
+  P7B override of apps/workspaces/templates/p4_workspaces/home.html · workspaces:home and
+  workspaces:detail. Context: workspace and dashboard from apps/workspaces/dashboard.py, plus
+  app_features from the navigation context processor (docs/contracts/WORKSPACE_DASHBOARD_CONTRACT.md).
+  The slots are independent business states selected by the backend; the template never compares
+  versions, dates or states to choose between them:
+    dashboard.attention  customer-actionable unfinished version  → next action (customer task)
+    dashboard.pending    waiting validation, nothing to do yet   → in-progress status (no task)
+    dashboard.ready      most recent ready version               → readiness, always when present
+    dashboard.latest_report  its own dataset and version          → latest report
+  An unfinished newer upload therefore never hides an older ready version. With no slot, a zero
+  datasets_total is the first-upload state; otherwise the neutral dataset prompt. A context with
+  only the compatibility field `current` renders it as the next action and nothing else.
+  No dashboard context at all renders the neutral fallback and claims nothing about contents.
+  A suspended or inaccessible workspace never reaches this template: P4 returns a generic 404.
+  No KPI tiles, savings estimates, invented activity or aggregated opportunity values.
+{% endcomment %}
+{% block title %}Overview{% endblock %}
+{% block breadcrumbs_wrap %}{% endblock %}
+{% block main %}
+<div class="bz-page-header">
+  <h1>Welcome{% if user.first_name %}, {{ user.first_name }}{% endif %}</h1>
+  <p class="bz-text-muted mb-0">Your workspace overview: what to do next, and where your freight data stands.</p>
+</div>
+
+{% if dashboard.notice %}
+<div class="alert alert-{% if dashboard.notice.level == 'danger' %}danger{% elif dashboard.notice.level == 'warning' %}warning{% else %}info{% endif %} mb-4" role="{% if dashboard.notice.level == 'danger' %}alert{% else %}status{% endif %}">
+  {% if dashboard.notice.title %}<strong>{{ dashboard.notice.title }}</strong> {% endif %}{{ dashboard.notice.detail }}
+</div>
+{% endif %}
+
+<div class="bz-dash-grid">
+  <div class="bz-dash-stack">
+    {% if not dashboard %}
+      {% include "components/app/dashboard/getting_started.html" %}
+    {% elif dashboard.attention %}
+      {% include "components/app/dashboard/next_action.html" with current=dashboard.attention %}
+    {% elif dashboard.pending %}
+      {% include "components/app/dashboard/processing.html" with card=dashboard.pending %}
+    {% elif dashboard.ready %}
+      {% include "components/app/dashboard/next_action.html" with current=dashboard.ready %}
+    {% elif dashboard.current %}
+      {% include "components/app/dashboard/next_action.html" with current=dashboard.current %}
+    {% elif dashboard.datasets_total == 0 %}
+      {% include "components/app/dashboard/getting_started.html" with new=True %}
+    {% else %}
+      {% include "components/app/dashboard/getting_started.html" %}
+    {% endif %}
+
+    {% if dashboard.ready %}
+      {% if dashboard.attention or dashboard.pending %}
+        {% include "components/app/dashboard/readiness.html" with current=dashboard.ready show_actions=True %}
+      {% else %}
+        {% include "components/app/dashboard/readiness.html" with current=dashboard.ready %}
+      {% endif %}
+    {% endif %}
+
+    {% if dashboard and app_features.reports %}
+      {% include "components/app/dashboard/reports.html" %}
+    {% endif %}
+
+    {% if dashboard.recent_datasets %}
+    <section class="bz-card p-4" aria-labelledby="recent-datasets-title">
+      <div class="bz-card-head"><h2 id="recent-datasets-title">Recent datasets</h2><a href="{% url 'ingestion:history' workspace.pk %}">All datasets</a></div>
+      {% include "components/app/dataset_history.html" with datasets=dashboard.recent_datasets workspace=workspace no_pager=True %}
+    </section>
+    {% endif %}
+  </div>
+
+  <div class="bz-dash-stack">
+    {% if dashboard.ready or dashboard.current.version.state == "ready" %}
+      {% include "components/app/dashboard/side.html" %}
+    {% else %}
+      {% include "components/app/dashboard/side.html" with show_upload_help=True %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

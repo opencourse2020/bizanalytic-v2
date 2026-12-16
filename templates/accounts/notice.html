@@ -1,0 +1,36 @@
+{% extends "layouts/identity.html" %}
+{% comment %}
+  Signed-out P4 notices, via p4_accounts/notice.html. Heading and detail come from the P4 URLconf;
+  the route name only adds an icon and the next step. Every message stays generic.
+    check_email              register, resend and password reset all land here
+    verified                 the private workspace was created with verification (one transaction)
+    password_reset_complete  sign in with the new password
+    closed                   sign-in is disabled and the session has ended: no sign-in button
+{% endcomment %}
+{% block title %}{{ heading }}{% endblock %}
+{% block card %}{% with route=request.resolver_match.url_name %}{% url 'accounts:login' as u_login %}{% url 'accounts:verify_resend' as u_resend %}{% url 'core:home' as u_home %}
+<div class="text-center" role="status">
+  {% if route == "check_email" %}
+  <div class="bz-identity-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="2"/><path d="M4 7l8 6 8-6" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div>
+  {% elif route == "closed" %}
+  <div class="bz-identity-icon is-warning" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" stroke="currentColor" stroke-width="2"/></svg></div>
+  {% else %}
+  <div class="bz-identity-icon is-success" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  {% endif %}
+  <h1>{{ heading }}</h1>
+  <p class="bz-identity-lead">{{ detail }}</p>
+  {% if route == "check_email" %}
+  <p class="small bz-text-muted">Verification links last 24 hours and password reset links last one hour. If nothing arrives in a few minutes, check your spam folder.</p>
+  {% elif route == "verified" %}
+  <p class="small bz-text-muted">Your private workspace is ready.</p>
+  {% endif %}
+</div>
+<div class="d-grid gap-2 mt-2">
+  {% if route == "closed" %}
+  {% if u_home %}<a class="btn btn-bz-outline" href="{{ u_home }}">Go to the BizAnalytic homepage</a>{% endif %}
+  {% else %}
+  {% if u_login %}<a class="btn btn-bz-primary" href="{{ u_login }}">Sign in</a>{% endif %}
+  {% if route == "check_email" and u_resend %}<a class="btn btn-bz-ghost" href="{{ u_resend }}">Send a new verification link</a>{% endif %}
+  {% endif %}
+</div>{% endwith %}
+{% endblock %}

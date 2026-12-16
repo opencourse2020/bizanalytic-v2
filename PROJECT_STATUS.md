@@ -1,5 +1,48 @@
 # Project status
 
+## P7B closure and next workstreams
+
+P7B CLOSED — OWNER-APPROVED AND INTEGRATED INTO DEVELOP WITH PASSING CI
+
+[PR #8](https://github.com/opencourse2020/bizanalytic-v2/pull/8) integrated the accepted head `e4d1f57632fa1ac8d5756973e844d6fd33413d1e` into `develop` at `a59b54c751f94652c03b3f6c021b2f2ed5c3f8bd`. [Pre-merge Foundation](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49689283927), [PR verification](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49689691044) and [integrated develop CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49765477891) passed. The integrated run passed all 422 PostgreSQL tests and the Redis/Celery worker check. Local verification passed all 422 tests and both actual-browser regressions.
+
+All 40 owner decisions are recorded. Both feature freezes remain active. P7C may branch from verified develop. P8A may resume from its existing local implementation with synchronization handled under its next assignment. Use the verified develop head containing this documentation for handoff. The technical baseline is the merge SHA above.
+
+[Closeout report](docs/architecture/P7B_CLOSEOUT_REPORT.md)
+
+
+## Historical pre-merge verification
+
+The owner approved D1–D12, F1–F16 and A1–A12. The 422-test PostgreSQL suite and both final browser tests passed on f14a74c. Controlled integration and successful develop CI are required for closure. [Closeout evidence](docs/architecture/P7B_CLOSEOUT_REPORT.md)
+
+### Historical P7B checkpoints
+
+
+## P7B final acceptance · 2026-12-16 (Claude Code)
+
+**P7B final acceptance evidence is submitted for owner approval.** Claude reconciled the two failing frontend expectations on the combined branch `integration/p7b-workspace-dashboard` (start `c9ed015`) and rendered the dashboard's attention, pending, ready and latest-report states independently. The customer workflows were verified in an actual browser with native POSTs and no override.
+
+- Only templates, one stylesheet, tests and documentation changed. There is no backend change, and both feature freezes hold.
+- Implementation `ae8f3da` is pushed fast-forward to the integration branch. [Hosted CI 49687207841](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49687207841) succeeded with 422 passed.
+- Nothing is merged into `develop` or `main`, and no pull request was opened.
+- It builds on Codex's `dd08088`, which added [the integration report](docs/architecture/P7B_INTEGRATION_REPORT.md). P7C is not authorized.
+
+[Final acceptance report](docs/design/P7B_FINAL_ACCEPTANCE_REPORT.md)
+
+## P7B COMBINED INTEGRATION PUBLISHED — FRONTEND RECONCILIATION PENDING
+
+The published implementation is `c9ed0153be9d22eb6d9960968c11c3e4ce04fae7` on `integration/p7b-workspace-dashboard`. Local and hosted PostgreSQL runs each had 386 passes and two known frontend failures. Both browser checks passed. Claude should use the [integration report and checkout instructions](docs/architecture/P7B_INTEGRATION_REPORT.md). P7B remains open under F12.
+
+The combined branch uses approved frontend e5858ac and backend ecd63b1 on develop bfeee7b. PR 7 remains recorded on docs/p0-knowledge-extraction. Both feature freezes remain active. P8A stays isolated. Earlier checkpoint entries below are historical. Final acceptance requires Claude's reconciliation, browser verification and successful integrated CI.
+
+## P7B baseline amendment · 2026-12-16
+
+Integration is blocked. PR 7 landed on docs/p0-knowledge-extraction at b964b62. Remote develop remains bfeee7b. The isolated combined run on the published merge tree passed 386 tests with two pre-adapter expectations failing in tests/test_p7b_accounts.py. Both browser tests passed. Confirm the intended develop baseline and reconcile settings navigation and empty-workspace expectations with Claude before integration. [Evidence and next steps](docs/architecture/P7B_BACKEND_COMPLETION_REPORT.md)
+
+## P7B backend checkpoint · owner review
+
+The dedicated backend branch contains the local H0–H5 correction and dashboard adapter. On 2026-12-15, 338 backend PostgreSQL tests and two separate actual-browser tests passed. P7B remains open pending frontend reconciliation, combined tests, browser acceptance and hosted CI. P8A is preserved separately. [Completion evidence](docs/architecture/P7B_BACKEND_COMPLETION_REPORT.md)
+
 ## P8A commercial infrastructure · local owner review
 
 The backend worktree contains the uncommitted test-mode commercial implementation on `backend/p8a-commercial-infrastructure`, based on integrated P7A revision `bfeee7b7dd47e6fad097cd6b819777b184b7aa7b`. It adds verified one-time payment, workspace-scoped report entitlement, diagnostic consumption and retryable delivery of immutable reports. The combined PostgreSQL run passed all 315 tests, including eight commercial tests. The Core Intelligence Feature Freeze and Commercial Report Feature Freeze remain active. Live activation and commercial terms require separate decisions. See the [P8A completion report](docs/architecture/P8A_COMPLETION_REPORT.md) and [owner decision checkpoint](docs/product/P8A_OWNER_DECISIONS.md). Earlier phase entries below remain historical.
@@ -24,11 +67,31 @@ The integrated P2 revision `f31076d` passed Foundation CI. The owner authorizes 
 | P5 Core Intelligence | Codex | P5A–P5D owner-approved | Initial-release feature freeze in effect under D-052. |
 | P6A AI interpretation | Codex | Owner-approved and locally verified | [P6A completion](docs/architecture/P6A_COMPLETION_REPORT.md) |
 | P6B Reports | Codex | Closed, owner-approved and integrated. Commercial Report Feature Freeze active. | [P6B completion report](docs/architecture/P6B_COMPLETION_REPORT.md) |
-| P7 Frontend | Claude / Codex | Owner-approved P7A finalization integrated into develop. | [Final verification](docs/architecture/P7A_FINAL_ACCEPTANCE_REPORT.md) |
-| P8 Billing and consulting | Shared | Pending | Test-mode billing and lead flows |
+| P7 Frontend | Claude / Codex | P7A integrated. P7B closed with passing develop CI. P7C authorized under A12. | [Closeout report](docs/architecture/P7B_CLOSEOUT_REPORT.md) |
+| P8 Billing and consulting | Shared | P8A resumption authorized under A12. Preserve the existing local implementation. | Test-mode billing and lead flows |
 | P9 QA and security | Shared | Pending | Release acceptance |
 | P10 Staging and pilot | Codex | Pending | No V1 impact, pilot approval |
 | P11 Migration and cutover | Codex | Pending | Rehearsal and owner authorization |
+
+## 2026-12-13 P7B-CL-CHECKPOINT (Claude Code)
+
+**Status: P7B FRONTEND OWNER-APPROVED — BACKEND INTEGRATION PENDING.** The owner approved P7B-D1 to P7B-D12 ([DECISIONS.md](DECISIONS.md)). This is conditional frontend acceptance; P7B stays open until backend integration and combined CI pass (P7B-D12). Claude publishes `frontend/p7b-accounts-dashboard` for hosted CI (P7B-D10); nothing is merged into `develop` or `main`. Codex implements H0–H5 against the [backend handoff](docs/design/P7B_BACKEND_HANDOFF.md), whose checkpoint section lists the exact context the templates read and the approved extensions. P7C is not authorized.
+
+The 357 local tests use the Django test client, which sends no `Origin` header. They are not evidence that browser form submissions work without the review override. P7B-D11 requires real-`Origin` regression tests and a browser re-check with the override off once H0 lands.
+
+## 2026-12-13 P7B customer accounts, workspace and dashboard (Claude Code), historical
+
+**Status at the time: frontend complete locally, ready for owner review.** Nothing was committed, pushed or merged. The branch `frontend/p7b-accounts-dashboard` was created from verified `develop` `bfeee7b`.
+
+- **Built:** production identity and app layouts; every P4 account template; the authenticated shell with real-route navigation; the decision-ordered dashboard (neutral on today's actual route, States A–E once the context exists); and dataset, version and report history. These are template overrides only, with no Python change. [Completion report](docs/design/P7B_COMPLETION_REPORT.md)
+- **Checks:**
+  - lock, ruff, format, Django check and migration drift are clean;
+  - 83 templates compile;
+  - 50 P7B tests passed;
+  - the full suite passed on a disposable local PostgreSQL 14 (357 passed: 307 baseline + 50 P7B).
+- **Browser:** actual routes at 375, 768, 1280 and 1440 px, plus keyboard, no-JS and reduced-motion checks.
+- **Blocker H0 (pre-existing, P4):** the `Referrer-Policy: no-referrer` header makes browsers send `Origin: null`. Every browser form POST from the account, workspace and ingestion pages then fails CSRF with 403: sign-in, sign-out, uploads and mapping. The automated tests miss it. The fix is Codex's, subject to owner approval. [Backend handoff](docs/design/P7B_BACKEND_HANDOFF.md)
+- **Awaiting (at the time):** owner review, the H0–H3 decisions, and authorisation to publish. These were resolved by P7B-CL-CHECKPOINT above.
 
 ## P6B implementation before owner acceptance
 

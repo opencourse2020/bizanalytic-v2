@@ -6,7 +6,8 @@ The owner accepted this contract under P4-C-FINAL (D-029). It adds P4 routes and
 |---|---|---|
 | `accounts:register` | `/account/register/` | GET form. POST `email`, `password1`, `password2` → generic check-email page, including duplicates. |
 | `accounts:verify_resend` | `/account/verify/resend/` | GET form. POST `email` → generic check-email page. |
-| `accounts:verify` | `/account/verify/<token>/` | GET confirmation. POST `password` from registration → verified page. Invalid, expired, superseded or replayed links and wrong passwords return 400. |
+| `accounts:verify` | `/account/verify/<token>/` | GET a signed, unexpired link to redirect to a session-bound confirmation form. An invalid or expired GET displays a generic notice. Direct POST remains supported for existing clients and validates the password and one-time nonce. |
+| `accounts:verify_confirm` | `/account/verify/confirm/<uuid:confirmation>/` | GET confirmation form. POST the registration password. Invalid password, expired, superseded or replayed confirmation returns 400. A successful POST verifies the account. |
 | `accounts:login` | `/account/login/` | GET form. POST email in Django's `username` field, `password`, optional `next`. Same-host redirect or `workspaces:home`. |
 | `accounts:logout` | `/account/logout/` | POST with CSRF → login. |
 | `accounts:password_reset` | `/account/password/reset/` | GET form. POST `email` → generic check-email page. |
@@ -16,7 +17,7 @@ The owner accepted this contract under P4-C-FINAL (D-029). It adds P4 routes and
 | `accounts:close` | `/account/close/` | GET form. POST current `password` → closure acknowledged, sign-in disabled and current session ended. |
 | `workspaces:home`, `workspaces:detail` | `/workspace/`, `/workspace/<workspace_id>/` | GET or HEAD. Return an owned, active workspace. |
 
-Use standard Django context plus `form`, `heading` and, where applicable, `next`, `validlink`, `invalid` and `detail`. Only workspace views supply `workspace` after authorization. Read its `pk`, `name` and `status` for presentation. Bound forms expose field and non-field errors. Use CSRF tokens for all POSTs. Identity responses use no-store and no-referrer headers. Never render secrets or reset tokens in page copy or use them in analytics.
+Use standard Django context plus `form`, `heading` and, where applicable, `next`, `validlink`, `invalid` and `detail`. Workspace views supply the authorized `workspace`. Account pages receive the active owned workspace when available. An eligible customer may use settings without one. Read its `pk`, `name` and `status` for presentation. Bound forms expose field and non-field errors. Use CSRF tokens for all POSTs. Private forms use no-store and same-origin referrer policy. Emailed verification and raw reset-token responses use no-referrer and no-store, including early CSRF failures. Django exchanges valid reset tokens for its set-password URL. Verification stores one signed token server-side, binds its clean URL to a separate session-specific handle and checks the signature, expiry, nonce and password on submission. Opening a later verification link invalidates the previous form in that session. Both verification POST routes share the existing rate-limit bucket. Never render secrets or reset tokens in page copy or use them in analytics.
 
 Anonymous access to protected routes redirects to sign-in. A verified active customer may use account settings even when their workspace is suspended. Workspace access requires an active, verified, non-staff owner and an active workspace. Signed-in customers without access get a generic 404, including wrong identifiers. IP throttling returns 429 with `Retry-After`. Account throttling uses the normal generic login or recovery response.
 

@@ -2,6 +2,7 @@ from django.conf import settings
 from django.http import Http404
 
 from apps.commerce.services import enabled
+from apps.workspaces.access import private_tools_available
 
 VERSION = "report-1"
 PDF_VERSION = "pdf-1"
@@ -11,8 +12,8 @@ KINDS = ((DIAGNOSTIC, "Freight diagnostic"), (ADVANCED, "Advanced freight report
 
 
 def require_access(kind):
-    """Limit private report services to explicitly authorized local and test workflows."""
-    if settings.ENVIRONMENT not in ("local", "test") or kind not in dict(KINDS):
+    """Limit private report services to authorized local and test workflows."""
+    if not private_tools_available() or kind not in dict(KINDS):
         raise Http404
     if (
         kind == ADVANCED

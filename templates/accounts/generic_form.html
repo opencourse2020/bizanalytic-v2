@@ -1,0 +1,15 @@
+{% extends "layouts/identity.html" %}
+{% comment %}
+  Fallback for p4_accounts/form.html when the route is not one P7B designed (P7B). Renders every
+  visible field of the bound form with its own widget type, inside the signed-out layout.
+{% endcomment %}
+{% block card %}
+<h1>{{ heading }}</h1>
+{% include "components/app/form_errors.html" with form=form %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+  {% for field in form.visible_fields %}{% include "components/app/form_field.html" with field=field type=field.widget_type %}{% endfor %}
+  <button type="submit" class="btn btn-bz-primary w-100">Continue</button>
+</form>
+{% endblock %}

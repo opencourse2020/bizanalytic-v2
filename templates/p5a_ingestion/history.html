@@ -1,0 +1,20 @@
+{% extends "layouts/app.html" %}
+{% comment %}
+  P7B override of apps/ingestion/templates/p5a_ingestion/history.html · ingestion:history.
+  Context (P5A contract): workspace, datasets (Page, 25 per page, workspace-scoped, ?page=).
+  Upload, mapping, validation and version pages remain the P5A templates until P7C.
+{% endcomment %}
+{% block title %}Datasets{% endblock %}
+{% block breadcrumbs %}{% url 'workspaces:home' as u_home %}{% if u_home %}<li><a href="{{ u_home }}">Overview</a></li>{% endif %}<li aria-current="page">Datasets</li>{% endblock %}
+{% block main %}
+<div class="bz-page-header d-flex flex-wrap align-items-end justify-content-between gap-3">
+  <div>
+    <h1>Datasets</h1>
+    <p class="bz-text-muted mb-0">Each upload becomes a version. A ready version stays available while a newer one is checked.</p>
+  </div>
+  {% if datasets %}<a class="btn btn-bz-primary" href="{% url 'ingestion:upload' workspace.pk %}">Upload freight data</a>{% endif %}
+</div>
+<section class="bz-card p-4" aria-label="Your datasets">
+  {% include "components/app/dataset_history.html" with datasets=datasets workspace=workspace %}
+</section>
+{% endblock %}

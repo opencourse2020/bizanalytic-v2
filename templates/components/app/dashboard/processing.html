@@ -1,0 +1,20 @@
+{% comment %}
+  Dashboard waiting status (P7B, dashboard.pending). Background validation the customer does not
+  need to act on: it is labelled "In progress", not "Next step", carries no submit or retry action
+  and states no percentage or completion time, because the backend supplies none. A pending
+  version that has waited past the retry delay arrives as dashboard.attention instead and is
+  rendered by next_action.html.
+  Needs: workspace, card (version card: version with dataset, number, state, get_state_display).
+{% endcomment %}{% with v=card.version %}
+<section class="bz-card bz-next-action is-info" aria-labelledby="processing-title">
+  <p class="bz-section-label mb-2">In progress</p>
+  <h2 id="processing-title"><span class="bz-pending-dot" aria-hidden="true"></span>Checking your shipments</h2>
+  <p>Validation is running in the background. You don't need to do anything now. This page doesn't refresh itself: reload it or open the version to see the result.</p>
+  <p class="small bz-text-muted mb-3 d-flex flex-wrap align-items-center gap-2">
+    <span><strong class="text-body">{{ v.dataset.name }}</strong> · Version {{ v.number }}</span>
+    {% include "components/app/version_state.html" with state=v.state label=v.get_state_display %}
+  </p>
+  <div class="bz-actions">
+    <a class="btn btn-bz-outline" href="{% url 'ingestion:version' workspace.pk v.dataset_id v.number %}">View progress</a>
+  </div>
+</section>{% endwith %}
