@@ -7,7 +7,7 @@
 - **Synchronized:** `frontend/p7c-data-ingestion` merged verified develop `ad4b4eb` (P8A integration `82ec031`, CI 49823696773 and 49825443564 successful) in merge `c11c15c`, which preserves the ancestry. It keeps checkpoint `9485986` and docs commit `f65599c`.
 - **Local results (synchronized tree):** **470 passed** in 231.56 s (442 from develop plus 28 in the P7C file), including P8A's 20 commercial tests and the real-Redis worker test on the isolated broker. The focused P7C file passed 28, and 133 of 133 templates compile. The Redis/Celery smoke passed on isolated Redis. `tests/browser_p7b.py` was not run, because Playwright is not installed.
 - **Commercial boundary:** the ingestion ready page shows no analysis link in commercial mode and never links to commerce, pricing or analysis start. This is pinned by a new test.
-- **Published:** published to `origin/frontend/p7c-data-ingestion`; the SHA and hosted CI are recorded in the follow-up commit
+- **Published:** published as `56c232a497066b01f4609977a0adf802c1264da8`. Hosted CI [49834407960](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49834407960) passed on that SHA (470 tests and the worker smoke); a later docs-only commit records this
 - **Next:** Codex runs H10 (G03), implements H01, H02, H03, H05, H08 and H09, and publishes the P7C backend contract (Stage B). G04 needs CI on the exact integration head and post-merge CI on develop.
 
 [Stage A report](docs/design/P7C_CL_FINAL_STAGE_A_REPORT.md)

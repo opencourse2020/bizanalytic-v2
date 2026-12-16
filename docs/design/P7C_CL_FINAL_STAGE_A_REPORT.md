@@ -23,7 +23,7 @@ This report replaces the waiting version committed in `f65599c`, which recorded 
 | Governance documentation checkpoint | `f65599cf2be1bcac5d9a135aa8c7f762a2cf1509` |
 | Verified develop merged | `ad4b4ebd134655e64ecc4aa9999956b1cb9c75fe` |
 | Synchronization merge | `c11c15c5e329a57867e9c110938b4809270cf370` |
-| Published head | see "Publication" below |
+| Published head | `56c232a497066b01f4609977a0adf802c1264da8` (CI run 49834407960, success) |
 
 ## P8A closure evidence (WP2)
 
@@ -122,6 +122,8 @@ The full register is in `DECISIONS.md`, under "P7C owner decisions · P7C-CL-FIN
 ## Publication (WP7)
 
 Publication was authorized under WP7 once P8A closure was confirmed and the local checks above passed. This report is part of the commit pushed to `origin/frontend/p7c-data-ingestion`, which is a new remote branch. No PR was created and nothing was merged. The published SHA and its hosted CI result are recorded in the follow-up documentation commit, so that a commit never cites its own SHA.
+
+**Recorded evidence:** Published head `56c232a497066b01f4609977a0adf802c1264da8` on `origin/frontend/p7c-data-ingestion`. Hosted Foundation CI [run 49834407960](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49834407960) concluded **success** on that exact SHA (470 passed in 150.39 s, plus the Redis/Celery worker smoke). This is verification CI on a feature branch; it is not G04's integration-head CI.
 
 ## File manifest
 

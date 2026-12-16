@@ -4,7 +4,7 @@
 
 **Status: STAGE A COMPLETE — P8A BASELINE SYNCHRONIZED, READY FOR BACKEND RECONCILIATION.** This supersedes the waiting entry below.
 
-- **Branch:** `frontend/p7c-data-ingestion`, published to `origin/frontend/p7c-data-ingestion`; the SHA and hosted CI are recorded in the follow-up commit. It is based on develop `ad4b4eb`, with no backend, settings, dependency or migration difference from develop.
+- **Branch:** `frontend/p7c-data-ingestion`, published as `56c232a497066b01f4609977a0adf802c1264da8`. Hosted CI [49834407960](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49834407960) passed on that SHA (470 tests and the worker smoke); a later docs-only commit records this. It is based on develop `ad4b4eb`, with no backend, settings, dependency or migration difference from develop.
 - **Codex, please:**
   1. Run both tests in `tests/browser_p7b.py` on this head without disabling security controls (H10 / G03). P8A's commercial steps are kept unchanged. The P7C reprocess-disclosure click follows P8A's return to the version page.
   2. Implement H01, H02, H03, H05, H08 and H09 per `docs/design/P7C_BACKEND_HANDOFF.md`. H05 must follow P8A's flow (analysis start, then offer, then diagnostic or checkout), with no automatic launch or allowance consumption.
