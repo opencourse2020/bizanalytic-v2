@@ -1,17 +1,20 @@
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
-from django.http import HttpResponse
+from django.db.models import Count, Max, Q
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from apps.accounts.views import private_page
-from apps.workspaces.access import require_workspace
+from apps.analytics.services import analysis_available
+from apps.workspaces.access import private_tools_available, require_workspace
 from apps.workspaces.dashboard import dataset_list
 from apps.workspaces.files import download_private_file
 
 from . import forms, services
-from .parsing import ERRORS, IntakeError
+from .middleware import oversized_upload
+from .parsing import ERRORS, IntakeError, limit
 
 State = services.State
 
@@ -51,7 +54,11 @@ def upload(request, workspace_id, dataset_id=None):
     form_class = forms.UploadForm if dataset is None else forms.ReplacementForm
     form = form_class(request.POST, request.FILES) if request.method == "POST" else form_class()
     if getattr(request, "ingestion_limit_reached", False):
-        return HttpResponse("Upload one file within the configured limit.", status=413)
+        return oversized_upload(
+            reverse("ingestion:replace", args=[workspace.pk, dataset.pk])
+            if dataset
+            else reverse("ingestion:upload", args=[workspace.pk])
+        )
     if request.method == "POST" and form.is_valid():
         try:
             version = services.upload(
@@ -67,7 +74,12 @@ def upload(request, workspace_id, dataset_id=None):
     return render(
         request,
         "p5a_ingestion/upload.html",
-        {"workspace": workspace, "dataset": dataset, "form": form},
+        {
+            "workspace": workspace,
+            "dataset": dataset,
+            "form": form,
+            "upload_limits": {key: limit(key) for key in ("bytes", "rows", "columns", "sheets")},
+        },
         status=400 if request.method == "POST" else 200,
     )
 
@@ -77,21 +89,39 @@ def upload(request, workspace_id, dataset_id=None):
 @require_safe
 def dataset_detail(request, workspace_id, dataset_id):
     dataset = services.dataset_for(request.user, workspace_id, dataset_id)
+    versions = dataset.versions.annotate(needs_attention=services.attention_condition()).order_by(
+        "-number"
+    )
+    metadata = versions.aggregate(
+        latest_version_number=Max("number"),
+        latest_ready_number=Max("number", filter=Q(state=State.READY)),
+        actionable=Count("pk", filter=Q(needs_attention=True)),
+    )
     return render(
         request,
         "p5a_ingestion/dataset.html",
         {
             "workspace": dataset.workspace,
             "dataset": dataset,
-            "versions": Paginator(dataset.versions.order_by("-number"), 25).get_page(
-                request.GET.get("page")
-            ),
+            "latest_version_number": metadata["latest_version_number"],
+            "latest_ready_number": metadata["latest_ready_number"],
+            "needs_attention": bool(metadata["actionable"]),
+            "versions": Paginator(versions, 25).get_page(request.GET.get("page")),
         },
     )
 
 
 def _render_version(request, version, *, form=None, field="", error="", status=200):
+    eligible = private_tools_available() and analysis_available(version)
     context = {
+        "analysis_available": eligible,
+        "analysis_start_url": reverse(
+            "analytics:start",
+            args=[version.dataset.workspace_id, version.dataset_id, version.number],
+        )
+        if eligible
+        else None,
+        "retry_available": services.retry_available(version),
         "workspace": version.dataset.workspace,
         "dataset": version.dataset,
         "version": version,
@@ -153,6 +183,15 @@ def worksheet(request, workspace_id, dataset_id, number):
 @require_POST
 def mapping(request, workspace_id, dataset_id, number):
     version = services.version_for(request.user, workspace_id, dataset_id, number)
+    if request.POST.get("revision") and request.POST["revision"] != version.inspection.get(
+        "revision"
+    ):
+        return _render_version(
+            request,
+            version,
+            error="The source preview changed. Review the current mapping and reconfirm your choices.",
+            status=409,
+        )
     if version.state not in (State.MAPPING, State.REVIEW, State.FAILED):
         return _render_version(
             request, version, error="This version cannot be remapped.", status=409
@@ -171,6 +210,7 @@ def mapping(request, workspace_id, dataset_id, number):
             )
             return _version_redirect(workspace_id, dataset_id, number)
         except services.TransitionError as exc:
+            version = services.version_for(request.user, workspace_id, dataset_id, number)
             return _render_version(request, version, error=str(exc), status=409)
     return _render_version(request, version, form=form, field="mapping_form", status=400)
 

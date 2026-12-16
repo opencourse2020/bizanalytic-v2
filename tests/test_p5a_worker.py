@@ -1,5 +1,6 @@
 import os
 from time import monotonic, sleep
+from unittest.mock import Mock
 from urllib.parse import urlsplit
 from uuid import uuid4
 
@@ -16,7 +17,7 @@ from .test_p5a_workflow import confirm_options, customer, file
 
 
 @pytest.mark.django_db(transaction=True)
-def test_ingestion_worker_via_real_redis(settings, tmp_path):
+def test_ingestion_worker_via_real_redis(settings, tmp_path, monkeypatch):
     settings.MEDIA_ROOT = tmp_path / "real-worker-storage"
     broker = (
         os.getenv("CELERY_BROKER_URL") or f"redis://127.0.0.1:{os.getenv('REDIS_PORT', '56379')}/0"
@@ -45,13 +46,28 @@ def test_ingestion_worker_via_real_redis(settings, tmp_path):
             assert not worker_app.conf.task_always_eager
             assert worker_app.connection_for_read().transport.driver_type == "redis"
             assert worker_app.connection_for_write().transport.driver_type == "redis"
-            services.submit_mapping(
+            original_revision = version.inspection["revision"]
+            publisher = Mock(wraps=services._publish)
+            monkeypatch.setattr(services, "_publish", publisher)
+            accepted = services.submit_mapping(
                 user,
                 workspace.pk,
                 version.dataset_id,
                 version.number,
                 **confirm_options(version),
                 revision=version.inspection["revision"],
+            )
+            with pytest.raises(services.TransitionError, match="preview changed"):
+                services.submit_mapping(
+                    user,
+                    workspace.pk,
+                    version.dataset_id,
+                    version.number,
+                    **confirm_options(version),
+                    revision=original_revision,
+                )
+            publisher.assert_called_once_with(
+                workspace.pk, version.pk, user.pk, str(accepted.job_id)
             )
             deadline = monotonic() + 15
             while monotonic() < deadline:
@@ -60,6 +76,7 @@ def test_ingestion_worker_via_real_redis(settings, tmp_path):
                     break
                 sleep(0.1)
             assert version.state == DatasetVersion.State.REVIEW, version.failure_code
+            assert version.job_id == accepted.job_id
             assert version.shipments.count() == version.accepted_count == 2
     finally:
         celery_app.set_current()

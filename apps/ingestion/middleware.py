@@ -1,5 +1,7 @@
 from django.core.files.uploadhandler import FileUploadHandler, StopUpload
 from django.http import HttpResponse
+from django.template.loader import render_to_string
+from django.urls import reverse
 
 from .parsing import limit
 
@@ -30,6 +32,14 @@ class LimitUpload(FileUploadHandler):
         raise StopUpload(connection_reset=True)
 
 
+def oversized_upload(recovery_url):
+    # Render without request context processors, including on early middleware rejection.
+    return HttpResponse(
+        render_to_string("p5a_ingestion/upload_too_large.html", {"recovery_url": recovery_url}),
+        status=413,
+    )
+
+
 class IngestionUploadMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
@@ -48,6 +58,6 @@ class IngestionUploadMiddleware:
         except ValueError:
             return HttpResponse("Invalid request size.", status=400)
         if length > limit("bytes") + 65536:
-            return HttpResponse("The upload exceeds the size limit.", status=413)
+            return oversized_upload(reverse("workspaces:home"))
         request.upload_handlers.insert(0, LimitUpload(request))
         return None
