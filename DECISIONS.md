@@ -237,3 +237,40 @@ The owner approved the existing P7B-D1 through P7B-D12 records on the frontend b
 | P7B-A10 | Approved | Close P7B only after successful hosted CI on the integrated develop revision. |
 | P7B-A11 | Approved | Preserve PR #7, the P8A implementation and both feature freezes. |
 | P7B-A12 | Approved | Authorize P7C and P8A resumption after successful closure. |
+
+## P8A commercial policy checkpoint
+
+P8A-C authorizes local commercial infrastructure for the approved free diagnostic and one-time advanced product. The owner reported the United States in response to the merchant-country inquiry. The settlement bank and Stripe approval remain unconfirmed. The implementation uses configurable sandbox terms and pins each purchase to a workspace-owned immutable dataset version. Final price, allowance, currency, regeneration, reversals, duration, retention, tax, invoicing and live activation await explicit decisions. The local implementation and this record confer no new commercial approvals. [Decision checklist](docs/product/P8A_OWNER_DECISIONS.md)
+
+## P8A final owner decisions · 2026-12-16
+
+| Permanent ID | Status | Decision |
+|---|---|---|
+| D-060 | Approved | Accept P8A-A01–A12 and authorize controlled Git integration after acceptance and passing CI. |
+| D-061 | Approved pilot terms and explicit deferrals | Adopt P8A-D01–D15. See the [commercial decision register](docs/product/P8A_OWNER_DECISIONS.md). |
+| D-062 | Approved | Adopt P8A-G01–G10 as acceptance and production safeguards. Both feature freezes remain active. |
+
+| Phase ID | Status | Owner disposition |
+|---|---|---|
+| P8A-A01 | Approved | Accept original implementation recovery and synchronization. |
+| P8A-A02 | Approved | Accept the reported 438-test PostgreSQL baseline, subject to final regression. |
+| P8A-A03 | Approved | Accept verified-payment architecture. |
+| P8A-A04 | Approved | Accept version-specific entitlement architecture. |
+| P8A-A05 | Approved | Accept transactional diagnostic consumption. |
+| P8A-A06 | Approved | Accept asynchronous fulfillment and retry architecture. |
+| P8A-A07 | Approved | Accept immutable report delivery. |
+| P8A-A08 | Approved | Accept provisional refund and dispute safeguards. |
+| P8A-A09 | Approved | Accept commercial frontend contracts. |
+| P8A-A10 | Approved | Preserve both feature freezes. |
+| P8A-A11 | Approved | Keep production commerce disabled. |
+| P8A-A12 | Approved | Authorize controlled publication and integration subject to passing CI. |
+| P8A-G01 | Approved | Verify recovery ancestry and the historical implementation fingerprint. |
+| P8A-G02 | Approved | Keep GET and HEAD free from payment obligations, allowance consumption and fulfillment initiation. |
+| P8A-G03 | Approved | Enforce entitlements across commercial routes, private reports, PDFs and raw evidence tools. |
+| P8A-G04 | Approved | Preserve the canonical sample JSON and PDF byte for byte. |
+| P8A-G05 | Approved | Preserve P7B dashboard behavior and independent P7C development. |
+| P8A-G06 | Approved | Prevent chargeable AI before payment and keep external AI disabled. |
+| P8A-G07 | Approved | Require separate external Stripe sandbox verification before production. |
+| P8A-G08 | Approved | Defer production monitoring, scheduled reconciliation, capacity checks and bounded automated recovery to P9/P10. |
+| P8A-G09 | Approved | Keep merchant, tax, refund, invoicing and retention requirements as production gates. |
+| P8A-G10 | Approved | Require explicit owner authorization for production commerce activation. |

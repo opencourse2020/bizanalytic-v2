@@ -19,6 +19,8 @@ from django.urls import reverse
 from kombu.exceptions import OperationalError
 
 from apps.accounts.models import User
+from apps.analytics.models import AnalyticalRun
+from apps.commerce.models import DiagnosticUse, Offer, Purchase
 from apps.ingestion.models import DatasetVersion
 from apps.ingestion.tasks import validate_version
 
@@ -206,6 +208,44 @@ def test_customer_forms_in_chromium(application_origin, settings, tmp_path, monk
             submit('form[action$="/finalize/"] button')
             persisted(version.refresh_from_db)
             assert version.state == "ready"
+            settings.COMMERCE_SANDBOX = True
+            settings.DIAGNOSTIC_ALLOWANCE = 1
+            persisted(
+                lambda: Offer.objects.create(
+                    price="price_browser_fixture", currency="usd", minor_units=4900, active=True
+                )
+            )
+            visit("analytics:start", ws, version.dataset_id, version.number)
+            token = page.locator(
+                'form:not([action$="/logout/"]) [name="csrfmiddlewaretoken"]'
+            ).first.get_attribute("value")
+            page.locator('[name="confirm"]').check()
+            submit()
+            run = persisted(lambda: AnalyticalRun.objects.get(version=version))
+            preflight = visit("commerce:offer", ws, run.pk).json()
+            assert (
+                preflight["dataset_version"] == version.pk
+                and preflight["offer"]["minor_units"] == 4900
+            )
+            assert preflight["remaining_diagnostics"] == 1
+            with submitted(200):
+                result = page.evaluate(
+                    """async ({url, token}) => {
+                        const body = new URLSearchParams({csrfmiddlewaretoken: token});
+                        const response = await fetch(url, {method: "POST", body});
+                        return await response.json();
+                    }""",
+                    {"url": reverse("commerce:diagnostic", args=[ws, run.pk]), "token": token},
+                )
+            assert (
+                visit("commerce:delivery", ws, run.pk, "diagnostic").json()["state"] == "complete"
+            )
+            assert page.goto(application_origin + result["report_url"]).status == 200
+            assert persisted(DiagnosticUse.objects.count) == 1 and not persisted(
+                Purchase.objects.exists
+            )
+            settings.COMMERCE_SANDBOX = False
+            visit("ingestion:version", ws, version.dataset_id, version.number)
             submit('form[action$="/reprocess/"] button')
             assert persisted(lambda: version.dataset.versions.count()) == 2
             upload(
