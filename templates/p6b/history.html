@@ -1,0 +1,44 @@
+{% extends "layouts/app.html" %}
+{% comment %}
+  P7B override of apps/reports/templates/p6b/history.html · reports:history.
+  Local/test verification route under the P6B access policy (404 in other environments).
+  Context: workspace, reports (Page, ?page=), analyses (Page of completed authorised analytical
+  runs, ?analyses=). The two pagers keep each other's position. Report creation itself stays on
+  the P6B generate page; the detailed report presentation is P7D.
+{% endcomment %}
+{% block title %}Reports{% endblock %}
+{% block breadcrumbs %}{% url 'workspaces:home' as u_home %}{% if u_home %}<li><a href="{{ u_home }}">Overview</a></li>{% endif %}<li aria-current="page">Reports</li>{% endblock %}
+{% block main %}
+<div class="bz-page-header">
+  <h1>Reports</h1>
+  <p class="bz-text-muted mb-0">Saved reports are fixed snapshots of the evidence they were built from.</p>
+</div>
+<div class="bz-dash-grid">
+  <section class="bz-card p-4" aria-labelledby="saved-title">
+    <div class="bz-card-head"><h2 id="saved-title">Saved reports</h2></div>
+    {% include "components/app/report_history.html" with reports=reports workspace=workspace keep="analyses" keep_value=analyses.number %}
+  </section>
+  <section class="bz-card p-4" aria-labelledby="create-title">
+    <div class="bz-card-head"><h2 id="create-title">Create a report</h2></div>
+    {% if analyses %}
+    <p class="small bz-text-muted">Choose a completed analysis. The report uses its dataset version, period and currency.</p>
+    <ul class="bz-history">
+      {% for run in analyses %}
+      <li class="bz-history-item">
+        <div class="bz-history-main">
+          <a class="bz-history-title" href="{% url 'reports:generate' workspace.pk run.pk %}">{{ run }}</a>
+          {% if run.context.options.period_start %}<div class="bz-history-meta"><span>{{ run.context.options.period_start }} to {{ run.context.options.period_end }}</span></div>{% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% include "components/app/pagination.html" with page=analyses param="analyses" keep="page" keep_value=reports.number label="Analysis pages" %}
+    {% else %}
+    <div class="bz-empty">
+      <h3 class="h6">No completed analysis yet</h3>
+      <p class="small">Finalize a dataset and complete its analysis to create a report.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

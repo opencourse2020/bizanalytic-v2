@@ -1,0 +1,34 @@
+{% comment %}
+  Dashboard first step (P7B). Two variants:
+    new=True   State A: the backend confirmed the workspace has no dataset (dashboard.datasets_total
+               is 0). Welcome and first-step guidance.
+    otherwise  Neutral: no dashboard context was supplied, so the page cannot know whether datasets
+               exist. It offers both paths and claims nothing about the workspace's contents.
+  Needs: workspace.
+{% endcomment %}
+<section class="bz-card bz-next-action" aria-labelledby="next-step-title">
+  <p class="bz-section-label mb-2">Next step</p>
+  {% if new %}
+  <h2 id="next-step-title">Upload your first freight dataset</h2>
+  <p class="mb-4">Start with a shipment export from your TMS, carrier portal or spreadsheet. You'll check how each column is read and which rows can be used before anything is analysed.</p>
+  <div class="bz-actions">
+    <a class="btn btn-bz-primary" href="{% url 'ingestion:upload' workspace.pk %}">Upload freight data</a>
+  </div>
+  {% else %}
+  <h2 id="next-step-title">Upload freight data or continue where you left off</h2>
+  <p class="mb-4">Upload a new shipment export, or open your datasets to finish mapping, review validation or use a ready version.</p>
+  <div class="bz-actions">
+    <a class="btn btn-bz-primary" href="{% url 'ingestion:upload' workspace.pk %}">Upload freight data</a>
+    <a class="btn btn-bz-outline" href="{% url 'ingestion:history' workspace.pk %}">View your datasets</a>
+  </div>
+  {% endif %}
+</section>
+
+<section class="bz-card p-4" aria-labelledby="journey-title">
+  <div class="bz-card-head"><h2 id="journey-title">How the free diagnostic works</h2></div>
+  <ol class="bz-journey">
+    <li><strong>Upload and map</strong>Upload a CSV or Excel export and confirm what each column means.</li>
+    <li><strong>Validate and finalize</strong>See which rows can be used and why any are excluded, then lock the version.</li>
+    <li><strong>Read your diagnostic</strong>Cost, coverage, carrier, lane and service measures, each with its evidence and limits.</li>
+  </ol>
+</section>

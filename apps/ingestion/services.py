@@ -224,15 +224,19 @@ def submit_mapping(user, workspace_id, dataset_id, number, columns, options, *, 
     return version
 
 
-@transaction.atomic
-def retry_validation(user, workspace_id, dataset_id, number):
-    version = version_for(user, workspace_id, dataset_id, number, lock=True)
+def retry_available(version):
     stale = (
         version.state == State.PENDING
         and version.queued_at
         and version.queued_at <= timezone.now() - PENDING_RETRY_DELAY
     )
-    if not version.mapping or (version.state != State.FAILED and not stale):
+    return bool(version.mapping and (version.state == State.FAILED or stale))
+
+
+@transaction.atomic
+def retry_validation(user, workspace_id, dataset_id, number):
+    version = version_for(user, workspace_id, dataset_id, number, lock=True)
+    if not retry_available(version):
         raise TransitionError("Validation retry is unavailable until the job fails or is stale.")
     _queue(version, user.pk)
     return version

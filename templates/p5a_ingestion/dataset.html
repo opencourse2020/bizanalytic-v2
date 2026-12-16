@@ -1,0 +1,20 @@
+{% extends "layouts/app.html" %}
+{% comment %}
+  P7B override of apps/ingestion/templates/p5a_ingestion/dataset.html · ingestion:dataset.
+  Context (P5A contract): workspace, dataset, versions (Page, newest first, ?page=).
+{% endcomment %}
+{% block title %}{{ dataset.name }}{% endblock %}
+{% block breadcrumbs %}{% url 'workspaces:home' as u_home %}{% if u_home %}<li><a href="{{ u_home }}">Overview</a></li>{% endif %}<li><a href="{% url 'ingestion:history' workspace.pk %}">Datasets</a></li><li aria-current="page">{{ dataset.name }}</li>{% endblock %}
+{% block main %}
+<div class="bz-page-header d-flex flex-wrap align-items-end justify-content-between gap-3">
+  <div class="min-w-0">
+    <p class="bz-page-kicker mb-1">Dataset · created {{ dataset.created_at|date:"M j, Y" }}</p>
+    <h1 class="text-break">{{ dataset.name }}</h1>
+  </div>
+  <a class="btn btn-bz-outline" href="{% url 'ingestion:replace' workspace.pk dataset.pk %}">Upload a new version</a>
+</div>
+<section class="bz-card p-4" aria-labelledby="versions-title">
+  <div class="bz-card-head"><h2 id="versions-title">Versions</h2></div>
+  {% include "components/app/version_history.html" with versions=versions dataset=dataset workspace=workspace %}
+</section>
+{% endblock %}

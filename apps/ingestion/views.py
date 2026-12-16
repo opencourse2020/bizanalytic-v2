@@ -7,10 +7,10 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 
 from apps.accounts.views import private_page
 from apps.workspaces.access import require_workspace
+from apps.workspaces.dashboard import dataset_list
 from apps.workspaces.files import download_private_file
 
 from . import forms, services
-from .models import Dataset
 from .parsing import ERRORS, IntakeError
 
 State = services.State
@@ -27,11 +27,7 @@ def _version_redirect(workspace_id, dataset_id, number):
 @require_safe
 def history(request, workspace_id):
     workspace = require_workspace(request.user, workspace_id)
-    datasets = (
-        Dataset.objects.filter(workspace=workspace, versions__isnull=False)
-        .distinct()
-        .order_by("-pk")
-    )
+    datasets = dataset_list(workspace, require_versions=True)
     return render(
         request,
         "p5a_ingestion/history.html",

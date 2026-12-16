@@ -1,0 +1,36 @@
+{% comment %}
+  Saved report list (P7B). Reads `reports` (a Page or list of Report objects returned by the
+  authorised reports.services.history) and `workspace`. Every visible value is a saved,
+  backend-formatted label from the sealed document: title, subtitle (period and currency), scope
+  (accepted and excluded records) and dataset_version. Nothing is recalculated or parsed.
+  Reports are immutable snapshots, so each listed report is complete. The PDF link is not repeated
+  here: the report page offers it after its own access check, so no entitlement is inferred.
+  Usage: {% include "components/app/report_history.html" with reports=reports workspace=workspace %}
+  Optional: no_pager; keep and keep_value (passed to the pager); heading (empty-state heading).
+{% endcomment %}{% if reports %}
+<ul class="bz-history">
+  {% for report in reports %}
+  <li class="bz-history-item">
+    <div class="bz-history-main">
+      <a class="bz-history-title" href="{% url 'reports:detail' workspace.pk report.pk %}">{{ report.document.title|default:report.get_kind_display }}</a>
+      <div class="bz-history-meta">
+        {% if report.document.subtitle %}<span>{{ report.document.subtitle }}</span>{% endif %}
+        {% if report.document.dataset_version %}<span>Dataset version {{ report.document.dataset_version }}</span>{% endif %}
+        <span>Created {{ report.created_at|date:"M j, Y" }}</span>
+      </div>
+      {% if report.document.scope %}<div class="bz-history-meta"><span>{{ report.document.scope }}</span></div>{% endif %}
+    </div>
+    <div class="bz-history-side">
+      <span class="bz-chip {% if report.kind == 'advanced' %}bz-chip-info{% else %}bz-chip-neutral{% endif %}">{{ report.get_kind_display }}</span>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% if not no_pager %}{% include "components/app/pagination.html" with page=reports label="Report pages" keep=keep keep_value=keep_value %}{% endif %}
+{% else %}
+<div class="bz-empty">
+  <div class="bz-identity-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M7 3h7l5 5v13H7z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 3v5h5" stroke="currentColor" stroke-width="2"/></svg></div>
+  <h3 class="h5">{{ heading|default:"No saved reports yet" }}</h3>
+  <p>A report is saved here once you create one from a completed analysis of a ready dataset.</p>
+</div>
+{% endif %}

@@ -1,0 +1,30 @@
+{% comment %}
+  Dataset version list (P7B). Reads `versions` (a Page of DatasetVersion objects the authorised
+  dataset view passed), `dataset` and `workspace`. States and labels come from the P5A state
+  machine; the hint per state mirrors the contract's state descriptions and adds no new state.
+  Counts are not shown here: formatted counts belong to the version page (P7C) or a backend label.
+  Usage: {% include "components/app/version_history.html" with versions=versions dataset=dataset workspace=workspace %}
+{% endcomment %}{% if versions %}
+<ul class="bz-history">
+  {% for version in versions %}
+  <li class="bz-history-item">
+    <div class="bz-history-main">
+      <a class="bz-history-title" href="{% url 'ingestion:version' workspace.pk dataset.pk version.number %}">Version {{ version.number }}</a>
+      <div class="bz-history-meta">
+        <span>Uploaded {{ version.created_at|date:"M j, Y, H:i" }}</span>
+        {% if version.state == "ready" and version.ready_at %}<span>Ready since {{ version.ready_at|date:"M j, Y" }}</span>{% endif %}
+        {% if version.state == "select_sheet" %}<span>Choose the worksheet to import</span>{% elif version.state == "mapping" %}<span>Confirm how each column is read</span>{% elif version.state == "pending" %}<span>Validation is running</span>{% elif version.state == "review" %}<span>Review the validation result</span>{% elif version.state == "failed" %}<span>Retry or adjust the mapping</span>{% endif %}
+      </div>
+    </div>
+    <div class="bz-history-side">{% include "components/app/version_state.html" with state=version.state label=version.get_state_display %}</div>
+  </li>
+  {% endfor %}
+</ul>
+{% include "components/app/pagination.html" with page=versions label="Version pages" %}
+{% else %}
+<div class="bz-empty">
+  <h2>No versions yet</h2>
+  <p>Upload a file to create the first version of this dataset.</p>
+  <a class="btn btn-bz-primary" href="{% url 'ingestion:replace' workspace.pk dataset.pk %}">Upload a version</a>
+</div>
+{% endif %}

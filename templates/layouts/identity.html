@@ -1,0 +1,46 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+{% comment %}
+  Signed-out identity layout (P7B): registration, sign-in, verification, password recovery and the
+  generic notices. It is never the workspace shell and shows no account data.
+  Blocks: title, card (inside the form card), below_card (outside it).
+  The referrer policy is the backend's response header, not a meta tag here: a document-level
+  "no-referrer" makes browsers send `Origin: null` on same-origin form POSTs, which Django's CSRF
+  check rejects (P7B_BACKEND_HANDOFF.md H0). The robots meta keeps the pages out of search.
+  Links to public routes are resolved with {% url … as %} so a missing route renders no link.
+{% endcomment %}
+{% block head_title %}<title>{% block title %}{{ heading|default:"Account" }}{% endblock %} · BizAnalytic</title>
+  <meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages/app.css' %}">{% endblock %}
+{% block body_class %}bz-identity-page{% endblock %}
+{% block content %}{% url 'core:home' as u_home %}{% url 'public:privacy' as u_privacy %}{% url 'public:terms' as u_terms %}{% url 'public:contact' as u_contact %}
+<div class="bz-identity">
+  <aside class="bz-identity-aside" aria-label="About BizAnalytic">
+    <a class="bz-logo d-inline-flex align-items-center gap-2" href="{{ u_home|default:'/' }}"><img src="{% static 'images/favicon.svg' %}" alt="" width="28" height="28"> BizAnalytic</a>
+    <h2>Turn freight data into better business decisions.</h2>
+    <ol class="bz-identity-steps">
+      <li><span class="bz-step-num" aria-hidden="true">1</span><span><strong>Upload a shipment export</strong>CSV or Excel, straight from your TMS, carrier portal or spreadsheet.</span></li>
+      <li><span class="bz-step-num" aria-hidden="true">2</span><span><strong>Confirm the mapping</strong>You check how each column is read and which rows can be used.</span></li>
+      <li><span class="bz-step-num" aria-hidden="true">3</span><span><strong>Read your free diagnostic</strong>Cost, coverage and service measures with the evidence behind them.</span></li>
+    </ol>
+    <p class="bz-identity-note">Uploads and reports are private to your workspace.</p>
+  </aside>
+  <div class="bz-identity-panel">
+    <header class="bz-identity-top">
+      <a class="bz-logo d-inline-flex align-items-center gap-2" href="{{ u_home|default:'/' }}"><img src="{% static 'images/favicon.svg' %}" alt="" width="26" height="26"> BizAnalytic</a>
+    </header>
+    <main id="main-content" class="bz-identity-main" tabindex="-1">
+      <div class="bz-card bz-identity-card">
+        {% block card %}{% endblock %}
+      </div>
+      {% block below_card %}{% endblock %}
+    </main>
+    <footer class="bz-identity-footer">
+      {% if u_home %}<a href="{{ u_home }}">BizAnalytic home</a>{% endif %}
+      {% if u_privacy %}<a href="{{ u_privacy }}">Privacy</a>{% endif %}
+      {% if u_terms %}<a href="{{ u_terms }}">Terms</a>{% endif %}
+      {% if u_contact %}<a href="{{ u_contact }}">Contact</a>{% endif %}
+    </footer>
+  </div>
+</div>
+{% endblock %}

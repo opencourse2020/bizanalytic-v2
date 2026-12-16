@@ -118,6 +118,38 @@
     });
   });
 
+  // P7B form error summary: move focus to it once, so keyboard and screen-reader users start at
+  // the list of problems. Without JavaScript, role="alert" still announces it.
+  var errorSummary = document.querySelector("[data-bz-error-summary]");
+  if (errorSummary) errorSummary.focus();
+
+  // P7B disclosure menus (<details data-bz-menu>): the account menu and the mobile navigation.
+  // They open and close natively without JavaScript; this adds Escape (focus returns to the
+  // summary), click-outside closing, and keeps only one menu open at a time.
+  var menus = Array.prototype.slice.call(document.querySelectorAll("details[data-bz-menu]"));
+  function closeMenu(menu, refocus) {
+    if (!menu.open) return;
+    menu.open = false;
+    if (refocus) menu.querySelector("summary").focus();
+  }
+  menus.forEach(function (menu) {
+    menu.addEventListener("toggle", function () {
+      if (!menu.open) return;
+      menus.forEach(function (other) { if (other !== menu) closeMenu(other, false); });
+    });
+    menu.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && menu.open) {
+        event.preventDefault();
+        closeMenu(menu, true);
+      }
+    });
+  });
+  if (menus.length) {
+    document.addEventListener("click", function (event) {
+      menus.forEach(function (menu) { if (!menu.contains(event.target)) closeMenu(menu, false); });
+    });
+  }
+
   // Deep link to a view state, e.g. advisory.html#ecommerce selects the E-commerce intake path.
   if (location.hash.length > 1) {
     var wanted = decodeURIComponent(location.hash.slice(1));

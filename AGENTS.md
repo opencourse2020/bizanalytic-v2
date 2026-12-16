@@ -31,3 +31,7 @@ No VPS access or production changes until explicitly authorized. Future staging 
 
 ## Definition of done
 Authorized scope completed, evidence linked, tests honestly reported, contracts synchronized, no secrets or unintended changes, documentation updated and owner approval requested where required. P0 is documentation only.
+
+## Pull request verification · both agents
+
+Before creating or merging any pull request, explicitly verify and report the repository, source branch and exact commit SHA, target branch and exact commit SHA, required CI status and owner authorization. Select the target explicitly every time. Never rely on GitHub's default pull request base. Merging a feature branch into a historical documentation branch requires explicit owner authorization.

@@ -5,6 +5,7 @@ from django.views.decorators.http import require_safe
 from apps.accounts.views import private_page
 
 from .access import require_workspace
+from .dashboard import dashboard
 
 
 @private_page
@@ -12,4 +13,9 @@ from .access import require_workspace
 @require_safe
 def home(request, workspace_id=None):
     workspace = require_workspace(request.user, workspace_id)
-    return render(request, "p4_workspaces/home.html", {"workspace": workspace})
+    request.dashboard_workspace = workspace
+    return render(
+        request,
+        "p4_workspaces/home.html",
+        {"workspace": workspace, "dashboard": dashboard(request.user, workspace)},
+    )
