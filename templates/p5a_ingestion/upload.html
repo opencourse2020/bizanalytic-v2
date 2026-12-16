@@ -1,0 +1,66 @@
+{% extends "layouts/app.html" %}
+{% comment %}
+  P7C override of apps/ingestion/templates/p5a_ingestion/upload.html.
+  Routes: ingestion:upload (new dataset: UploadForm `name` + `source`) and ingestion:replace
+  (new version of `dataset`: ReplacementForm `source` only). Native multipart POST to the same URL.
+  Context (P5A contract): workspace, dataset (None for a new dataset), form.
+  Status: 200 GET · 400 invalid form or IntakeError on `source` · 413 is plain text from the
+  backend today (P7C-H02). Upload limits are not in context (P7C-H01), so none is printed here.
+  Works without JavaScript; static/js/app.js only adds drop-to-select, the chosen file's name and
+  size, and a double-submit guard (data-bz-upload, data-bz-submit-once).
+{% endcomment %}
+{% block title %}{% if dataset %}New version · {{ dataset.name }}{% else %}Upload shipment data{% endif %}{% endblock %}
+{% block breadcrumbs %}{% url 'workspaces:home' as u_home %}{% if u_home %}<li><a href="{{ u_home }}">Overview</a></li>{% endif %}<li><a href="{% url 'ingestion:history' workspace.pk %}">Datasets</a></li>{% if dataset %}<li><a href="{% url 'ingestion:dataset' workspace.pk dataset.pk %}">{{ dataset.name }}</a></li><li aria-current="page">New version</li>{% else %}<li aria-current="page">Upload</li>{% endif %}{% endblock %}
+{% block main %}
+<div class="bz-page-header">
+  <p class="bz-page-kicker mb-1">{% if dataset %}{{ dataset.name }}{% else %}Shipment data{% endif %}</p>
+  <h1 class="text-break">{% if dataset %}Upload a new version{% else %}Upload shipment data{% endif %}</h1>
+</div>
+{% include "components/ingestion/stepper.html" with state="upload" %}
+<div class="bz-ingest-layout">
+  <form class="bz-card p-4 bz-ingest-main" method="post" enctype="multipart/form-data" novalidate data-bz-submit-once aria-labelledby="upload-title">
+    {% csrf_token %}
+    <h2 class="h5 mb-1" id="upload-title">{% if dataset %}Choose the new file{% else %}Name the dataset and choose a file{% endif %}</h2>
+    <p class="small bz-text-muted mb-3">Next, you'll see a preview of the file and confirm what each column means. Nothing is analysed until you finalize a version.</p>
+    {% include "components/ingestion/form_errors.html" with form=form title="The file couldn't be used" id="upload" %}
+    {% if form.name %}{% with field=form.name %}
+    <div class="bz-field{% if field.errors %} has-error{% endif %}">
+      <label for="{{ field.id_for_label }}">Dataset name <span class="bz-chip bz-chip-neutral">Required</span></label>
+      <input type="text" id="{{ field.id_for_label }}" name="{{ field.html_name }}" class="form-control{% if field.errors %} is-invalid{% endif %}" maxlength="{{ field.field.max_length }}" required{% if field.value %} value="{{ field.value }}"{% endif %} aria-describedby="{% if field.errors %}{{ field.id_for_label }}-error {% endif %}{{ field.id_for_label }}-help"{% if field.errors %} aria-invalid="true"{% endif %}>
+      {% if field.errors %}<div class="invalid-feedback d-block" id="{{ field.id_for_label }}-error">{{ field.errors|join:" " }}</div>{% endif %}
+      <div class="form-text" id="{{ field.id_for_label }}-help">A name you'll recognise later, such as the source system and period. Later uploads of the same data become new versions of this dataset.</div>
+    </div>
+    {% endwith %}{% endif %}
+    {% with field=form.source %}
+    <div class="bz-field{% if field.errors %} has-error{% endif %}">
+      <label for="{{ field.id_for_label }}">CSV or XLSX file <span class="bz-chip bz-chip-neutral">Required</span></label>
+      <div class="bz-dropzone" data-bz-upload>
+        <input type="file" id="{{ field.id_for_label }}" name="{{ field.html_name }}" class="form-control{% if field.errors %} is-invalid{% endif %}" accept=".csv,.xlsx" required aria-describedby="{% if field.errors %}{{ field.id_for_label }}-error {% endif %}{{ field.id_for_label }}-help {{ field.id_for_label }}-chosen"{% if field.errors %} aria-invalid="true"{% endif %}>
+        <p class="bz-dropzone-hint small mb-0" aria-hidden="true">or drop the file here</p>
+        <p class="bz-dropzone-file small mb-0" id="{{ field.id_for_label }}-chosen" aria-live="polite"></p>
+      </div>
+      {% if field.errors %}<div class="invalid-feedback d-block" id="{{ field.id_for_label }}-error">{{ field.errors|join:" " }} Choose the file again: browsers don't keep a selected file after an error.</div>{% endif %}
+      <div class="form-text" id="{{ field.id_for_label }}-help">One header row, then one row per shipment. Upload limits for file size, rows, columns and worksheets apply; if a limit is reached you'll be told which.</div>
+    </div>
+    {% endwith %}
+    {% if dataset %}<p class="small mb-3">This creates a new version with its own mapping and validation. Existing versions stay as they are, and nothing already produced from them changes.</p>{% endif %}
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <button type="submit" class="btn btn-bz-primary" data-bz-busy-label="Uploading…">Upload and inspect</button>
+      <a href="{% if dataset %}{% url 'ingestion:dataset' workspace.pk dataset.pk %}{% else %}{% url 'ingestion:history' workspace.pk %}{% endif %}">Cancel</a>
+    </div>
+    <p class="small bz-text-muted mt-2 mb-0" data-bz-busy-note hidden role="status">Uploading and reading the file. Keep this page open.</p>
+  </form>
+  <aside class="bz-card p-4 bz-ingest-aside" aria-labelledby="prepare-title">
+    <h2 class="h6" id="prepare-title">Before you upload</h2>
+    <ul class="bz-checklist small mb-3">
+      <li>Use a <strong>CSV</strong> or a standard <strong>XLSX</strong> workbook. Remove macros, merged cells and links to other workbooks.</li>
+      <li>Keep <strong>one header row</strong> with a distinct label for every column.</li>
+      <li>Export <strong>values, not formulas</strong>. Formula and error cells can't be read.</li>
+      <li>Export identifiers and postal codes as <strong>text</strong> to keep leading zeros.</li>
+      <li>Keep <strong>one currency</strong> per dataset. Amounts are never converted.</li>
+    </ul>
+    <h2 class="h6">Your file stays private</h2>
+    <p class="small mb-0">The original file is stored privately for this workspace. You can download it again from its version page. Uploading doesn't change any existing version.</p>
+  </aside>
+</div>
+{% endblock %}

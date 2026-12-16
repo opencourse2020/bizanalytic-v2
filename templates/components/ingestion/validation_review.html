@@ -1,0 +1,60 @@
+{% comment %}
+  Validation review (P7C, WP8). Keeps five different numbers apart and never sums one into
+  another:
+    source records   version.raw_count       nonblank records read from the file
+    accepted         version.accepted_count  records that passed the required checks
+    excluded         version.excluded_count  records left out; validation.exclusions splits it by
+                                             the first reason that applied, so that table sums to it
+    issue counts     validation.issues[].count  occurrences of one rule on one field; one record can
+                                             raise several issues and not every issue excludes it
+    empty values     validation.field_presence  per mapped field, over all source records
+  Usage: {% include "components/ingestion/validation_review.html" with version=version validation=validation %}
+{% endcomment %}
+<section class="bz-card p-4 mb-4" aria-labelledby="records-title">
+  <h2 class="h5 mb-3" id="records-title">Records</h2>
+  <div class="row g-3">
+    <div class="col-sm-4"><div class="bz-kpi"><div class="bz-kpi-label">Source records</div><div class="bz-kpi-value">{{ version.raw_count }}</div></div></div>
+    <div class="col-sm-4"><div class="bz-kpi"><div class="bz-kpi-label">Accepted</div><div class="bz-kpi-value">{{ version.accepted_count }}</div></div></div>
+    <div class="col-sm-4"><div class="bz-kpi"><div class="bz-kpi-label">Excluded</div><div class="bz-kpi-value">{{ version.excluded_count }}</div></div></div>
+  </div>
+  {% if version.excluded_count %}
+  <h3 class="bz-map-subhead mt-4">Why records were excluded</h3>
+  <p class="small bz-text-muted">Each excluded record is counted once, under the first reason that applied, so these add up to the excluded total.</p>
+  <table class="table bz-table bz-narrow-table mb-0">
+    <caption class="visually-hidden">Excluded records by reason</caption>
+    <thead><tr><th scope="col">Reason</th><th scope="col" class="text-end">Records</th></tr></thead>
+    <tbody>{% for reason, count in validation.exclusions.items %}{% if count %}<tr><th scope="row">{% if reason == "mixed_currency" %}Amount in a different currency from the dataset currency{% elif reason == "duplicate_shipment_id" %}Shipment ID repeated (every record in the group){% elif reason == "invalid_required_observation" %}A required value is missing or can't be read{% else %}{{ reason }}{% endif %}</th><td class="text-end">{{ count }}</td></tr>{% endif %}{% endfor %}</tbody>
+    <tfoot><tr><th scope="row">Excluded</th><td class="text-end">{{ version.excluded_count }}</td></tr></tfoot>
+  </table>
+  {% else %}
+  <p class="small mt-3 mb-0">No records were excluded.</p>
+  {% endif %}
+</section>
+
+<section class="bz-card p-4 mb-4" aria-labelledby="issues-title">
+  <h2 class="h5 mb-1" id="issues-title">Validation issues</h2>
+  {% if validation.issues %}
+  <p class="small bz-text-muted mb-3">Issues that block finalizing are listed first. Counts are occurrences: one record can raise several issues, and not every issue excludes a record, so these numbers don't add up to the excluded total.</p>
+  <ul class="bz-issue-list">
+    {% for issue in validation.issues %}{% if issue.blocks_finalization %}{% include "components/ingestion/issue.html" with issue=issue %}{% endif %}{% endfor %}
+    {% for issue in validation.issues %}{% if not issue.blocks_finalization %}{% include "components/ingestion/issue.html" with issue=issue %}{% endif %}{% endfor %}
+  </ul>
+  {% else %}
+  <p class="small mb-0">No issues were found.</p>
+  {% endif %}
+</section>
+
+{% if validation.field_presence %}
+<details class="bz-card p-4 mb-4 bz-disclosure-card">
+  <summary class="h6 mb-0">Empty and unreadable values by mapped column</summary>
+  <p class="small bz-text-muted mt-2">Counted over all {{ version.raw_count }} source records, before any exclusion.</p>
+  <div class="table-responsive">
+    <table class="table bz-table mb-0">
+      <caption class="visually-hidden">Values present, empty and unreadable per mapped field</caption>
+      <thead><tr><th scope="col">Field</th><th scope="col" class="text-end">With a value</th><th scope="col" class="text-end">Empty</th><th scope="col" class="text-end">Unreadable</th></tr></thead>
+      <tbody>{% for key, presence in validation.field_presence.items %}{% if presence.mapped %}<tr><th scope="row">{% include "components/ingestion/field_name.html" with key=key %}</th><td class="text-end">{{ presence.present }}</td><td class="text-end">{{ presence.null|add:presence.blank }}</td><td class="text-end">{{ presence.unavailable }}</td></tr>{% endif %}{% endfor %}</tbody>
+    </table>
+  </div>
+  <p class="small bz-text-muted mt-2 mb-0">Unreadable means a formula or Excel error cell.</p>
+</details>
+{% endif %}

@@ -1,0 +1,25 @@
+{% comment %}
+  Worksheet selection (P7C, WP4) for ingestion:worksheet. Renders WorksheetForm `worksheet` with
+  the backend's visible-worksheet choices; a 400 re-renders it bound with its errors.
+  Usage: {% include "components/ingestion/worksheet_form.html" with form=worksheet_form %}
+  inline=True renders the compact switcher shown above the preview while mapping; choosing
+  another worksheet re-inspects the file and resets the mapping suggestions.
+  Needs workspace, dataset, version in context.
+{% endcomment %}{% with field=form.worksheet fid=form.worksheet.id_for_label %}
+<form action="{% url 'ingestion:worksheet' workspace.pk dataset.pk version.number %}" method="post" novalidate data-bz-submit-once class="{% if inline %}bz-inline-form mb-3{% else %}bz-card p-4 bz-ingest-narrow{% endif %}">
+  {% csrf_token %}
+  {% if not inline %}
+  <h2 class="h5 mb-1">Choose the worksheet with your shipments</h2>
+  <p class="small bz-text-muted mb-3">This workbook has more than one visible worksheet. Pick the one with a single header row and one row per shipment.</p>
+  {% endif %}
+  {% for error in form.non_field_errors %}<div class="alert alert-danger small py-2 w-100" role="alert">{{ error }}</div>{% endfor %}
+  <div class="{% if inline %}d-flex flex-wrap align-items-center gap-2{% else %}bz-field{% endif %}{% if field.errors %} has-error{% endif %}">
+    <label for="{{ fid }}" class="{% if inline %}small fw-semibold mb-0{% endif %}">Worksheet <span class="bz-chip bz-chip-neutral">Required</span></label>
+    <select id="{{ fid }}" name="{{ field.html_name }}" class="form-select{% if inline %} form-select-sm{% endif %}{% if field.errors %} is-invalid{% endif %}" required{% if field.errors %} aria-invalid="true" aria-describedby="{{ fid }}-error"{% endif %}>
+      {% for option in field %}<option value="{{ option.data.value }}"{% if option.data.selected %} selected{% endif %}>{{ option.data.label }}</option>{% endfor %}
+    </select>
+    {% if field.errors %}<div class="invalid-feedback d-block" id="{{ fid }}-error">{{ field.errors|join:" " }}</div>{% endif %}
+    {% if inline %}<button type="submit" class="btn btn-bz-outline btn-sm" data-bz-busy-label="Reading…">Use this worksheet</button>{% endif %}
+  </div>
+  {% if inline %}<p class="small bz-text-muted w-100 mb-0">Switching worksheets reads the file again and replaces the mapping suggestions below.</p>{% else %}<button type="submit" class="btn btn-bz-primary" data-bz-busy-label="Reading…">Use this worksheet</button>{% endif %}
+</form>{% endwith %}

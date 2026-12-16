@@ -1,0 +1,20 @@
+{% comment %}
+  Ingestion journey progress (P7C). The current step is derived only from the P5A state machine
+  (docs/contracts/INGESTION_CONTRACT.md · States); it never shows percentages or estimates.
+  Usage: {% include "components/ingestion/stepper.html" with state=version.state %}
+         {% include "components/ingestion/stepper.html" with state="upload" %}
+  state: "upload" (no version yet), select_sheet, mapping, pending, failed, review or ready.
+  Step map: 1 Upload and inspect (upload, select_sheet) · 2 Confirm mapping (mapping)
+            3 Validate (pending, failed) · 4 Review (review) · 5 Ready (ready).
+  On narrow screens only the current step's label stays visible; the visually hidden
+  "Step N of 5" text keeps the position available to screen readers at every width.
+{% endcomment %}{% with s=state %}
+<nav class="bz-ingest-progress" aria-label="Upload progress">
+  <ol class="bz-stepper">
+    {% if s == "upload" or s == "select_sheet" %}<li class="current" aria-current="step"><span class="bz-step-num" aria-hidden="true">1</span> <span class="bz-step-label"><span class="visually-hidden">Step 1 of 5: </span>Upload and inspect</span></li>{% else %}<li class="done"><span class="bz-step-num" aria-hidden="true">&#10003;</span> <span class="bz-step-label">Upload and inspect<span class="visually-hidden"> (done)</span></span></li>{% endif %}
+    {% if s == "mapping" %}<li class="current" aria-current="step"><span class="bz-step-num" aria-hidden="true">2</span> <span class="bz-step-label"><span class="visually-hidden">Step 2 of 5: </span>Confirm mapping</span></li>{% elif s == "upload" or s == "select_sheet" %}<li><span class="bz-step-num" aria-hidden="true">2</span> <span class="bz-step-label">Confirm mapping</span></li>{% else %}<li class="done"><span class="bz-step-num" aria-hidden="true">&#10003;</span> <span class="bz-step-label">Confirm mapping<span class="visually-hidden"> (done)</span></span></li>{% endif %}
+    {% if s == "pending" or s == "failed" %}<li class="current" aria-current="step"><span class="bz-step-num" aria-hidden="true">3</span> <span class="bz-step-label"><span class="visually-hidden">Step 3 of 5: </span>Validate</span></li>{% elif s == "review" or s == "ready" %}<li class="done"><span class="bz-step-num" aria-hidden="true">&#10003;</span> <span class="bz-step-label">Validate<span class="visually-hidden"> (done)</span></span></li>{% else %}<li><span class="bz-step-num" aria-hidden="true">3</span> <span class="bz-step-label">Validate</span></li>{% endif %}
+    {% if s == "review" %}<li class="current" aria-current="step"><span class="bz-step-num" aria-hidden="true">4</span> <span class="bz-step-label"><span class="visually-hidden">Step 4 of 5: </span>Review</span></li>{% elif s == "ready" %}<li class="done"><span class="bz-step-num" aria-hidden="true">&#10003;</span> <span class="bz-step-label">Review<span class="visually-hidden"> (done)</span></span></li>{% else %}<li><span class="bz-step-num" aria-hidden="true">4</span> <span class="bz-step-label">Review</span></li>{% endif %}
+    {% if s == "ready" %}<li class="done current" aria-current="step"><span class="bz-step-num" aria-hidden="true">&#10003;</span> <span class="bz-step-label"><span class="visually-hidden">Step 5 of 5: </span>Ready</span></li>{% else %}<li><span class="bz-step-num" aria-hidden="true">5</span> <span class="bz-step-label">Ready</span></li>{% endif %}
+  </ol>
+</nav>{% endwith %}

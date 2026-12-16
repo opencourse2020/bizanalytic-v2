@@ -3,13 +3,17 @@
   dataset view passed), `dataset` and `workspace`. States and labels come from the P5A state
   machine; the hint per state mirrors the contract's state descriptions and adds no new state.
   Counts are not shown here: formatted counts belong to the version page (P7C) or a backend label.
+  P7C: on the first page the newest version is tagged "Newest version" and every ready version
+  carries a "Latest ready" tag that CSS shows on the first one only (.bz-latest-ready), so no
+  query or template variable is needed. Versions waiting on the customer say "Action needed".
   Usage: {% include "components/app/version_history.html" with versions=versions dataset=dataset workspace=workspace %}
 {% endcomment %}{% if versions %}
 <ul class="bz-history">
   {% for version in versions %}
-  <li class="bz-history-item">
+  <li class="bz-history-item{% if version.state == 'ready' %} is-ready{% endif %}">
     <div class="bz-history-main">
       <a class="bz-history-title" href="{% url 'ingestion:version' workspace.pk dataset.pk version.number %}">Version {{ version.number }}</a>
+      {% if versions.number == 1 %}<div class="bz-history-tags">{% if forloop.first %}<span class="bz-chip bz-chip-neutral">Newest version</span>{% endif %}{% if version.state == "ready" %}<span class="bz-chip bz-chip-success bz-latest-ready">Latest ready</span>{% endif %}{% if version.state == "select_sheet" or version.state == "mapping" or version.state == "review" or version.state == "failed" %}<span class="bz-chip bz-chip-warning">Action needed</span>{% endif %}</div>{% endif %}
       <div class="bz-history-meta">
         <span>Uploaded {{ version.created_at|date:"M j, Y, H:i" }}</span>
         {% if version.state == "ready" and version.ready_at %}<span>Ready since {{ version.ready_at|date:"M j, Y" }}</span>{% endif %}

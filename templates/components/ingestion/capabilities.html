@@ -1,0 +1,42 @@
+{% comment %}
+  What this data can support (P7C, WP10). Reads the version's stored P5A `capabilities`:
+  status supported | structural_only | unsupported, eligible_rows, accepted_rows, reason,
+  limitations. Supported first, then structure-only (clearly labelled: the structure is present,
+  but the later analysis still decides whether it can run), then unavailable ones inside a
+  <details>. No readiness score, no percentages: "Not available" never means zero.
+  Usage: {% include "components/ingestion/capabilities.html" with capabilities=capabilities blocked=validation.blocked %}
+{% endcomment %}
+<section class="bz-card p-4 mb-4" aria-labelledby="coverage-title">
+  <h2 class="h5 mb-1" id="coverage-title">What this data can support</h2>
+  {% if blocked %}
+  <p class="small bz-text-muted mb-3">Nothing can be used until the issues that block finalizing are resolved.</p>
+  {% else %}
+  <p class="small bz-text-muted mb-3">Counts are out of the accepted records. A figure is only produced from the records that are eligible for it.</p>
+  {% endif %}
+  <ul class="bz-coverage-list">
+    {% for key, cap in capabilities.items %}{% if cap.status == "supported" %}
+    <li class="bz-coverage-item">
+      <div class="bz-coverage-head"><span class="bz-chip bz-chip-success">Available</span> <strong>{% include "components/ingestion/capability_name.html" with key=key %}</strong></div>
+      <p class="small mb-0">{{ cap.eligible_rows }} of {{ cap.accepted_rows }} accepted record{{ cap.accepted_rows|pluralize }} eligible{% for note in cap.limitations %}. {{ note }}{% endfor %}</p>
+    </li>
+    {% endif %}{% endfor %}
+    {% for key, cap in capabilities.items %}{% if cap.status == "structural_only" %}
+    <li class="bz-coverage-item">
+      <div class="bz-coverage-head"><span class="bz-chip bz-chip-info">Structure only</span> <strong>{% include "components/ingestion/capability_name.html" with key=key %}</strong></div>
+      <p class="small mb-1">{{ cap.eligible_rows }} of {{ cap.accepted_rows }} accepted record{{ cap.accepted_rows|pluralize }} have the columns it needs. That alone doesn't mean it can run.</p>
+      {% if cap.limitations %}<p class="small bz-text-muted mb-0">{{ cap.limitations|join:" " }}</p>{% endif %}
+    </li>
+    {% endif %}{% endfor %}
+  </ul>
+  <details class="bz-explain mt-3"{% if blocked %} open{% endif %}>
+    <summary>Not available with this data</summary>
+    <ul class="bz-coverage-list mt-2">
+      {% for key, cap in capabilities.items %}{% if cap.status != "supported" and cap.status != "structural_only" %}
+      <li class="bz-coverage-item">
+        <div class="bz-coverage-head"><span class="bz-chip bz-chip-neutral">Not available</span> <strong>{% include "components/ingestion/capability_name.html" with key=key %}</strong></div>
+        {% if cap.reason %}<p class="small bz-text-muted mb-0">{{ cap.reason }}</p>{% endif %}
+      </li>
+      {% endif %}{% empty %}<li class="small">None.</li>{% endfor %}
+    </ul>
+  </details>
+</section>

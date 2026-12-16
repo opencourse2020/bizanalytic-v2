@@ -1,0 +1,152 @@
+{% extends "layouts/app.html" %}
+{% comment %}
+  P7C override of apps/ingestion/templates/p5a_ingestion/version.html · ingestion:version and the
+  re-render of its POST actions (worksheet, mapping, finalize, retry, reprocess) on 400 / 409.
+  Context (P5A contract, views._render_version): workspace, dataset, version, inspection,
+  validation, capabilities, failure (safe message for version.failure_code), action_error (409
+  text), and, depending on state, worksheet_form, mapping_form, finalize_form (bound on a 400).
+  The panel shown is chosen by version.state AND form presence: a bound form injected by a 400 on
+  a version whose state no longer allows that action is not shown (the action_error explains).
+  States: select_sheet · mapping · pending · failed · review · ready (INGESTION_CONTRACT · States).
+  Not in context, so not shown or inferred: upload limits (H01), retry_available (H03; the
+  pending retry sits in a disclosure that says it only works once validation has stalled),
+  analysis eligibility (H05). See docs/design/P7C_BACKEND_HANDOFF.md.
+{% endcomment %}
+{% block title %}Version {{ version.number }} · {{ dataset.name }}{% endblock %}
+{% block breadcrumbs %}{% url 'workspaces:home' as u_home %}{% if u_home %}<li><a href="{{ u_home }}">Overview</a></li>{% endif %}<li><a href="{% url 'ingestion:history' workspace.pk %}">Datasets</a></li><li><a href="{% url 'ingestion:dataset' workspace.pk dataset.pk %}">{{ dataset.name }}</a></li><li aria-current="page">Version {{ version.number }}</li>{% endblock %}
+{% block main %}{% with state=version.state %}
+<div class="bz-ingest-version" data-bz-version-state="{{ state }}">
+<div class="bz-page-header bz-version-head">
+  <div class="min-w-0">
+    <p class="bz-page-kicker mb-1 text-break">{{ dataset.name }}</p>
+    <h1 class="d-flex flex-wrap align-items-center gap-2 mb-0">Version {{ version.number }} {% include "components/app/version_state.html" with state=state label=version.get_state_display %}</h1>
+    <p class="small bz-text-muted mb-0 mt-1">Uploaded {{ version.created_at|date:"M j, Y, H:i" }}{% if state == "ready" and version.ready_at %} · ready since {{ version.ready_at|date:"M j, Y, H:i" }}{% endif %}</p>
+  </div>
+  <div class="bz-version-links small">
+    <a href="{% url 'ingestion:dataset' workspace.pk dataset.pk %}">All versions</a>
+    <a href="{% url 'ingestion:source' workspace.pk dataset.pk version.number %}">Download original file<span class="visually-hidden"> for version {{ version.number }}</span></a>
+  </div>
+</div>
+{% include "components/ingestion/stepper.html" with state=state %}
+
+{% if action_error %}
+<div class="alert alert-warning bz-ingest-narrow" role="alert"><strong>That didn't go through.</strong> {{ action_error }} <span class="d-block small mt-1">The page below shows this version as it is now.</span></div>
+{% endif %}
+
+{% comment %} A 400 can return a bound form for an action this state no longer offers; its message still shows. {% endcomment %}
+{% if worksheet_form.errors and state != "select_sheet" and state != "mapping" %}<div class="alert alert-warning bz-ingest-narrow" role="alert"><strong>That didn't go through.</strong> {% for error in worksheet_form.non_field_errors %}{{ error }} {% endfor %}{% for error in worksheet_form.worksheet.errors %}{{ error }} {% endfor %}</div>{% endif %}
+{% if finalize_form.errors %}{% if state != "review" or validation.blocked %}<div class="alert alert-warning bz-ingest-narrow" role="alert"><strong>That didn't go through.</strong> This version can't be finalized now. The page below shows it as it is now.</div>{% endif %}{% endif %}
+
+{% if state == "select_sheet" %}
+  {% if worksheet_form %}{% include "components/ingestion/worksheet_form.html" with form=worksheet_form %}{% endif %}
+
+{% elif state == "mapping" %}
+  {% if inspection.headers %}{% include "components/ingestion/source_preview.html" with inspection=inspection worksheet_form=worksheet_form %}{% endif %}
+  {% if mapping_form %}{% include "components/ingestion/mapping_form.html" with form=mapping_form %}{% endif %}
+
+{% elif state == "pending" %}
+  <section class="bz-card p-4 bz-ingest-narrow" aria-labelledby="pending-title" data-bz-poll="{% url 'ingestion:version' workspace.pk dataset.pk version.number %}">
+    <div class="d-flex align-items-center gap-3 mb-2">
+      <span class="bz-spinner" aria-hidden="true"></span>
+      <h2 class="h5 mb-0" id="pending-title">Validating {% if inspection.row_count %}{{ inspection.row_count }} source record{{ inspection.row_count|pluralize }}{% else %}the data{% endif %}</h2>
+    </div>
+    <p class="small mb-2">Validation runs in the background. You can leave this page; the results will be here when you come back.</p>
+    <p class="small bz-text-muted mb-3" role="status" data-bz-poll-status>Refresh the page to check for results.</p>
+    <a class="btn btn-bz-outline btn-sm" href="{% url 'ingestion:version' workspace.pk dataset.pk version.number %}">Check for results</a>
+    <details class="bz-explain mt-4">
+      <summary>Validation seems stuck?</summary>
+      <p class="small mt-2">If validation has stalled, you can ask for it to run again. While it is still running normally, the request is declined and nothing changes.</p>
+      <form action="{% url 'ingestion:retry' workspace.pk dataset.pk version.number %}" method="post" data-bz-submit-once>
+        {% csrf_token %}
+        <button type="submit" class="btn btn-bz-outline btn-sm" data-bz-busy-label="Requesting…">Retry validation</button>
+      </form>
+    </details>
+  </section>
+
+{% elif state == "failed" %}
+  <section class="bz-card p-4 mb-4 bz-ingest-narrow" aria-labelledby="failed-title">
+    <h2 class="h5" id="failed-title">Validation didn't finish</h2>
+    <div class="alert alert-danger small" role="alert">{{ failure|default:"Validation could not finish. Retry or contact support." }}</div>
+    {% if version.mapping %}<p class="small">Your mapping is saved, so you can run validation again or change the mapping first.</p>{% endif %}
+    <div class="d-flex flex-wrap gap-2">
+      {% if version.mapping %}
+      <form action="{% url 'ingestion:retry' workspace.pk dataset.pk version.number %}" method="post" data-bz-submit-once>
+        {% csrf_token %}
+        <button type="submit" class="btn btn-bz-primary" data-bz-busy-label="Requesting…">Retry validation</button>
+      </form>
+      {% endif %}
+      {% if mapping_form %}<a class="btn btn-bz-outline" href="#change-mapping">Change the mapping</a>{% endif %}
+    </div>
+  </section>
+  {% if mapping_form %}
+  <details class="bz-change-mapping" id="change-mapping"{% if mapping_form.is_bound %} open{% endif %}>
+    <summary class="h5">Change the mapping</summary>
+    {% if inspection.headers %}{% include "components/ingestion/source_preview.html" with inspection=inspection %}{% endif %}
+    {% include "components/ingestion/mapping_form.html" with form=mapping_form %}
+  </details>
+  {% endif %}
+
+{% elif state == "review" %}
+  {% if validation.blocked %}
+  <div class="bz-form-error-summary bz-ingest-narrow" role="alert">
+    <h2 class="h6 mb-1">This version can't be finalized yet</h2>
+    <p class="small mb-1">Validation found issues that block finalizing. They're listed first under Validation issues.</p>
+    {% if mapping_form %}<p class="small mb-0"><a href="#change-mapping">Change the mapping and validate again</a>, or correct the file and upload a new version.</p>{% endif %}
+  </div>
+  {% endif %}
+  {% include "components/ingestion/validation_review.html" with version=version validation=validation %}
+  {% include "components/ingestion/capabilities.html" with capabilities=capabilities blocked=validation.blocked %}
+  {% if finalize_form and not validation.blocked %}{% include "components/ingestion/finalize_form.html" with form=finalize_form %}{% endif %}
+  {% if mapping_form %}
+  <details class="bz-change-mapping" id="change-mapping"{% if mapping_form.is_bound %} open{% endif %}>
+    <summary class="h5">Change the mapping and validate again</summary>
+    <p class="small bz-text-muted">Submitting a new mapping discards these validation results and validates the file again.</p>
+    {% if inspection.headers %}{% include "components/ingestion/source_preview.html" with inspection=inspection %}{% endif %}
+    {% include "components/ingestion/mapping_form.html" with form=mapping_form %}
+  </details>
+  {% endif %}
+
+{% elif state == "ready" %}
+  {% with options=version.mapping.options %}
+  <section class="bz-card p-4 mb-4" aria-labelledby="ready-title">
+    <div class="alert alert-success d-flex align-items-center gap-2 mb-3" role="status">
+      <span class="t-success-check t-success-check-sm" data-state="in" aria-hidden="true"><svg viewBox="0 0 48 48" width="18" height="18" fill="none" focusable="false"><path d="M14 25l7 7 13-14" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <h2 class="h6 mb-0" id="ready-title">Version {{ version.number }} is ready</h2>
+    </div>
+    <dl class="row small mb-0">
+      <dt class="col-sm-4">Records</dt><dd class="col-sm-8">{{ version.accepted_count }} accepted of {{ version.raw_count }} source record{{ version.raw_count|pluralize }}{% if version.excluded_count %} · {{ version.excluded_count }} excluded{% if validation.exclusions_confirmed %}, exclusions accepted{% endif %}{% endif %}</dd>
+      {% if options %}
+      <dt class="col-sm-4">Reporting period</dt><dd class="col-sm-8">{{ options.period_start }} to {{ options.period_end }}</dd>
+      <dt class="col-sm-4">Currency</dt><dd class="col-sm-8">{{ options.currency }}</dd>
+      <dt class="col-sm-4">Reported charge</dt><dd class="col-sm-8">{% if options.charge_basis == "inclusive" %}All-in{% elif options.charge_basis == "excludes" %}Excludes specified components{% elif options.charge_basis == "components" %}Separate components only{% else %}Not confirmed{% endif %}</dd>
+      <dt class="col-sm-4">Source</dt><dd class="col-sm-8 text-break">{{ options.source_label }}</dd>
+      {% endif %}
+      <dt class="col-sm-4">Changes</dt><dd class="col-sm-8 mb-0">This version is read-only. To change it, reprocess the same file as a new version.</dd>
+    </dl>
+  </section>
+  {% endwith %}
+  {% include "components/ingestion/capabilities.html" with capabilities=capabilities blocked=False %}
+  <section class="bz-card p-4 mb-4" aria-labelledby="next-title">
+    <h2 class="h5 mb-2" id="next-title">What next</h2>
+    {% if app_features.analytics %}
+    <p class="small mb-3">Analyses run only when you start them. Finalizing a version doesn't start an analysis or a report.</p>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <a class="btn btn-bz-primary" href="{% url 'analytics:history' workspace.pk %}">Go to analyses</a>
+      <a class="btn btn-bz-outline" href="{% url 'ingestion:dataset' workspace.pk dataset.pk %}">All versions of this dataset</a>
+    </div>
+    {% else %}
+    <p class="small mb-3">Analysis isn't available for this workspace yet. The version stays ready for when it is.</p>
+    <a class="btn btn-bz-outline" href="{% url 'ingestion:dataset' workspace.pk dataset.pk %}">All versions of this dataset</a>
+    {% endif %}
+    <details class="bz-explain mt-4">
+      <summary>Reprocess this file as a new version</summary>
+      <p class="small mt-2">Creates a new version from the same original file, starting at the mapping step. This version, and anything already produced from it, stays unchanged.</p>
+      <form action="{% url 'ingestion:reprocess' workspace.pk dataset.pk version.number %}" method="post" data-bz-submit-once>
+        {% csrf_token %}
+        <button type="submit" class="btn btn-bz-outline btn-sm" data-bz-busy-label="Creating…">Reprocess as a new version</button>
+      </form>
+    </details>
+  </section>
+{% endif %}
+</div>
+{% endwith %}{% endblock %}

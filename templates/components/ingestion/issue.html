@@ -1,0 +1,10 @@
+{% comment %}
+  One validation issue (P7C). Severity from validation RULES: blocking, error, warning,
+  limitation, info; `blocks_finalization` wins over severity for the chip. Message and correction
+  are the backend's own text, autoescaped. Sample rows are at most five source row numbers.
+  Usage: {% include "components/ingestion/issue.html" with issue=issue %}
+{% endcomment %}<li class="bz-issue">
+  <div class="bz-issue-head">{% if issue.blocks_finalization %}<span class="bz-chip bz-chip-danger">Blocks finalizing</span>{% elif issue.severity == "error" %}<span class="bz-chip bz-chip-danger">Error</span>{% elif issue.severity == "warning" %}<span class="bz-chip bz-chip-warning">Warning</span>{% elif issue.severity == "limitation" %}<span class="bz-chip bz-chip-info">Limitation</span>{% else %}<span class="bz-chip bz-chip-neutral">Info</span>{% endif %} <strong>{{ issue.message }}</strong></div>
+  {% if issue.correction %}<p class="small mb-1">{{ issue.correction }}</p>{% endif %}
+  <p class="small bz-text-muted mb-0">{% if issue.field %}Field: {% include "components/ingestion/field_name.html" with key=issue.field %} · {% endif %}{{ issue.count }} occurrence{{ issue.count|pluralize }}{% if issue.sample_rows %} · {% if issue.sample_rows|length < issue.count %}first source rows{% else %}source row{{ issue.sample_rows|length|pluralize }}{% endif %} {{ issue.sample_rows|join:", " }}{% elif not issue.field %} · applies to the whole file{% endif %}</p>
+</li>
