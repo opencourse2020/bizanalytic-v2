@@ -1,6 +1,17 @@
 # Project status
 
-## P7B OWNER-ACCEPTED — PRE-MERGE VERIFICATION COMPLETE
+## P7B closure and next workstreams
+
+P7B CLOSED — OWNER-APPROVED AND INTEGRATED INTO DEVELOP WITH PASSING CI
+
+[PR #8](https://github.com/opencourse2020/bizanalytic-v2/pull/8) integrated the accepted head `e4d1f57632fa1ac8d5756973e844d6fd33413d1e` into `develop` at `a59b54c751f94652c03b3f6c021b2f2ed5c3f8bd`. [Pre-merge Foundation](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49689283927), [PR verification](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49689691044) and [integrated develop CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49765477891) passed. The integrated run passed all 422 PostgreSQL tests and the Redis/Celery worker check. Local verification passed all 422 tests and both actual-browser regressions.
+
+All 40 owner decisions are recorded. Both feature freezes remain active. P7C may branch from verified develop. P8A may resume from its existing local implementation with synchronization handled under its next assignment. Use the verified develop head containing this documentation for handoff. The technical baseline is the merge SHA above.
+
+[Closeout report](docs/architecture/P7B_CLOSEOUT_REPORT.md)
+
+
+## Historical pre-merge verification
 
 The owner approved D1–D12, F1–F16 and A1–A12. The 422-test PostgreSQL suite and both final browser tests passed on f14a74c. Controlled integration and successful develop CI are required for closure. [Closeout evidence](docs/architecture/P7B_CLOSEOUT_REPORT.md)
 
@@ -52,8 +63,8 @@ The integrated P2 revision `f31076d` passed Foundation CI. The owner authorizes 
 | P5 Core Intelligence | Codex | P5A–P5D owner-approved | Initial-release feature freeze in effect under D-052. |
 | P6A AI interpretation | Codex | Owner-approved and locally verified | [P6A completion](docs/architecture/P6A_COMPLETION_REPORT.md) |
 | P6B Reports | Codex | Closed, owner-approved and integrated. Commercial Report Feature Freeze active. | [P6B completion report](docs/architecture/P6B_COMPLETION_REPORT.md) |
-| P7 Frontend | Claude / Codex | Owner-approved P7A finalization integrated into develop. P7B frontend and backend combined on `integration/p7b-workspace-dashboard`; owner-accepted with final local verification complete. Awaiting controlled integration and develop CI. | [Final verification](docs/architecture/P7A_FINAL_ACCEPTANCE_REPORT.md) · [P7B report](docs/design/P7B_COMPLETION_REPORT.md) · [P7B final acceptance](docs/design/P7B_FINAL_ACCEPTANCE_REPORT.md) |
-| P8 Billing and consulting | Shared | Pending | Test-mode billing and lead flows |
+| P7 Frontend | Claude / Codex | P7A integrated. P7B closed with passing develop CI. P7C authorized under A12. | [Closeout report](docs/architecture/P7B_CLOSEOUT_REPORT.md) |
+| P8 Billing and consulting | Shared | P8A resumption authorized under A12. Preserve the existing local implementation. | Test-mode billing and lead flows |
 | P9 QA and security | Shared | Pending | Release acceptance |
 | P10 Staging and pilot | Codex | Pending | No V1 impact, pilot approval |
 | P11 Migration and cutover | Codex | Pending | Rehearsal and owner authorization |

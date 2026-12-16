@@ -1,6 +1,17 @@
 # P7B closeout report
 
-## Owner acceptance and revisions
+## Formal closure
+
+P7B CLOSED — OWNER-APPROVED AND INTEGRATED INTO DEVELOP WITH PASSING CI
+
+[PR #8](https://github.com/opencourse2020/bizanalytic-v2/pull/8) integrated the accepted head `e4d1f57632fa1ac8d5756973e844d6fd33413d1e` into `develop` at `a59b54c751f94652c03b3f6c021b2f2ed5c3f8bd`. [Pre-merge Foundation](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49689283927), [PR verification](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49689691044) and [integrated develop CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49765477891) passed. The integrated run passed all 422 PostgreSQL tests and the Redis/Celery worker check. Local verification passed all 422 tests and both actual-browser regressions.
+
+All 40 owner decisions are recorded. Both feature freezes remain active. P7C may branch from verified develop. P8A may resume from its existing local implementation with synchronization handled under its next assignment. Use the verified develop head containing this documentation for handoff. The technical baseline is the merge SHA above.
+
+PR #7 and its historical target remain intact. The 21-file P8A fingerprint matched again at closeout. Main remained at its pre-merge revision.
+
+
+## Historical pre-merge acceptance and revisions
 
 P7B OWNER-ACCEPTED — PRE-MERGE VERIFICATION COMPLETE
 
