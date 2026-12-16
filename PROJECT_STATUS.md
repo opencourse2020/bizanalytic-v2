@@ -1,5 +1,17 @@
 # Project status
 
+## P7C-CL-FINAL Stage A complete · P8A baseline synchronized · 2026-12-16 (Claude Code)
+
+**P7C-CL-FINAL STAGE A COMPLETE — P8A BASELINE SYNCHRONIZED, READY FOR BACKEND RECONCILIATION.** This supersedes the Stage A waiting entry below.
+
+- **Synchronized:** `frontend/p7c-data-ingestion` merged verified develop `ad4b4eb` (P8A integration `82ec031`, CI 49823696773 and 49825443564 successful) in merge `c11c15c`, which preserves the ancestry. It keeps checkpoint `9485986` and docs commit `f65599c`.
+- **Local results (synchronized tree):** **470 passed** in 231.56 s (442 from develop plus 28 in the P7C file), including P8A's 20 commercial tests and the real-Redis worker test on the isolated broker. The focused P7C file passed 28, and 133 of 133 templates compile. The Redis/Celery smoke passed on isolated Redis. `tests/browser_p7b.py` was not run, because Playwright is not installed.
+- **Commercial boundary:** the ingestion ready page shows no analysis link in commercial mode and never links to commerce, pricing or analysis start. This is pinned by a new test.
+- **Published:** published to `origin/frontend/p7c-data-ingestion`; the SHA and hosted CI are recorded in the follow-up commit
+- **Next:** Codex runs H10 (G03), implements H01, H02, H03, H05, H08 and H09, and publishes the P7C backend contract (Stage B). G04 needs CI on the exact integration head and post-merge CI on develop.
+
+[Stage A report](docs/design/P7C_CL_FINAL_STAGE_A_REPORT.md)
+
 ## P7C-CL-FINAL Stage A · 2026-12-16 (Claude Code)
 
 **P7C-CL-FINAL STAGE A WAITING FOR VERIFIED P8A CLOSURE.** The owner accepted P7C (P7C-D1 to D5) and approved safeguards P7C-G01 to G05, which are recorded in `DECISIONS.md`. G03 (shared Playwright run) and G04 (hosted CI on the integration head and on develop) are not yet met. The accepted work is preserved in local checkpoint commit `948598627cddba66bcaa8d969ce2b6199587d6b0` on `frontend/p7c-data-ingestion` (parent `1232c30`). It is not pushed.

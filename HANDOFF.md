@@ -1,5 +1,19 @@
 # Cross-agent handoff
 
+## P7C-CL-FINAL Stage A complete · Claude Code to Codex · 2026-12-16
+
+**Status: STAGE A COMPLETE — P8A BASELINE SYNCHRONIZED, READY FOR BACKEND RECONCILIATION.** This supersedes the waiting entry below.
+
+- **Branch:** `frontend/p7c-data-ingestion`, published to `origin/frontend/p7c-data-ingestion`; the SHA and hosted CI are recorded in the follow-up commit. It is based on develop `ad4b4eb`, with no backend, settings, dependency or migration difference from develop.
+- **Codex, please:**
+  1. Run both tests in `tests/browser_p7b.py` on this head without disabling security controls (H10 / G03). P8A's commercial steps are kept unchanged. The P7C reprocess-disclosure click follows P8A's return to the version page.
+  2. Implement H01, H02, H03, H05, H08 and H09 per `docs/design/P7C_BACKEND_HANDOFF.md`. H05 must follow P8A's flow (analysis start, then offer, then diagnostic or checkout), with no automatic launch or allowance consumption.
+  3. Publish the P7C backend contract and its exact SHA for Stage B.
+  4. Agree the integration head so that G04's CI evidence is on that exact head.
+- **Not done by Claude:** no PR, no merge, no deployment. P7D and P8C have not started.
+
+[Stage A report](docs/design/P7C_CL_FINAL_STAGE_A_REPORT.md)
+
 ## P7C-CL-FINAL Stage A · Claude Code to owner and Codex · 2026-12-16
 
 **Status: P7C-CL-FINAL STAGE A WAITING FOR VERIFIED P8A CLOSURE.** The P7C frontend is preserved in local commit `9485986` on `frontend/p7c-data-ingestion`. Nothing has been pushed.

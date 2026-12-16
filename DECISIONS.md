@@ -302,6 +302,8 @@ The approvals above are owner directions. They are not evidence that a safeguard
 | P7C-G04 | **Not met** | No integration head exists, so there is no hosted CI on one, and no post-merge develop CI for P7C. |
 | P7C-G05 | Holding | No commerce code is on this branch, nothing has been deployed, and `main` is untouched. |
 
+**Status update after synchronization with develop `ad4b4eb` (merge `c11c15c`).** The branch now contains P8A's commerce code from develop, unchanged. G05 still holds: production commerce is disabled, nothing is deployed and `main` is untouched. G02 still holds: all P8A code, migrations, tests and decisions are preserved. G03 and G04 are still not met.
+
 | Handoff | Disposition | Owner | Status on 2026-12-16 |
 |---|---|---|---|
 | P7C-H01 upload limits | Approved (D4) | Codex context, then Claude templates | Pending backend; frontend fallback in place |

@@ -488,3 +488,26 @@ def test_version_page_query_count_is_bounded(client, account):
     with CaptureQueriesContext(connection) as queries:
         assert client.get(url).status_code == 200
     assert len(queries) <= 15, [q["sql"] for q in queries]
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("commercial", [False, True])
+def test_ready_page_respects_the_p8a_commercial_boundary(client, account, settings, commercial):
+    # P8A closes raw analytical navigation in commercial mode. The ingestion
+    # journey must not reopen it, and must never link to checkout or pricing.
+    settings.COMMERCE_SANDBOX = commercial
+    user, workspace = account
+    client.post(route("upload", workspace), {"name": "Freight", "source": file(MINIMAL)})
+    version = DatasetVersion.objects.get()
+    client.post(route("mapping", workspace, version), mapping_body(version))
+    version.refresh_from_db()
+    assert version.state == State.REVIEW
+    done = client.post(route("finalize", workspace, version), {"review_token": version.job_id})
+    assert done.status_code == 302
+    html = page(client, route("version", workspace, version))
+    analyses = reverse("analytics:history", args=[workspace.pk])
+    assert (f'href="{analyses}"' in html) is not commercial
+    assert "/commercial/" not in html and "checkout" not in html.lower()
+    # The dataset currency is a confirmed fact; prices and purchases are not shown here.
+    assert not re.search(r"\bprice\b|purchase|\bbuy\b|\$\s?\d", html, re.I)
+    assert "/analytics/datasets/" not in html  # never an analysis start link
