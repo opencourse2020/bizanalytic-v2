@@ -220,3 +220,20 @@ The owner approved the existing P7B-D1 through P7B-D12 records on the frontend b
 | P7B-F14 | Approved | Integrate the approved frontend head in the correct development sequence and preserve PR 7. |
 | P7B-F15 | Approved | Accept 386 passes and two failures as intermediate evidence only. |
 | P7B-F16 | Approved | Assign both obsolete expectations and independent dashboard state rendering to Claude Code. |
+
+## P7B final owner decisions
+
+| Decision | Status | Owner instruction |
+|---|---|---|
+| P7B-A1 | Approved | Accept the reconciled frontend and independent dashboard states. |
+| P7B-A2 | Approved | Accept both corrected regression expectations and the added authorization coverage. |
+| P7B-A3 | Approved | Accept 422 passing PostgreSQL tests and successful implementation CI. |
+| P7B-A4 | Approved | Accept the actual-route scenario matrix and bounded-query verification. |
+| P7B-A5 | Approved | Accept the dashboard visual design. |
+| P7B-A6 | Approved | Accept H0–H5 functional evidence subject to final browser regression. |
+| P7B-A7 | Approved | Accept responsive and accessibility evidence within the documented limits. |
+| P7B-A8 | Approved | Defer remaining production and accessibility checks to P9/P10. |
+| P7B-A9 | Approved | Authorize controlled integration into develop after successful pre-merge verification. |
+| P7B-A10 | Approved | Close P7B only after successful hosted CI on the integrated develop revision. |
+| P7B-A11 | Approved | Preserve PR #7, the P8A implementation and both feature freezes. |
+| P7B-A12 | Approved | Authorize P7C and P8A resumption after successful closure. |

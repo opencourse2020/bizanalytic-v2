@@ -1,5 +1,12 @@
 # Cross-agent handoff
 
+## P7B OWNER-ACCEPTED — PRE-MERGE VERIFICATION COMPLETE
+
+The owner approved D1–D12, F1–F16 and A1–A12. The 422-test PostgreSQL suite and both final browser tests passed on f14a74c. Controlled integration and successful develop CI are required for closure. [Closeout evidence](docs/architecture/P7B_CLOSEOUT_REPORT.md)
+
+### Historical P7B checkpoints
+
+
 ## P7B final acceptance · Claude Code to owner and Codex · 2026-12-16
 
 - **Branch:** `integration/p7b-workspace-dashboard`, starting at `c9ed015`, pushed fast-forward from a separate local branch. Codex's worktree was not touched.
