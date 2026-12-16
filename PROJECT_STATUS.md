@@ -1,5 +1,11 @@
 # Project status
 
+## P8A closed · verified develop integration
+
+P8A is technically closed under owner approvals A01–A12, D01–D15 and G01–G10. PR #9 integrated the accepted implementation into develop at `82ec031e173599fddcea11b003c457a770e3a14d`. Hosted Foundation passed 442 PostgreSQL tests and the Redis/Celery check on that integration. Production commerce remains disabled, and both feature freezes remain active. [Closeout report](docs/architecture/P8A_CLOSEOUT_REPORT.md)
+
+### Historical local acceptance
+
 ## P8A owner acceptance · final local verification
 
 The owner approved P8A-A01–A12, P8A-D01–D15 and P8A-G01–G10 on 2026-12-16. Final local verification passed 442 PostgreSQL tests, including 20 commercial tests and a real Redis/Celery delivery test. Both actual-browser regressions passed. The approved pilot configures USD 49 and one lifetime diagnostic per verified workspace. Twelve months of access is provisional direction subject to legal and retention review. P8A awaits exact-head hosted CI, controlled integration and develop CI. Production commerce remains disabled.
@@ -82,7 +88,7 @@ The integrated P2 revision `f31076d` passed Foundation CI. The owner authorizes 
 | P6A AI interpretation | Codex | Owner-approved and locally verified | [P6A completion](docs/architecture/P6A_COMPLETION_REPORT.md) |
 | P6B Reports | Codex | Closed, owner-approved and integrated. Commercial Report Feature Freeze active. | [P6B completion report](docs/architecture/P6B_COMPLETION_REPORT.md) |
 | P7 Frontend | Claude / Codex | P7A integrated. P7B closed with passing develop CI. P7C authorized under A12. | [Closeout report](docs/architecture/P7B_CLOSEOUT_REPORT.md) |
-| P8 Billing and consulting | Shared | P8A resumed under A12, synchronized locally and verified. Owner review and commercial decisions pending. | Test-mode billing and lead flows |
+| P8 Billing and consulting | Shared | P8A technically closed with passing hosted CI. Production commerce disabled. P8B and P8C remain separate workstreams. | Test-mode billing and lead flows |
 | P9 QA and security | Shared | Pending | Release acceptance |
 | P10 Staging and pilot | Codex | Pending | No V1 impact, pilot approval |
 | P11 Migration and cutover | Codex | Pending | Rehearsal and owner authorization |

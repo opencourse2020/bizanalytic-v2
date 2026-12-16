@@ -1,5 +1,11 @@
 # Cross-agent handoff
 
+## P8A closed · verified develop integration
+
+P8A is technically closed under owner approvals A01–A12, D01–D15 and G01–G10. PR #9 integrated the accepted implementation into develop at `82ec031e173599fddcea11b003c457a770e3a14d`. Hosted Foundation passed 442 PostgreSQL tests and the Redis/Celery check on that integration. Production commerce remains disabled, and both feature freezes remain active. [Closeout report](docs/architecture/P8A_CLOSEOUT_REPORT.md)
+
+### Historical local acceptance
+
 ## P8A owner acceptance · final local verification
 
 The owner approved P8A-A01–A12, P8A-D01–D15 and P8A-G01–G10 on 2026-12-16. Final local verification passed 442 PostgreSQL tests, including 20 commercial tests and a real Redis/Celery delivery test. Both actual-browser regressions passed. The approved pilot configures USD 49 and one lifetime diagnostic per verified workspace. Twelve months of access is provisional direction subject to legal and retention review. P8A awaits exact-head hosted CI, controlled integration and develop CI. Production commerce remains disabled.
