@@ -5,7 +5,7 @@
 **P7B final acceptance evidence is submitted for owner approval.** Claude reconciled the two failing frontend expectations on the combined branch `integration/p7b-workspace-dashboard` (start `c9ed015`) and rendered the dashboard's attention, pending, ready and latest-report states independently. The customer workflows were verified in an actual browser with native POSTs and no override.
 
 - Only templates, one stylesheet, tests and documentation changed. There is no backend change, and both feature freezes hold.
-- The commit is pushed fast-forward to the integration branch. The exact SHA and the hosted CI run are recorded in `HANDOFF.md`.
+- Implementation `ae8f3da` is pushed fast-forward to the integration branch. [Hosted CI 49687207841](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49687207841) succeeded with 422 passed.
 - Nothing is merged into `develop` or `main`, and no pull request was opened.
 - It builds on Codex's `dd08088`, which added [the integration report](docs/architecture/P7B_INTEGRATION_REPORT.md). P7C is not authorized.
 

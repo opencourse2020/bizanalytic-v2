@@ -237,10 +237,15 @@ No backend defect was found that needed reporting to Codex.
 
 ## 14. Final Git status
 
-Recorded in the delivery message and in `HANDOFF.md` after the push, because a commit cannot contain its own SHA. Committed: the files in section 4, this report, the updated P7B report, component catalog, project status and handoff, and the 12 screenshots. Not committed:
+Implementation commit `ae8f3da5416dfe2e440900f3e72da4cfed54e396` is on `integration/p7b-workspace-dashboard`, fast-forward from Codex's `dd08088`. This report's CI evidence was then added in a docs-only follow-up commit on the same branch; that commit's SHA and its CI run are in the delivery message, because a commit cannot contain its own SHA. Committed: the files in section 4, this report, the updated P7B report, component catalog, project status and handoff, and the 12 screenshots. Not committed:
 - `.claude/`, `deck/`, `docs/design/preview/*.html`, `docs/design/preview/static/` and `docs/design/references/`;
 - scratch files, credentials, environment files, database files and browser profiles.
 
 ## 15. Hosted CI evidence
 
-The CI run on the exact pushed SHA is recorded in `HANDOFF.md` and in the delivery message (see section 14).
+| SHA | Run | Result |
+|---|---|---|
+| `c9ed015` (start) | [49682771605](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49682771605) | Failure: 386 passed, 2 known failures |
+| `ae8f3da` (this implementation) | [49687207841](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49687207841) | **Success**, Foundation workflow `verify` job: `422 passed in 96.55s`, every step successful |
+
+The docs-only follow-up commit's run is reported in the delivery message.

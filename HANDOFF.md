@@ -20,6 +20,7 @@
   - no backend defect found.
 - **History:** PR 7 merged into `docs/p0-knowledge-extraction` at `b964b62`, and the two failures on `c9ed015` (hosted CI run 49682771605) are recorded above and resolved here.
 - **Status:** awaiting owner approval. P7C not authorized. No merge into `develop` or `main`, and no pull request.
+- **Implementation SHA:** `ae8f3da5416dfe2e440900f3e72da4cfed54e396`. [Hosted CI 49687207841](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49687207841) succeeded with 422 passed. This entry is a docs-only follow-up on the same branch.
 - **Evidence:** [P7B final acceptance report](docs/design/P7B_FINAL_ACCEPTANCE_REPORT.md)
 
 ## P7B COMBINED INTEGRATION PUBLISHED — FRONTEND RECONCILIATION PENDING
