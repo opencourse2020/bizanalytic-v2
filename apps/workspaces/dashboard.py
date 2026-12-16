@@ -6,6 +6,7 @@ from django.http import Http404
 from django.utils import timezone
 
 from apps.analytics.services import analysis_available
+from apps.commerce.services import enabled as commercial_sandbox
 from apps.ingestion.models import Dataset, DatasetVersion
 from apps.ingestion.parsing import ERRORS
 from apps.ingestion.services import PENDING_RETRY_DELAY, retry_available
@@ -30,7 +31,8 @@ def features(workspace):
             pass
         else:
             report_access = True
-    return {"analytics": available, "reports": report_access, "opportunities": available}
+    raw_tools = available and not commercial_sandbox()
+    return {"analytics": raw_tools, "reports": report_access, "opportunities": raw_tools}
 
 
 def navigation(request):

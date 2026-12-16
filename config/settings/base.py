@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "apps.opportunities",
     "apps.interpretation",
     "apps.reports",
+    "apps.commerce",
 ]
 MIDDLEWARE = [
     "apps.core.public.indexing_headers",
@@ -44,6 +45,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "apps.accounts.limits.IdentityRateLimitMiddleware",
+    "apps.commerce.middleware.SandboxEvidenceBoundary",
 ]
 TEMPLATES = [
     {
@@ -158,3 +160,13 @@ if PUBLIC_CONTACT_EMAIL:
         validate_email(PUBLIC_CONTACT_EMAIL)
     except ValidationError as exc:
         raise ImproperlyConfigured("Invalid PUBLIC_CONTACT_EMAIL") from exc
+
+COMMERCE_SANDBOX = os.getenv("COMMERCE_SANDBOX") == "1"
+STRIPE_TEST_SECRET = os.getenv("STRIPE_TEST_SECRET", "")
+STRIPE_TEST_WEBHOOK_SECRET = os.getenv("STRIPE_TEST_WEBHOOK_SECRET", "")
+COMMERCE_RETURN_ORIGIN = os.getenv("COMMERCE_RETURN_ORIGIN", "http://127.0.0.1:8000")
+DIAGNOSTIC_ALLOWANCE = (
+    int(os.environ["DIAGNOSTIC_ALLOWANCE"]) if os.getenv("DIAGNOSTIC_ALLOWANCE") else None
+)
+if DIAGNOSTIC_ALLOWANCE is not None and DIAGNOSTIC_ALLOWANCE < 0:
+    raise ImproperlyConfigured("Invalid diagnostic allowance")

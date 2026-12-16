@@ -6,6 +6,7 @@ from django.views.decorators.http import require_http_methods, require_safe
 from reportlab.platypus.doctemplate import LayoutError
 
 from apps.analytics.views import private
+from apps.commerce.services import enabled as commercial_sandbox
 from apps.interpretation.services import generations
 from apps.opportunities.services import available
 from apps.optimization.services import analyses, source
@@ -67,6 +68,9 @@ class GenerateForm(forms.Form):
 @private
 @require_safe
 def history(request, workspace):
+    runs = analyses(request.user, workspace.pk)
+    if commercial_sandbox():
+        runs = runs.none()
     return render(
         request,
         "p6b/history.html",
@@ -75,9 +79,7 @@ def history(request, workspace):
             reports=Paginator(services.history(request.user, workspace.pk), 20).get_page(
                 request.GET.get("page")
             ),
-            analyses=Paginator(analyses(request.user, workspace.pk), 20).get_page(
-                request.GET.get("analyses")
-            ),
+            analyses=Paginator(runs, 20).get_page(request.GET.get("analyses")),
         ),
     )
 

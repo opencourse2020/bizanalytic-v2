@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.http import Http404
 
+from apps.commerce.services import enabled
 from apps.workspaces.access import private_tools_available
 
 VERSION = "report-1"
@@ -11,8 +12,12 @@ KINDS = ((DIAGNOSTIC, "Freight diagnostic"), (ADVANCED, "Advanced freight report
 
 
 def require_access(kind):
-    """The phase verification policy. Commercial entitlements belong to P8."""
+    """Limit private report services to authorized local and test workflows."""
     if not private_tools_available() or kind not in dict(KINDS):
         raise Http404
-    if kind == ADVANCED and getattr(settings, "REPORTS_VERIFY_ADVANCED", False) is not True:
+    if (
+        kind == ADVANCED
+        and not enabled()
+        and getattr(settings, "REPORTS_VERIFY_ADVANCED", False) is not True
+    ):
         raise Http404
