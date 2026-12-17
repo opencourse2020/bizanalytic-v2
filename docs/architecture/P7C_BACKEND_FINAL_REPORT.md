@@ -1,5 +1,9 @@
 # P7C backend final report · Stage A
 
+## Stage B acceptance and closure
+
+The owner-authorized backend was integrated with Claude's reconciled frontend in PR #11. The final verification covers 486 PostgreSQL tests, the non-eager worker, the shared H10 suite and supplemental browser journeys. The Stage A record below preserves the evidence available at that checkpoint. [Combined verification](P7C_FINAL_INTEGRATION_REPORT.md) · [Technical integration and closure](P7C_CLOSEOUT_REPORT.md)
+
 ## Baselines and authority
 
 Repository `opencourse2020/bizanalytic-v2`. Dedicated Codex worktree `C:/Users/akaab/.codex/worktrees/p7c-ingestion-final/bizanalytic-v2`. Branch `backend/p7c-ingestion-final` starts at the P8A-inclusive develop head `ad4b4ebd134655e64ecc4aa9999956b1cb9c75fe`. P8A technical integration `82ec031e173599fddcea11b003c457a770e3a14d` and its documentation closeout each passed the PostgreSQL suite (442 tests) and worker smoke. Claude's synchronized frontend `33abb8b41513b50fa747ff7d209fc413fd13c043` includes this develop revision. [P8A integrated CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49823696773) · [P8A closeout CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49825443564) · [Frontend baseline CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49835227270)

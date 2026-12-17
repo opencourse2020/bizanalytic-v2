@@ -62,3 +62,7 @@ FR-BILL-003 subscriptions, FR-ANA-005 advanced statistical and fleet/driver anal
 | P7–P8 · Integrated experience and commerce | Private history and next actions work end to end. Verify payment and entitlement handling in test mode and lead follow-up for both services. |
 | P9–P10 · Release quality and safe pilot | Pass acceptance scenarios in an isolated environment. Use pilot evidence to set operating budgets, usage targets and incremental priorities. |
 | P11 · Authorized production continuity | Rehearse migration, reconciliation and rollback under separate approval. |
+
+## Release dependencies recorded at P7C closeout
+
+P7D owns styling for the version-specific analysis confirmation page. P8C owns presentation of the commercial offer response. P9 retains H04 choice labels and H07 capability names. P9/P10 cover capacity, proxy-generated 413 responses, accessibility audits and screen-reader verification. Pending validation offers manual refresh after the 60-second polling window because stale retry eligibility starts at 120 seconds. [P7C closeout](../architecture/P7C_CLOSEOUT_REPORT.md)
