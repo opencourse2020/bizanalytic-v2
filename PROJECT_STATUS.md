@@ -1,5 +1,9 @@
 # Project status
 
+## P7C combined verification · ready for controlled integration
+
+P7C passed 486 local PostgreSQL tests, all 44 focused tests, 135 template compilations, the real Redis/Celery smoke and both H10 browser regressions on combined revision `64f340b091758240c5ee7ab3b84a57c14d769907`. The JavaScript-disabled upload-to-ready journey and both 413 paths passed. Formal closure awaits merged-develop CI. [Integration verification](docs/architecture/P7C_FINAL_INTEGRATION_REPORT.md)
+
 ## P7C-CL-FINAL Stage B · frontend reconciled · 2026-12-17 (Claude Code)
 
 **P7C-CL-FINAL STAGE B COMPLETE — FRONTEND RECONCILED, READY FOR CODEX INTEGRATION AND CLOSEOUT.** P7C stays open until Codex's H10 run on this revision, integration and post-merge CI pass.
