@@ -2,6 +2,8 @@
 {% comment %}
   P7B override of apps/ingestion/templates/p5a_ingestion/dataset.html · ingestion:dataset.
   Context (P5A contract): workspace, dataset, versions (Page, newest first, ?page=).
+  P7C-H08: latest_version_number, latest_ready_number (int or None) and needs_attention (bool)
+  across all versions; versions items carry needs_attention. Missing metadata shows no summary.
 {% endcomment %}
 {% block title %}{{ dataset.name }}{% endblock %}
 {% block breadcrumbs %}{% url 'workspaces:home' as u_home %}{% if u_home %}<li><a href="{{ u_home }}">Overview</a></li>{% endif %}<li><a href="{% url 'ingestion:history' workspace.pk %}">Datasets</a></li><li aria-current="page">{{ dataset.name }}</li>{% endblock %}
@@ -13,9 +15,18 @@
   </div>
   <a class="btn btn-bz-outline" href="{% url 'ingestion:replace' workspace.pk dataset.pk %}">Upload a new version</a>
 </div>
+{% if latest_version_number %}
+<div class="bz-dataset-summary mb-3" aria-label="Dataset summary">
+  <p class="small mb-0"><span class="bz-text-muted">Newest:</span> <a href="{% url 'ingestion:version' workspace.pk dataset.pk latest_version_number %}">version {{ latest_version_number }}</a></p>
+  <p class="small mb-0"><span class="bz-text-muted">Latest ready:</span> {% if latest_ready_number %}<a href="{% url 'ingestion:version' workspace.pk dataset.pk latest_ready_number %}">version {{ latest_ready_number }}</a>{% else %}none yet{% endif %}</p>
+</div>
+{% endif %}
+{% if needs_attention %}
+<div class="alert alert-warning small" role="status"><strong>A version needs your attention.</strong> Look for "Action needed" below{% if versions.paginator.num_pages > 1 %}; it may be on another page{% endif %}.</div>
+{% endif %}
 <section class="bz-card p-4" aria-labelledby="versions-title">
   <div class="bz-card-head"><h2 id="versions-title">Versions</h2></div>
   <p class="small bz-text-muted">Each upload or reprocess becomes a new version. Earlier versions, and anything already produced from them, never change.</p>
-  {% include "components/app/version_history.html" with versions=versions dataset=dataset workspace=workspace %}
+  {% include "components/app/version_history.html" with versions=versions dataset=dataset workspace=workspace latest_version_number=latest_version_number latest_ready_number=latest_ready_number %}
 </section>
 {% endblock %}

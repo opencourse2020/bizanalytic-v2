@@ -115,25 +115,31 @@ Issue counts are never summed as excluded shipments.
 - **Pending** is honest about what is known: a spinner, "Validation runs in the background. You can leave this page…", and a manual **Check for results** link, which is a GET to the version route.
 - **With JavaScript:**
   - Bounded polling GETs the **version URL** from `data-bz-poll` (never the address bar, which may show a POST-only route after a 409) every 5 seconds, at most 12 times.
-  - When `data-bz-version-state` changes, the page reloads; otherwise it stops with "Still validating. Refresh the page later to check again."
+  - When `data-bz-version-state` or `data-bz-retry-available` changes, the page reloads; otherwise it stops with "Still validating. Refresh the page later to check again."
   - Status text lives in `role="status"`. There are no percentages or ETAs.
-- **Retry** sits behind "Validation seems stuck?" in the pending state (P7C-H03), and is a primary action in the failed state.
+- **Retry (Stage B, H03):** shown only when the server's `retry_available` is true.
+  - Pending, not yet stale: "If validation stalls, an option to run it again appears here."
+  - Pending and stale: a `.bz-retry-note` headed "Validation is taking longer than expected", with a primary **Retry validation** button.
+  - Failed: the retry form appears only when `retry_available` is true.
+  - The poll window (about 60 s) is shorter than the backend's 2-minute stale threshold, so retry usually appears on refresh or **Check for results**.
 
 ## 9. History and versions (WP11)
 
-- **Newest version:** page 1, first row.
-- **Latest ready:** only the first ready row is tagged.
-- **Action needed:** select_sheet, mapping, review and failed.
+- **Stage B (H08):** tags come from server metadata on every page, not from position or CSS.
+  - **Newest version:** the row whose number equals `latest_version_number`.
+  - **Latest ready:** the row whose number equals `latest_ready_number`, on whichever page it falls.
+  - **Action needed:** the version's `needs_attention`: select_sheet, mapping, review, failed, or pending that is stale with a saved mapping. A stale pending row reads "Validation seems stalled. Open the version to run it again".
+- The dataset summary above the list links "Newest: version N" and "Latest ready: version N", or says "none yet". An `alert-warning` notice appears when the dataset needs attention and adds "it may be on another page" when the list is paginated.
 - The dataset page and the replace page state that a new version never changes earlier versions "or anything already produced from them".
 - Reprocess copy: "Creates a new version from the same original file, starting at the mapping step. This version, and anything already produced from it, stays unchanged."
-- Nothing implies a replacement updates reports. There are no template queries; limits beyond page 1 are covered by P7C-H08.
+- Nothing implies a replacement updates reports. There are no template queries.
 
 ## 10. Concurrency (observed behaviour)
 
 | Situation | Backend result | UI |
 |---|---|---|
 | Worksheet switched in another tab, then a mapping submit from the old page | 409 (revision changed) | "The source preview changed…"; answers reset (P7C-H06) |
-| Mapping resubmitted from an older page with the same inspection | Accepted, last write wins (P7C-H09) | New validation runs |
+| Mapping resubmitted from an older page (another tab already submitted) | **409** (opaque revision, H09) | "Nothing from that request was saved…"; link to **Change the mapping**; latest saved mapping shown; attestation unticked; earlier answers not reused |
 | Finalize from a page showing older results | 409 "Validation changed…" | Current results re-rendered |
 | Retry while the job is younger than 2 minutes | 409 | Backend message shown |
 | Double-click on upload | One version was created in the browser test (submit-once guard) | Button shows its busy label |
@@ -144,11 +150,12 @@ Issue counts are never summed as excluded shipments.
 - All browser evidence comes from real routes.
 - Untrusted dataset names, headers and cells are auto-escaped (`test_untrusted_names_headers_and_cells_are_escaped`). `|safe` is never used on data.
 - JavaScript writes only `textContent`.
-- No status code is changed. The 413 stays plain text (P7C-H02).
+- No status code is changed. The 413 is now a styled standalone page (H02) rendered without a request: no customer data, submitted values or CSRF field.
 
 ## 12. Responsive and accessibility (WP13)
 
 - **Widths checked on real routes:** 375 px on upload, mapping, review and ready; 768, 1024 and 1440 px measured on one mapping page; 1280 px through every desktop journey. No horizontal page overflow was found in those checks. The preview table scrolls inside a focusable, labelled region.
+- **Stage B widths:** 375, 768, 1024, 1280 and 1440 px on upload (limits), the paginated dataset page, stale pending and ready; 375 and 1280 px on the 413 page. No overflow was found.
 - **Below 576 px:**
   - Mapping rows become stacked cards with full-width 2.75 rem controls.
   - The upload drop zone and the facts list stack.
@@ -169,3 +176,11 @@ Issue counts are never summed as excluded shipments.
 3. `data-bz-submit-once`: the first submit sets `aria-busy` and the busy label. Repeat submits are blocked. The guard resets on bfcache `pageshow`.
 4. In-page links to a section inside a closed `<details>` open it. On arrival with a matching hash (`#change-mapping`), the disclosure opens and scrolls into view.
 5. Bounded polling for `[data-bz-poll]` (section 8).
+
+## 14. Stage B reconciliation (P7C-CL-FINAL)
+
+- **Upload limits (H01):** both upload forms state "Up to {size}, {rows} rows, {columns} columns and {sheets} worksheets per file." The aside lists File size (readable and in bytes), Rows, Columns and Worksheets. Without `upload_limits`, the general guidance is kept.
+- **Upload too large (H02):** a standalone page shows a 413 code, the heading "Upload too large", a two-item checklist and one recovery link. The link reads "Choose a smaller file" when it returns to an upload form, and "Return to your workspace" after an early request-length rejection.
+- **Preparing an analysis (H05):** "What next" offers **Prepare analysis** only when `analysis_available` and `analysis_start_url` permit it. The next page lists the records and asks for confirmation; nothing runs until then. Otherwise it reads "An analysis can't be prepared for this version here." "Earlier analyses" follows `app_features.analytics`, so it is hidden in commercial mode.
+- **Concurrency (H09):** see section 10. The frontend only renders the backend's 409; there is no JavaScript conflict handling.
+- [Completion report](P7C_CL_FINAL_COMPLETION_REPORT.md)

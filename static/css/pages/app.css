@@ -357,9 +357,19 @@ form[aria-busy="true"] [type="submit"] { cursor: progress; }
 .bz-coverage-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bz-space-2); margin-bottom: var(--bz-space-1); }
 .bz-finalize { border-left: 4px solid var(--bz-blue-600); }
 
-/* P7C version list: only the first ready version on the page keeps its "Latest ready" tag. */
+/* P7C version list tags (P7C-H08): set by the dataset view's metadata on every page. */
 .bz-history-tags { display: flex; flex-wrap: wrap; gap: var(--bz-space-1); margin-top: var(--bz-space-1); }
 .bz-history-tags:empty { display: none; }
-.bz-history-item.is-ready ~ .bz-history-item.is-ready .bz-latest-ready { display: none; }
 /* Source headers are shown exactly as written in the file, never re-cased. */
 .bz-preview-table thead th { text-transform: none; letter-spacing: 0; font-size: var(--bz-fs-small); }
+
+/* P7C Stage B: upload limits (H01), dataset summary (H08), retry offer (H03). */
+.bz-limits { margin: 0; display: grid; gap: var(--bz-space-1); }
+.bz-limits > div { display: flex; justify-content: space-between; gap: var(--bz-space-2); border-bottom: 1px solid var(--bz-gray-200); padding-bottom: var(--bz-space-1); }
+.bz-limits dt { font-weight: 600; }
+.bz-limits dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.bz-dataset-summary { display: flex; flex-wrap: wrap; gap: var(--bz-space-1) var(--bz-space-5); }
+.bz-retry-note { border-left: 4px solid var(--bz-warning-600); padding-left: var(--bz-space-3); }
+.bz-upload-too-large .bz-checklist { display: inline-block; }
+.bz-upload-too-large h1 { font-size: calc(1.275rem + 0.3vw); }
+@media (min-width: 1200px) { .bz-upload-too-large h1 { font-size: 1.5rem; } }

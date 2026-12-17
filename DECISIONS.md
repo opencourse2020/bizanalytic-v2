@@ -318,3 +318,5 @@ The approvals above are owner directions. They are not evidence that a safeguard
 | P7C-H10 shared browser regression | Mandatory before integration | Codex runs; Claude supplied selectors | Selectors in the local checkpoint `9485986`; **not executed** |
 
 Both feature freezes remain active. Production commerce stays disabled.
+
+**Status update after Stage B (2026-12-17).** The frontend consumes Codex's backend `62e9b4c` for H01, H02, H03, H05, H08 and H09, and H06 is retained. H04 and H07 stay deferred to P9. Under D4 and Codex's frontend handoff, H05 replaces the Stage A commercial-mode rule ("no analysis link"): the ready page links to preparation only when the server's `analysis_available` and `analysis_start_url` allow it. G01, G02 and G05 still hold. G03 needs Codex's run of `tests/browser_p7b.py` on the Stage B SHA. G04 needs hosted CI on the integration head and post-merge CI on develop. [Stage B report](docs/design/P7C_CL_FINAL_COMPLETION_REPORT.md)

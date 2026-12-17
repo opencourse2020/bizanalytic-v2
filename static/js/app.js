@@ -231,13 +231,15 @@
   }
 
   // Pending validation: re-request the same version page (GET, the existing route) a bounded
-  // number of times and reload only when the backend state has changed. No progress or ETA is
-  // shown because none is measured.
+  // number of times and reload only when the backend state or its retry eligibility (P7C-H03,
+  // which can turn true while the state is still pending) has changed. No progress or ETA is
+  // shown because none is measured. A failed or refused request stops polling.
   var poll = document.querySelector("[data-bz-poll]");
   var holder = document.querySelector("[data-bz-version-state]");
   if (poll && holder && window.fetch && window.DOMParser) {
     var status = poll.querySelector("[data-bz-poll-status]");
     var current = holder.getAttribute("data-bz-version-state");
+    var currentRetry = holder.getAttribute("data-bz-retry-available");
     // Poll the version page itself, never a POST route the browser may be showing after a 409.
     var pollUrl = poll.getAttribute("data-bz-poll") || window.location.href;
     var attempts = 0;
@@ -254,6 +256,11 @@
           var next = doc.querySelector("[data-bz-version-state]");
           if (next && next.getAttribute("data-bz-version-state") !== current) {
             if (status) status.textContent = "Validation has finished. Loading the results.";
+            window.location.assign(pollUrl);
+            return;
+          }
+          if (next && next.getAttribute("data-bz-retry-available") !== currentRetry) {
+            if (status) status.textContent = "Validation can now be run again. Reloading the page.";
             window.location.assign(pollUrl);
             return;
           }

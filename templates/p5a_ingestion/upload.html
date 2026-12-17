@@ -3,9 +3,11 @@
   P7C override of apps/ingestion/templates/p5a_ingestion/upload.html.
   Routes: ingestion:upload (new dataset: UploadForm `name` + `source`) and ingestion:replace
   (new version of `dataset`: ReplacementForm `source` only). Native multipart POST to the same URL.
-  Context (P5A contract): workspace, dataset (None for a new dataset), form.
-  Status: 200 GET · 400 invalid form or IntakeError on `source` · 413 is plain text from the
-  backend today (P7C-H02). Upload limits are not in context (P7C-H01), so none is printed here.
+  Context (P5A contract + P7C-H01): workspace, dataset (None for a new dataset), form and
+  upload_limits {bytes, rows, columns, sheets} from the enforcement settings (200 and 400).
+  Without upload_limits the page falls back to general guidance and prints no number.
+  Status: 200 GET · 400 invalid form or IntakeError on `source` · 413 renders the standalone
+  p5a_ingestion/upload_too_large.html (P7C-H02).
   Works without JavaScript; static/js/app.js only adds drop-to-select, the chosen file's name and
   size, and a double-submit guard (data-bz-upload, data-bz-submit-once).
 {% endcomment %}
@@ -40,7 +42,7 @@
         <p class="bz-dropzone-file small mb-0" id="{{ field.id_for_label }}-chosen" aria-live="polite"></p>
       </div>
       {% if field.errors %}<div class="invalid-feedback d-block" id="{{ field.id_for_label }}-error">{{ field.errors|join:" " }} Choose the file again: browsers don't keep a selected file after an error.</div>{% endif %}
-      <div class="form-text" id="{{ field.id_for_label }}-help">One header row, then one row per shipment. Upload limits for file size, rows, columns and worksheets apply; if a limit is reached you'll be told which.</div>
+      <div class="form-text" id="{{ field.id_for_label }}-help">One header row, then one row per shipment. {% if upload_limits %}Up to {{ upload_limits.bytes|filesizeformat }}, {{ upload_limits.rows|floatformat:"0g" }} rows, {{ upload_limits.columns|floatformat:"0g" }} columns and {{ upload_limits.sheets|floatformat:"0g" }} worksheet{{ upload_limits.sheets|pluralize }} per file.{% else %}Upload limits for file size, rows, columns and worksheets apply; if a limit is reached you'll be told which.{% endif %}</div>
     </div>
     {% endwith %}
     {% if dataset %}<p class="small mb-3">This creates a new version with its own mapping and validation. Existing versions stay as they are, and nothing already produced from them changes.</p>{% endif %}
@@ -59,6 +61,15 @@
       <li>Export identifiers and postal codes as <strong>text</strong> to keep leading zeros.</li>
       <li>Keep <strong>one currency</strong> per dataset. Amounts are never converted.</li>
     </ul>
+    {% if upload_limits %}
+    <h2 class="h6" id="limits-title">Upload limits</h2>
+    <dl class="bz-limits small mb-3" aria-labelledby="limits-title">
+      <div><dt>File size</dt><dd>{{ upload_limits.bytes|filesizeformat }} <span class="bz-text-muted">({{ upload_limits.bytes|floatformat:"0g" }} bytes)</span></dd></div>
+      <div><dt>Rows</dt><dd>{{ upload_limits.rows|floatformat:"0g" }}</dd></div>
+      <div><dt>Columns</dt><dd>{{ upload_limits.columns|floatformat:"0g" }}</dd></div>
+      <div><dt>Worksheets</dt><dd>{{ upload_limits.sheets|floatformat:"0g" }} per workbook</dd></div>
+    </dl>
+    {% endif %}
     <h2 class="h6">Your file stays private</h2>
     <p class="small mb-0">The original file is stored privately for this workspace. You can download it again from its version page. Uploading doesn't change any existing version.</p>
   </aside>

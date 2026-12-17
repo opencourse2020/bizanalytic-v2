@@ -1,5 +1,16 @@
 # Project status
 
+## P7C-CL-FINAL Stage B · frontend reconciled · 2026-12-17 (Claude Code)
+
+**P7C-CL-FINAL STAGE B COMPLETE — FRONTEND RECONCILED, READY FOR CODEX INTEGRATION AND CLOSEOUT.** P7C stays open until Codex's H10 run on this revision, integration and post-merge CI pass.
+
+- **Reconciled:** H01, H02, H03, H05, H08 and H09 consume Codex's backend `62e9b4c` from the published handoff `f28e0cc`. The P7B visual architecture is unchanged. This supersedes the Stage A statement that the ready page never links to analysis start in commercial mode: the server's H05 context now decides.
+- **Local results:** **486 passed** (477 plus 9 new P7C tests), focused 44, 135 of 135 templates, ruff, check and migrations clean. Isolated PostgreSQL and Redis were used.
+- **Browser:** real routes with synthetic data; see the report for the H03 polling limit and the no-JavaScript proxy. `tests/browser_p7b.py` was not executed here.
+- **Next:** Codex runs H10 on the Stage B SHA (G03), then handles integration, hosted CI on the integration head and post-merge CI on develop (G04).
+
+[Completion report](docs/design/P7C_CL_FINAL_COMPLETION_REPORT.md)
+
 ## P7C backend Stage A complete · frontend reconciliation pending
 
 Backend `62e9b4c0efab38ac3488f6fbfc8b9bc03322d634` and Claude's synchronized frontend were merged on the review branch `integration/p7c-ingestion` at `71c4fc5710f100ce3c2c78be9cef314ac0613552`. H01, H02, H03, H05, H08 and H09 are available for frontend consumption. Backend local/hosted verification passed 449 tests; the combined technical merge passed all 477 PostgreSQL tests locally and on hosted CI and the two shared browser tests. Both feature freezes and P8A production restrictions remain in force. P7C is open pending Claude's Stage B reconciliation and exact-revision verification before integration into develop. [Backend report and CI](docs/architecture/P7C_BACKEND_FINAL_REPORT.md) · [Frontend handoff](docs/contracts/P7C_FINAL_FRONTEND_HANDOFF.md)

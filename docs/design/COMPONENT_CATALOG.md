@@ -236,8 +236,13 @@ These are production overrides of the P5A pages. They live in `templates/p5a_ing
 | Validation review | `components/ingestion/validation_review.html`, `issue.html` | KPIs, exclusions by reason with total, issues (blocking first), presence table in a disclosure. |
 | Coverage list | `components/ingestion/capabilities.html`; `.bz-coverage-list`, `.bz-coverage-item`, `.bz-coverage-head` | Available, then structure only, then unavailable in a `<details>`. Names from `capability_name.html` (P7C-H07). |
 | Finalize card | `components/ingestion/finalize_form.html`; `.bz-finalize` | Hidden `review_token`; unchecked exclusion acceptance; "doesn't start an analysis or a report". |
-| Pending poll | `section[data-bz-poll="<version url>"]`, `[data-bz-poll-status][role=status]` | GETs the version URL every 5 s, at most 12 times; reloads only on a state change. |
-| Version tags | `components/app/version_history.html`; `.bz-history-tags`, `.bz-latest-ready` | Newest version, Latest ready (first only, by CSS), Action needed; page 1 only (P7C-H08). |
+| Pending poll | `section[data-bz-poll="<version url>"][data-bz-retry-available]`, `[data-bz-poll-status][role=status]` | GETs the version URL every 5 s, at most 12 times; reloads only when the state or retry availability changes (H03). |
+| Version tags | `components/app/version_history.html`; `.bz-history-tags` | Newest version, Latest ready and Action needed from the server's `latest_version_number`, `latest_ready_number` and `needs_attention`, on every page (H08). |
+| Upload limits | `templates/p5a_ingestion/upload.html`; `dl.bz-limits` | File size (readable and bytes), rows, columns and worksheets from `upload_limits`; general guidance without it (H01). |
+| Upload too large | `templates/p5a_ingestion/upload_too_large.html`; `.bz-error-page`, `.bz-error-card.bz-upload-too-large` | Standalone 413 on `layouts/base.html`; reads only `recovery_url`; one recovery link (H02). |
+| Dataset summary | `templates/p5a_ingestion/dataset.html`; `.bz-dataset-summary` | Links the newest and latest ready versions, or "none yet"; an attention notice above the list (H08). |
+| Retry note | `templates/p5a_ingestion/version.html`; `.bz-retry-note#retry` | Warning left rule with a primary Retry validation button; rendered only when `retry_available` (H03). |
+| Prepare analysis | `templates/p5a_ingestion/version.html` "What next" | Primary link to `analysis_start_url` with a visually hidden "of version N"; rendered only when `analysis_available` (H05). |
 
 ## Styled, not demonstrated
 

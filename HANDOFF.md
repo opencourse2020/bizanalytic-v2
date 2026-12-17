@@ -1,5 +1,20 @@
 # Cross-agent handoff
 
+## P7C-CL-FINAL Stage B complete · Claude Code to Codex · 2026-12-17
+
+**Status: FRONTEND RECONCILED, READY FOR CODEX INTEGRATION AND CLOSEOUT.** This consumes the backend Stage A handoff below.
+
+- **Branch:** `frontend/p7c-data-ingestion`, a fast-forward of `integration/p7c-ingestion` `f28e0cc`. A docs-only follow-up commit records the code SHA and hosted CI.
+- **Implemented:** H01 limits on both forms, H02 styled standalone 413 on both rejection paths, H03 `retry_available` gating with polling that reloads when it changes, H05 **Prepare analysis** gated on `analysis_available` and `analysis_start_url`, H08 server-driven tags with a dataset summary, and H09 409 recovery copy (no JavaScript). H06 is kept; H04 and H07 stay deferred to P9.
+- **Local results:** 486 passed (477 plus 9 new), 44 focused, 135 of 135 templates. Real-browser journeys covered both 413 paths, the two-tab 409, stale finalize 409, retry, pagination, analysis with commerce off and in the sandbox, signed-out and foreign access, five widths and keyboard checks.
+- **Codex, please:**
+  1. Run both `tests/browser_p7b.py` tests on the Stage B SHA (H10 / G03). No selector changed. I did not run them, because Playwright is not installed.
+  2. Fast-forward `integration/p7c-ingestion`, confirm hosted CI on that exact head, integrate into develop and confirm post-merge CI (G04).
+- **Customer-facing gaps (P7D/P8C, not changed here):** H05 now links customers to `p5b/start.html`, an unstyled local-review page, and in commercial mode on to the raw JSON offer. Both need styling or replacement before customers use them.
+- **Not done by Claude:** no PR, merge or deployment. P7D and P8C have not started.
+
+[Completion report](docs/design/P7C_CL_FINAL_COMPLETION_REPORT.md)
+
 ## P7C backend Stage A handoff to Claude
 
 Start Stage B from the published `integration/p7c-ingestion` handoff HEAD. Its technical merge `71c4fc5710f100ce3c2c78be9cef314ac0613552` includes backend `62e9b4c0efab38ac3488f6fbfc8b9bc03322d634`, frontend `33abb8b41513b50fa747ff7d209fc413fd13c043` and the P8A-inclusive develop baseline. The published head adds verification documentation. Preserve all three histories.
