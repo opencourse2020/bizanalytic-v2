@@ -1,5 +1,9 @@
 # Project status
 
+## P7C closed · 2026-12-17
+
+P7C closed after [PR #11](https://github.com/opencourse2020/bizanalytic-v2/pull/11) integrated the verified ingestion revision into develop at `bdf4927e25bb7701999efee86a23f4da61e7628f`. Integrated Foundation passed 486 PostgreSQL tests and the worker smoke. Local verification passed both H10 browser regressions and the supplemental JavaScript-disabled and polling journeys. Both feature freezes and P8A's production restrictions remain in force. [Technical develop CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49975837702) · [Closeout evidence](docs/architecture/P7C_CLOSEOUT_REPORT.md)
+
 ## P7C combined verification · ready for controlled integration
 
 P7C passed 486 local PostgreSQL tests, all 44 focused tests, 135 template compilations, the real Redis/Celery smoke and both H10 browser regressions on combined revision `64f340b091758240c5ee7ab3b84a57c14d769907`. The JavaScript-disabled upload-to-ready journey and both 413 paths passed. Formal closure awaits merged-develop CI. [Integration verification](docs/architecture/P7C_FINAL_INTEGRATION_REPORT.md)

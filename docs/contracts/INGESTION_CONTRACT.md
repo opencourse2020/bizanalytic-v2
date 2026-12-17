@@ -41,3 +41,5 @@ Dataset history supplies latest_version and has_ready_version for each displayed
 ## P7C presentation and transition contract
 
 New and replacement upload forms expose configured byte, row, column and worksheet limits. An oversized upload receives a standalone HTML 413 with a server-generated recovery URL. Version responses expose retry eligibility and an optional authorized, version-specific analysis preparation link. Dataset detail provides cross-page latest and ready version numbers and actionable state. The field types, scope, fail-closed fallbacks and test obligations are in the [P7C frontend handoff](P7C_FINAL_FRONTEND_HANDOFF.md).
+
+The P7C frontend consumes these fields on the integrated customer routes. Pending pages poll the version GET up to 12 times at five-second intervals. Manual refresh remains available after that window and can reveal retry eligibility when the 120-second stale threshold is reached. H04 choice labels and H07 capability names are P9 work. [Frontend acceptance](../design/P7C_CL_FINAL_COMPLETION_REPORT.md) · [Integration evidence](../architecture/P7C_CLOSEOUT_REPORT.md)

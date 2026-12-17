@@ -320,3 +320,7 @@ The approvals above are owner directions. They are not evidence that a safeguard
 Both feature freezes remain active. Production commerce stays disabled.
 
 **Status update after Stage B (2026-12-17).** The frontend consumes Codex's backend `62e9b4c` for H01, H02, H03, H05, H08 and H09, and H06 is retained. H04 and H07 stay deferred to P9. Under D4 and Codex's frontend handoff, H05 replaces the Stage A commercial-mode rule ("no analysis link"): the ready page links to preparation only when the server's `analysis_available` and `analysis_start_url` allow it. G01, G02 and G05 still hold. G03 needs Codex's run of `tests/browser_p7b.py` on the Stage B SHA. G04 needs hosted CI on the integration head and post-merge CI on develop. [Stage B report](docs/design/P7C_CL_FINAL_COMPLETION_REPORT.md)
+
+## P7C implementation record · 2026-12-17
+
+The existing P7C-D1–D5 approvals were fulfilled through the reconciled frontend and backend, including the H09 locked revision transition. G01/G02 were verified against the P8A-inclusive base and canonical sample hashes. G03 passed in Chromium and Firefox on the published integration revision. G04 passed on the integration head, PR merge candidate and integrated technical develop. G05 remains enforced through the existing production settings and commercial gates. H04 and H07 remain deferred, and H06 retains explicit reconfirmation. [Decision dispositions and CI evidence](docs/architecture/P7C_CLOSEOUT_REPORT.md)
