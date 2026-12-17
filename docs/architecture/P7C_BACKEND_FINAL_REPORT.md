@@ -33,8 +33,25 @@ The version and preparation views require authorized workspace membership. Stagi
 
 CPython 3.13.18, uv 0.13.13, dedicated virtual environment and loopback PostgreSQL/Redis. The focused ingestion, workspace authorization and commercial regression invocation passed 65 tests. The separate concurrency, contract and non-eager worker invocation passed 8. Dataset detail required 8 SQL queries for one version and 8 for 29 on the backend baseline, including authentication and rendering. Tests cover latest-ready on another page, page-independent attention and multiple ready versions.
 
-`uv lock --check`, Ruff check/format, Django system and migration checks, Django template compilation and `uv run --locked --env-file .env pytest -q --tb=line` are the full local checks. Backend checkout compiled 119 templates. The combined-branch publication record below will identify the full-suite result and immutable revisions once available.
+`uv lock --check`, Ruff check/format, Django system and migration checks, Django template compilation and `uv run --locked --env-file .env pytest -q --tb=line` are the full local checks. Backend checkout compiled 119 templates. The publication record below identifies the local and hosted results.
 
 The implementation manifest covers ingestion services, views and upload middleware, the app-level upload fallback and standalone 413 template, the shared dashboard predicate, the real-worker regression, `tests/test_p7c_backend.py`, and the ingestion contract and handoff. The combined branch also replaces Claude's obsolete literal plain-text 413 expectation with the approved HTML contract; all other frontend work belongs to its existing history.
 
 [Authoritative frontend contract](../contracts/P7C_FINAL_FRONTEND_HANDOFF.md) · [Ingestion contract](../contracts/INGESTION_CONTRACT.md). Claude must reconcile the project-level templates, polling and browser assertions on `integration/p7c-ingestion` and return the exact published SHA and Stage B completion report. Keep P7C open until the exact reconciled local, browser, hosted and post-merge gates pass. P9/P10 retain capacity, proxy, production headers and accessibility audits.
+
+## Published Stage A revisions and verification
+
+| Revision | Verification |
+|---|---|
+| Backend `62e9b4c0efab38ac3488f6fbfc8b9bc03322d634` | Full local suite 449 passed in 215.95 s. Hosted Foundation passed 449 in 101.39 s and passed the Redis/Celery worker smoke. [Backend run](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49922016541) |
+| Combined technical merge `71c4fc5710f100ce3c2c78be9cef314ac0613552` on `integration/p7c-ingestion` | Merges backend and Claude's `33abb8b` by ancestry. The merge was conflict-free. Deliberately reconciled the H02 test to require HTML, HTTP 413, the correct retry link and exclusion of submitted values. [Combined technical run](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49922414069) |
+
+Combined verification on the technical merge:
+
+- Locked dependencies, Ruff lint/format, Django system checks, migration consistency and applied migrations passed. All 134 templates compiled.
+- Full PostgreSQL suite passed all 477 tests locally in 218.32 s and on hosted Linux in 153.34 s. Foundation also passed the Redis/Celery worker smoke. The 477 comprise the 442-test develop baseline, 28 frontend tests and 7 new backend tests.
+- `uv run --locked --env-file .env --with playwright==1.66.0 python -m pytest -q -s tests/browser_p7b.py --tb=short`: both passed in 24.65 s in a separate loopback PostgreSQL test database. Chromium 158.0.8127.108 exercised real native forms, charge-basis radios, reprocess disclosure, XLSX, and P8A's confirmed diagnostic flow. Firefox 162.0 verified the same-origin HTTPS POST using the harness's disposable trust setup. No referrer override. The deliberate queue failure in the Chromium workflow exercises retry; actual non-eager worker evidence is separate.
+- The query-count probe on combined templates again measured 8 queries for 1 and 29 versions. Combined object histories include the P8A closeout, both feature branches and the existing PR #7 history remains untouched. A scoped diff from develop showed no settings, dependency lock, analytics, commerce, optimization, opportunity, AI, report or sample change.
+- No P7C PR or merge into develop at this checkpoint. Subsequent documentation-only handoff revisions leave the technical merge intact. The delivery message supplies the exact final published handoff SHA and its hosted run to avoid a self-referential commit.
+
+P7C-C-FINAL STAGE A COMPLETE — BACKEND CONTRACT READY FOR CLAUDE

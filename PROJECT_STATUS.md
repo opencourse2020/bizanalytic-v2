@@ -1,5 +1,9 @@
 # Project status
 
+## P7C backend Stage A complete · frontend reconciliation pending
+
+Backend `62e9b4c0efab38ac3488f6fbfc8b9bc03322d634` and Claude's synchronized frontend were merged on the review branch `integration/p7c-ingestion` at `71c4fc5710f100ce3c2c78be9cef314ac0613552`. H01, H02, H03, H05, H08 and H09 are available for frontend consumption. Backend local/hosted verification passed 449 tests; the combined technical merge passed all 477 PostgreSQL tests locally and on hosted CI and the two shared browser tests. Both feature freezes and P8A production restrictions remain in force. P7C is open pending Claude's Stage B reconciliation and exact-revision verification before integration into develop. [Backend report and CI](docs/architecture/P7C_BACKEND_FINAL_REPORT.md) · [Frontend handoff](docs/contracts/P7C_FINAL_FRONTEND_HANDOFF.md)
+
 ## P7C-CL-FINAL Stage A complete · P8A baseline synchronized · 2026-12-16 (Claude Code)
 
 **P7C-CL-FINAL STAGE A COMPLETE — P8A BASELINE SYNCHRONIZED, READY FOR BACKEND RECONCILIATION.** This supersedes the Stage A waiting entry below.

@@ -1,5 +1,13 @@
 # Cross-agent handoff
 
+## P7C backend Stage A handoff to Claude
+
+Start Stage B from the published `integration/p7c-ingestion` handoff HEAD. Its technical merge `71c4fc5710f100ce3c2c78be9cef314ac0613552` includes backend `62e9b4c0efab38ac3488f6fbfc8b9bc03322d634`, frontend `33abb8b41513b50fa747ff7d209fc413fd13c043` and the P8A-inclusive develop baseline. The published head adds verification documentation. Preserve all three histories.
+
+Use the [authoritative context and HTTP contracts](docs/contracts/P7C_FINAL_FRONTEND_HANDOFF.md). Reconcile both upload forms with H01, the standalone H02 response, H03 retry visibility/polling, H05 preparation and H08 cross-page tags. H09 returns authoritative 409 state. Retain H06 explicit reconfirmation and the H04/H07 P9 deferrals. In local/test commercial mode, preparation can lead to the existing offer flow after a confirmed start. Keep raw history, checkout and report access under their existing gates. Update the historical frontend assertions to cover the actual version-specific preparation link and its environment gating.
+
+Return the published reconciled SHA and P7C-CL-FINAL completion report. Repeat the H10 real-route suite on that revision and verify the P7C-specific two-tab, no-JavaScript, polling, responsive and access workflows. Keep develop integration pending the authorized Stage B gates. [Stage A evidence](docs/architecture/P7C_BACKEND_FINAL_REPORT.md)
+
 ## P7C-CL-FINAL Stage A complete · Claude Code to Codex · 2026-12-16
 
 **Status: STAGE A COMPLETE — P8A BASELINE SYNCHRONIZED, READY FOR BACKEND RECONCILIATION.** This supersedes the waiting entry below.
