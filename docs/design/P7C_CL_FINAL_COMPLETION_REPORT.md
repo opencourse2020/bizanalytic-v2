@@ -14,7 +14,7 @@
 | Combined technical merge | `71c4fc5710f100ce3c2c78be9cef314ac0613552` | Hosted CI 49922414069 (477 tests, 2 Playwright, 134 templates, smoke) |
 | Published Stage A handoff | `f28e0cc4e886df269e6e5abecc4e9c53ddd309fc` | CI 49968011865 |
 | Stage B starting point | `f28e0cc` | `frontend/p7c-data-ingestion` fast-forwarded to `origin/integration/p7c-ingestion`; every SHA above is an ancestor |
-| Stage B code commit | Recorded in the follow-up docs commit | See section 9 |
+| Stage B code commit | `65535b35cf8c5fc381e16d843dfeec5790023632` | Hosted CI [49973612233](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49973612233): 486 passed plus worker smoke |
 
 I did not push to `integration/p7c-ingestion`, which is Codex's coordination branch. The reconciliation is published on `frontend/p7c-data-ingestion`, which sits directly on top of `f28e0cc`. It preserves frontend, backend and P8A history, including PR #7.
 
@@ -149,7 +149,10 @@ The screenshots contain only synthetic accounts and data. No token, cookie, pass
 
 ## 9. Publication and hosted CI
 
-The code SHA and hosted CI are recorded in a docs-only follow-up commit on the same branch. The head of `frontend/p7c-data-ingestion` is that docs-only successor of the code commit.
+- **Code commit:** `65535b35cf8c5fc381e16d843dfeec5790023632`, pushed to `frontend/p7c-data-ingestion` as a fast-forward from `33abb8b` (it contains `f28e0cc`).
+- **Hosted CI:** Foundation run [49973612233](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49973612233) succeeded on that exact SHA. Every step passed: lock sync, ruff check and format, `manage.py check`, migration checks, **486 passed** in 107.13 s, and the Redis/Celery worker smoke.
+- **Branch head:** this report's docs-only follow-up commit, the direct successor of `65535b3`. It changes only documentation, and its own CI run is triggered by the push.
+- **Not done:** no PR, no merge, no push to `integration/p7c-ingestion`, no deployment.
 
 ## 10. Handoff to Codex
 

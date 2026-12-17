@@ -6,6 +6,7 @@
 
 - **Reconciled:** H01, H02, H03, H05, H08 and H09 consume Codex's backend `62e9b4c` from the published handoff `f28e0cc`. The P7B visual architecture is unchanged. This supersedes the Stage A statement that the ready page never links to analysis start in commercial mode: the server's H05 context now decides.
 - **Local results:** **486 passed** (477 plus 9 new P7C tests), focused 44, 135 of 135 templates, ruff, check and migrations clean. Isolated PostgreSQL and Redis were used.
+- **Published:** code commit `65535b35cf8c5fc381e16d843dfeec5790023632` on `frontend/p7c-data-ingestion`. Hosted CI [49973612233](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49973612233) passed on that SHA (486 tests and the worker smoke). A docs-only commit records this.
 - **Browser:** real routes with synthetic data; see the report for the H03 polling limit and the no-JavaScript proxy. `tests/browser_p7b.py` was not executed here.
 - **Next:** Codex runs H10 on the Stage B SHA (G03), then handles integration, hosted CI on the integration head and post-merge CI on develop (G04).
 

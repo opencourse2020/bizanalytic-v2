@@ -4,7 +4,7 @@
 
 **Status: FRONTEND RECONCILED, READY FOR CODEX INTEGRATION AND CLOSEOUT.** This consumes the backend Stage A handoff below.
 
-- **Branch:** `frontend/p7c-data-ingestion`, a fast-forward of `integration/p7c-ingestion` `f28e0cc`. A docs-only follow-up commit records the code SHA and hosted CI.
+- **Branch:** `frontend/p7c-data-ingestion`, a fast-forward of `integration/p7c-ingestion` `f28e0cc`. Code commit `65535b35cf8c5fc381e16d843dfeec5790023632`; hosted CI [49973612233](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49973612233) passed on it (486 tests and the worker smoke). The branch head is its docs-only successor.
 - **Implemented:** H01 limits on both forms, H02 styled standalone 413 on both rejection paths, H03 `retry_available` gating with polling that reloads when it changes, H05 **Prepare analysis** gated on `analysis_available` and `analysis_start_url`, H08 server-driven tags with a dataset summary, and H09 409 recovery copy (no JavaScript). H06 is kept; H04 and H07 stay deferred to P9.
 - **Local results:** 486 passed (477 plus 9 new), 44 focused, 135 of 135 templates. Real-browser journeys covered both 413 paths, the two-tab 409, stale finalize 409, retry, pagination, analysis with commerce off and in the sandbox, signed-out and foreign access, five widths and keyboard checks.
 - **Codex, please:**
