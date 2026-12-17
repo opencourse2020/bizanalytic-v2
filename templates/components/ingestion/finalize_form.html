@@ -1,0 +1,30 @@
+{% comment %}
+  Finalize confirmation (P7C, WP9) for ingestion:finalize. Renders FinalizeForm: hidden
+  `review_token` (the validation job the customer reviewed; a stale token returns 409
+  "Validation changed…") and `accept_exclusions`, which is never preselected and is shown only
+  when records are excluded (the service requires it only then). Finalizing starts no analysis
+  or report. Usage: {% include "components/ingestion/finalize_form.html" with form=finalize_form %}
+  Needs workspace, dataset, version in context.
+{% endcomment %}
+<form class="bz-card p-4 mb-4 bz-finalize" action="{% url 'ingestion:finalize' workspace.pk dataset.pk version.number %}" method="post" novalidate data-bz-submit-once aria-labelledby="finalize-title">
+  {% csrf_token %}
+  {{ form.review_token }}
+  <h2 class="h5 mb-2" id="finalize-title">Finalize version {{ version.number }}</h2>
+  {% include "components/ingestion/form_errors.html" with form=form title="This version wasn't finalized" id="finalize" %}
+  <ul class="small mb-3 ps-3">
+    <li>{{ version.accepted_count }} accepted record{{ version.accepted_count|pluralize }} become this version's data.</li>
+    <li>A finalized version can't be changed. To change it later, reprocess the original file as a new version.</li>
+    <li>Finalizing doesn't start an analysis or a report.</li>
+  </ul>
+  {% if version.excluded_count %}{% with field=form.accept_exclusions %}
+  <div class="bz-attest mb-3{% if field.errors %} has-error{% endif %}">
+    <div class="form-check mb-0">
+      <input class="form-check-input{% if field.errors %} is-invalid{% endif %}" type="checkbox" name="{{ field.html_name }}" id="{{ field.id_for_label }}"{% if form.is_bound and field.value %} checked{% endif %} aria-describedby="{{ field.id_for_label }}-help{% if field.errors %} {{ field.id_for_label }}-error{% endif %}"{% if field.errors %} aria-invalid="true"{% endif %}>
+      <label class="form-check-label" for="{{ field.id_for_label }}">I accept excluding {{ version.excluded_count }} record{{ version.excluded_count|pluralize }} and the reduced coverage that follows. <span class="bz-chip bz-chip-neutral">Required</span></label>
+      <div class="form-text" id="{{ field.id_for_label }}-help">The excluded records are listed by reason under Records above.</div>
+      {% if field.errors %}<div class="invalid-feedback d-block" id="{{ field.id_for_label }}-error">{{ field.errors|join:" " }}</div>{% endif %}
+    </div>
+  </div>
+  {% endwith %}{% endif %}
+  <button type="submit" class="btn btn-bz-primary" data-bz-busy-label="Finalizing…">Finalize version {{ version.number }}</button>
+</form>

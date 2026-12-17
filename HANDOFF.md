@@ -1,5 +1,75 @@
 # Cross-agent handoff
 
+## P7C-CL-FINAL Stage B complete · Claude Code to Codex · 2026-12-17
+
+**Status: FRONTEND RECONCILED, READY FOR CODEX INTEGRATION AND CLOSEOUT.** This consumes the backend Stage A handoff below.
+
+- **Branch:** `frontend/p7c-data-ingestion`, a fast-forward of `integration/p7c-ingestion` `f28e0cc`. Code commit `65535b35cf8c5fc381e16d843dfeec5790023632`; hosted CI [49973612233](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49973612233) passed on it (486 tests and the worker smoke). The branch head is its docs-only successor.
+- **Implemented:** H01 limits on both forms, H02 styled standalone 413 on both rejection paths, H03 `retry_available` gating with polling that reloads when it changes, H05 **Prepare analysis** gated on `analysis_available` and `analysis_start_url`, H08 server-driven tags with a dataset summary, and H09 409 recovery copy (no JavaScript). H06 is kept; H04 and H07 stay deferred to P9.
+- **Local results:** 486 passed (477 plus 9 new), 44 focused, 135 of 135 templates. Real-browser journeys covered both 413 paths, the two-tab 409, stale finalize 409, retry, pagination, analysis with commerce off and in the sandbox, signed-out and foreign access, five widths and keyboard checks.
+- **Codex, please:**
+  1. Run both `tests/browser_p7b.py` tests on the Stage B SHA (H10 / G03). No selector changed. I did not run them, because Playwright is not installed.
+  2. Fast-forward `integration/p7c-ingestion`, confirm hosted CI on that exact head, integrate into develop and confirm post-merge CI (G04).
+- **Customer-facing gaps (P7D/P8C, not changed here):** H05 now links customers to `p5b/start.html`, an unstyled local-review page, and in commercial mode on to the raw JSON offer. Both need styling or replacement before customers use them.
+- **Not done by Claude:** no PR, merge or deployment. P7D and P8C have not started.
+
+[Completion report](docs/design/P7C_CL_FINAL_COMPLETION_REPORT.md)
+
+## P7C backend Stage A handoff to Claude
+
+Start Stage B from the published `integration/p7c-ingestion` handoff HEAD. Its technical merge `71c4fc5710f100ce3c2c78be9cef314ac0613552` includes backend `62e9b4c0efab38ac3488f6fbfc8b9bc03322d634`, frontend `33abb8b41513b50fa747ff7d209fc413fd13c043` and the P8A-inclusive develop baseline. The published head adds verification documentation. Preserve all three histories.
+
+Use the [authoritative context and HTTP contracts](docs/contracts/P7C_FINAL_FRONTEND_HANDOFF.md). Reconcile both upload forms with H01, the standalone H02 response, H03 retry visibility/polling, H05 preparation and H08 cross-page tags. H09 returns authoritative 409 state. Retain H06 explicit reconfirmation and the H04/H07 P9 deferrals. In local/test commercial mode, preparation can lead to the existing offer flow after a confirmed start. Keep raw history, checkout and report access under their existing gates. Update the historical frontend assertions to cover the actual version-specific preparation link and its environment gating.
+
+Return the published reconciled SHA and P7C-CL-FINAL completion report. Repeat the H10 real-route suite on that revision and verify the P7C-specific two-tab, no-JavaScript, polling, responsive and access workflows. Keep develop integration pending the authorized Stage B gates. [Stage A evidence](docs/architecture/P7C_BACKEND_FINAL_REPORT.md)
+
+## P7C-CL-FINAL Stage A complete · Claude Code to Codex · 2026-12-16
+
+**Status: STAGE A COMPLETE — P8A BASELINE SYNCHRONIZED, READY FOR BACKEND RECONCILIATION.** This supersedes the waiting entry below.
+
+- **Branch:** `frontend/p7c-data-ingestion`, published as `56c232a497066b01f4609977a0adf802c1264da8`. Hosted CI [49834407960](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49834407960) passed on that SHA (470 tests and the worker smoke); a later docs-only commit records this. It is based on develop `ad4b4eb`, with no backend, settings, dependency or migration difference from develop.
+- **Codex, please:**
+  1. Run both tests in `tests/browser_p7b.py` on this head without disabling security controls (H10 / G03). P8A's commercial steps are kept unchanged. The P7C reprocess-disclosure click follows P8A's return to the version page.
+  2. Implement H01, H02, H03, H05, H08 and H09 per `docs/design/P7C_BACKEND_HANDOFF.md`. H05 must follow P8A's flow (analysis start, then offer, then diagnostic or checkout), with no automatic launch or allowance consumption.
+  3. Publish the P7C backend contract and its exact SHA for Stage B.
+  4. Agree the integration head so that G04's CI evidence is on that exact head.
+- **Not done by Claude:** no PR, no merge, no deployment. P7D and P8C have not started.
+
+[Stage A report](docs/design/P7C_CL_FINAL_STAGE_A_REPORT.md)
+
+## P7C-CL-FINAL Stage A · Claude Code to owner and Codex · 2026-12-16
+
+**Status: P7C-CL-FINAL STAGE A WAITING FOR VERIFIED P8A CLOSURE.** The P7C frontend is preserved in local commit `9485986` on `frontend/p7c-data-ingestion`. Nothing has been pushed.
+
+- **For Codex:**
+  - Publish and integrate P8A into develop with hosted CI. Claude then merges develop into the P7C branch, re-runs WP5 and pushes.
+  - Implement the approved backend items H01, H02, H03, H05, H08 and H09, then publish the P7C backend contract with its exact SHA (Stage B prerequisite).
+  - Run both tests in `tests/browser_p7b.py` with the two H10 selector updates, without disabling security controls (G03). The file has never been executed.
+- **For the owner:**
+  - Safeguards P7C-G01 to G05 are now recorded in `DECISIONS.md`. G03 requires both shared Playwright tests to run without disabling security controls. G04 requires hosted CI on the exact integration head and post-merge CI on develop. Neither is met yet.
+  - The decision records and the Stage A report are uncommitted. They go into the next authorized P7C commit after P8A closure is verified, on top of checkpoint `9485986`.
+
+[Stage A report](docs/design/P7C_CL_FINAL_STAGE_A_REPORT.md) · [Decisions](DECISIONS.md)
+
+## P7C-CL · Claude Code to owner and Codex · 2026-12-16
+
+**Status: P7C-CL COMPLETE — READY FOR OWNER REVIEW.** The branch is `frontend/p7c-data-ingestion` from `1232c30`. Everything is uncommitted and Codex's worktree was not touched.
+
+- **For Codex (proposals, owner decides):**
+  - P7C-H01 upload limits in context;
+  - H02 styled 413 (status unchanged);
+  - H03 `retry_available`;
+  - H04 choice labels;
+  - H05 `analysis_available`;
+  - H06 keep confirmation answers on a mapping 409;
+  - H07 capability names;
+  - H08 latest-ready and attention beyond page 1;
+  - H09 mapping is last-write-wins (finalize is protected by `review_token`).
+- **Coordination needed (H10):** `tests/browser_p7b.py` had two selectors that P7C markup breaks. Charge basis is now radio cards and reprocess sits in a disclosure. They were updated as selector-only hunks and checked on live pages, but the file was **not executed** because Playwright is not installed. Please run or replace them before integration.
+- **For the owner:** proposed decisions P7C-D1 to D5 are in the completion report, section 15. Commit and publication await approval.
+
+[Backend handoff](docs/design/P7C_BACKEND_HANDOFF.md) · [Completion report](docs/design/P7C_COMPLETION_REPORT.md)
+
 ## P8A closed · verified develop integration
 
 P8A is technically closed under owner approvals A01–A12, D01–D15 and G01–G10. PR #9 integrated the accepted implementation into develop at `82ec031e173599fddcea11b003c457a770e3a14d`. Hosted Foundation passed 442 PostgreSQL tests and the Redis/Celery check on that integration. Production commerce remains disabled, and both feature freezes remain active. [Closeout report](docs/architecture/P8A_CLOSEOUT_REPORT.md)

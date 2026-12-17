@@ -1,0 +1,35 @@
+{% comment %}
+  Source inspection (P7C, WP4). Reads only the version's stored `inspection` (P5A parsing
+  metadata): format, encoding and delimiter (CSV), worksheet (XLSX), headers, row_count /
+  row_count_exact, preview (backend-bounded sample rows: source_row, cells, formula_columns),
+  formula_cells and matching_fingerprint. Every value is autoescaped. Formula and Excel error
+  cells are shown as unreadable; nothing here implies that formulas are accepted.
+  Usage: {% include "components/ingestion/source_preview.html" with inspection=inspection %}
+  Optional: worksheet_form (renders the inline worksheet switcher while mapping).
+{% endcomment %}
+<section class="bz-card p-4 mb-4" aria-labelledby="preview-title">
+  <h2 class="h5 mb-2" id="preview-title">What we found in the file</h2>
+  <dl class="bz-facts small mb-3">
+    <div><dt>Format</dt><dd>{{ inspection.format|upper }}</dd></div>
+    {% if inspection.worksheet %}<div><dt>Worksheet</dt><dd class="text-break">{{ inspection.worksheet }}</dd></div>{% endif %}
+    {% if inspection.encoding %}<div><dt>Text encoding</dt><dd>{{ inspection.encoding|upper }}</dd></div>{% endif %}
+    {% if inspection.delimiter %}<div><dt>Separator</dt><dd>{% if inspection.delimiter == "," %}Comma{% elif inspection.delimiter == ";" %}Semicolon{% elif inspection.delimiter == "|" %}Pipe{% else %}Tab{% endif %}</dd></div>{% endif %}
+    <div><dt>Data records</dt><dd>{% if inspection.row_count is not None %}{{ inspection.row_count }}{% if not inspection.row_count_exact %} (approximate){% endif %}{% else %}<span class="bz-unavailable">Not counted yet</span>{% endif %}</dd></div>
+    <div><dt>Columns</dt><dd>{{ inspection.headers|length }}</dd></div>
+  </dl>
+  {% if inspection.matching_fingerprint %}<div class="alert alert-info small py-2" role="note"><strong>You've uploaded this exact file before</strong> in this workspace. You can continue, or check the dataset's earlier versions first.</div>{% endif %}
+  {% if inspection.formula_cells %}<div class="alert alert-warning small py-2" role="note"><strong>{{ inspection.formula_cells }} formula or Excel error cell{{ inspection.formula_cells|pluralize }}</strong> can't be read. Those values are treated as missing and reported during validation. To use them, export values instead of formulas and upload again.</div>{% endif %}
+  {% if worksheet_form %}{% include "components/ingestion/worksheet_form.html" with form=worksheet_form inline=True %}{% endif %}
+  {% if inspection.preview %}
+  <div class="table-responsive bz-preview-scroll" tabindex="0" role="region" aria-labelledby="preview-caption">
+    <table class="table bz-table bz-preview-table mb-0">
+      <caption id="preview-caption">First {{ inspection.preview|length }} record{{ inspection.preview|length|pluralize }} as read from the file, with their row numbers in the source</caption>
+      <thead><tr><th scope="col">Source row</th>{% for column in inspection.headers %}<th scope="col">{{ column }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for sample in inspection.preview %}
+        <tr><th scope="row">{{ sample.source_row }}</th>{% for value in sample.cells %}<td>{% if forloop.counter0 in sample.formula_columns %}<span class="bz-cell-formula">Formula, not read</span>{% elif value is None or value == "" %}<span class="bz-cell-blank">blank</span>{% else %}{{ value }}{% endif %}</td>{% endfor %}</tr>
+      {% endfor %}</tbody>
+    </table>
+  </div>
+  <p class="small bz-text-muted mt-2 mb-0">Long values are shortened in this preview only. Validation reads the full file.</p>
+  {% endif %}
+</section>

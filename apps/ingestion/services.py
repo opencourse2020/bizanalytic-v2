@@ -6,7 +6,7 @@ from pathlib import PurePosixPath
 from uuid import uuid4
 
 from django.db import transaction
-from django.db.models import Max
+from django.db.models import Max, Q
 from django.http import Http404
 from django.utils import timezone
 from kombu.exceptions import OperationalError as BrokerError
@@ -201,18 +201,19 @@ def _queue(version, user_id):
 @transaction.atomic
 def submit_mapping(user, workspace_id, dataset_id, number, columns, options, *, revision):
     version = version_for(user, workspace_id, dataset_id, number, lock=True)
-    if version.state not in (State.MAPPING, State.REVIEW, State.FAILED):
-        raise TransitionError("This version does not accept mapping changes.")
     if revision != version.inspection["revision"]:
         raise TransitionError(
-            "The source preview changed. Confirm the current worksheet and mapping."
+            "The source preview changed. Review the current mapping and reconfirm your choices."
         )
+    if version.state not in (State.MAPPING, State.REVIEW, State.FAILED):
+        raise TransitionError("This version does not accept mapping changes.")
     errors = validate_snapshot(columns, options, len(version.inspection["headers"]))
     if errors:
         raise TransitionError(" ".join(errors))
     current_currency = _dataset_currency(version.dataset)
     if current_currency and current_currency != options["currency"]:
         raise TransitionError("Use a separate dataset for a different currency.")
+    version.inspection["revision"] = uuid4().hex
     version.mapping = {
         "columns": columns,
         "options": options,
@@ -222,6 +223,11 @@ def submit_mapping(user, workspace_id, dataset_id, number, columns, options, *, 
     }
     _queue(version, user.pk)
     return version
+
+
+def attention_condition():
+    stale = Q(queued_at__lte=timezone.now() - PENDING_RETRY_DELAY) & ~Q(mapping={})
+    return ~Q(state__in=(State.READY, State.PENDING)) | (Q(state=State.PENDING) & stale)
 
 
 def retry_available(version):

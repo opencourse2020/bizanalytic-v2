@@ -1,0 +1,203 @@
+{% comment %}
+  Column mapping and financial / measurement confirmations (P7C, WP5–WP6) for ingestion:mapping.
+  Renders every MappingForm field by its exact backend name: hidden `revision`, the 41
+  `column_<name>` selects (schema ALIASES), `source_label`, `period_start`, `period_end`,
+  `currency`, `charge_basis`, `excluded_components`, `components_disjoint`, `date_order`,
+  `decimal_style`, `mode_default`, `distance_default`, `weight_default`, `volume_default`,
+  `distance_basis`, `delivery_clock`, `contract_basis_default`, `contract_charge_basis` and
+  `shipper_confirmed`. tests/test_p7c_ingestion.py fails if a field is missing or duplicated.
+  Optional groups are <details>; a group opens when one of its fields has an error or an
+  ambiguous-suggestion note, and all open when the form has non-field errors (those come from
+  validate_snapshot and can't be tied to one group). Mandatory options are never collapsed.
+  Usage: {% include "components/ingestion/mapping_form.html" with form=mapping_form %}
+  Needs workspace, dataset, version in context.
+{% endcomment %}{% with f=form prior=version.mapping nfe=form.non_field_errors %}
+<form action="{% url 'ingestion:mapping' workspace.pk dataset.pk version.number %}" method="post" novalidate data-bz-submit-once aria-label="Mapping for version {{ version.number }}">
+  {% csrf_token %}
+  {{ f.revision }}
+  {% include "components/ingestion/form_errors.html" with form=f title="Check the mapping before validating" id="mapping" %}
+
+  <section class="bz-card p-4 mb-4" aria-labelledby="map-columns-title">
+    <h2 class="h5 mb-1" id="map-columns-title">Match your columns</h2>
+    <p class="small bz-text-muted mb-3">Pick the source column that holds each piece of information. Columns marked <span class="bz-chip bz-chip-info">Suggested</span> were matched by name only, so check what they really contain. Each source column can be used for one field only; leave anything you don't have as Unmapped.</p>
+    <h3 class="bz-map-subhead">Required for every shipment</h3>
+    <div class="bz-map-grid mb-2">
+      {% include "components/ingestion/map_select.html" with field=f.column_shipment_id label="Shipment ID" help="One unique identifier per shipment." has_prior=prior %}
+      {% include "components/ingestion/map_select.html" with field=f.column_shipment_date label="Shipment date" help="The ship or pickup date. Invoice and payment dates don't qualify." has_prior=prior %}
+      {% include "components/ingestion/map_select.html" with field=f.column_origin_city label="Origin city" has_prior=prior %}
+      {% include "components/ingestion/map_select.html" with field=f.column_destination_city label="Destination city" has_prior=prior %}
+    </div>
+
+    <details class="bz-map-group"{% if nfe or f.column_origin_region.errors or f.column_origin_postal.errors or f.column_origin_country.errors or f.column_destination_region.errors or f.column_destination_postal.errors or f.column_destination_country.errors or f.column_carrier.errors or f.column_mode.errors or f.column_origin_region.help_text or f.column_origin_postal.help_text or f.column_origin_country.help_text or f.column_destination_region.help_text or f.column_destination_postal.help_text or f.column_destination_country.help_text or f.column_carrier.help_text or f.column_mode.help_text %} open{% endif %}>
+      <summary><span class="fw-semibold">Route, carrier and mode</span> <span class="bz-chip bz-chip-neutral">Recommended</span>{% if f.column_mode.errors or f.column_carrier.errors or f.column_origin_region.errors or f.column_origin_postal.errors or f.column_origin_country.errors or f.column_destination_region.errors or f.column_destination_postal.errors or f.column_destination_country.errors %} <span class="bz-chip bz-chip-danger">Needs correction</span>{% endif %}</summary>
+      <p class="small bz-text-muted mb-3">Lane analysis needs a country and a region or postal code at both ends. Carrier analysis needs a carrier column. Map a mode column, or declare one mode for the whole file below.</p>
+      <div class="bz-map-grid">
+        {% include "components/ingestion/map_select.html" with field=f.column_origin_region label="Origin state or region" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_origin_postal label="Origin postal code" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_origin_country label="Origin country" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_destination_region label="Destination state or region" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_destination_postal label="Destination postal code" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_destination_country label="Destination country" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_carrier label="Carrier" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_mode label="Transport mode" has_prior=prior %}
+      </div>
+    </details>
+
+    <details class="bz-map-group"{% if nfe or f.column_reported_freight_cost.errors or f.column_base_freight_cost.errors or f.column_fuel_surcharge.errors or f.column_carrier_fuel_expense.errors or f.column_accessorial_cost.errors or f.column_other_surcharge.errors or f.column_currency.errors or f.column_reported_freight_cost.help_text or f.column_base_freight_cost.help_text or f.column_fuel_surcharge.help_text or f.column_carrier_fuel_expense.help_text or f.column_accessorial_cost.help_text or f.column_other_surcharge.help_text or f.column_currency.help_text %} open{% endif %}>
+      <summary><span class="fw-semibold">Charges</span> <span class="bz-chip bz-chip-neutral">Financial</span>{% if f.column_reported_freight_cost.errors or f.column_base_freight_cost.errors or f.column_fuel_surcharge.errors or f.column_carrier_fuel_expense.errors or f.column_accessorial_cost.errors or f.column_other_surcharge.errors or f.column_currency.errors %} <span class="bz-chip bz-chip-danger">Needs correction</span>{% endif %}</summary>
+      <p class="small bz-text-muted mb-3">Map each amount to what it actually is. Amounts are kept as reported: a total is never rebuilt by adding components, and nothing is converted between currencies.</p>
+      <div class="bz-map-grid">
+        {% include "components/ingestion/map_select.html" with field=f.column_reported_freight_cost label="Reported freight charge" help="The freight amount as your source reports it." has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_base_freight_cost label="Base freight charge" help="The charge before surcharges, when it is reported separately." has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_fuel_surcharge label="Fuel surcharge (charged to you)" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_carrier_fuel_expense label="Carrier fuel expense" help="The carrier's own fuel cost. It is never treated as your surcharge." has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_accessorial_cost label="Accessorial charges" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_other_surcharge label="Other surcharges" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_currency label="Currency column" help="Optional. Rows in another currency than the dataset currency are excluded." has_prior=prior %}
+      </div>
+    </details>
+
+    <details class="bz-map-group"{% if nfe or f.column_distance.errors or f.column_distance_unit.errors or f.column_weight.errors or f.column_weight_unit.errors or f.column_volume.errors or f.column_volume_unit.errors or f.column_pallet_count.errors or f.column_load_type.errors or f.column_commodity.errors or f.column_distance.help_text or f.column_distance_unit.help_text or f.column_weight.help_text or f.column_weight_unit.help_text or f.column_volume.help_text or f.column_volume_unit.help_text or f.column_pallet_count.help_text or f.column_load_type.help_text or f.column_commodity.help_text %} open{% endif %}>
+      <summary><span class="fw-semibold">Distance, weight and load</span> <span class="bz-chip bz-chip-neutral">Units</span>{% if f.column_distance.errors or f.column_distance_unit.errors or f.column_weight.errors or f.column_weight_unit.errors or f.column_volume.errors or f.column_volume_unit.errors or f.column_pallet_count.errors or f.column_load_type.errors or f.column_commodity.errors %} <span class="bz-chip bz-chip-danger">Needs correction</span>{% endif %}</summary>
+      <p class="small bz-text-muted mb-3">A mapped distance, weight or volume needs its unit: map a unit column here, or declare one unit for the whole file below.</p>
+      <div class="bz-map-grid">
+        {% include "components/ingestion/map_select.html" with field=f.column_distance label="Distance" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_distance_unit label="Distance unit column" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_weight label="Weight" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_weight_unit label="Weight unit column" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_volume label="Volume" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_volume_unit label="Volume unit column" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_pallet_count label="Pallet count" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_load_type label="Load type" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_commodity label="Commodity" has_prior=prior %}
+      </div>
+    </details>
+
+    <details class="bz-map-group"{% if nfe or f.column_delivery_status.errors or f.column_planned_delivery_date.errors or f.column_actual_delivery_date.errors or f.column_planned_delivery_at.errors or f.column_actual_delivery_at.errors or f.column_planned_delivery_hours.errors or f.column_actual_delivery_hours.errors or f.column_delivery_status.help_text or f.column_planned_delivery_date.help_text or f.column_actual_delivery_date.help_text or f.column_planned_delivery_at.help_text or f.column_actual_delivery_at.help_text or f.column_planned_delivery_hours.help_text or f.column_actual_delivery_hours.help_text %} open{% endif %}>
+      <summary><span class="fw-semibold">Delivery</span> <span class="bz-chip bz-chip-neutral">Delivery</span>{% if f.column_delivery_status.errors or f.column_planned_delivery_date.errors or f.column_actual_delivery_date.errors or f.column_planned_delivery_at.errors or f.column_actual_delivery_at.errors or f.column_planned_delivery_hours.errors or f.column_actual_delivery_hours.errors %} <span class="bz-chip bz-chip-danger">Needs correction</span>{% endif %}</summary>
+      <p class="small bz-text-muted mb-3">Completion status and on-time delivery are separate. On-time delivery needs one comparable planned and actual pair, and the matching delivery clock below.</p>
+      <div class="bz-map-grid">
+        {% include "components/ingestion/map_select.html" with field=f.column_delivery_status label="Delivery status" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_planned_delivery_date label="Planned delivery date" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_actual_delivery_date label="Actual delivery date" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_planned_delivery_at label="Planned delivery time (timestamp)" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_actual_delivery_at label="Actual delivery time (timestamp)" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_planned_delivery_hours label="Planned transit hours" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_actual_delivery_hours label="Actual transit hours" has_prior=prior %}
+      </div>
+    </details>
+
+    <details class="bz-map-group"{% if nfe or f.column_rate_type.errors or f.column_contract_rate.errors or f.column_contract_rate_basis.errors or f.column_customer_reference.errors or f.column_invoice_date.errors or f.column_payment_date.errors or f.column_rate_type.help_text or f.column_contract_rate.help_text or f.column_contract_rate_basis.help_text or f.column_customer_reference.help_text or f.column_invoice_date.help_text or f.column_payment_date.help_text %} open{% endif %}>
+      <summary><span class="fw-semibold">Contract rates, references and accounting</span> <span class="bz-chip bz-chip-neutral">Optional</span>{% if f.column_rate_type.errors or f.column_contract_rate.errors or f.column_contract_rate_basis.errors or f.column_customer_reference.errors or f.column_invoice_date.errors or f.column_payment_date.errors %} <span class="bz-chip bz-chip-danger">Needs correction</span>{% endif %}</summary>
+      <p class="small bz-text-muted mb-3">Contract rate comparison needs a positive rate with a matching basis. Invoice and payment dates never stand in for the shipment date.</p>
+      <div class="bz-map-grid">
+        {% include "components/ingestion/map_select.html" with field=f.column_rate_type label="Rate type" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_contract_rate label="Contract rate" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_contract_rate_basis label="Contract rate basis column" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_customer_reference label="Your reference" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_invoice_date label="Invoice date" has_prior=prior %}
+        {% include "components/ingestion/map_select.html" with field=f.column_payment_date label="Payment date" has_prior=prior %}
+      </div>
+    </details>
+  </section>
+
+  <section class="bz-card p-4 mb-4" aria-labelledby="map-meaning-title">
+    <h2 class="h5 mb-1" id="map-meaning-title">Confirm what the file means</h2>
+    <p class="small bz-text-muted mb-3">These answers decide which figures the data can support. Nothing is assumed from column names: a heading such as "Cost_USD" doesn't confirm the currency.</p>
+
+    <h3 class="bz-map-subhead">Source and scope</h3>
+    <div class="row g-3 mb-4">
+      {% with field=f.source_label %}<div class="col-md-6 bz-field mb-0{% if field.errors %} has-error{% endif %}">
+        <label for="{{ field.id_for_label }}">Source or export name <span class="bz-chip bz-chip-neutral">Required</span></label>
+        <input type="text" id="{{ field.id_for_label }}" name="{{ field.html_name }}" class="form-control{% if field.errors %} is-invalid{% endif %}" maxlength="{{ field.field.max_length }}" required{% if field.value %} value="{{ field.value }}"{% endif %} aria-describedby="{% if field.errors %}{{ field.id_for_label }}-error {% endif %}{{ field.id_for_label }}-help"{% if field.errors %} aria-invalid="true"{% endif %}>
+        {% if field.errors %}<div class="invalid-feedback d-block" id="{{ field.id_for_label }}-error">{{ field.errors|join:" " }}</div>{% endif %}
+        <div class="form-text" id="{{ field.id_for_label }}-help">The system or report this export came from, for example "TMS shipment export".</div>
+      </div>{% endwith %}
+      <div class="col-md-6">{% include "components/ingestion/option_select.html" with field=f.currency label="Dataset currency" help="One currency per dataset. Amounts are never converted." code=True %}</div>
+      {% with field=f.period_start %}<div class="col-md-6 bz-field mb-0{% if field.errors %} has-error{% endif %}">
+        <label for="{{ field.id_for_label }}">Reporting period start <span class="bz-chip bz-chip-neutral">Required</span></label>
+        <input type="date" id="{{ field.id_for_label }}" name="{{ field.html_name }}" class="form-control{% if field.errors %} is-invalid{% endif %}" required value="{% if field.value.isoformat %}{{ field.value.isoformat }}{% else %}{{ field.value|default_if_none:'' }}{% endif %}"{% if field.errors %} aria-invalid="true" aria-describedby="{{ field.id_for_label }}-error"{% endif %}>
+        {% if field.errors %}<div class="invalid-feedback d-block" id="{{ field.id_for_label }}-error">{{ field.errors|join:" " }}</div>{% endif %}
+      </div>{% endwith %}
+      {% with field=f.period_end %}<div class="col-md-6 bz-field mb-0{% if field.errors %} has-error{% endif %}">
+        <label for="{{ field.id_for_label }}">Reporting period end <span class="bz-chip bz-chip-neutral">Required</span></label>
+        <input type="date" id="{{ field.id_for_label }}" name="{{ field.html_name }}" class="form-control{% if field.errors %} is-invalid{% endif %}" required value="{% if field.value.isoformat %}{{ field.value.isoformat }}{% else %}{{ field.value|default_if_none:'' }}{% endif %}" aria-describedby="{% if field.errors %}{{ field.id_for_label }}-error {% endif %}period-help"{% if field.errors %} aria-invalid="true"{% endif %}>
+        {% if field.errors %}<div class="invalid-feedback d-block" id="{{ field.id_for_label }}-error">{{ field.errors|join:" " }}</div>{% endif %}
+      </div>{% endwith %}
+      <p class="form-text col-12 mt-1 mb-0" id="period-help">Shipments dated outside this period are reported as issues.</p>
+    </div>
+
+    {% with field=f.charge_basis %}
+    <fieldset class="mb-4{% if field.errors %} has-error{% endif %}" aria-describedby="charge-basis-help{% if field.errors %} charge-basis-error{% endif %}">
+      <legend class="h6 mb-1" id="{{ field.id_for_label }}">What does the reported freight charge include? <span class="bz-chip bz-chip-neutral">Required</span></legend>
+      <p class="small bz-text-muted mb-2" id="charge-basis-help">Total spend is only produced when the reported charge is confirmed as all-in.</p>
+      {% if field.errors %}<div class="invalid-feedback d-block mb-2" id="charge-basis-error">{{ field.errors|join:" " }}</div>{% endif %}
+      <div class="bz-choice-list">
+        {% for option in field %}{% if option.data.value %}<label class="bz-choice" for="charge-basis-{{ option.data.value }}"><input type="radio" id="charge-basis-{{ option.data.value }}" name="{{ field.html_name }}" value="{{ option.data.value }}" class="form-check-input"{% if option.data.selected %} checked{% endif %} required> <span><strong>{{ option.data.label }}</strong><span class="d-block small bz-text-muted">{% if option.data.value == "unknown" %}You aren't sure. The amount is kept as reported, but no all-in spend is produced.{% elif option.data.value == "inclusive" %}It already includes fuel, accessorial and every other charge, so it becomes the shipment's total spend.{% elif option.data.value == "excludes" %}It leaves some charges out. It is kept as reported, but no all-in spend is produced. Tick what it leaves out below.{% elif option.data.value == "components" %}There is no reported total. Only the separately mapped amounts are used, and they are never added together.{% endif %}</span></span></label>{% endif %}{% endfor %}
+      </div>
+      {% endwith %}
+      {% with field=f.excluded_components %}
+      <fieldset class="mt-3 bz-subfieldset{% if field.errors %} has-error{% endif %}">
+        <legend class="small fw-semibold mb-1">Charges the reported amount leaves out <span class="fw-normal bz-text-muted">(only for "excludes specified components")</span></legend>
+        {% for option in field %}<div class="form-check"><input class="form-check-input" type="checkbox" name="{{ field.html_name }}" value="{{ option.data.value }}" id="{{ option.id_for_label }}"{% if option.data.selected %} checked{% endif %}><label class="form-check-label" for="{{ option.id_for_label }}">{{ option.data.label }}</label></div>{% endfor %}
+        {% if field.errors %}<div class="invalid-feedback d-block">{{ field.errors|join:" " }}</div>{% endif %}
+      </fieldset>
+      {% endwith %}
+      {% with field=f.components_disjoint %}
+      <div class="form-check mt-3">
+        <input class="form-check-input{% if field.errors %} is-invalid{% endif %}" type="checkbox" name="{{ field.html_name }}" id="{{ field.id_for_label }}"{% if field.value %} checked{% endif %} aria-describedby="{{ field.id_for_label }}-help">
+        <label class="form-check-label" for="{{ field.id_for_label }}">The mapped surcharge and accessorial columns are separate charges that don't overlap.</label>
+        <div class="form-text" id="{{ field.id_for_label }}-help">Fuel and accessorial exposure need this confirmation.</div>
+        {% if field.errors %}<div class="invalid-feedback d-block">{{ field.errors|join:" " }}</div>{% endif %}
+      </div>
+      {% endwith %}
+    </fieldset>
+
+    <h3 class="bz-map-subhead">How values are written</h3>
+    <div class="row g-3 mb-2">
+      <div class="col-md-6">{% include "components/ingestion/option_select.html" with field=f.date_order label="Date order" help="For slash dates such as 07/03/2026. With ISO selected, slash dates can't be read and the version can't be finalized." %}</div>
+      <div class="col-md-6">{% include "components/ingestion/option_select.html" with field=f.decimal_style label="Number format" %}</div>
+    </div>
+    <details class="bz-explain mb-4">
+      <summary>How to check the date order and number format</summary>
+      <p class="small mb-0">Look at the source preview above. A date like 13/02/2026 can only be day before month; 02/13/2026 only month before day. "1.234,50" uses a comma decimal; "1,234.50" a dot decimal.</p>
+    </details>
+
+    <h3 class="bz-map-subhead">Defaults for the whole file</h3>
+    <p class="small bz-text-muted mb-3">Use these when the file has no column for the value.</p>
+    <div class="row g-3 mb-2">
+      <div class="col-md-6">{% include "components/ingestion/option_select.html" with field=f.mode_default label="Transport mode for the whole file" help="Only needed when no mode column is mapped." %}</div>
+      <div class="col-md-6">{% include "components/ingestion/option_select.html" with field=f.distance_default label="Distance unit" code=True %}</div>
+      <div class="col-md-6">{% include "components/ingestion/option_select.html" with field=f.distance_basis label="Distance basis" help="Cost per distance needs an actual or planned basis." %}</div>
+      <div class="col-md-6">{% include "components/ingestion/option_select.html" with field=f.weight_default label="Weight unit" code=True %}</div>
+      <div class="col-md-6">{% include "components/ingestion/option_select.html" with field=f.volume_default label="Volume unit" code=True %}</div>
+      <div class="col-md-6">{% include "components/ingestion/option_select.html" with field=f.delivery_clock label="Delivery clock" help="How the planned and actual delivery columns can be compared." %}</div>
+      <div class="col-md-6">{% include "components/ingestion/option_select.html" with field=f.contract_basis_default label="Contract rate basis" help="Only needed when no rate basis column is mapped." %}</div>
+      <div class="col-md-6">{% include "components/ingestion/option_select.html" with field=f.contract_charge_basis label="Charge the contract rate applies to" %}</div>
+    </div>
+    <details class="bz-explain mb-4">
+      <summary>What the delivery clock and distance basis mean</summary>
+      <ul class="small mb-0 ps-3">
+        <li><strong>Delivery clock:</strong> choose "No comparable pair" unless the planned and actual delivery columns use the same kind of value (calendar dates, timestamps with offsets, or hours from the same starting event).</li>
+        <li><strong>Distance basis:</strong> "Actual" is the distance travelled; "Planned" is the quoted or routed distance. "Unknown" keeps distance but disables cost per distance.</li>
+      </ul>
+    </details>
+
+    {% with field=f.shipper_confirmed %}
+    <div class="bz-attest{% if field.errors %} has-error{% endif %}">
+      <div class="form-check mb-0">
+        <input class="form-check-input{% if field.errors %} is-invalid{% endif %}" type="checkbox" name="{{ field.html_name }}" id="{{ field.id_for_label }}" required{% if field.value %} checked{% endif %}{% if field.errors %} aria-invalid="true" aria-describedby="{{ field.id_for_label }}-error"{% endif %}>
+        <label class="form-check-label" for="{{ field.id_for_label }}">I confirm this source has one row per shipment and shows freight the shipper paid. <span class="bz-chip bz-chip-neutral">Required</span></label>
+        {% if field.errors %}<div class="invalid-feedback d-block" id="{{ field.id_for_label }}-error">{{ field.errors|join:" " }}</div>{% endif %}
+      </div>
+      <p class="small bz-text-muted mb-0 mt-1">You confirm this every time the mapping is submitted.</p>
+    </div>
+    {% endwith %}
+  </section>
+
+  <div class="d-flex flex-wrap align-items-center gap-3">
+    <button type="submit" class="btn btn-bz-primary" data-bz-busy-label="Submitting…">Validate data</button>
+    <p class="small bz-text-muted mb-0">Validation checks every record. You'll review the results before anything is finalized.</p>
+  </div>
+</form>
+{% endwith %}

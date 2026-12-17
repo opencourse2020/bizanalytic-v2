@@ -2,6 +2,7 @@
 {% block content %}
 <h1>{% if dataset %}Upload a new version{% else %}Upload shipment data{% endif %}</h1>
 <p>Use CSV or XLSX with a header row and one record per shipment. For identifiers and postcodes, export text to preserve leading zeros.</p>
+<p>Upload limits: {{ upload_limits.bytes }} bytes, {{ upload_limits.rows }} rows, {{ upload_limits.columns }} columns and {{ upload_limits.sheets }} worksheets.</p>
 <form method="post" enctype="multipart/form-data">
   {% csrf_token %}
   {{ form.as_p }}

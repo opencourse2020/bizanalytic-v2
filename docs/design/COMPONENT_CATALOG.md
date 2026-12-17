@@ -218,6 +218,32 @@ The dashboard prototype (`dashboard/dashboard_prototype.html`) is kept for desig
 | Exclusion table | `table.bz-narrow-table` with a `tfoot` total | Each excluded record counted once; kept apart from overlapping issue counts |
 | Coverage table | `table.bz-coverage-table`; `.bz-cap-id` shows the capability ID under its label; `.bz-unavailable` for "Not available" | Eligible records shown as "n of accepted" with a percentage; an unsupported capability never shows 0 |
 
+## Ingestion journey (P7C, production templates)
+
+These are production overrides of the P5A pages. They live in `templates/p5a_ingestion/{upload,version}.html` and `templates/components/ingestion/`. The section above describes the P3 prototype. Group opening on bound errors, which it requested for P7C, is now implemented. [UX specification](P7C_INGESTION_UX_SPECIFICATION.md)
+
+| Component | File · classes | Notes |
+|---|---|---|
+| Upload progress | `components/ingestion/stepper.html`; `nav.bz-ingest-progress > ol.bz-stepper` | Step from `version.state` only; `aria-current="step"` and hidden "Step N of 5". One row at every width; below 576px only the current label shows. Named `bz-ingest-progress` to avoid the P7B `.bz-journey` list. |
+| Form error summary | `components/ingestion/form_errors.html`; `.bz-form-error-summary[role=alert][tabindex=-1][data-bz-error-summary]` | Lists non-field errors and links field errors. A hidden-field error reads "This page is out of date. Reload it and try again." |
+| Upload drop zone | `.bz-dropzone[data-bz-upload]`, `.bz-dropzone-hint` (with `.bz-js` only), `.bz-dropzone-file[aria-live]` | Native file input stays the control. JS echoes the name and size with `textContent`. |
+| Submit once | `form[data-bz-submit-once]`, `button[data-bz-busy-label]` | `aria-busy` while sending. Reset on bfcache return. |
+| Inspection facts | `components/ingestion/source_preview.html`; reuses the dashboard `dl.bz-facts` | Format, worksheet, encoding, separator, records (approximate flag), columns; duplicate and formula notes; `.bz-cell-formula` for formula cells. |
+| Mapping select | `components/ingestion/map_select.html`; `.bz-map-row`, `.bz-map-flag` | Business label (`field_name.html`), Required and Suggested chips, ambiguity "!" flag, inline error. |
+| Option select | `components/ingestion/option_select.html` | Codes shown as codes; `ltl` and `road_other` relabelled; values never changed (P7C-H04). |
+| Mapping form | `components/ingestion/mapping_form.html`; `details.bz-map-group` | Required block plus five groups. "Needs correction" chip; groups open on errors and ambiguity. Confirmations always visible. |
+| Disclosure chevrons | `.bz-explain`, `.bz-change-mapping`, `.bz-disclosure-card` summaries | Flex summaries draw a turning chevron, matching `.bz-map-group`. Reduced-motion guard. |
+| Validation review | `components/ingestion/validation_review.html`, `issue.html` | KPIs, exclusions by reason with total, issues (blocking first), presence table in a disclosure. |
+| Coverage list | `components/ingestion/capabilities.html`; `.bz-coverage-list`, `.bz-coverage-item`, `.bz-coverage-head` | Available, then structure only, then unavailable in a `<details>`. Names from `capability_name.html` (P7C-H07). |
+| Finalize card | `components/ingestion/finalize_form.html`; `.bz-finalize` | Hidden `review_token`; unchecked exclusion acceptance; "doesn't start an analysis or a report". |
+| Pending poll | `section[data-bz-poll="<version url>"][data-bz-retry-available]`, `[data-bz-poll-status][role=status]` | GETs the version URL every 5 s, at most 12 times; reloads only when the state or retry availability changes (H03). |
+| Version tags | `components/app/version_history.html`; `.bz-history-tags` | Newest version, Latest ready and Action needed from the server's `latest_version_number`, `latest_ready_number` and `needs_attention`, on every page (H08). |
+| Upload limits | `templates/p5a_ingestion/upload.html`; `dl.bz-limits` | File size (readable and bytes), rows, columns and worksheets from `upload_limits`; general guidance without it (H01). |
+| Upload too large | `templates/p5a_ingestion/upload_too_large.html`; `.bz-error-page`, `.bz-error-card.bz-upload-too-large` | Standalone 413 on `layouts/base.html`; reads only `recovery_url`; one recovery link (H02). |
+| Dataset summary | `templates/p5a_ingestion/dataset.html`; `.bz-dataset-summary` | Links the newest and latest ready versions, or "none yet"; an attention notice above the list (H08). |
+| Retry note | `templates/p5a_ingestion/version.html`; `.bz-retry-note#retry` | Warning left rule with a primary Retry validation button; rendered only when `retry_available` (H03). |
+| Prepare analysis | `templates/p5a_ingestion/version.html` "What next" | Primary link to `analysis_start_url` with a visually hidden "of version N"; rendered only when `analysis_available` (H05). |
+
 ## Styled, not demonstrated
 
 | Component | Classes | Reason |

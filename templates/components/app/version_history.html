@@ -3,17 +3,23 @@
   dataset view passed), `dataset` and `workspace`. States and labels come from the P5A state
   machine; the hint per state mirrors the contract's state descriptions and adds no new state.
   Counts are not shown here: formatted counts belong to the version page (P7C) or a backend label.
-  Usage: {% include "components/app/version_history.html" with versions=versions dataset=dataset workspace=workspace %}
+  P7C-H08: tags come from the dataset view's authoritative metadata, on every page:
+  latest_version_number → "Newest version", latest_ready_number → "Latest ready", and each
+  version's needs_attention → "Action needed". Missing or null metadata omits the tag; the
+  template never looks anything up. A fresh pending version is "Validation is running"; a stale
+  one (needs_attention) asks the customer to open it, where retry is offered.
+  Usage: {% include "components/app/version_history.html" with versions=versions dataset=dataset workspace=workspace latest_version_number=latest_version_number latest_ready_number=latest_ready_number %}
 {% endcomment %}{% if versions %}
 <ul class="bz-history">
   {% for version in versions %}
-  <li class="bz-history-item">
+  <li class="bz-history-item{% if version.state == 'ready' %} is-ready{% endif %}">
     <div class="bz-history-main">
       <a class="bz-history-title" href="{% url 'ingestion:version' workspace.pk dataset.pk version.number %}">Version {{ version.number }}</a>
+      {% if version.number == latest_version_number or version.number == latest_ready_number or version.needs_attention %}<div class="bz-history-tags">{% if version.number == latest_version_number %}<span class="bz-chip bz-chip-neutral">Newest version</span>{% endif %}{% if version.number == latest_ready_number %}<span class="bz-chip bz-chip-success">Latest ready</span>{% endif %}{% if version.needs_attention %}<span class="bz-chip bz-chip-warning">Action needed</span>{% endif %}</div>{% endif %}
       <div class="bz-history-meta">
         <span>Uploaded {{ version.created_at|date:"M j, Y, H:i" }}</span>
         {% if version.state == "ready" and version.ready_at %}<span>Ready since {{ version.ready_at|date:"M j, Y" }}</span>{% endif %}
-        {% if version.state == "select_sheet" %}<span>Choose the worksheet to import</span>{% elif version.state == "mapping" %}<span>Confirm how each column is read</span>{% elif version.state == "pending" %}<span>Validation is running</span>{% elif version.state == "review" %}<span>Review the validation result</span>{% elif version.state == "failed" %}<span>Retry or adjust the mapping</span>{% endif %}
+        {% if version.state == "select_sheet" %}<span>Choose the worksheet to import</span>{% elif version.state == "mapping" %}<span>Confirm how each column is read</span>{% elif version.state == "pending" %}<span>{% if version.needs_attention %}Validation seems stalled. Open the version to run it again{% else %}Validation is running{% endif %}</span>{% elif version.state == "review" %}<span>Review the validation result</span>{% elif version.state == "failed" %}<span>Retry or adjust the mapping</span>{% endif %}
       </div>
     </div>
     <div class="bz-history-side">{% include "components/app/version_state.html" with state=version.state label=version.get_state_display %}</div>

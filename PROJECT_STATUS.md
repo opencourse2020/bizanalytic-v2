@@ -1,5 +1,55 @@
 # Project status
 
+## P7C-CL-FINAL Stage B · frontend reconciled · 2026-12-17 (Claude Code)
+
+**P7C-CL-FINAL STAGE B COMPLETE — FRONTEND RECONCILED, READY FOR CODEX INTEGRATION AND CLOSEOUT.** P7C stays open until Codex's H10 run on this revision, integration and post-merge CI pass.
+
+- **Reconciled:** H01, H02, H03, H05, H08 and H09 consume Codex's backend `62e9b4c` from the published handoff `f28e0cc`. The P7B visual architecture is unchanged. This supersedes the Stage A statement that the ready page never links to analysis start in commercial mode: the server's H05 context now decides.
+- **Local results:** **486 passed** (477 plus 9 new P7C tests), focused 44, 135 of 135 templates, ruff, check and migrations clean. Isolated PostgreSQL and Redis were used.
+- **Published:** code commit `65535b35cf8c5fc381e16d843dfeec5790023632` on `frontend/p7c-data-ingestion`. Hosted CI [49973612233](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49973612233) passed on that SHA (486 tests and the worker smoke). A docs-only commit records this.
+- **Browser:** real routes with synthetic data; see the report for the H03 polling limit and the no-JavaScript proxy. `tests/browser_p7b.py` was not executed here.
+- **Next:** Codex runs H10 on the Stage B SHA (G03), then handles integration, hosted CI on the integration head and post-merge CI on develop (G04).
+
+[Completion report](docs/design/P7C_CL_FINAL_COMPLETION_REPORT.md)
+
+## P7C backend Stage A complete · frontend reconciliation pending
+
+Backend `62e9b4c0efab38ac3488f6fbfc8b9bc03322d634` and Claude's synchronized frontend were merged on the review branch `integration/p7c-ingestion` at `71c4fc5710f100ce3c2c78be9cef314ac0613552`. H01, H02, H03, H05, H08 and H09 are available for frontend consumption. Backend local/hosted verification passed 449 tests; the combined technical merge passed all 477 PostgreSQL tests locally and on hosted CI and the two shared browser tests. Both feature freezes and P8A production restrictions remain in force. P7C is open pending Claude's Stage B reconciliation and exact-revision verification before integration into develop. [Backend report and CI](docs/architecture/P7C_BACKEND_FINAL_REPORT.md) · [Frontend handoff](docs/contracts/P7C_FINAL_FRONTEND_HANDOFF.md)
+
+## P7C-CL-FINAL Stage A complete · P8A baseline synchronized · 2026-12-16 (Claude Code)
+
+**P7C-CL-FINAL STAGE A COMPLETE — P8A BASELINE SYNCHRONIZED, READY FOR BACKEND RECONCILIATION.** This supersedes the Stage A waiting entry below.
+
+- **Synchronized:** `frontend/p7c-data-ingestion` merged verified develop `ad4b4eb` (P8A integration `82ec031`, CI 49823696773 and 49825443564 successful) in merge `c11c15c`, which preserves the ancestry. It keeps checkpoint `9485986` and docs commit `f65599c`.
+- **Local results (synchronized tree):** **470 passed** in 231.56 s (442 from develop plus 28 in the P7C file), including P8A's 20 commercial tests and the real-Redis worker test on the isolated broker. The focused P7C file passed 28, and 133 of 133 templates compile. The Redis/Celery smoke passed on isolated Redis. `tests/browser_p7b.py` was not run, because Playwright is not installed.
+- **Commercial boundary:** the ingestion ready page shows no analysis link in commercial mode and never links to commerce, pricing or analysis start. This is pinned by a new test.
+- **Published:** published as `56c232a497066b01f4609977a0adf802c1264da8`. Hosted CI [49834407960](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49834407960) passed on that SHA (470 tests and the worker smoke); a later docs-only commit records this
+- **Next:** Codex runs H10 (G03), implements H01, H02, H03, H05, H08 and H09, and publishes the P7C backend contract (Stage B). G04 needs CI on the exact integration head and post-merge CI on develop.
+
+[Stage A report](docs/design/P7C_CL_FINAL_STAGE_A_REPORT.md)
+
+## P7C-CL-FINAL Stage A · 2026-12-16 (Claude Code)
+
+**P7C-CL-FINAL STAGE A WAITING FOR VERIFIED P8A CLOSURE.** The owner accepted P7C (P7C-D1 to D5) and approved safeguards P7C-G01 to G05, which are recorded in `DECISIONS.md`. G03 (shared Playwright run) and G04 (hosted CI on the integration head and on develop) are not yet met. The accepted work is preserved in local checkpoint commit `948598627cddba66bcaa8d969ce2b6199587d6b0` on `frontend/p7c-data-ingestion` (parent `1232c30`). It is not pushed.
+
+- **Why waiting:** `origin/develop` is still `1232c30` and no P8A branch, PR or hosted CI exists on the remote. P8A exists only as the local, unpublished ref `backend/p8a-commercial-infrastructure` at `cf9ca92`.
+- **Not done until P8A closes:** synchronization with develop (WP3), WP5 regression on the synchronized tree, push and hosted CI (WP7). Stage B awaits Codex's P7C backend contract.
+- **Documentation:** the decision records, these status entries and the Stage A report go into the next authorized P7C commit, after P8A closure is verified.
+- **Unchanged:** both feature freezes, production commerce disabled, P8A records untouched, P7C not closed, P7D not started.
+
+[Stage A report](docs/design/P7C_CL_FINAL_STAGE_A_REPORT.md)
+
+## P7C-CL data ingestion journey · 2026-12-16 (Claude Code)
+
+**P7C-CL COMPLETE — READY FOR OWNER REVIEW.** This is local implementation and testing only on `frontend/p7c-data-ingestion` from develop `1232c30`. Nothing is committed, pushed or merged.
+
+- **Built:** the production P5A customer journey: upload, inspect, worksheet, mapping, financial confirmations, validate, review, exclusions, finalize, analysis link. No Python, URL, setting, migration or status code changed.
+- **Checks:** 448 PostgreSQL tests passed (422 plus 26 new) and 133 of 133 templates compile. Browser journeys A–G passed on real routes with native POSTs and no overrides, with the exceptions in report section 14.
+- **Not run:** `tests/browser_p7b.py`, because Playwright is not installed. Its two selectors were updated for P7C markup and need Codex to run them (P7C-H10).
+- **Handoffs:** P7C-H01 to H10 are proposals, and none is approved. Both feature freezes hold. P8A records are unchanged. P7D has not started.
+
+[Completion report](docs/design/P7C_COMPLETION_REPORT.md) · [UX specification](docs/design/P7C_INGESTION_UX_SPECIFICATION.md) · [Backend handoff](docs/design/P7C_BACKEND_HANDOFF.md)
+
 ## P8A closed · verified develop integration
 
 P8A is technically closed under owner approvals A01–A12, D01–D15 and G01–G10. PR #9 integrated the accepted implementation into develop at `82ec031e173599fddcea11b003c457a770e3a14d`. Hosted Foundation passed 442 PostgreSQL tests and the Redis/Celery check on that integration. Production commerce remains disabled, and both feature freezes remain active. [Closeout report](docs/architecture/P8A_CLOSEOUT_REPORT.md)

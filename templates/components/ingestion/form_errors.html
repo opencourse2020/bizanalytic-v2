@@ -1,0 +1,14 @@
+{% comment %}
+  Error summary for a bound P5A ingestion form (P7C). Lists non-field errors (for the mapping form
+  these are the validate_snapshot messages), errors on hidden fields such as `revision` or
+  `review_token`, then links each visible field error to its control. Focused once on load by
+  static/js/app.js (data-bz-error-summary); role="alert" announces it without JavaScript.
+  Usage: {% include "components/ingestion/form_errors.html" with form=mapping_form title="Check the mapping" %}
+{% endcomment %}{% if form.errors %}
+<div class="bz-form-error-summary" role="alert" tabindex="-1" data-bz-error-summary aria-labelledby="{{ form.prefix|default:'ingest' }}-{{ id|default:'errors' }}-title">
+  <h2 class="h6 mb-1" id="{{ form.prefix|default:'ingest' }}-{{ id|default:'errors' }}-title">{{ title|default:"Check the highlighted fields" }}</h2>
+  {% for error in form.non_field_errors %}<p class="small mb-1">{{ error }}</p>{% endfor %}
+  {% for field in form.hidden_fields %}{% for error in field.errors %}<p class="small mb-1">This page is out of date. Reload it and try again.</p>{% endfor %}{% endfor %}
+  <ul class="bz-error-links small mb-0 ps-3">{% for field in form.visible_fields %}{% if field.errors %}<li><a href="#{{ field.id_for_label }}">{{ field.label }}: {{ field.errors.0 }}</a></li>{% endif %}{% endfor %}</ul>
+</div>
+{% endif %}

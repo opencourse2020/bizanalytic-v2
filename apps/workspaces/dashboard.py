@@ -1,15 +1,14 @@
 import logging
 
 from django.db import OperationalError, transaction
-from django.db.models import Case, Exists, F, IntegerField, OuterRef, Prefetch, Q, Value, When
+from django.db.models import Case, Exists, F, IntegerField, OuterRef, Prefetch, Value, When
 from django.http import Http404
-from django.utils import timezone
 
 from apps.analytics.services import analysis_available
 from apps.commerce.services import enabled as commercial_sandbox
 from apps.ingestion.models import Dataset, DatasetVersion
 from apps.ingestion.parsing import ERRORS
-from apps.ingestion.services import PENDING_RETRY_DELAY, retry_available
+from apps.ingestion.services import attention_condition, retry_available
 from apps.reports import services as reports
 from apps.reports.numbers import amount
 from apps.reports.policy import DIAGNOSTIC, KINDS, require_access
@@ -179,14 +178,11 @@ def dashboard(user, workspace):
         )
         .annotate(blocking=F("validation__blocked"))
     )
-    actionable_pending = Q(
-        state=State.PENDING, queued_at__lte=timezone.now() - PENDING_RETRY_DELAY
-    ) & ~Q(mapping={})
     unfinished = (
         versions.exclude(state=State.READY)
         .annotate(
             waiting=Case(
-                When(Q(state=State.PENDING) & ~actionable_pending, then=Value(1)),
+                When(~attention_condition(), then=Value(1)),
                 default=Value(0),
                 output_field=IntegerField(),
             )
