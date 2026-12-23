@@ -1,5 +1,13 @@
 # Project status
 
+## P8B owner accepted · controlled integration authorized
+
+The owner approved P8B-P01–P08 and G01–G07, including the provisional bands and rate limits, limited report metadata and production policy deferrals. P8C owns final advisory presentation. Closure requires successful integrated develop CI. [P8B reference](docs/architecture/P8B_COMPLETION_REPORT.md)
+
+## P8B advisory infrastructure · local owner review
+
+The local P8B backend on `backend/p8b-advisory` implements the two advisory forms, human qualification, scoped report sharing and local notifications. Local verification passed all 497 PostgreSQL tests, three browser regressions and the actual Redis/Celery worker smoke. The owner decision register keeps commercial definitions and launch policies provisional. [Completion and verification](docs/architecture/P8B_COMPLETION_REPORT.md) · [Owner decisions](docs/product/P8B_OWNER_DECISIONS.md)
+
 ## P7C closed · 2026-12-17
 
 P7C closed after [PR #11](https://github.com/opencourse2020/bizanalytic-v2/pull/11) integrated the verified ingestion revision into develop at `bdf4927e25bb7701999efee86a23f4da61e7628f`. Integrated Foundation passed 486 PostgreSQL tests and the worker smoke. Local verification passed both H10 browser regressions and the supplemental JavaScript-disabled and polling journeys. Both feature freezes and P8A's production restrictions remain in force. [Technical develop CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49975837702) · [Closeout evidence](docs/architecture/P7C_CLOSEOUT_REPORT.md)

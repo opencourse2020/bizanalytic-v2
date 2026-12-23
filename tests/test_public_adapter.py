@@ -1,12 +1,14 @@
 import json
 from datetime import date
 from hashlib import sha256
+from types import ModuleType
 from xml.etree.ElementTree import fromstring
 
 import pytest
 from django.urls import resolve, reverse
 
 from apps.core import public
+from config.urls import urlpatterns
 
 
 @pytest.mark.parametrize(
@@ -59,6 +61,16 @@ def test_real_home_and_contact(client, settings):
     assert client.head("/").status_code == 200 and client.put("/").status_code == 405
     assert b"mailto:" not in client.get("/contact/").content
     settings.PUBLIC_CONTACT_EMAIL = "approved@example.invalid"
+    contact = client.get("/contact/")
+    assert contact.context["public_site"]["contact_email"] == "approved@example.invalid"
+    for service in ("freight", "ecommerce"):
+        assert f"{reverse('advisory:inquiry')}?service={service}".encode() in contact.content
+    # Exercise the real public adapter's fallback when intake is unavailable, as on deployment.
+    fallback = ModuleType("public_without_advisory")
+    fallback.urlpatterns = [
+        route for route in urlpatterns if getattr(route, "namespace", None) != "advisory"
+    ]
+    settings.ROOT_URLCONF = fallback
     assert b"mailto:approved@example.invalid" in client.get("/contact/").content
     assert client.get("/workspace/").status_code == 302
     assert client.get("/health/live/")["X-Robots-Tag"] == "noindex"
