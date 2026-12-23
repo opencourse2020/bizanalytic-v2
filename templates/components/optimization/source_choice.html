@@ -1,0 +1,10 @@
+{% comment %}
+  P7D · ADAPTER-DEPENDENT (D-053 item 4). Reviewable; not wired. Offer source as radio buttons from
+  the backend-owned choices (tokens quote, contract, hypothesis with friendly labels). The token is
+  posted unchanged; the frontend never defines the vocabulary.
+  Usage: {% include "components/optimization/source_choice.html" with field=form.source %}
+{% endcomment %}<fieldset class="bz-field">
+  <legend class="small fw-semibold">{{ field.label }}</legend>
+  {% for choice in field %}<div class="form-check"><input class="form-check-input" type="radio" id="{{ choice.id_for_label }}" name="{{ field.html_name }}" value="{{ choice.data.value }}"{% if choice.data.selected %} checked{% endif %}><label class="form-check-label" for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label></div>{% endfor %}
+  {% if field.errors %}<div class="small text-danger mt-1">{{ field.errors|join:" " }}</div>{% endif %}
+</fieldset>

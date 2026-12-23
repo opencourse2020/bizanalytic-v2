@@ -1,0 +1,8 @@
+{% comment %}
+  P7D · scenario steps indicator. Static: it reflects the server's `review` flag only.
+  Usage: {% include "components/optimization/wizard_steps.html" with current="describe" %}  (describe | confirm)
+{% endcomment %}<ol class="bz-wizard-steps" aria-label="Scenario steps">
+  <li{% if current == "describe" %} aria-current="step"{% endif %}>1 · Describe inputs</li>
+  <li{% if current == "confirm" %} aria-current="step"{% endif %}>2 · Review and confirm</li>
+  <li>3 · Run and verify</li>
+</ol>

@@ -1,0 +1,64 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% comment %}
+  P7D (WP5) override of apps/optimization/templates/p5c/create.html · optimization:create.
+  Context: workspace, analysis, form (ScenarioForm: configuration JSON, hidden signed revision,
+  confirm), review (True after a valid action=review). The server validates the JSON with the
+  existing validator and checks the signed revision again on submit; any change requires review
+  again. This page adds no second validator and builds no JSON in the browser.
+  D-043/D-053: the guided wizard needs the backend scenario-1 adapter (P7D handoff B-07..B-12).
+  Until it exists the temporary JSON entry stays the only input; the wizard components under
+  templates/components/optimization/ are reviewable and are not wired here.
+{% endcomment %}
+{% block title %}Scenario · Analysis {{ analysis.pk }}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/pages/analysis.css' %}">{% endblock %}
+{% block breadcrumbs %}{% url 'workspaces:home' as u_home %}{% if u_home %}<li><a href="{{ u_home }}">Overview</a></li>{% endif %}<li><a href="{% url 'optimization:history' workspace.pk %}">Carrier allocation</a></li><li aria-current="page">Scenario for analysis {{ analysis.pk }}</li>{% endblock %}
+{% block main %}
+<div class="bz-page-header">
+  <p class="bz-page-kicker mb-1">Analysis {{ analysis.pk }} · version {{ analysis.context.number }} · {{ analysis.context.options.currency }}</p>
+  <h1>{% if review %}Confirm the scenario{% else %}Describe the scenario{% endif %}</h1>
+  <p class="bz-text-muted mb-0">A scenario models one planning period with your supplied rates, demand and constraints. Results are conditional, never realized savings.</p>
+</div>
+{% include "components/analysis/tool_banner.html" with what="Scenario entry" %}
+{% include "components/optimization/wizard_steps.html" with current=review|yesno:"confirm,describe" %}
+{% include "components/app/form_errors.html" with form=form title="The scenario can't be used yet" %}
+<div class="bz-analysis-grid">
+  <form method="post" class="bz-card p-4 bz-raw-form" novalidate>
+    {% csrf_token %}{{ form.revision }}
+    <div class="bz-field bz-json-field mb-3{% if form.configuration.errors %} has-error{% endif %}">
+      <label for="{{ form.configuration.id_for_label }}">Scenario inputs (scenario-1 JSON)</label>
+      <textarea id="{{ form.configuration.id_for_label }}" name="{{ form.configuration.html_name }}" rows="18" spellcheck="false" autocapitalize="none"{% if form.configuration.errors %} aria-invalid="true" aria-describedby="cfg-error cfg-help"{% else %} aria-describedby="cfg-help"{% endif %}>{{ form.configuration.value|default_if_none:"" }}</textarea>
+      {% if form.configuration.errors %}<div class="small text-danger mt-1" id="cfg-error">{{ form.configuration.errors|join:" " }}</div>{% endif %}
+      <p class="form-text" id="cfg-help">Use {{ analysis.context.options.currency }}, the exact cohort keys from screening and literal "na" only for constraints that don't apply. Percentages are integer basis points (95.25% is 9525).</p>
+    </div>
+    {% if review %}
+    <div class="bz-confirm-check mb-3{% if form.confirm.errors %} has-error{% endif %}">
+      <input type="checkbox" class="form-check-input" id="{{ form.confirm.id_for_label }}" name="{{ form.confirm.html_name }}">
+      <label for="{{ form.confirm.id_for_label }}">{{ form.confirm.label }}</label>
+    </div>
+    <p class="small bz-text-muted">The inputs were checked. Changing anything above requires another review before submission.</p>
+    <div class="d-flex flex-wrap gap-2">
+      <button type="submit" name="action" value="submit" class="btn btn-bz-primary">Submit confirmed scenario</button>
+      <button type="submit" name="action" value="review" class="btn btn-bz-outline">Review again</button>
+    </div>
+    {% else %}
+    <button type="submit" name="action" value="review" class="btn btn-bz-primary">Review inputs</button>
+    {% endif %}
+  </form>
+  <aside>
+    <div class="bz-dependency mb-4" role="note">
+      <h2 class="h6 mb-1">Guided entry is waiting on the backend</h2>
+      <p class="mb-0">The approved guided wizard (D-043, D-053) needs a server-built scenario payload, exact percentage conversion, readable cohort labels, backend source choices and paged drafts. Until those adapters exist, this temporary JSON entry is the approved input.</p>
+    </div>
+    <section class="bz-card p-4" aria-labelledby="rules-title">
+      <h2 class="h6" id="rules-title">Before you confirm</h2>
+      <ul class="bz-limitations small mb-0">
+        <li>Every offered carrier needs its own eligibility declaration and comparable cost evidence.</li>
+        <li>Historical volume or minimum cost can't establish current terms.</li>
+        <li>Transition and implementation costs stay unknown unless separately documented.</li>
+        <li>Valid inputs don't establish feasibility; the solver and an independent check decide that.</li>
+      </ul>
+    </section>
+  </aside>
+</div>
+{% endblock %}

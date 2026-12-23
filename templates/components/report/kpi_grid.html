@@ -1,0 +1,17 @@
+{% comment %}
+  P7D · ADAPTER-DEPENDENT. Executive KPI cards (CR-01). Not wired to reports:detail: it needs the
+  additive structured projection requested in P7D_BACKEND_HANDOFF.md (B-05). Each item carries the
+  backend display label AND the raw value, unit, coverage and status separately, so nothing is
+  parsed from a report line and nothing is computed here.
+  Proposed item: {label, display, status, status_label, coverage_display, ref (optional anchor)}
+  Usage: {% include "components/report/kpi_grid.html" with kpis=presentation.kpis %}
+{% endcomment %}<ul class="bz-kpi-grid list-unstyled mb-0">
+  {% for k in kpis %}
+  <li class="bz-kpi-card">
+    <div class="bz-kpi-label">{{ k.label }}</div>
+    <div class="bz-kpi-figure">{% if k.status == "available" or k.status == "partial" %}{{ k.display }}{% else %}<span class="bz-value-unavailable">{{ k.status_label|default:"Unavailable" }}</span>{% endif %}</div>
+    <div class="bz-kpi-coverage">{{ k.coverage_display }}{% if k.status == "partial" %} · Partial coverage{% endif %}</div>
+    {% if k.ref %}<a class="small" href="#{{ k.ref }}">Details<span class="visually-hidden"> for {{ k.label }}</span></a>{% endif %}
+  </li>
+  {% endfor %}
+</ul>

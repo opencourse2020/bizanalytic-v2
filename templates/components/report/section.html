@@ -1,0 +1,28 @@
+{% comment %}
+  P7D · one report-1 section with its ordered entries. Entry lines are display strings formatted by
+  the backend (Numerical Presentation Standard rev. 3); they render as escaped text, unparsed.
+  entry.ref becomes the entry heading's id verbatim (e.g. interpretation-evidence-F1) and a focus
+  target. Citations link to #{{ target }} verbatim with the backend's F-number as the visible
+  label; each gets a stable id (cite-S-E-C) so the evidence entry can offer "Back to the
+  reference" (static/js/app.js). Nothing is hidden with CSS to restrict access.
+  Usage: {% include "components/report/section.html" with section=section snum=forloop.counter %}
+{% endcomment %}<section class="bz-report-section" id="report-section-{{ snum }}" aria-labelledby="report-section-{{ snum }}-title">
+  <header><span class="bz-section-num" aria-hidden="true">{{ snum }}</span><h2 id="report-section-{{ snum }}-title">{{ section.title }}</h2></header>
+  {% if section.entries %}
+  <div class="bz-report-entries">
+    {% for item in section.entries %}
+    <article class="bz-report-entry{% if item.citations %} has-citations{% endif %}"{% if item.ref %} aria-labelledby="{{ item.ref }}"{% endif %}>
+      <h3{% if item.ref %} id="{{ item.ref }}" tabindex="-1"{% endif %}>{{ item.title }}</h3>
+      {% if item.lines %}<ul class="bz-report-lines">{% for line in item.lines %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+      {% if item.citations %}
+      <p class="bz-citations"><span>Evidence</span>{% for link in item.citations %} <a class="bz-cite" id="cite-{{ snum }}-{{ forloop.parentloop.counter }}-{{ forloop.counter }}" href="#{{ link.target }}" aria-label="Evidence {{ link.label }}">{{ link.label }}</a>{% endfor %}</p>
+      {% endif %}
+      {% if item.ref %}<p class="mb-0"><a class="bz-entry-back bz-back-ref" data-bz-back-ref href="#report-contents" hidden>Back to the reference</a> <a class="bz-entry-back" href="#report-section-{{ snum }}">Back to “{{ section.title }}”</a></p>{% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="small bz-text-muted">This section has no entries in this report.</p>
+  {% endif %}
+  <p class="bz-section-top mt-2 mb-0"><a href="#report-contents">Back to contents</a></p>
+</section>

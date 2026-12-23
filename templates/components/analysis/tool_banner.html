@@ -1,0 +1,7 @@
+{% comment %}
+  P7D · "Local review tool" label for the local/test verification routes (analytics history,
+  report creation, optimization and opportunity review). These routes are 404 outside local and
+  test environments (apps.workspaces.access.private_tools_available); the banner says so plainly
+  so a tool page is never mistaken for a customer product page.
+  Usage: {% include "components/analysis/tool_banner.html" with what="Carrier allocation" %}
+{% endcomment %}<p class="bz-tool-banner" role="note"><span class="bz-chip bz-chip-neutral">Local review tool</span><span>{% if what %}{{ what }} is{% else %}This page is{% endif %} available in local and test environments only. It is not a customer product page.</span></p>

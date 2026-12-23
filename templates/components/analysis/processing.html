@@ -1,0 +1,16 @@
+{% comment %}
+  P7D · queued/running panel with bounded polling and a manual refresh.
+  The holder carries data-bz-poll-state (the server's current state) and data-bz-poll-url (a GET
+  route of this same page). static/js/app.js re-requests that URL up to 12 times, 5 s apart,
+  and reloads only when the state attribute in the fetched HTML differs. No ETA or progress
+  percentage is shown because none is measured. With scripts off, the "Check status" link works.
+  Usage: {% include "components/analysis/processing.html" with url=request.path state=run.state title="Analysing version 3" %}
+{% endcomment %}<section class="bz-card p-4 bz-status-card" aria-labelledby="processing-title" data-bz-poll-state="{{ state }}" data-bz-poll-url="{{ url }}">
+  <div class="d-flex align-items-center gap-3 mb-2">
+    <span class="bz-spinner" aria-hidden="true"></span>
+    <h2 class="h5 mb-0" id="processing-title">{{ title }}</h2>
+  </div>
+  <p class="small mb-2">{{ body|default:"This runs in the background. You can leave this page; the result will be here when you come back." }}</p>
+  <p class="small bz-text-muted mb-3" role="status" data-bz-poll-status>Refresh the page to check the status.</p>
+  <a class="btn btn-bz-outline btn-sm" href="{{ url }}">Check status</a>
+</section>

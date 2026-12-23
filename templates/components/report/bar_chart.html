@@ -1,0 +1,22 @@
+{% comment %}
+  P7D · ADAPTER-DEPENDENT. Accessible horizontal bar chart with its data table (CR-05). The bar length
+  is the backend-supplied integer `scale` (0–100); the frontend does no arithmetic and never derives a
+  series from report strings (Numerical Presentation Standard, consumer contract). Values that are
+  unavailable draw no bar and say so. The table is always present (visually hidden only when a
+  chart exists; printed). Colour is never the only signal.
+  Proposed: chart = {title, unit_label, points: [{label, display, scale, status}], note}
+  Usage: {% include "components/report/bar_chart.html" with chart=presentation.series.monthly_gross cid="monthly" %}
+{% endcomment %}<figure class="mb-0" aria-labelledby="chart-{{ cid }}-title">
+  <figcaption id="chart-{{ cid }}-title" class="fw-semibold small mb-2">{{ chart.title }}{% if chart.unit_label %} <span class="fw-normal bz-text-muted">({{ chart.unit_label }})</span>{% endif %}</figcaption>
+  <ul class="bz-hbar" aria-hidden="true">
+    {% for p in chart.points %}
+    <li><span class="bz-hbar-label">{{ p.label }}</span><span class="bz-hbar-track">{% if p.scale is not None %}<span class="bz-hbar-fill" style="width: {{ p.scale }}%"></span>{% endif %}</span><span class="bz-hbar-value">{{ p.display|default:"Unavailable" }}</span></li>
+    {% endfor %}
+  </ul>
+  <table class="visually-hidden">
+    <caption>{{ chart.title }}</caption>
+    <thead><tr><th scope="col">Group or period</th><th scope="col">Value</th></tr></thead>
+    <tbody>{% for p in chart.points %}<tr><th scope="row">{{ p.label }}</th><td>{{ p.display|default:"Unavailable" }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% if chart.note %}<p class="small bz-text-muted mt-2 mb-0">{{ chart.note }}</p>{% endif %}
+</figure>

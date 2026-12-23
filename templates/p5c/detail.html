@@ -1,0 +1,119 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% comment %}
+  P7D (WP5) override of apps/optimization/templates/p5c/detail.html · optimization:detail.
+  Context: workspace, job (Execution with scenario), evidence (optimization-1), input_json (the
+  stored scenario inputs, pretty-printed by the view), groups (Page of 20 screening groups, ?page=).
+  Values are stored decimal strings and render unformatted. Readiness, proof (outcome), baseline
+  feasibility, verification and the signed difference always appear together (optimization-1).
+  Cases: results[0] is the base, then variations in submitted order; each case has the in-page
+  anchor #case-N (N = 0 for base). Exact cross-page case navigation from an opportunity finding
+  (?case=N with a return link) is future backend work (P7D handoff B-12); nothing here guesses it.
+{% endcomment %}
+{% block title %}Execution {{ job.pk }}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/pages/analysis.css' %}">{% endblock %}
+{% block breadcrumbs %}{% url 'workspaces:home' as u_home %}{% if u_home %}<li><a href="{{ u_home }}">Overview</a></li>{% endif %}<li><a href="{% url 'optimization:history' workspace.pk %}">Carrier allocation</a></li><li aria-current="page">Execution {{ job.pk }}</li>{% endblock %}
+{% block main %}{% with currency=evidence.pins.context.options.currency %}
+<div class="bz-page-header bz-run-head">
+  <div class="min-w-0">
+    <p class="bz-page-kicker mb-1">{% if job.scenario.inputs %}Scenario version {{ job.scenario.pk }}{% else %}Historical screening{% endif %} · analysis {{ job.scenario.analysis_id }}</p>
+    <h1 class="d-flex flex-wrap align-items-center gap-2 mb-0">Execution {{ job.pk }} {% include "components/analysis/run_state.html" with state=job.state %}</h1>
+  </div>
+  <div class="small"><a href="{% url 'optimization:create' workspace.pk job.scenario.analysis_id %}">New scenario for this analysis</a></div>
+</div>
+{% include "components/analysis/tool_banner.html" with what="Execution evidence" %}
+
+{% if job.state == "queued" or job.state == "running" %}
+  <div class="bz-ingest-narrow">
+    {% include "components/analysis/processing.html" with url=request.path state=job.state title="Running the scenario" body="The model and its independent check run in the background. You can leave this page." %}
+    <p class="small bz-text-muted mt-3">If nothing changes for five minutes, submit the same scenario again: an active run is reused and a stalled one is retried.</p>
+  </div>
+{% elif job.state == "failed" %}
+  <section class="bz-card p-4 bz-status-card is-failed bz-ingest-narrow" aria-labelledby="failed-title" data-bz-poll-state="failed">
+    <h2 class="h5" id="failed-title">The execution didn't finish</h2>
+    <div class="alert alert-danger small" role="alert">{% include "components/analysis/run_failure.html" with code=job.failure subject="execution" %}</div>
+    <a class="btn btn-bz-primary" href="{% url 'optimization:create' workspace.pk job.scenario.analysis_id %}">Review the scenario</a>
+  </section>
+{% else %}
+<div data-bz-poll-state="{{ job.state }}">
+  <section class="bz-card p-4 mb-4" aria-labelledby="ready-title">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      <h2 class="h5 mb-0" id="ready-title">Readiness and coverage</h2>
+      {% include "components/optimization/outcome.html" with outcome=evidence.outcome %}
+    </div>
+    <dl class="bz-kv">
+      <div><dt>Readiness level</dt><dd>{% if evidence.level is None %}Insufficient historical alternatives{% else %}Level {{ evidence.level }}{% endif %}</dd></div>
+      <div><dt>Historical gross (stored)</dt><dd>{% if evidence.screening.historical_gross is None %}<span class="bz-value-unavailable">Unavailable</span>{% else %}{{ evidence.screening.historical_gross }} {{ currency }}{% endif %}</dd></div>
+      <div><dt>Exact-cohort eligibility</dt><dd>{{ evidence.screening.eligible }} eligible of {{ evidence.screening.accepted }} accepted records</dd></div>
+      <div><dt>Cohorts with alternatives</dt><dd>{{ evidence.screening.alternative_cohorts|default_if_none:"—" }}</dd></div>
+    </dl>
+    {% if evidence.outcome == "insufficient_evidence" %}<p class="small mt-3 mb-0">Historical screening needs two identified carriers in one exact cohort. A new alternative needs its own eligibility and comparable cost evidence.</p>{% endif %}
+    {% if not evidence.screening.eligible %}<p class="small mt-3 mb-0">No record qualified for exact cohorts. Check inclusive costs, strict lanes, equipment, weight, distance basis and carrier identification.</p>{% endif %}
+    {% if evidence.limitations %}<h3 class="h6 mt-3">Limitations</h3><ul class="bz-limitations small mb-0">{% for item in evidence.limitations %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
+  </section>
+
+  {% if evidence.results %}
+  <section class="mb-4" aria-labelledby="cases-title">
+    <h2 class="h5" id="cases-title">Modeled cases</h2>
+    <p class="small bz-text-muted">The signed difference is baseline minus modeled cost for the supplied period and demand only. It is conditional on the supplied rates; implementation costs stay unknown.</p>
+    <nav aria-label="Cases"><ul class="bz-case-nav">{% for r in evidence.results %}<li><a class="btn btn-bz-outline btn-sm" href="#case-{{ forloop.counter0 }}">{% if forloop.first %}Base{% else %}Variation {{ forloop.counter0 }}{% endif %}</a></li>{% endfor %}</ul></nav>
+    {% for r in evidence.results %}
+    <article class="bz-card p-4 bz-case" id="case-{{ forloop.counter0 }}" tabindex="-1" aria-labelledby="case-{{ forloop.counter0 }}-title">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h3 class="h6 mb-0" id="case-{{ forloop.counter0 }}-title">{% if forloop.first %}Base case{% else %}Variation {{ forloop.counter0 }}{% endif %}</h3>
+        {% include "components/optimization/outcome.html" with outcome=r.outcome %}
+      </div>
+      {% if r.inputs.assumptions %}<p class="small"><span class="fw-semibold">Assumptions:</span> {{ r.inputs.assumptions }}</p>{% endif %}
+      <dl class="bz-kv">
+        <div><dt>Readiness level</dt><dd>{{ r.level|default_if_none:"—" }}</dd></div>
+        <div><dt>Independently verified</dt><dd>{{ r.verified|yesno:"Yes,No" }}</dd></div>
+        <div><dt>Baseline feasible</dt><dd>{{ r.baseline.feasible|yesno:"Yes,No,Unknown" }}{% if r.baseline.violations %} · breaches: {{ r.baseline.violations|join:", " }}{% endif %}</dd></div>
+        <div><dt>Baseline cost (stored)</dt><dd>{{ r.baseline.cost|default_if_none:"Unavailable" }} {{ currency }}</dd></div>
+        {% if r.verified %}
+        <div><dt>Modeled cost (stored)</dt><dd>{{ r.optimized.cost }} {{ currency }}</dd></div>
+        <div><dt>Signed difference</dt><dd>{{ r.difference }} {{ currency }}{% if r.comparison == "infeasible_baseline" %} · <strong>baseline infeasible: not a comparable saving</strong>{% else %} · conditional{% endif %}</dd></div>
+        <div><dt>Percent of baseline</dt><dd>{% if r.percent is None %}Undefined{% else %}{{ r.percent }}%{% endif %}</dd></div>
+        {% else %}
+        <div><dt>Modeled cost</dt><dd><span class="bz-value-unavailable">No validated allocation</span></dd></div>
+        {% endif %}
+      </dl>
+      {% if r.diagnostics %}<h4 class="h6 mt-3">Diagnostics</h4><ul class="bz-limitations small mb-0">{% for d in r.diagnostics %}<li>{{ d }}</li>{% endfor %}</ul>{% endif %}
+      {% if r.changes %}
+      <details class="bz-explain mt-3"><summary>Shipment changes by cohort and carrier</summary>
+        <div class="bz-table-wrap mt-2"><table class="bz-evidence-table"><caption class="visually-hidden">Modeled minus baseline shipments</caption>
+          <thead><tr><th scope="col">Cohort</th><th scope="col">Carrier</th><th scope="col">Shipments (modeled minus baseline)</th></tr></thead>
+          <tbody>{% for key, carriers in r.changes.items %}{% for carrier, delta in carriers.items %}<tr><td><code>{{ key|truncatechars:14 }}</code></td><th scope="row">{{ carrier }}</th><td>{{ delta }}</td></tr>{% endfor %}{% endfor %}</tbody>
+        </table></div>
+      </details>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if groups %}
+  <section class="bz-card p-4 mb-4" aria-labelledby="groups-title">
+    <h2 class="h5" id="groups-title">Exact cohorts from screening</h2>
+    <p class="small bz-text-muted">Raw cohort definitions as stored. Use the full key in scenario inputs. Readable lane labels need the backend label adapter (D-053).</p>
+    {% for key, group in groups %}
+    <div class="bz-group-row">
+      <p class="small mb-1"><span class="fw-semibold">Cohort key</span> <code class="text-break">{{ key }}</code></p>
+      <dl class="bz-kv">{% for name, value in group.definition.items %}<div><dt>{{ name }}</dt><dd>{{ value|default_if_none:"Not recorded" }}</dd></div>{% endfor %}<div><dt>Records</dt><dd>{{ group.rows }}</dd></div><div><dt>Historical gap (stored)</dt><dd>{{ group.historical_gap|default_if_none:"Single carrier · no gap" }}</dd></div></dl>
+      <div class="bz-table-wrap mt-2"><table class="bz-evidence-table"><caption class="visually-hidden">Carriers in this cohort</caption>
+        <thead><tr><th scope="col">Carrier</th><th scope="col">Records</th><th scope="col">Observed gross (stored)</th><th scope="col">Mean (stored)</th></tr></thead>
+        <tbody>{% for carrier, stats in group.carriers.items %}<tr><th scope="row">{{ carrier }}</th><td>{{ stats.rows }}</td><td>{{ stats.gross }}</td><td>{{ stats.mean }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </div>
+    {% endfor %}
+    {% include "components/app/pagination.html" with page=groups param="page" label="Cohort pages" %}
+  </section>
+  {% endif %}
+
+  {% if job.scenario.inputs %}
+  <details class="bz-explain mb-4"><summary>Submitted scenario inputs</summary>
+    <pre class="small mt-2 p-3 bg-white border rounded bz-pre-wrap" >{{ input_json }}</pre>
+  </details>
+  {% endif %}
+</div>
+{% endif %}
+{% endwith %}{% endblock %}

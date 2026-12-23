@@ -1,0 +1,5 @@
+{% comment %}
+  P7D · optimization outcome chip (optimization-1 outcomes). The proof status is spelled out:
+  "optimal" is a proven optimum, "feasible" a validated incumbent whose optimality is unproven.
+  Usage: {% include "components/optimization/outcome.html" with outcome=r.outcome %}
+{% endcomment %}{% if outcome == "optimal" %}<span class="bz-chip bz-chip-success">Optimal · proven</span>{% elif outcome == "feasible" %}<span class="bz-chip bz-chip-info">Feasible · optimality unproven</span>{% elif outcome == "screening" %}<span class="bz-chip bz-chip-neutral">Screening · descriptive only</span>{% elif outcome == "insufficient_evidence" %}<span class="bz-chip bz-chip-neutral">Insufficient evidence</span>{% elif outcome == "infeasible" %}<span class="bz-chip bz-chip-warning">Infeasible</span>{% elif outcome == "time_limit" %}<span class="bz-chip bz-chip-warning">Time limit · no validated allocation</span>{% elif outcome == "invalid_inputs" or outcome == "unsupported_size" %}<span class="bz-chip bz-chip-danger">Inputs not accepted</span>{% elif outcome %}<span class="bz-chip bz-chip-danger">Not completed</span>{% endif %}

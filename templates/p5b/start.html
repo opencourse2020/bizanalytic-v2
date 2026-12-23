@@ -1,0 +1,83 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% comment %}
+  P7D (WP2) override of apps/analytics/templates/p5b/start.html · analytics:start.
+  Preparation and explicit confirmation for one exact finalized version (P7C-H05 destination).
+  Context (apps/analytics/views.start): workspace, version (DatasetVersion), form (RunForm:
+  one required BooleanField `confirm`). 200 on GET, 400 on an invalid POST.
+  The GET only builds an in-memory snapshot (services.snapshot) and creates nothing: no run,
+  report, purchase, delivery or allowance use. The POST is a native CSRF-protected form posting
+  to this same URL; the server derives every input from the version, never from the page.
+  Commercial sandbox: the server decides what follows the POST (P8A). This page promises no
+  report, price or allowance; P8C owns the offer. tests/browser_p7b.py relies on the field name
+  `confirm` and on this form's button being the first visible non-logout form button.
+{% endcomment %}
+{% block title %}Prepare analysis · Version {{ version.number }}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/pages/analysis.css' %}">{% endblock %}
+{% block breadcrumbs %}{% url 'workspaces:home' as u_home %}{% if u_home %}<li><a href="{{ u_home }}">Overview</a></li>{% endif %}<li><a href="{% url 'ingestion:history' workspace.pk %}">Datasets</a></li><li><a href="{% url 'ingestion:dataset' workspace.pk version.dataset_id %}">{{ version.dataset.name }}</a></li><li><a href="{% url 'ingestion:version' workspace.pk version.dataset_id version.number %}">Version {{ version.number }}</a></li><li aria-current="page">Prepare analysis</li>{% endblock %}
+{% block main %}
+<div class="bz-page-header">
+  <p class="bz-page-kicker mb-1 text-break">{{ version.dataset.name }}</p>
+  <h1>Prepare an analysis of version {{ version.number }}</h1>
+  <p class="bz-text-muted mb-0">Check what the analysis will use. Nothing runs until you confirm below.</p>
+</div>
+
+{% include "components/app/form_errors.html" with form=form title="Confirm before starting" %}
+
+<div class="bz-analysis-grid">
+  <div>
+    <section class="bz-card p-4 mb-4" aria-labelledby="basis-title">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h2 class="h5 mb-0" id="basis-title">What the analysis will use</h2>
+        <span class="bz-chip bz-chip-success"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Finalized and eligible</span>
+      </div>
+      {% include "components/analysis/version_facts.html" with version=version %}
+      <p class="bz-fixed-note"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.8"/></svg><span>This exact version is fixed. The analysis uses these records only, not files uploaded later. To change the data, reprocess or upload a new version first.</span></p>
+    </section>
+
+    {% include "components/ingestion/capabilities.html" with capabilities=version.capabilities blocked=False %}
+
+    <section class="bz-card p-4 mb-4" aria-labelledby="limits-title">
+      <h2 class="h5 mb-2" id="limits-title">Limitations to keep in mind</h2>
+      <ul class="bz-limitations small mb-0">
+        <li>Each figure uses only the records eligible for it. A measure without enough eligible records is reported as unavailable, never as zero.</li>
+        <li>Observed gross charges exclude negative adjustments, so net expenditure is not available.</li>
+        <li>Shipment completion and on-time delivery measure different populations and are reported separately.</li>
+        <li>Comparisons between carriers and lanes are descriptive. Verify equivalent service and contract terms before acting on them.</li>
+      </ul>
+    </section>
+  </div>
+
+  <div>
+    <section class="bz-card p-4 mb-4 bz-confirm-card" aria-labelledby="confirm-title">
+      <h2 class="h5 mb-2" id="confirm-title">Confirm and start</h2>
+      <p class="small mb-3">The analysis runs in the background on version {{ version.number }}. If this version was already analysed with the same settings, the existing evidence is reused instead of being computed again.</p>
+      <form method="post" data-bz-submit-once novalidate>
+        {% csrf_token %}
+        {% with field=form.confirm %}
+        <div class="bz-confirm-check mb-3{% if field.errors %} has-error{% endif %}">
+          <input type="checkbox" class="form-check-input" id="{{ field.id_for_label }}" name="{{ field.html_name }}" required{% if field.value %} checked{% endif %}{% if field.errors %} aria-invalid="true" aria-describedby="{{ field.id_for_label }}-error"{% endif %}>
+          <div>
+            <label for="{{ field.id_for_label }}" class="fw-semibold">{{ field.label }}</label>
+            <p class="small bz-text-muted mb-0">Version {{ version.number }} of {{ version.dataset.name }}, {{ version.accepted_count }} accepted record{{ version.accepted_count|pluralize }}.</p>
+            {% if field.errors %}<p class="small text-danger mb-0 mt-1" id="{{ field.id_for_label }}-error">{% for error in field.errors %}{{ error }}{% if not forloop.last %} {% endif %}{% endfor %}</p>{% endif %}
+          </div>
+        </div>
+        {% endwith %}
+        <button type="submit" class="btn btn-bz-primary w-100" data-bz-busy-label="Starting…">Start analysis<span class="visually-hidden"> of version {{ version.number }}</span></button>
+      </form>
+    </section>
+
+    <section class="bz-card p-4 mb-4" aria-labelledby="after-title">
+      <h2 class="h6 mb-3" id="after-title">What happens next</h2>
+      <ol class="bz-steps-next">
+        <li>The analysis computes figures from the eligible records only. Nothing is estimated or filled in.</li>
+        <li>The next page shows its status. You can leave and come back.</li>
+        <li>Nothing is charged and no report is created on this page.</li>
+      </ol>
+    </section>
+
+    <p class="small"><a href="{% url 'ingestion:version' workspace.pk version.dataset_id version.number %}">Back to version {{ version.number }}</a>{% if app_features.analytics %} · <a href="{% url 'analytics:history' workspace.pk %}">Earlier analyses</a>{% endif %}</p>
+  </div>
+</div>
+{% endblock %}

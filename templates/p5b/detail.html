@@ -1,0 +1,100 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% comment %}
+  P7D (WP2) override of apps/analytics/templates/p5b/detail.html · analytics:detail.
+  Context (apps/analytics/views.detail, non-commercial local/test only): workspace, run
+  (AnalyticalRun: state, failure_code, context, created_at), metrics (evidence scalars, complete
+  only), limitations (complete only). In the commercial sandbox this view returns JSON and then
+  redirects to the offer, so this template is never rendered there (P7D handoff B-01).
+  States: queued · running (bounded polling) · failed (mapped message; the only retry is the
+  same confirmed POST on analytics:start, which reuses an active run and retries a failed or
+  stalled one) · complete (stored evidence as delivered; nothing is recalculated or formatted).
+{% endcomment %}
+{% block title %}Analysis {{ run.pk }} · {{ run.get_state_display }}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/pages/analysis.css' %}">{% endblock %}
+{% block breadcrumbs %}{% url 'workspaces:home' as u_home %}{% if u_home %}<li><a href="{{ u_home }}">Overview</a></li>{% endif %}{% if app_features.analytics %}<li><a href="{% url 'analytics:history' workspace.pk %}">Analyses</a></li>{% endif %}<li aria-current="page">Analysis {{ run.pk }}</li>{% endblock %}
+{% block main %}{% with ctx=run.context options=run.context.options %}
+{% url 'analytics:start' workspace.pk ctx.dataset ctx.number as u_start %}
+<div class="bz-page-header bz-run-head">
+  <div class="min-w-0">
+    <p class="bz-page-kicker mb-1 text-break">{{ run.version.dataset.name }} · version {{ ctx.number }}</p>
+    <h1 class="d-flex flex-wrap align-items-center gap-2 mb-0">Analysis {{ run.pk }} {% include "components/analysis/run_state.html" with state=run.state label=run.get_state_display %}</h1>
+    <p class="small bz-text-muted mb-0 mt-1">{% if options.period_start %}{{ options.period_start }} to {{ options.period_end }} · {% endif %}{{ options.currency }} · {{ ctx.accepted }} accepted record{{ ctx.accepted|pluralize }} · requested {{ run.created_at|date:"M j, Y, H:i" }}</p>
+  </div>
+  <div class="small"><a href="{% url 'ingestion:version' workspace.pk ctx.dataset ctx.number %}">Version {{ ctx.number }}</a></div>
+</div>
+
+{% if run.state == "queued" or run.state == "running" %}
+  <div class="bz-ingest-narrow">
+  {% if run.state == "queued" %}
+    {% include "components/analysis/processing.html" with url=request.path state=run.state title="Waiting to start the analysis" %}
+  {% else %}
+    {% include "components/analysis/processing.html" with url=request.path state=run.state title="Analysing this version" %}
+  {% endif %}
+    <div class="bz-retry-note mt-4">
+      <h2 class="h6 mb-1">Taking longer than expected?</h2>
+      <p class="small mb-2">If the status hasn't changed for several minutes, review the request and start it again. An analysis that is still active is reused, not duplicated.</p>
+      <a class="btn btn-bz-outline btn-sm" href="{{ u_start }}">Review the request</a>
+    </div>
+  </div>
+
+{% elif run.state == "failed" %}
+  <section class="bz-card p-4 bz-status-card is-failed bz-ingest-narrow" aria-labelledby="failed-title" data-bz-poll-state="failed">
+    <h2 class="h5" id="failed-title">The analysis didn't finish</h2>
+    <div class="alert alert-danger small" role="alert">{% include "components/analysis/run_failure.html" with code=run.failure_code subject="analysis" %}</div>
+    <p class="small">Your data is unchanged. Starting again uses the same finalized version and settings; nothing from the failed attempt is used.</p>
+    <a class="btn btn-bz-primary" href="{{ u_start }}">Review and start again</a>
+  </section>
+
+{% else %}
+  <section class="bz-card p-4 mb-4 bz-status-card is-complete" aria-labelledby="done-title" data-bz-poll-state="{{ run.state }}">
+    <h2 class="h5 mb-1" id="done-title">Analysis complete</h2>
+    <p class="small mb-0">The evidence below is stored with this analysis and does not change. Reports built from it present the same figures in report format.</p>
+  </section>
+
+  {% if limitations %}
+  <section class="bz-card p-4 mb-4" aria-labelledby="lim-title">
+    <h2 class="h5 mb-2" id="lim-title">Limitations</h2>
+    <ul class="bz-limitations small mb-0">{% for item in limitations %}<li>{{ item }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+
+  <section class="bz-card p-4 mb-4" aria-labelledby="ev-title">
+    {% include "components/analysis/tool_banner.html" with what="This evidence view" %}
+    <h2 class="h5 mb-1" id="ev-title">Network evidence</h2>
+    <p class="small bz-text-muted">Values are shown exactly as stored ({{ ctx.definitions }}). Eligibility is out of the accepted records; "unavailable" is not zero.</p>
+    {% if metrics %}
+    <div class="bz-table-wrap" tabindex="0" role="region" aria-labelledby="ev-title">
+      <table class="bz-evidence-table bz-stack">
+        <caption class="visually-hidden">Stored network measures for analysis {{ run.pk }}</caption>
+        <thead><tr><th scope="col">Measure</th><th scope="col">Stored value</th><th scope="col">Status</th><th scope="col">Eligible of accepted</th><th scope="col">Limitations</th></tr></thead>
+        <tbody>
+          {% for name, m in metrics.items %}
+          <tr>
+            <th scope="row"><code>{{ name }}</code></th>
+            <td data-label="Stored value">{% if m.value is None %}<span class="bz-value-unavailable">Unavailable</span>{% else %}{{ m.value }} {{ m.unit }}{% endif %}</td>
+            <td data-label="Status">{{ m.status }}</td>
+            <td data-label="Eligible">{{ m.eligible }} of {{ m.accepted }}</td>
+            <td data-label="Limitations">{{ m.limitations|join:" · "|default:"—" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="bz-empty"><h3 class="h6">No stored measures</h3><p class="small mb-0">This analysis completed without network measures.</p></div>
+    {% endif %}
+  </section>
+
+  {% if app_features.reports or app_features.opportunities or app_features.analytics %}
+  <section class="mb-4" aria-labelledby="next-title">
+    <h2 class="h5 mb-3" id="next-title">Next, with this analysis</h2>
+    <div class="bz-next-links">
+      {% if app_features.reports %}<a class="bz-next-link" href="{% url 'reports:generate' workspace.pk run.pk %}"><strong>Create a report</strong><span>A fixed snapshot of this evidence, with coverage and limitations.</span></a>{% endif %}
+      {% if app_features.opportunities %}<a class="bz-next-link" href="{% url 'opportunities:start' workspace.pk run.pk %}"><strong>Review opportunities</strong><span>Rule-based findings in approved priority order. Local review tool.</span></a>{% endif %}
+      {% if app_features.analytics %}<a class="bz-next-link" href="{% url 'optimization:create' workspace.pk run.pk %}"><strong>Model a carrier allocation</strong><span>A conditional planning scenario. Local review tool.</span></a>{% endif %}
+    </div>
+  </section>
+  {% endif %}
+{% endif %}
+{% endwith %}{% endblock %}

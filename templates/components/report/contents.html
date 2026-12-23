@@ -1,0 +1,11 @@
+{% comment %}
+  P7D · report contents. One link per report-1 section, in document order; targets are the
+  section ids the report page assigns (report-section-N). A <details> that is open by default:
+  on wide screens it is a sticky rail, on narrow screens a collapsible list. Hidden in print.
+  Usage: {% include "components/report/contents.html" with sections=document.sections %}
+{% endcomment %}<details class="bz-report-toc" id="report-contents" open>
+  <summary>Contents <span class="bz-text-muted fw-normal">· {{ sections|length }} section{{ sections|length|pluralize }}</span></summary>
+  <nav aria-label="Report contents">
+    <ol>{% for section in sections %}<li><a href="#report-section-{{ forloop.counter }}">{{ section.title }}</a></li>{% endfor %}</ol>
+  </nav>
+</details>

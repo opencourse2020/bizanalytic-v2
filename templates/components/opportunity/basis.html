@@ -1,0 +1,3 @@
+{% comment %}
+  P7D · amount basis in words. Usage: {% include "components/opportunity/basis.html" with basis=item.amount_basis %}
+{% endcomment %}{% if basis == "per_shipment" %}per shipment{% elif basis == "observed_total" %}observed total{% elif basis == "scenario_total" %}scenario total{% else %}no amount basis{% endif %}

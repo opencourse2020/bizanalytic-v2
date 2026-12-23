@@ -1,0 +1,40 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% comment %}
+  P7D (WP3) override of apps/reports/templates/p6b/detail.html · reports:detail.
+  Context (apps/reports/views.detail): workspace, document (the sealed report-1 snapshot), report_id,
+  download (True for advanced reports). The view re-authorizes the report and its pinned sources
+  before rendering; this page never infers access or product from browser state, and nothing is
+  hidden with CSS to restrict access. It must also render with only `document` and `workspace`
+  (tests/test_p6b_references.py renders it without a request).
+  Diagnostic and advanced reports share these components; their difference is the server's
+  document (kind, sections, origin) and the server's `download` flag, never a template decision.
+  The document is presentation strings only (Numerical Presentation Standard rev. 3): lines are
+  escaped and unparsed; charts, KPI cards and comparison tables wait for the structured projection
+  requested in docs/design/P7D_BACKEND_HANDOFF.md (B-05).
+{% endcomment %}
+{% block title %}{{ document.title }}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/pages/analysis.css' %}">{% endblock %}
+{% block breadcrumbs %}{% url 'workspaces:home' as u_home %}{% if u_home %}<li><a href="{{ u_home }}">Overview</a></li>{% endif %}{% if app_features.reports %}<li><a href="{% url 'reports:history' workspace.pk %}">Reports</a></li>{% endif %}<li aria-current="page">{{ document.title }}</li>{% endblock %}
+{% block main %}
+<article class="bz-report" aria-labelledby="report-title">
+  {% include "components/report/identity.html" with document=document download=download report_id=report_id %}
+  {% include "components/report/origin.html" with origin=document.interpretation_origin reason=document.interpretation_reason %}
+  <div class="bz-report-layout">
+    {% include "components/report/contents.html" with sections=document.sections %}
+    <div>
+      {% for section in document.sections %}
+        {% include "components/report/section.html" with section=section snum=forloop.counter %}
+      {% empty %}
+        <div class="bz-empty"><h2 class="h6">This report has no sections</h2><p class="small mb-0">The saved snapshot contains no report content.</p></div>
+      {% endfor %}
+      {% url 'public:freight_advisory' as u_advisory %}
+      <aside class="bz-report-closing bz-no-print" aria-labelledby="closing-title">
+        <h2 class="h5 mb-1" id="closing-title">Acting on this report</h2>
+        <p class="small mb-2">Verify coverage, comparability and contract terms before acting on any finding. Figures here are observed or conditional; none is a realized saving.</p>
+        {% if u_advisory %}<p class="small mb-0">For help planning the next steps, see <a href="{{ u_advisory }}">Freight Advisory</a>. Nothing from this report is shared unless you choose to share it.</p>{% endif %}
+      </aside>
+    </div>
+  </div>
+</article>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% comment %}
+  P7D (WP2) override of apps/analytics/templates/p5b/history.html · analytics:history.
+  Local/test verification route. Context: workspace, versions (Page of 25 READY DatasetVersions,
+  ?versions=), runs (Page of 25 AnalyticalRuns for this owner, ?page=). The two pagers keep each
+  other's position. Each version links to its preparation page, which asks for confirmation;
+  nothing starts from this page.
+{% endcomment %}
+{% block title %}Analyses{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/pages/analysis.css' %}">{% endblock %}
+{% block breadcrumbs %}{% url 'workspaces:home' as u_home %}{% if u_home %}<li><a href="{{ u_home }}">Overview</a></li>{% endif %}<li aria-current="page">Analyses</li>{% endblock %}
+{% block main %}
+<div class="bz-page-header">
+  <h1>Analyses</h1>
+  <p class="bz-text-muted mb-0">Each analysis is computed from one finalized dataset version and kept unchanged.</p>
+</div>
+{% include "components/analysis/tool_banner.html" with what="The analyses list" %}
+<div class="bz-dash-grid">
+  <section class="bz-card p-4" aria-labelledby="runs-title">
+    <div class="bz-card-head"><h2 id="runs-title">Your analyses</h2></div>
+    {% if runs %}
+    <ul class="bz-history">
+      {% for r in runs %}
+      <li class="bz-history-item">
+        <div class="bz-history-main">
+          <a class="bz-history-title" href="{% url 'analytics:detail' workspace.pk r.pk %}">Analysis {{ r.pk }}<span class="visually-hidden">, {{ r.get_state_display }}</span></a>
+          <div class="bz-history-meta"><span>Version {{ r.context.number }}</span>{% if r.context.options.period_start %}<span>{{ r.context.options.period_start }} to {{ r.context.options.period_end }}</span>{% endif %}<span>{{ r.created_at|date:"M j, Y, H:i" }}</span></div>
+        </div>
+        <div class="bz-history-side">{% include "components/analysis/run_state.html" with state=r.state label=r.get_state_display %}</div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% include "components/app/pagination.html" with page=runs param="page" keep="versions" keep_value=versions.number label="Analysis pages" %}
+    {% else %}
+    <div class="bz-empty"><h3 class="h6">No analyses yet</h3><p class="small mb-0">Choose a finalized version to prepare the first one.</p></div>
+    {% endif %}
+  </section>
+  <section class="bz-card p-4" aria-labelledby="versions-title">
+    <div class="bz-card-head"><h2 id="versions-title">Finalized versions</h2></div>
+    {% if versions %}
+    <p class="small bz-text-muted">Opening a version shows what an analysis would use. You confirm before anything runs.</p>
+    <ul class="bz-history">
+      {% for v in versions %}
+      <li class="bz-history-item">
+        <div class="bz-history-main">
+          <a class="bz-history-title" href="{% url 'analytics:start' workspace.pk v.dataset_id v.number %}">Dataset {{ v.dataset_id }} · version {{ v.number }}</a>
+          <div class="bz-history-meta"><span>Prepare an analysis</span></div>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% include "components/app/pagination.html" with page=versions param="versions" keep="page" keep_value=runs.number label="Version pages" %}
+    {% else %}
+    <div class="bz-empty"><h3 class="h6">No finalized versions</h3><p class="small mb-0"><a href="{% url 'ingestion:history' workspace.pk %}">Finalize a dataset version</a> to analyse it.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

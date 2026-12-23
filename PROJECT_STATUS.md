@@ -1,5 +1,17 @@
 # Project status
 
+## P7D-CL analytical and commercial report experience · 2026-12-17 (Claude Code)
+
+**P7D-CL COMPLETE — ANALYTICAL AND COMMERCIAL REPORT EXPERIENCE READY FOR OWNER REVIEW AND BACKEND COORDINATION.** Local and uncommitted on `frontend/p7d-reports-opportunities` (a separate worktree from verified develop `3f7a369`). Nothing was pushed, merged or opened as a PR.
+
+- **Delivered:** a styled analysis preparation page (exact version, native CSRF confirmation; the GET creates nothing) with queued, running, failed and complete states and bounded polling. Also the authorized report page (identity, interpretation origin, contents, sections, F-number citations with back links, states), styled optimization and opportunity tool pages, and adapter-ready components for CR-01/04/05 and the D-053 wizard.
+- **Local results:** full suite **502 passed** (486 plus 16 new P7D tests); 175 of 175 templates compile (baseline 135); lock, ruff, format, check and migrations clean; worker smoke passed. Isolated PostgreSQL and Redis were used.
+- **Browser:** real routes with synthetic accounts; 29 screenshots, covering foreign-access 404s, the commerce sandbox, 375 px, no-script HTML and print rules. `tests/browser_p7b.py` was not run (Playwright is not installed).
+- **Unchanged:** backend code, gates, report-1, pdf-1, the feature freezes, P8A decisions and the public sample hashes.
+- **Next:** owner review of the open decisions; Codex review of backend adapters B-01–B-16 and the pdf-2 specification.
+
+[Completion report](docs/design/P7D_COMPLETION_REPORT.md) · [Backend handoff](docs/design/P7D_BACKEND_HANDOFF.md)
+
 ## P7C closed · 2026-12-17
 
 P7C closed after [PR #11](https://github.com/opencourse2020/bizanalytic-v2/pull/11) integrated the verified ingestion revision into develop at `bdf4927e25bb7701999efee86a23f4da61e7628f`. Integrated Foundation passed 486 PostgreSQL tests and the worker smoke. Local verification passed both H10 browser regressions and the supplemental JavaScript-disabled and polling journeys. Both feature freezes and P8A's production restrictions remain in force. [Technical develop CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49975837702) · [Closeout evidence](docs/architecture/P7C_CLOSEOUT_REPORT.md)

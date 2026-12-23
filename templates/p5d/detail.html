@@ -1,0 +1,80 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% comment %}
+  P7D (WP6) override of apps/opportunities/templates/p5d/detail.html · opportunities:detail.
+  Context: workspace, job (Generation: state, failure, evidence), items (Page of 20 findings in the
+  backend's approved order with overlaid review `status`). The register is never re-sorted,
+  filtered or totalled. The portfolio aggregate is always unavailable, with the backend's reason.
+  A completed generation with zero findings is a valid, successful result. Scenario assessment
+  references carry private signatures, which are never printed.
+{% endcomment %}
+{% block title %}Findings · request {{ job.pk }}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/pages/analysis.css' %}">{% endblock %}
+{% block breadcrumbs %}{% url 'workspaces:home' as u_home %}{% if u_home %}<li><a href="{{ u_home }}">Overview</a></li>{% endif %}<li><a href="{% url 'opportunities:history' workspace.pk %}">Opportunities</a></li><li aria-current="page">Request {{ job.pk }}</li>{% endblock %}
+{% block main %}{% with ev=job.evidence %}
+<div class="bz-page-header bz-run-head">
+  <div class="min-w-0">
+    <p class="bz-page-kicker mb-1">Analysis {{ job.analysis_id }}</p>
+    <h1 class="d-flex flex-wrap align-items-center gap-2 mb-0">Findings request {{ job.pk }} {% include "components/analysis/run_state.html" with state=job.state %}</h1>
+  </div>
+</div>
+{% include "components/analysis/tool_banner.html" with what="Opportunity review" %}
+
+{% if job.state == "queued" or job.state == "running" %}
+  <div class="bz-ingest-narrow">{% include "components/analysis/processing.html" with url=request.path state=job.state title="Checking the rules" %}
+  <p class="small bz-text-muted mt-3">If nothing changes for five minutes, <a href="{% url 'opportunities:start' workspace.pk job.analysis_id %}">submit the same request again</a>: an active request is reused and a stalled one is retried.</p></div>
+{% elif job.state == "failed" %}
+  <section class="bz-card p-4 bz-status-card is-failed bz-ingest-narrow" aria-labelledby="failed-title" data-bz-poll-state="failed">
+    <h2 class="h5" id="failed-title">Findings weren't generated</h2>
+    <div class="alert alert-danger small" role="alert">{% include "components/analysis/run_failure.html" with code=job.failure subject="request" %}</div>
+    <a class="btn btn-bz-primary" href="{% url 'opportunities:start' workspace.pk job.analysis_id %}">Review the request</a>
+  </section>
+{% else %}
+<div data-bz-poll-state="{{ job.state }}">
+  <section class="bz-card p-4 mb-4" aria-labelledby="sum-title">
+    <h2 class="h5" id="sum-title">{% if ev.count %}{{ ev.count }} finding{{ ev.count|pluralize }} in review order{% else %}No findings met the rules{% endif %}</h2>
+    {% if not ev.count %}<p class="small">The rules ran and nothing was detected. This is a valid result; see each rule's outcome below.</p>{% endif %}
+    {% if ev.by_priority %}<p class="small mb-2">By review priority: {% for name, n in ev.by_priority.items %}{{ name|capfirst }} {{ n }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+    <div class="bz-callout small mb-0" role="note"><strong>No portfolio total.</strong> {{ ev.aggregate.reason }}</div>
+    {% if ev.financial_basis %}<p class="small bz-text-muted mt-2 mb-0">{{ ev.financial_basis }}</p>{% endif %}
+  </section>
+
+  {% if ev.outcomes %}
+  <section class="bz-card p-4 mb-4" aria-labelledby="out-title">
+    <h2 class="h6" id="out-title">Outcome by rule</h2>
+    <ul class="bz-outcomes">{% for rule, outcome in ev.outcomes.items %}<li><span class="fw-semibold">{{ rule }}</span><span>{% include "components/opportunity/rule_outcome.html" with outcome=outcome %}</span></li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+
+  {% if items %}
+  <section class="mb-4" aria-labelledby="reg-title">
+    <h2 class="h5" id="reg-title">Register</h2>
+    <p class="small bz-text-muted">Priority is review order only. Amounts are shown as stored, each with its own classification and basis; they overlap and are never added together.</p>
+    <ol class="bz-finding-list" start="{{ items.start_index }}">
+      {% for f in items %}{% url 'opportunities:finding' workspace.pk job.pk f.id as f_url %}{% include "components/opportunity/finding_card.html" with f=f rank=forloop.counter0|add:items.start_index url=f_url %}{% endfor %}
+    </ol>
+    {% include "components/app/pagination.html" with page=items label="Finding pages" %}
+  </section>
+  {% endif %}
+
+  {% if ev.scenario_assessments or ev.adjustments %}
+  <section class="bz-card p-4 mb-4" aria-labelledby="sep-title">
+    <h2 class="h6" id="sep-title">Kept separate</h2>
+    {% if ev.scenario_assessments %}
+    <details class="bz-explain"><summary>Scenario assessments, including zero and adverse differences</summary>
+      {% for a in ev.scenario_assessments %}
+      <div class="bz-group-row mt-2"><p class="small fw-semibold mb-1">Execution {{ a.reference.execution }} · {% if a.reference.index == 0 %}base case{% else %}variation {{ a.reference.index }}{% endif %}</p>
+        <dl class="bz-kv">{% for k, v in a.assessment.items %}<div><dt>{{ k }}</dt><dd>{{ v|default_if_none:"Unavailable" }}</dd></div>{% endfor %}</dl></div>
+      {% endfor %}
+    </details>
+    {% endif %}
+    {% if ev.adjustments %}
+    <details class="bz-explain mt-2"><summary>Negative adjustments, never netted against charges</summary>
+      <dl class="bz-kv mt-2">{% for k, v in ev.adjustments.items %}<div><dt>{{ k }}</dt><dd>{{ v|default_if_none:"Unavailable" }}</dd></div>{% endfor %}</dl>
+    </details>
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endif %}
+{% endwith %}{% endblock %}

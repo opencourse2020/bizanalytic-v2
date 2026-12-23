@@ -1,0 +1,5 @@
+{% comment %}
+  P7D · priority chip. Priority is review order only (OPPORTUNITY_PRIORITIZATION_SPECIFICATION),
+  never a score, value or probability; the visible text says so.
+  Usage: {% include "components/opportunity/priority.html" with priority=item.priority %}
+{% endcomment %}<span class="bz-chip {% if priority == 'high' %}bz-chip-danger{% elif priority == 'medium' %}bz-chip-warning{% elif priority == 'low' %}bz-chip-info{% else %}bz-chip-neutral{% endif %}">Review {% if priority == "high" %}first · High{% elif priority == "medium" %}next · Medium{% elif priority == "low" %}later · Low{% elif priority == "investigate" %}· Investigate{% else %}· {{ priority }}{% endif %}</span>

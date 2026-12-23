@@ -1,0 +1,13 @@
+{% comment %}
+  P7D · interpretation origin and the safe explanation for a completed interpretation.
+  Reads document.interpretation_origin (openai | fallback | fake) and interpretation_reason (the
+  completed fallback codes of the P6A/P6B clarifications, HANDOFF.md). Raw codes, provider
+  errors and identifiers are never shown. Renders nothing when the document has no origin
+  (diagnostic reports carry no interpretation).
+  Usage: {% include "components/report/origin.html" with origin=document.interpretation_origin reason=document.interpretation_reason %}
+{% endcomment %}{% if origin %}
+<aside class="bz-origin" aria-label="How the interpretation was prepared">
+  {% include "components/interpretation_origin.html" with origin=origin %}
+  <p>{% if origin == "fallback" %}{% if reason == "disabled" %}AI assistance is turned off for this request. BizAnalytic’s rules prepared the interpretation.{% elif reason == "input_limit" %}The selected evidence exceeded the size limit for AI assistance. BizAnalytic’s rules prepared the interpretation.{% elif reason == "timeout" %}AI assistance took too long to respond. BizAnalytic’s rules prepared the interpretation.{% elif reason == "refused" %}AI assistance could not be used for this request. BizAnalytic’s rules prepared the interpretation.{% elif reason == "invalid_output" %}The AI response failed validation. BizAnalytic’s rules prepared the interpretation.{% elif reason == "provider_unavailable" %}AI assistance was unavailable for this request. BizAnalytic’s rules prepared the interpretation.{% else %}BizAnalytic’s rules prepared this interpretation.{% endif %}{% elif origin == "openai" %}AI assistance selected which validated evidence to highlight. Every figure and citation comes from the stored evidence.{% elif origin == "fake" %}Development test output, for local and test environments only.{% else %}The origin of this interpretation is not recorded.{% endif %} Interpretation statements cite their evidence with F-numbers; follow a number to see the exact value, period and coverage.</p>
+</aside>
+{% endif %}

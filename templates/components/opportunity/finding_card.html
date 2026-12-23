@@ -1,0 +1,18 @@
+{% comment %}
+  P7D · one finding in the register, in the backend's approved order. Shows rank (start index),
+  title, priority, strength, effort, classification with amount and basis exactly as stored, and
+  the review status apart from the outcome. Never totals anything.
+  Usage: {% include "components/opportunity/finding_card.html" with f=f rank=forloop.counter0|add:items.start_index url=... %}
+{% endcomment %}<li class="bz-finding">
+  <div class="bz-finding-head">
+    <a class="bz-finding-title" href="{{ url }}">{{ f.title }}</a>
+    <span class="bz-finding-rank">#{{ rank }} · {{ f.rule }}</span>
+  </div>
+  <div class="bz-finding-tags">
+    {% include "components/opportunity/priority.html" with priority=f.priority %}
+    {% include "components/opportunity/strength.html" with strength=f.strength %}
+    {% include "components/opportunity/effort.html" with effort=f.effort %}
+    {% include "components/opportunity/review_status.html" with status=f.status %}
+  </div>
+  <p class="bz-finding-amount mb-0"><span class="fw-semibold">{% include "components/opportunity/classification.html" with kind=f.financial.classification %}</span>{% if f.financial.amount is not None %} · <strong>{{ f.financial.amount }} {{ f.currency }}</strong> {% include "components/opportunity/basis.html" with basis=f.amount_basis %}{% else %} · no amount claimed{% endif %}{% if f.period %} · {{ f.period|join:" to " }}{% endif %}</p>
+</li>

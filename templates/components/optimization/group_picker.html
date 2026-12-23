@@ -1,0 +1,28 @@
+{% comment %}
+  P7D · ADAPTER-DEPENDENT (D-053 items 3 and 5). Reviewable; not wired. Cohort selection page with
+  readable labels. The backend supplies a server-ordered page (10/20/30, default 10) whose rows
+  carry `group_id` (the only selection value), a backend-built directional `lane_label`,
+  `attributes` (label/value pairs, missing ones as "Not recorded"), observed carrier rows in
+  stable label order and a `selected` flag from the private server-side draft. The page never
+  reconstructs identity from labels and never totals across rows.
+  Proposed: page = {rows: [...], page_sizes: [10, 20, 30], size, number, num_pages, prev_url, next_url, size_urls}
+  Usage: {% include "components/optimization/group_picker.html" with page=groups_page field_name="groups" %}
+{% endcomment %}<fieldset>
+  <legend class="h6">Choose the exact cohorts to model</legend>
+  {% for row in page.rows %}
+  <div class="bz-group-row">
+    <div class="d-flex gap-2 align-items-start">
+      <input type="checkbox" class="form-check-input mt-1" id="grp-{{ forloop.counter }}" name="{{ field_name }}" value="{{ row.group_id }}"{% if row.selected %} checked{% endif %}>
+      <label for="grp-{{ forloop.counter }}"><span class="bz-lane">{{ row.lane_label }}</span>
+        <span class="bz-group-attrs d-block">{% for a in row.attributes %}{{ a.label }} {{ a.value }}{% if not forloop.last %} · {% endif %}{% endfor %}</span>
+        <span class="bz-group-attrs d-block">{% for c in row.carriers %}{{ c.label }}: {{ c.rows_display }} records, {{ c.gross_display }}{% if not forloop.last %} · {% endif %}{% endfor %}</span>
+      </label>
+    </div>
+  </div>
+  {% empty %}<p class="small">No exact cohort has an identified carrier.</p>{% endfor %}
+  <nav class="bz-pager mt-3" aria-label="Cohort pages">
+    {% if page.prev_url %}<a class="btn btn-bz-outline btn-sm" href="{{ page.prev_url }}">Previous</a>{% else %}<span aria-hidden="true"></span>{% endif %}
+    <span class="bz-pager-status">Page {{ page.number }} of {{ page.num_pages }} · {% for s in page.size_urls %}{% if s.size == page.size %}<strong>{{ s.size }}</strong>{% else %}<a href="{{ s.url }}">{{ s.size }}</a>{% endif %}{% if not forloop.last %} / {% endif %}{% endfor %} per page</span>
+    {% if page.next_url %}<a class="btn btn-bz-outline btn-sm" href="{{ page.next_url }}">Next</a>{% else %}<span aria-hidden="true"></span>{% endif %}
+  </nav>
+</fieldset>

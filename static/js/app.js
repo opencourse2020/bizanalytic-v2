@@ -274,6 +274,62 @@
     window.setTimeout(check, delay);
   }
 
+  // P7D: bounded polling for run status pages (analysis, optimization, opportunity runs). The
+  // holder's data-bz-poll-state is the server's current state; data-bz-poll-url is a GET route of
+  // the same page. Up to 12 checks, 5 s apart; reload only when the fetched page reports another
+  // state. A failed request stops polling. The manual "Check status" link always works.
+  var runPoll = document.querySelector("[data-bz-poll-state][data-bz-poll-url]");
+  if (runPoll && window.fetch && window.DOMParser) {
+    var runStatus = runPoll.querySelector("[data-bz-poll-status]");
+    var runState = runPoll.getAttribute("data-bz-poll-state");
+    var runUrl = runPoll.getAttribute("data-bz-poll-url") || window.location.href;
+    var runAttempts = 0;
+    var runMax = 12;
+    var runDelay = 5000;
+    if (runStatus) runStatus.textContent = "This page checks the status automatically for about a minute.";
+    var runCheck = function () {
+      if (document.visibilityState === "hidden") { window.setTimeout(runCheck, runDelay); return; }
+      runAttempts += 1;
+      fetch(runUrl, { credentials: "same-origin", cache: "no-store", headers: { Accept: "text/html" } })
+        .then(function (response) {
+          var type = response.headers.get("Content-Type") || "";
+          return response.ok && type.indexOf("text/html") === 0 ? response.text() : Promise.reject(response.status);
+        })
+        .then(function (html) {
+          var doc = new DOMParser().parseFromString(html, "text/html");
+          var next = doc.querySelector("[data-bz-poll-state]");
+          if (!next || next.getAttribute("data-bz-poll-state") !== runState) {
+            if (runStatus) runStatus.textContent = "The status has changed. Loading the page.";
+            window.location.assign(runUrl);
+            return;
+          }
+          if (runAttempts < runMax) window.setTimeout(runCheck, runDelay);
+          else if (runStatus) runStatus.textContent = "Still in progress. Refresh the page later to check again.";
+        })
+        .catch(function () {
+          if (runStatus) runStatus.textContent = "Couldn't check automatically. Refresh the page to check the status.";
+        });
+    };
+    window.setTimeout(runCheck, runDelay);
+  }
+
+  // P7D report citations: after following an F-number link, the evidence entry offers a link back
+  // to that exact reference. Without scripts each entry keeps its "Back to contents" link.
+  document.querySelectorAll("a.bz-cite[id]").forEach(function (cite) {
+    cite.addEventListener("click", function () {
+      var target = document.getElementById(cite.getAttribute("href").slice(1));
+      if (!target) return;
+      document.querySelectorAll(".bz-report-entry.is-target").forEach(function (el) { el.classList.remove("is-target"); });
+      var entry = target.closest(".bz-report-entry") || target;
+      entry.classList.add("is-target");
+      var back = entry.querySelector("[data-bz-back-ref]");
+      if (back) {
+        back.setAttribute("href", "#" + cite.id);
+        back.hidden = false;
+      }
+    });
+  });
+
   // Deep link to a view state, e.g. advisory.html#ecommerce selects the E-commerce intake path.
   if (location.hash.length > 1) {
     var wanted = decodeURIComponent(location.hash.slice(1));

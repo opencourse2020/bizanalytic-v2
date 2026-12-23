@@ -1,0 +1,22 @@
+{% comment %}
+  P7D · report-level states that the report page itself never reaches (it renders an authorized
+  snapshot or the server returns 404), for the pages that lead to a report: delivery queued or
+  running, delivery failed, report not available, PDF temporarily unavailable. P8C wires the
+  commercial delivery states; nothing here grants or infers access.
+  Usage: {% include "components/report/unavailable.html" with state="failed" retry_url=... %}
+  state: queued | running | failed | unavailable | pdf_unavailable
+{% endcomment %}<section class="bz-card p-4 bz-status-card{% if state == 'failed' or state == 'unavailable' %} is-failed{% endif %}" aria-labelledby="report-state-title">
+  {% if state == "queued" or state == "running" %}
+  <div class="d-flex align-items-center gap-3 mb-2"><span class="bz-spinner" aria-hidden="true"></span><h2 class="h5 mb-0" id="report-state-title">Preparing your report</h2></div>
+  <p class="small mb-0" role="status">The report is being assembled from your analysis. This page doesn't change the request.</p>
+  {% elif state == "failed" %}
+  <h2 class="h5" id="report-state-title">The report couldn't be prepared</h2>
+  <p class="small">Your analysis and any payment are unaffected.{% if retry_url %} You can request the report again; a completed report is never duplicated.{% endif %}</p>
+  {% elif state == "pdf_unavailable" %}
+  <h2 class="h5" id="report-state-title">PDF temporarily unavailable</h2>
+  <p class="small mb-0">The web report remains available and shows the same content.</p>
+  {% else %}
+  <h2 class="h5" id="report-state-title">This report isn't available</h2>
+  <p class="small mb-0">It may belong to another workspace, or access to its sources changed.</p>
+  {% endif %}
+</section>
