@@ -1,5 +1,7 @@
 # P7D-CL completion report
 
+> **Historical record of 2026-12-17.** Every result here belongs to the baseline `3f7a369`, before P8B. CR numbers follow the P6B list. Current status and results: [P7D final frontend report](P7D_FINAL_FRONTEND_REPORT.md).
+
 **Assignment:** P7D-CL — Analytical Results, Optimization, Opportunities and Commercial Report Experience
 **Implementer:** Claude Code
 **Branch:** `frontend/p7d-reports-opportunities`, a separate worktree created from verified develop `3f7a369bd62e6a2b375269cbf1a85ea52f67953a` (includes the P7C technical integration `bdf4927`)

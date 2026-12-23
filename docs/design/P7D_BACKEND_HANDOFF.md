@@ -1,6 +1,6 @@
 # P7D backend handoff
 
-P7D-CL · Claude Code → Codex · branch `frontend/p7d-reports-opportunities` from `3f7a369`. Local work for owner review.
+P7D-CL-FINAL · Claude Code → Codex · branch `frontend/p7d-reports-opportunities`, reconciled with develop `27d49d43c19a486a61c7199292759c77a6046c85` (P8B included). First written on `3f7a369`; updated 2026-12-23 with the owner's dispositions. **Codex: start with the [contract dependency matrix](#contract-dependency-matrix-stage-a).**
 
 P7D changed no backend model, view, service, form, middleware, migration, setting, CI file, CSRF, authentication or feature gate. Every item below is a **request** for an additive backend adapter or context value. Each one names the frontend component that already consumes it, or is ready to. Nothing here asks to change analytics, optimization, opportunity rules, formulas, evidence selection, report assembly, entitlements or providers. Where an item touches a frozen area, it says so and needs the owner first.
 
@@ -14,8 +14,8 @@ Related: [analytical UX specification](P7D_ANALYTICAL_UX_SPECIFICATION.md), [rep
 | B-02 | Commercial context on `analytics:start` | analytics view, P8C | `p5b/start.html` | Saying what the commercial analysis will unlock |
 | B-03 | `retry_available` on a failed or stale run | analytics service | `p5b/detail.html` failed state | Precise retry wording |
 | B-04 | Display text for tool evidence values | optimization, opportunities | `p5c/detail.html`, `p5d/finding.html` | Formatted amounts on local tool pages |
-| B-05 | Structured report presentation projection | reports (additive) | `report/kpi_grid`, `compare_table`, `bar_chart` | CR-01, CR-04, CR-05, CR-06 in the report |
-| B-06 | Section type metadata | reports (additive) | `p6b/detail.html`, pdf-2 | CR-08 appendix ordering |
+| B-05 | Structured report presentation projection | reports (additive) | `report/kpi_grid`, `compare_table`, `bar_chart` | CR-01, CR-04 (charts), CR-05 (tables), CR-06 in the report |
+| B-06 | Section type metadata | reports (additive) | `p6b/detail.html`, pdf-2 | CR-09 appendix ordering |
 | B-07 | Backend scenario-1 payload builder | optimization (D-043, D-053) | wizard components | Guided scenario entry |
 | B-08 | Exact percentage to basis-point conversion | optimization form | `optimization/percent_field.html` | Guided entry |
 | B-09 | Readable cohort labels with canonical IDs | optimization | `optimization/group_picker.html` | Guided entry, readable screening |
@@ -26,6 +26,32 @@ Related: [analytical UX specification](P7D_ANALYTICAL_UX_SPECIFICATION.md), [rep
 | B-14 | Accessible citation names | reports (additive) | `report/section.html` | Meaningful link names |
 | B-15 | Opportunity presentation labels | opportunities | `p5d/finding.html` | Readable values, coverage and overlap |
 | B-16 | P6A detail prints the private source map | interpretation view | none (not restyled) | Restyling P6A safely |
+
+## Contract dependency matrix (Stage A)
+
+**CR numbering.** This document now uses the numbering in the owner's P7D-CL-FINAL assignment: CR-04 is charts, CR-05 is carrier and lane tables, CR-08 is evidence and traceability, CR-09 is the technical appendix and consolidation of repetition. The P6B completion report and the 2026-12-17 P7D entries use the older list (CR-04 tables, CR-05 charts, CR-08 appendix, CR-09 repetition). [Mapping](P7D_REPORT_PRESENTATION_SPECIFICATION.md#41-numbering)
+
+**Integration status words.** *Ready*: the template consumes the value as soon as it exists. *Component built*: reviewable, not wired, and may need the frontend change named. *Not started*: waits for the contract. No row is simulated, and no placeholder data reaches a production-facing page.
+
+| ID | Owner disposition | Template or component | Required backend context | Integration status | Required test | Outstanding dependency |
+|---|---|---|---|---|---|---|
+| B-01 | Authorized (D3) | `p5b/detail.html`, `analysis/processing`, `analysis/run_failure` | HTML response for browsers in commercial mode: `workspace`, `run.state`, `run.failure_code`, server-built next URL. JSON kept for its existing consumers | Component built; the template already renders all four states outside commercial mode | HTML and JSON negotiation; polling reloads on a state change; no next action before the server supplies it | Codex: how the response is negotiated, and the context names |
+| B-02 | Authorized (D3) | `p5b/start.html` | Server-authorized commercial context for the exact version | Not started; the page promises nothing commercial, and a test asserts it | Allowance available, exhausted and not configured | Codex: context names. The offer itself stays with P8C |
+| B-03 | Authorized (D3) | `p5b/detail.html` | `retry_available` boolean | Not started; the failed state always links to the confirmed POST, which the server decides | Retry shown only when true; an active run is reused | Codex |
+| B-04 | Authorized (D3) | `p5c/detail.html`, `p5d/finding.html` | Display strings from the revision-3 formatter beside raw values | Ready to replace the "(stored)" values | No more than the standard's decimals; raw value unchanged | Codex |
+| B-05 | Authorized (D4), versioned and immutable | `report/kpi_grid` (CR-01), `report/bar_chart` (CR-04), `report/compare_table` (CR-05), opportunity register (CR-06), action plan (CR-07) | The projection; see [B-05](#b-05-structured-report-presentation-projection) for the owner's required KPI fields | Component built, with known gaps: the KPI card has no unit, currency, numerator, denominator or limitations and takes one evidence reference; the chart cannot draw signed values. I will extend both to the real contract in Stage B | Zero, missing, partial and signed values; no parsing; old reports without a projection still render | Codex: published schema and version identifier |
+| B-06 | Authorized (D4) | `p6b/detail.html`, `report/contents`, `report/section` | Section type for each section | Not started; sections render in stored order | Appendix grouped last; historical reports unchanged | Codex |
+| B-07 | Authorized (D6), existing access only | `p5c/create.html`, `optimization/wizard_steps` | Server builder from posted fields to scenario-1, the existing validator, signed revision | Component built; temporary JSON entry remains | Review then submit; stale review; tampered revision; invalid field | Codex: form field names |
+| B-08 | Authorized (D6) | `optimization/percent_field` | Bound form fields; exact conversion on the server | Component built | 95.25 accepted; 95.251 and 100.01 rejected; zero, not applicable and omitted distinct | Codex |
+| B-09 | Authorized (D6) | `optimization/group_picker` | Rows with `group_id` and readable labels | Component built | Only `group_id` posted; long labels at 375 px | Codex |
+| B-10 | Authorized (D6), existing source values | `optimization/source_choice` | Bound choice field: quote, contract, hypothesis | Component built | Tokens posted unchanged; unknown token rejected | Codex |
+| B-11 | Authorized (D6) | `optimization/group_picker` pager | Page sizes 10/20/30, server URLs, private saved selections | Component built | Selections survive page changes, with and without JavaScript | Codex: where the draft is kept and when it expires |
+| B-12 | Authorized (D6), pinned references only | `optimization/case_return`, `p5d/finding.html`, `p5c/detail.html` | Exact execution and case, server-built return URL, unavailable state | Component built; `#case-N` anchors exist. No link is guessed today | Pinned case opens; foreign, missing or incompatible reference shows a generic state; never the latest run | Codex |
+| B-13 | Authorized (D3) | `report/unavailable` state `pdf_unavailable` | HTML 503 with a link to the web report | Component built | Status stays 503; web report reachable | Codex: template name |
+| B-14 | Authorized (D3) | `report/section.html` | Optional citation title | Ready for one small template change | Link name includes the evidence title; old reports keep "Evidence F1" | Codex |
+| B-15 | Authorized (D3) | `p5d/finding.html`, `opportunity/basis` | Labels and units for values, coverage and overlap | Ready to replace raw keys | No private reference printed | Codex |
+| B-16 | Authorized (D3), **privacy protection only** | none; `p6a` pages are not restyled | Projection without the private source map | No frontend work planned | Private map absent from the HTML | Codex |
+| Advisory | Authorized (D11), limited | `p6b/detail.html` closing panel, `components/advisory_cta.html` | None new: `advisory:inquiry` with `service=freight` and an optional exact report ID is on develop | Interface stable; wiring is Stage B (B7). Today the panel links to the public Freight Advisory page and shares nothing | Unchecked consent; foreign report rejected; fallback when the route is absent | None |
 
 ## B-01 Commercial analysis status context
 
@@ -47,7 +73,7 @@ Tool pages show stored values with a "(stored)" label because the evidence has n
 
 ## B-05 Structured report presentation projection
 
-**Why.** Report lines are display strings. CR-01, CR-04 and CR-05 need values the frontend may not parse. This is an **additive** projection computed by the backend from the sealed snapshot's evidence, delivered beside `document`. It is not a change to report-1.
+**Why.** Report lines are display strings. CR-01, CR-04 and CR-05 need values the frontend may not parse. (D4 authorizes this projection.) This is an **additive** projection computed by the backend from the sealed snapshot's evidence, delivered beside `document`. It is not a change to report-1.
 
 **Proposed shape** (the components already accept it). The values are illustrative, drawn from the synthetic seed; they are not product figures:
 
@@ -69,6 +95,23 @@ Tool pages show stored values with a "(stored)" label because the evidence has n
                      "display": "50.00 USD · scenario total", "ref": "opportunity-…"}]
 }
 ```
+
+**Owner requirements added on 2026-12-23 (D4, D5).** These replace anything narrower in the proposed shape. Codex names the fields; the frontend follows the published schema.
+
+The six KPIs, matched to the [metric registry](../contracts/ANALYTICAL_METRIC_REGISTRY.md). The mapping is my reading; **Codex to confirm**:
+
+| KPI | Registry metric | Denominator to show |
+|---|---|---|
+| Accepted shipment count | `shipment_count` | None |
+| Gross observed freight charges | `gross_charges` | None; coverage beside it |
+| Financial data coverage | `financial_coverage` | Accepted shipments |
+| Average eligible cost per shipment | `cost_per_shipment` | Eligible shipments |
+| Weighted cost per mile | `cost_per_mile` | Eligible miles |
+| On-time delivery rate | `on_time_rate` | Comparable planned and actual pairs, not accepted shipments |
+
+- Each KPI carries display value, unit, currency, numerator and denominator where applicable, coverage, availability status, evidence references (more than one is possible) and limitations. Unavailable is distinct from zero.
+- Charts cover cost, carrier, lane, service and time where evidence exists. Signed values need a backend-supplied direction and zero position as well as a magnitude, because the frontend does no arithmetic. A single 0–100 `scale` is not enough for them.
+- Tables keep the ranking, scope, coverage and lane direction of the selected evidence.
 
 Rules: `scale` is an integer 0–100 that the backend computes; labels are resolved by the backend, never aliases. Unavailable values carry a status and no scale. Nothing is summed across opportunities. The projection is versioned (for example `presentation-1`) and pinned to the snapshot.
 
@@ -108,4 +151,4 @@ Citations carry `label` (F1) and `target`. Link names are "Evidence F1". Add an 
 ## Observed, no request
 
 - In commercial mode, the optimization and opportunity routes return 404. Reports created outside commerce return 404 because `reports.services.history` filters through `commerce.permitted_reports`. Recorded, not changed. The report page was not seen with a sandbox entitlement.
-- The Playwright suite `tests/browser_p7b.py` was not run: Playwright is not installed here. Codex can run it with the P7D templates.
+- The Playwright suites `tests/browser_p7b.py` and `tests/browser_p8b.py` were not run: Playwright is not installed here. Codex can run them with the P7D templates.

@@ -266,8 +266,8 @@ Production overrides for the analytical journey, reports, optimization and oppor
 | Report states | `components/report/unavailable.html` | queued, running, failed, pdf_unavailable, unavailable |
 | Report closing | `.bz-report-closing.bz-no-print` | Verify before acting; nothing is a realized saving; Freight Advisory link |
 | KPI grid · **adapter** | `components/report/kpi_grid.html`; `.bz-kpi-grid`, `.bz-kpi-card` | CR-01. Display, status and coverage as delivered (B-05) |
-| Comparison table · **adapter** | `components/report/compare_table.html` | CR-04. Prints "N shown of M identified, K omitted" (B-05) |
-| Bar chart · **adapter** | `components/report/bar_chart.html`; `.bz-hbar` | CR-05. Backend `scale` only; bars `aria-hidden`; data table always present (B-05) |
+| Comparison table · **adapter** | `components/report/compare_table.html` | CR-05. Prints "N shown of M identified, K omitted" (B-05) |
+| Bar chart · **adapter** | `components/report/bar_chart.html`; `.bz-hbar` | CR-04. Backend `scale` only; bars `aria-hidden`; data table always present (B-05) |
 | Optimization outcome | `components/optimization/outcome.html` | "Optimal · proven", "Feasible · optimality unproven", "Screening · descriptive only" and the failure outcomes |
 | Scenario steps | `components/optimization/wizard_steps.html`; `ol.bz-wizard-steps` | Describe → Review and confirm → Run and verify, from the server's `review` flag |
 | Scenario JSON field | `templates/p5c/create.html`; `.bz-json-field`, `.bz-dependency` | The approved temporary entry, with the "Guided entry is waiting on the backend" note |

@@ -1,5 +1,18 @@
 # Cross-agent handoff
 
+## P7D-CL-FINAL Stage A · Claude Code to Codex and owner · 2026-12-23
+
+**Status: FRONTEND RECONCILED AND READY FOR BACKEND CONTRACT.** This replaces the status of the 2026-12-17 P7D-CL entry below, which describes uncommitted work.
+
+- **Use this common baseline:** develop `27d49d43c19a486a61c7199292759c77a6046c85`. Frontend: `frontend/p7d-reports-opportunities`, tested code `c69a6909ab69e93f8155a2f80d68652e89751573`; the branch head only adds documentation.
+- **Codex, please send for Stage B:** the exact backend SHA on that baseline, the published schema and version of the structured projection, context and form field names for B-01–B-16, how the HTML and JSON status responses are negotiated, and the first pdf-2 candidate files.
+- **Please confirm:** the metric registry mapping of the six KPIs, and how signed chart values are described. Both are in [B-05](docs/design/P7D_BACKEND_HANDOFF.md#b-05-structured-report-presentation-projection).
+- **CR numbers changed:** CR-04 is now charts, CR-05 tables, CR-08 evidence, CR-09 the appendix. [Mapping](docs/design/P7D_REPORT_PRESENTATION_SPECIFICATION.md#41-numbering)
+- **Shared files:** the P7D block in `DECISIONS.md` is the single record; please amend it instead of adding another. Until your handoff I will not edit `apps/`, `config/`, contracts or shared tests. Please leave `templates/`, `static/` and `tests/test_p7d_reports.py` to me; app-level templates you add under `apps/` are fine.
+- **Not done:** no PR, no merge into develop, no Stage B work. Playwright suites were not run here.
+
+[Stage A report](docs/design/P7D_FINAL_FRONTEND_REPORT.md) · [Dependency matrix](docs/design/P7D_BACKEND_HANDOFF.md#contract-dependency-matrix-stage-a)
+
 ## P8B closed after integrated verification
 
 PR #13 integrated the accepted advisory backend at `65c6ca5a00f40bdc9c325b5ec85947d35c2d76da`. All 497 PostgreSQL tests and the worker smoke passed on develop. P8C owns presentation. P9/P10 retain the production prerequisites, including support-managed consent withdrawal. Both feature freezes remain active. [P8B closeout](docs/architecture/P8B_CLOSEOUT_REPORT.md)

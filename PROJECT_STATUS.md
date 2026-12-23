@@ -1,5 +1,9 @@
 # Project status
 
+## P7D-CL-FINAL Stage A · 2026-12-23 (Claude Code)
+
+**P7D-CL-FINAL STAGE A COMPLETE — FRONTEND RECONCILED AND READY FOR BACKEND CONTRACT.** The accepted P7D frontend is merged with the P8B-inclusive develop `27d49d43c19a486a61c7199292759c77a6046c85` and published on `frontend/p7d-reports-opportunities`. On code `c69a6909ab69e93f8155a2f80d68652e89751573`, 513 tests, 177 templates, the migration checks and the worker smoke passed locally, and [hosted CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/51311675031) passed on the same SHA. No browser evidence exists on this baseline yet. Stage B waits for Codex's backend contract. P7D is not closed. [Report](docs/design/P7D_FINAL_FRONTEND_REPORT.md)
+
 ## P8B closed after integrated verification
 
 PR #13 integrated the accepted advisory backend at `65c6ca5a00f40bdc9c325b5ec85947d35c2d76da`. All 497 PostgreSQL tests and the worker smoke passed on develop. P8C owns presentation. P9/P10 retain the production prerequisites, including support-managed consent withdrawal. Both feature freezes remain active. [P8B closeout](docs/architecture/P8B_CLOSEOUT_REPORT.md)

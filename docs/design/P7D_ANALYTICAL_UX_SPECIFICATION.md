@@ -1,6 +1,8 @@
 # P7D analytical UX specification
 
-P7D-CL · Claude Code · branch `frontend/p7d-reports-opportunities` from verified develop `3f7a369bd62e6a2b375269cbf1a85ea52f67953a` (includes the P7C technical integration `bdf4927`). The work is local and awaits owner review.
+P7D-CL · Claude Code · branch `frontend/p7d-reports-opportunities` from verified develop `3f7a369bd62e6a2b375269cbf1a85ea52f67953a` (includes the P7C technical integration `bdf4927`).
+
+**Update 2026-12-23.** The owner accepted this baseline (P7D-D1). The branch is reconciled with develop `27d49d4`, which adds P8B's `advisory:inquiry` and `advisory:received` routes and changes none of the routes below. Backend requests B-01–B-16 are authorized; the [dependency matrix](P7D_BACKEND_HANDOFF.md#contract-dependency-matrix-stage-a) tracks them.
 
 This is the WP1 plan, written before implementation. It is the reference for the analytical journey, the mode boundaries and the page and component plan. The report document itself is specified separately in the [report presentation specification](P7D_REPORT_PRESENTATION_SPECIFICATION.md). Gaps that need Codex are in the [backend handoff](P7D_BACKEND_HANDOFF.md).
 
