@@ -86,5 +86,10 @@ urlpatterns = [
     # Shadows the temporary core/home.html view; reverse("core:home") still gives "/".
     path("", page("public/home.html")),
     path("", include(public_patterns)),
-    *project_urls.urlpatterns,
+    # Keep the P7A fallback harness independent of the later advisory adapter.
+    *(
+        route
+        for route in project_urls.urlpatterns
+        if getattr(route, "namespace", None) != "advisory"
+    ),
 ]

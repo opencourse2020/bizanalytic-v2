@@ -1,5 +1,17 @@
 # Project status
 
+## P8B closed after integrated verification
+
+PR #13 integrated the accepted advisory backend at `65c6ca5a00f40bdc9c325b5ec85947d35c2d76da`. All 497 PostgreSQL tests and the worker smoke passed on develop. P8C owns presentation. P9/P10 retain the production prerequisites, including support-managed consent withdrawal. Both feature freezes remain active. [P8B closeout](docs/architecture/P8B_CLOSEOUT_REPORT.md)
+
+## P8B owner accepted · controlled integration authorized
+
+The owner approved P8B-P01–P08 and G01–G07, including the provisional bands and rate limits, limited report metadata and production policy deferrals. P8C owns final advisory presentation. Closure requires successful integrated develop CI. [P8B reference](docs/architecture/P8B_COMPLETION_REPORT.md)
+
+## P8B advisory infrastructure · local owner review
+
+The local P8B backend on `backend/p8b-advisory` implements the two advisory forms, human qualification, scoped report sharing and local notifications. Local verification passed all 497 PostgreSQL tests, three browser regressions and the actual Redis/Celery worker smoke. The owner decision register keeps commercial definitions and launch policies provisional. [Completion and verification](docs/architecture/P8B_COMPLETION_REPORT.md) · [Owner decisions](docs/product/P8B_OWNER_DECISIONS.md)
+
 ## P7D-CL analytical and commercial report experience · 2026-12-17 (Claude Code)
 
 **P7D-CL COMPLETE — ANALYTICAL AND COMMERCIAL REPORT EXPERIENCE READY FOR OWNER REVIEW AND BACKEND COORDINATION.** Local and uncommitted on `frontend/p7d-reports-opportunities` (a separate worktree from verified develop `3f7a369`). Nothing was pushed, merged or opened as a PR.

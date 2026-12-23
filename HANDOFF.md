@@ -1,5 +1,17 @@
 # Cross-agent handoff
 
+## P8B closed after integrated verification
+
+PR #13 integrated the accepted advisory backend at `65c6ca5a00f40bdc9c325b5ec85947d35c2d76da`. All 497 PostgreSQL tests and the worker smoke passed on develop. P8C owns presentation. P9/P10 retain the production prerequisites, including support-managed consent withdrawal. Both feature freezes remain active. [P8B closeout](docs/architecture/P8B_CLOSEOUT_REPORT.md)
+
+## P8B owner accepted · controlled integration authorized
+
+The owner approved P8B-P01–P08 and G01–G07, including the provisional bands and rate limits, limited report metadata and production policy deferrals. P8C owns final advisory presentation. Closure requires successful integrated develop CI. [P8B reference](docs/contracts/P8B_FRONTEND_HANDOFF.md)
+
+## P8B advisory infrastructure · local owner review
+
+The service CTAs resolve `advisory:inquiry` with `service=freight` or `service=ecommerce` locally. P8C or a bounded frontend phase can consume the service-specific bound forms and generic confirmation. P7D can prefill an exact report ID for an eligible customer; sharing still requires explicit consent. The staff queue is available in Django admin. [Frontend handoff](docs/contracts/P8B_FRONTEND_HANDOFF.md) · [Consent and workflow](docs/contracts/P8B_ADVISORY_CONTRACT.md) · [Local verification](docs/architecture/P8B_COMPLETION_REPORT.md)
+
 ## P7D-CL · Claude Code to owner and Codex · 2026-12-17
 
 **Status: READY FOR OWNER REVIEW AND BACKEND COORDINATION.** This consumes the P7C closeout handoff below.

@@ -1,5 +1,9 @@
 # Decision register
 
+## P8B closed after integrated verification
+
+PR #13 integrated the accepted advisory backend at `65c6ca5a00f40bdc9c325b5ec85947d35c2d76da`. All 497 PostgreSQL tests and the worker smoke passed on develop. P8C owns presentation. P9/P10 retain the production prerequisites, including support-managed consent withdrawal. Both feature freezes remain active. [P8B closeout](docs/architecture/P8B_CLOSEOUT_REPORT.md)
+
 Approved means explicitly directed by the owner. Proposed means not yet authorized for implementation. Record changes as new entries referencing superseded decisions.
 
 | ID | Status | Decision | Rationale / follow-up |
@@ -324,3 +328,7 @@ Both feature freezes remain active. Production commerce stays disabled.
 ## P7C implementation record · 2026-12-17
 
 The existing P7C-D1–D5 approvals were fulfilled through the reconciled frontend and backend, including the H09 locked revision transition. G01/G02 were verified against the P8A-inclusive base and canonical sample hashes. G03 passed in Chromium and Firefox on the published integration revision. G04 passed on the integration head, PR merge candidate and integrated technical develop. G05 remains enforced through the existing production settings and commercial gates. H04 and H07 remain deferred, and H06 retains explicit reconfirmation. [Decision dispositions and CI evidence](docs/architecture/P7C_CLOSEOUT_REPORT.md)
+
+## P8B owner acceptance
+
+The owner accepted the local P8B implementation and verification, approved P8B-P01–P08 with the recorded provisional settings and production-policy deferrals, and approved safeguards P8B-G01–G07. P8C owns final advisory presentation. Controlled publication and integration into develop require successful local, browser, exact implementation, merge-candidate and post-merge checks. [Approved register](docs/product/P8B_OWNER_DECISIONS.md)
