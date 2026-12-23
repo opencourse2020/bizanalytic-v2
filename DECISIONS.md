@@ -1,5 +1,9 @@
 # Decision register
 
+## P8B closed after integrated verification
+
+PR #13 integrated the accepted advisory backend at `65c6ca5a00f40bdc9c325b5ec85947d35c2d76da`. All 497 PostgreSQL tests and the worker smoke passed on develop. P8C owns presentation. P9/P10 retain the production prerequisites, including support-managed consent withdrawal. Both feature freezes remain active. [P8B closeout](docs/architecture/P8B_CLOSEOUT_REPORT.md)
+
 Approved means explicitly directed by the owner. Proposed means not yet authorized for implementation. Record changes as new entries referencing superseded decisions.
 
 | ID | Status | Decision | Rationale / follow-up |
