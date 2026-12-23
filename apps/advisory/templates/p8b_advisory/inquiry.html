@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ service_label }} inquiry · BizAnalytic</title></head>
+<body><main><h1>{{ service_label }} inquiry</h1>
+<form method="post" action="{% url 'advisory:inquiry' %}?service={{ service }}">
+{% csrf_token %}{{ form.as_p }}
+<button type="submit">Submit inquiry</button>
+</form><p><a href="{% url 'advisory:inquiry' %}?service={{ service }}">Open a new form</a></p>
+</main></body></html>

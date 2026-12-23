@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "apps.interpretation",
     "apps.reports",
     "apps.commerce",
+    "apps.advisory",
 ]
 MIDDLEWARE = [
     "apps.core.public.indexing_headers",
