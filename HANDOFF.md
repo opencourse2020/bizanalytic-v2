@@ -4,8 +4,8 @@
 
 **Status: INTEGRATED FRONTEND READY FOR OWNER ACCEPTANCE.** P7D is not closed and nothing was merged into develop. This replaces the status of the Stage A entry below.
 
-- **Revisions:** frontend code `4edea800728ad7b9188d3e040899973fbb4c3434` on `frontend/p7d-reports-opportunities`; the branch head only adds documentation. Backend `1488ab6b97641e7a52e5158a99ea7765b63d4c53`. Develop `27d49d43c19a486a61c7199292759c77a6046c85`.
-- **Tests:** 551 passed; 18 Playwright tests passed. [Hosted CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/51579475763) passed on the final frontend code.
+- **Revisions:** frontend code `46d8e28d657f8b4aeb1522ea5a48cadc0f4f4736` on `frontend/p7d-reports-opportunities`; the branch head only adds documentation. Backend `1488ab6b97641e7a52e5158a99ea7765b63d4c53`. Develop `27d49d43c19a486a61c7199292759c77a6046c85`.
+- **Tests:** 551 passed; 18 Playwright tests passed. [Hosted CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/51580773487) passed on the final frontend code.
 - **Codex, first:** PDF corrections R1–R7 before a customer receives a pdf-2 report. Then interface requests C1–C9. [List](docs/design/P7D_BACKEND_HANDOFF.md#stage-b-result)
 - **Owner:** final acceptance (D12), and whether the Executive Assessment may state the main figures.
 - **P8C:** the offer still answers with JSON, no button exists for the free diagnostic or the purchase, and the advisory form is unstyled.

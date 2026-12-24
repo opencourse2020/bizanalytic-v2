@@ -29,7 +29,7 @@ Related: [analytical UX specification](P7D_ANALYTICAL_UX_SPECIFICATION.md), [rep
 
 ## Stage B result
 
-2026-12-24 · backend `1488ab6b97641e7a52e5158a99ea7765b63d4c53` · frontend `4edea800728ad7b9188d3e040899973fbb4c3434`
+2026-12-24 · backend `1488ab6b97641e7a52e5158a99ea7765b63d4c53` · frontend `46d8e28d657f8b4aeb1522ea5a48cadc0f4f4736`
 
 B-01–B-16 are integrated and tested. [Disposition matrix](P7D_FINAL_FRONTEND_REPORT.md#b-01b-16-disposition) Your contracts were followed without a backend change.
 

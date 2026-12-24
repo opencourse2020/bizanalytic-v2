@@ -1,7 +1,7 @@
 # P7D final screenshot index
 
 **Assignment:** P7D-CL-FINAL Stage B · 2026-12-24
-**Tested code:** `4edea800728ad7b9188d3e040899973fbb4c3434` (backend `1488ab6b97641e7a52e5158a99ea7765b63d4c53`), images 30–66 and 82. All were taken by `tests/browser_p7d_frontend.py` in Chrome.
+**Tested code:** `46d8e28d657f8b4aeb1522ea5a48cadc0f4f4736` (backend `1488ab6b97641e7a52e5158a99ea7765b63d4c53`), images 30–66 and 82. All were taken by `tests/browser_p7d_frontend.py` in Chrome.
 **Files:** `docs/design/screenshots/p7d/`
 
 All people, companies, routes and amounts are synthetic. **Dataset A** is the partial-coverage reference (359 of 360 records accepted). **Dataset B** is the complete one (1,080 records). For the pictures only, the fixed top bar was made to scroll with the page, so it doesn't cover content. Images 35, 46 and 50 show the first 3,200 pixels of a longer page.

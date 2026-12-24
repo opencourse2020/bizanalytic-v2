@@ -73,7 +73,7 @@ All of these ran on `c69a690` with my own isolated PostgreSQL and Redis. They re
 | Develop baseline | `27d49d43c19a486a61c7199292759c77a6046c85` |
 | Integrated backend | `1488ab6b97641e7a52e5158a99ea7765b63d4c53` (implementation `7257a079e5c8fd346b504c64e63cb4c268fdf6fe`); [CI 51565649814](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/51565649814) passed |
 | Merge of the backend | `a3f070c0ce58749b25098939b3bfa0bd62e8c3c7` |
-| Final frontend code | `4edea800728ad7b9188d3e040899973fbb4c3434` |
+| Final frontend code | `46d8e28d657f8b4aeb1522ea5a48cadc0f4f4736` |
 | Branch head | A documentation-only successor of the final code |
 
 ### Test results
@@ -85,9 +85,9 @@ All of these ran on `c69a690` with my own isolated PostgreSQL and Redis. They re
 | Templates | 189 compile |
 | Lock, lint, format, Django check, migrations | Clean, no drift |
 | Redis and Celery worker smoke | Passed |
-| Hosted CI | **Passed** on the final code `4edea80`: 551 tests and the worker smoke. [Run 51579475763](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/51579475763) |
+| Hosted CI | **Passed** on the final code `46d8e28`: 551 tests and the worker smoke. [Run 51580773487](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/51580773487) |
 
-The full suite, templates and static checks ran on `58cf194a56376bfc1168236b46fdc05692121e0d`. The only later code change is one added step in a browser test, and all 18 browser tests ran again after it. Hosted CI does not run the Playwright suites.
+The full suite, templates and static checks ran on `58cf194a56376bfc1168236b46fdc05692121e0d`. The later code changes are in one browser test file only: a check of the processing state, and requests now sent by Chrome with its own headers. All 18 browser tests ran again after them. Hosted CI does not run the Playwright suites.
 
 One existing test failed during the work: a page showed rounded amounts where the exact stored amount was expected. The page was corrected, not the test. In `tests/test_p7d_reports.py`, assertions about the Stage A placeholders were replaced by assertions about the real contract.
 
@@ -119,15 +119,15 @@ Every item was authorized by the owner (D3, D4, D6), delivered by Codex and is n
 | CR | Subject | Web report | PDF |
 |---|---|---|---|
 | CR-01 | KPI dashboard | **Complete.** Six approved KPIs with coverage, status, method and evidence | Complete; plain table |
-| CR-02 | Executive summary | **Complete for presentation.** The text states no figures (V6), which is an owner decision | Comes too late (V3) |
+| CR-02 | Executive summary | **Complete for presentation.** Same stored order as the PDF, reached by links in the dashboard (V3). The text states no figures (V6), which is an owner decision | Comes too late (V3) |
 | CR-03 | Numerical presentation | **Complete** | Complete, except internal codes in the register (V4) |
 | CR-04 | Charts | **Complete.** Zero line, signed values, gaps named, values always in text | Complete; one chart splits over two pages (V8) |
 | CR-05 | Carrier and lane tables | **Complete.** Shown and omitted counts stated | Complete; layout corrections (V8–V10) |
 | CR-06 | Opportunity register | **Complete.** No sum of findings | Complete; codes and missing contents entry (V4, V5) |
-| CR-07 | Action plan | **Complete.** Conditional steps, roles only, no dates | Complete; comes too late (V3) |
+| CR-07 | Action plan | **Complete.** Conditional steps, roles only, no dates. Near the end of the page, reached by a dashboard link (V3) | Complete; comes too late (V3) |
 | CR-08 | Evidence traceability | **Complete.** Every citation opens its entry and leads back | Links complete; duplicated labels (V1) |
 | CR-09 | Technical appendix | **Complete.** Separate group with its own introduction | Not separated from the body (V12) |
-| CR-10 | HTML and PDF alignment | **Complete for content.** No value or evidence line is missing from either | Layout corrections R1–R10 open; untagged (D9) |
+| CR-10 | HTML and PDF alignment | **Complete for content.** No value or evidence line is missing from either | Layout corrections R1–R10 open; untagged (D9). R3 changes the PDF's order, so the web order should follow it |
 
 ### Protected scope
 

@@ -5,7 +5,7 @@
 
 ## Verdict
 
-**The numbers can be trusted. The PDF layout is not yet at the standard of a paid report.** Every value matches the stored report and every link works. The PDF still reads as an evidence listing: the conclusions come after the tables, headings are left alone at the bottom of pages, and internal codes are printed. The web report does not have the layout defects, because the browser lays it out separately.
+**The numbers can be trusted. The PDF layout is not yet at the standard of a paid report.** Every value matches the stored report and every link works. The PDF still reads as an evidence listing: the conclusions come after the tables, headings are left alone at the bottom of pages, and internal codes are printed. The web report has no broken pages, stranded headings or internal codes, because it is laid out separately. It does keep the same stored order (V3) and wording (V6, V11).
 
 I recommend that Codex makes corrections R1–R7 before a pdf-2 report is shown to a customer. None of them removes content. Nothing was changed in the renderer, the candidates or the public sample.
 
@@ -40,7 +40,9 @@ The register lists the same findings and amounts in the same order in all three.
 - **Charts:** bars start at a visible zero line. Months without data say "Unavailable" and draw no bar.
 - **Tables:** header rows repeat after a page break. Long lane names wrap and are not cut.
 - **Evidence:** each F-number opens the right entry.
-- **Page numbers, header and footer** are on every page.
+- **Page numbers, header and footer** are on every page. The bookmark panel has 24 entries.
+- **Typography and brand** are consistent: one font family, one heading colour, readable body text. Every amount shows its currency or unit.
+- **Synthetic data is labelled** on the cover and in the header.
 
 ## Findings
 
@@ -50,7 +52,7 @@ Severity: **High** hurts a paying reader's trust or understanding. **Medium** sl
 |---|---|---|---|---|
 | V1 | Citation labels repeat the number: "F1 · F1 · Gross observed freight charges" | Every citation. A5, A14–A18; B7, B8, B25–B31 | High | Renderer |
 | V2 | Headings stand alone at the bottom of a page, away from their text | A8, A16, A17, A22; B5 ("Monthly shipment count", chart on B6), B14, B15, B27, B28, B33, B39, B42 | High | Renderer |
-| V3 | The conclusions come late. The Executive Assessment starts on B7, after four pages of tables. The Management Action Plan is on B30 of 43 | A5, A17; B7, B30 | High | Renderer order |
+| V3 | The conclusions come late. The Executive Assessment starts on B7, after four pages of tables. The Management Action Plan is on B30 of 43 | A5, A17; B7, B30. The web page has the same order, with links to both sections directly under the KPIs | High | Renderer order |
 | V4 | Internal codes are printed: "scenario_total", "observed_total", "unquantified · unquantified", "insufficient_evidence", "not_triggered" | Register A4, B6, B7. Evidence A13, B21, B36–B39 | High | Register: renderer. Evidence lines: stored text, so new reports only |
 | V5 | The contents page has no page numbers and no Opportunity register, and gives 24 entries equal weight. The register is also missing from the bookmarks | A2, B2 | High | Renderer |
 | V6 | The Executive Assessment states no figure. It says, for example, "Coverage determines which freight decisions the evidence can support" | A5, B7 | High | Owner: the interpretation contract is frozen |
@@ -63,6 +65,9 @@ Severity: **High** hurts a paying reader's trust or understanding. **Medium** sl
 | V13 | Two thirds of the cover is empty. It doesn't say who the report is for, that it is private, or that the interpretation is rule-based | A1, B1 | Medium | Renderer |
 | V14 | Place and carrier names are lower-case normalised labels ("flint bay, aa, US") | Throughout | Low | Backend labels |
 | V15 | Singular and plural: "1 rows", "1 observations", "−1 shipments" | A13, A19, B19 | Low | Stored text, new reports only |
+| V16 | Repetition: B10–B14 list the same carriers and lanes again that are in the tables on B3 and B4 | B3, B4, B10–B14 | Medium | Renderer |
+| V17 | Chart bars look almost equal, because the months differ little and bars start at zero. The caption "Relative to zero" doesn't explain this | A3, A4; B5, B6 | Low | Renderer caption |
+| V18 | "Delivery-pair coverage 0.00% · Partial coverage" reads as a contradiction | Dataset A evidence | Low | Backend status wording |
 
 ## Dataset B: why 43 pages, and what to do first
 
@@ -75,7 +80,7 @@ Severity: **High** hurts a paying reader's trust or understanding. **Medium** sl
 | 25–31 | Six interpretation sections and the Action Plan | Executive and manager |
 | 31–43 | Appendix with 59 cited entries | Auditor |
 
-The length is acceptable for a complete evidence record. The problem is that an executive has to pass 17 pages of measures to reach the actions. **No content should be removed now.** Improve order, navigation and layout first, then measure the length again.
+About a third of the length is the appendix. Another part is repetition: five pages of measured evidence list carriers and lanes that the tables on pages 3–4 already compare (V16). The length is acceptable for a complete evidence record. The problem is that an executive has to pass 17 pages of measures to reach the actions. **No content should be removed now.** The repeated carrier and lane lines carry their own coverage and limits, so they should become compact rows (R9), not disappear. Improve order, navigation and layout first, then measure the length again.
 
 ## Corrections proposed to Codex
 
@@ -91,10 +96,12 @@ All of these are presentation only. They keep every line, qualification and evid
 | R6 | Start the appendix on a new page under "Appendix · Evidence", and name the current section in the page header | V12 |
 | R7 | Keep each chart whole, avoid a single row on the next page, and print one sentence for an empty table | V8, V9 |
 | R8 | Coverage in its own column, or only where it is partial. Right-align numbers | V10 |
-| R9 | Print each entry's value, period, coverage and status as one labelled row. This should shorten the appendix without removing anything | V7 |
+| R9 | Print each entry's value, period, coverage and status as one labelled row, also for the repeated carrier and lane evidence. This should shorten the report without removing anything | V7, V16 |
 | R10 | Cover: workspace or dataset name, "Private", interpretation origin | V13 |
 
 R3, R5 and R6 were already in the [refinement specification](P7D_REPORT_PRESENTATION_SPECIFICATION.md#6-pdf-refinement-specification-for-codex) (§6.2, §6.6) and are not in this pdf-2. New rendering of already sealed pdf-2 reports would change their bytes, so Codex should decide between revising pdf-2 before its first real use and a pdf-3.
+
+If R3 is accepted, the web page should follow the same order, so that both versions stay aligned (CR-10). That is a small template change on my side.
 
 **Needs a contract change, not a layout change:** V11 needs a period and an entity name on each register finding and on each cited entry title, in a later presentation version. Stored reports stay as they are.
 

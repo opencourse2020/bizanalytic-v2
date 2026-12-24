@@ -2,7 +2,7 @@
 
 ## P7D-CL-FINAL Stage B · 2026-12-24 (Claude Code)
 
-**Integrated P7D frontend ready for owner acceptance; P7D is not closed.** Frontend code `4edea800728ad7b9188d3e040899973fbb4c3434` with backend `1488ab6b97641e7a52e5158a99ea7765b63d4c53`. 551 tests and 18 Playwright tests passed. [Hosted CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/51579475763) passed on the final frontend code. All 67 pages of the two pdf-2 candidates were inspected: the values are correct, and the layout needs corrections by Codex before customer use. Both feature freezes, the public sample and the production restrictions are unchanged. [Report](docs/design/P7D_FINAL_FRONTEND_REPORT.md#stage-b)
+**Integrated P7D frontend ready for owner acceptance; P7D is not closed.** Frontend code `46d8e28d657f8b4aeb1522ea5a48cadc0f4f4736` with backend `1488ab6b97641e7a52e5158a99ea7765b63d4c53`. 551 tests and 18 Playwright tests passed. [Hosted CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/51580773487) passed on the final frontend code. All 67 pages of the two pdf-2 candidates were inspected: the values are correct, and the layout needs corrections by Codex before customer use. Both feature freezes, the public sample and the production restrictions are unchanged. [Report](docs/design/P7D_FINAL_FRONTEND_REPORT.md#stage-b)
 
 ## P7D-CL-FINAL Stage A · 2026-12-23 (Claude Code)
 

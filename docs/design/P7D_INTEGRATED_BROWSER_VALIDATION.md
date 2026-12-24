@@ -1,7 +1,7 @@
 # P7D integrated browser validation
 
 **Assignment:** P7D-CL-FINAL Stage B · Claude Code · 2026-12-24
-**Tested code:** `4edea800728ad7b9188d3e040899973fbb4c3434` on `frontend/p7d-reports-opportunities`, which contains backend `1488ab6b97641e7a52e5158a99ea7765b63d4c53`
+**Tested code:** `46d8e28d657f8b4aeb1522ea5a48cadc0f4f4736` on `frontend/p7d-reports-opportunities`, which contains backend `1488ab6b97641e7a52e5158a99ea7765b63d4c53`
 **Result:** 18 of 18 Playwright tests passed. No item on the owner's list of 24 is blocked.
 
 ## Suites
@@ -24,7 +24,7 @@
 - Test sessions are created on the server and given to the browser as a cookie. The sign-in form itself is tested in the P7B suite.
 - Background jobs run inside the request, except in the worker test, which uses Redis and a separate Celery worker.
 - Three situations are produced on purpose: a renderer error, a stalled or failed run set in the database, and a report sealed with the previous presentation revision. That report was created during the test; it is not an old production record.
-- P8C owns the visible offer, so no button exists yet for a free diagnostic or a delivery. The test sends those requests from the customer's browser session to the real routes, with the page's CSRF token and origin.
+- P8C owns the visible offer, so no button exists yet for a free diagnostic or a delivery. For these, and for the missing-token and altered-revision checks, a script in the open page sends the request. Chrome adds the cookies, `Origin` and `Referer` itself. All other POSTs are ordinary form submissions.
 - Chrome's mobile sizes were tested, not physical phones. Safari and screen readers were not tested.
 
 ## The 24 required checks
@@ -73,7 +73,7 @@ Open items for Codex are in the [backend handoff](P7D_BACKEND_HANDOFF.md#stage-b
 
 ## How to repeat
 
-Use your own PostgreSQL and Redis, set the variables listed in `README.md`, then:
+Use your own PostgreSQL and Redis. Set the connection variables named in `.env.example` and a separate `PRIVATE_ROOT`, then:
 
 ```sh
 uv run --locked --with playwright==1.66.0 pytest tests/browser_p7b.py tests/browser_p8b.py tests/browser_p7d.py tests/browser_p7d_frontend.py
