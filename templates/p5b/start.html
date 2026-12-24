@@ -8,8 +8,10 @@
   The GET only builds an in-memory snapshot (services.snapshot) and creates nothing: no run,
   report, purchase, delivery or allowance use. The POST is a native CSRF-protected form posting
   to this same URL; the server derives every input from the version, never from the page.
-  Commercial sandbox: the server decides what follows the POST (P8A). This page promises no
-  report, price or allowance; P8C owns the offer. tests/browser_p7b.py relies on the field name
+  commercial_mode and commercial_access (commercial sandbox only): remaining_diagnostics is null
+  (allowance not configured), 0 or a count; reports lists the already delivered reports for this
+  exact version. Both are server decisions and are only repeated here: no price, no purchase and
+  no promise of a further report (P8C owns the offer). tests/browser_p7b.py relies on the field name
   `confirm` and on this form's button being the first visible non-logout form button.
 {% endcomment %}
 {% block title %}Prepare analysis · Version {{ version.number }}{% endblock %}
@@ -67,6 +69,24 @@
         <button type="submit" class="btn btn-bz-primary w-100" data-bz-busy-label="Starting…">Start analysis<span class="visually-hidden"> of version {{ version.number }}</span></button>
       </form>
     </section>
+
+    {% if commercial_mode %}
+    <section class="bz-card p-4 mb-4" aria-labelledby="access-title" data-bz-access>
+      <h2 class="h6 mb-2" id="access-title">Your reports for this version</h2>
+      {% if commercial_access.reports %}
+      <ul class="bz-access-list">{% for report in commercial_access.reports %}<li><a href="{{ report.url }}">{% if report.kind == "advanced" %}Open the advanced report{% elif report.kind == "diagnostic" %}Open the free diagnostic{% else %}Open the report{% endif %}</a></li>{% endfor %}</ul>
+      {% else %}
+      <p class="small mb-2">No report has been delivered for version {{ version.number }} yet.</p>
+      {% endif %}
+      {% if commercial_access.remaining_diagnostics is None %}
+      <p class="small bz-text-muted mb-0">The free diagnostic allowance isn't available at the moment.</p>
+      {% elif commercial_access.remaining_diagnostics == 0 %}
+      <p class="small bz-text-muted mb-0">This workspace has used its free diagnostics. Reports you already have stay available.</p>
+      {% else %}
+      <p class="small bz-text-muted mb-0">{{ commercial_access.remaining_diagnostics }} free diagnostic{{ commercial_access.remaining_diagnostics|pluralize }} left in this workspace. Starting an analysis doesn't use one.</p>
+      {% endif %}
+    </section>
+    {% endif %}
 
     <section class="bz-card p-4 mb-4" aria-labelledby="after-title">
       <h2 class="h6 mb-3" id="after-title">What happens next</h2>

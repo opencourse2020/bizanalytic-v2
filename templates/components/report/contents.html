@@ -1,11 +1,20 @@
 {% comment %}
-  P7D · report contents. One link per report-1 section, in document order; targets are the
-  section ids the report page assigns (report-section-N). A <details> that is open by default:
-  on wide screens it is a sticky rail, on narrow screens a collapsible list. Hidden in print.
-  Usage: {% include "components/report/contents.html" with sections=document.sections %}
+  P7D · report contents. Revision 4 documents list the dashboard parts first, then every stored
+  section in document order under its own anchor (section.id); older documents have no id and use
+  the page's positional anchor (report-section-N). Group labels follow the backend's section type.
+  A <details> that is open by default: a sticky rail on wide screens, a collapsible list on narrow
+  ones. Hidden in print.
+  Usage: {% include "components/report/contents.html" with document=document %}
 {% endcomment %}<details class="bz-report-toc" id="report-contents" open>
-  <summary>Contents <span class="bz-text-muted fw-normal">· {{ sections|length }} section{{ sections|length|pluralize }}</span></summary>
+  <summary>Contents <span class="bz-text-muted fw-normal">· {{ document.sections|length }} section{{ document.sections|length|pluralize }}</span></summary>
   <nav aria-label="Report contents">
-    <ol>{% for section in sections %}<li><a href="#report-section-{{ forloop.counter }}">{{ section.title }}</a></li>{% endfor %}</ol>
+    {% if document.presentation %}
+    <ul class="bz-toc-lead">
+      <li><a href="#report-dashboard">Executive KPI dashboard</a></li>
+      <li><a href="#report-comparisons">Comparative evidence</a></li>
+      {% if document.kind == "advanced" %}<li><a href="#report-register">Opportunity register</a></li>{% endif %}
+    </ul>
+    {% endif %}
+    <ol>{% for section in document.sections %}<li>{% ifchanged section.type %}{% if section.type == "analysis" %}<span class="bz-toc-group">Measured evidence</span>{% elif section.type == "interpretation" %}<span class="bz-toc-group">Interpretation</span>{% elif section.type == "action_plan" %}<span class="bz-toc-group">Action</span>{% elif section.type == "appendix" %}<span class="bz-toc-group">Appendix</span>{% endif %}{% endifchanged %}<a href="#{% if section.id %}{{ section.id }}{% else %}report-section-{{ forloop.counter }}{% endif %}">{{ section.title }}</a></li>{% endfor %}</ol>
   </nav>
 </details>

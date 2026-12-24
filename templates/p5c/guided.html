@@ -1,0 +1,168 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% comment %}
+  P7D (B5) override of apps/optimization/templates/p5c/guided.html · optimization:guided.
+  Guided scenario planner on a completed screening. Local review tool: the server returns 404 in
+  the commercial sandbox and outside local and test environments.
+  Context: workspace, screening_id, analysis, groups (this page, backend labels), page, page_size,
+  selected {group_id: cohort}, selected_rows, version, revision, reviewed, errors, source_choices,
+  selected_key, cohort_form, offers, plan_form, totals, variations. On 400 for a bad page or on 409
+  for a stale draft only workspace and error are supplied.
+  Everything is server-side and works without scripts: links pick a page or a group, GET forms set
+  how many rows to show, POST forms save a group, review the plan or submit it. The draft lives
+  on the server, so selections survive paging. Each POST carries the draft `version`; another tab
+  that saved first makes it stale (409). Any saved change clears the review, so only the exact
+  reviewed plan, with its signed `revision`, can be submitted. The browser builds no scenario.
+{% endcomment %}
+{% block title %}Plan a scenario{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/pages/analysis.css' %}">{% endblock %}
+{% block breadcrumbs %}{% url 'workspaces:home' as u_home %}{% if u_home %}<li><a href="{{ u_home }}">Overview</a></li>{% endif %}<li><a href="{% url 'optimization:history' workspace.pk %}">Carrier allocation</a></li>{% if screening_id %}<li><a href="{% url 'optimization:detail' workspace.pk screening_id %}">Execution {{ screening_id }}</a></li>{% endif %}<li aria-current="page">Plan a scenario</li>{% endblock %}
+{% block main %}
+{% if error %}
+<section class="bz-card p-4 bz-status-card is-failed bz-ingest-narrow" aria-labelledby="stale-title" data-bz-guided-error>
+  <h1 class="h4" id="stale-title">{% if request.method == "POST" %}This plan changed somewhere else{% else %}This page of the plan isn't available{% endif %}</h1>
+  <div class="alert alert-danger small" role="alert">{{ error }}</div>
+  {% if request.method == "POST" %}
+  <p class="small">Your last entry wasn't saved, and nothing was submitted. Everything saved before it is kept.</p>
+  <a class="btn btn-bz-primary" href="{{ request.get_full_path }}">Reload the saved plan</a>
+  {% else %}
+  <p class="small">Your saved plan is unchanged.</p>
+  <a class="btn btn-bz-primary" href="{{ request.path }}">Open the first page</a>
+  {% endif %}
+</section>
+{% else %}{% with currency=analysis.context.options.currency %}
+<div class="bz-page-header">
+  <p class="bz-page-kicker mb-1">Analysis {{ analysis.pk }} · version {{ analysis.context.number }} · {{ currency }}</p>
+  <h1>Plan a carrier allocation</h1>
+  <p class="bz-text-muted mb-0">Describe one planning period: the lanes, the offers you hold and your limits. The result is conditional on what you enter. It is never a realized saving.</p>
+</div>
+{% include "components/analysis/tool_banner.html" with what="Scenario planning" %}
+{% if revision %}{% include "components/optimization/wizard_steps.html" with current="submit" %}{% elif selected and not selected_key %}{% include "components/optimization/wizard_steps.html" with current="plan" %}{% else %}{% include "components/optimization/wizard_steps.html" with current="groups" %}{% endif %}
+{% if errors %}
+<div class="bz-form-error-summary" role="alert" tabindex="-1" data-bz-error-summary aria-labelledby="bz-error-summary-title">
+  <h2 class="h6 mb-1" id="bz-error-summary-title">That entry wasn't saved</h2>
+  <p class="small mb-1">The server refused it for the reason below. The forms show the last saved values, so enter the change again.</p>
+  {% for message in errors %}<div class="small bz-server-error">{{ message|linebreaksbr }}</div>{% endfor %}
+</div>
+{% endif %}
+
+<section class="bz-card p-4 mb-4" aria-labelledby="lanes-title" id="lanes">
+  <h2 class="h5" id="lanes-title">1 · Choose lanes and enter offers</h2>
+  <p class="small bz-text-muted">{{ selected|length }} group{{ selected|length|pluralize }} in the plan, covering {{ selected_rows }} historical shipment{{ selected_rows|pluralize }}. Your plan is saved on the server and kept when you change page.</p>
+  {% for row in groups %}
+  <div class="bz-group-row{% if row.group_id == selected_key %} is-open{% endif %}">
+    <div class="d-flex flex-wrap justify-content-between gap-2 align-items-start">
+      <div class="min-w-0">
+        <h3 class="bz-lane h6 mb-1">{{ row.lane_label }}</h3>
+        <p class="bz-group-attrs mb-0">{% for name, value in row.attributes.items %}{% if value and value != "Not recorded" %}{% include "components/optimization/attribute.html" with name=name %}: {% include "components/optimization/attribute_value.html" with name=name value=value %} · {% endif %}{% endfor %}{{ row.eligible_count }} shipments · {{ row.carrier_count }} carrier{{ row.carrier_count|pluralize }}</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        {% for key in selected %}{% if key == row.group_id %}<span class="bz-chip bz-chip-success">In the plan</span>{% endif %}{% endfor %}
+        {% if row.group_id == selected_key %}<span class="bz-chip bz-chip-info">Open below</span>{% else %}<a class="btn btn-bz-outline btn-sm" href="{% querystring group=row.group_id offers=None variations=None %}#group-form">Enter offers<span class="visually-hidden"> for {{ row.lane_label }}</span></a>{% endif %}
+      </div>
+    </div>
+    <details class="bz-kpi-basis"><summary>What these carriers charged<span class="visually-hidden"> on {{ row.lane_label }}</span></summary>
+      <p class="bz-group-attrs mb-2">Observed in your data. A new offer needs its own evidence.</p>
+      {% include "components/optimization/group_carriers.html" with row=row %}
+    </details>
+  </div>
+  {% empty %}<div class="bz-empty"><p class="small mb-0"><strong>No lane qualifies.</strong> No record in this screening could be placed in an exact group.</p></div>
+  {% endfor %}
+  {% include "components/optimization/group_pager.html" with page=page %}
+</section>
+
+{% if selected_key %}
+<section class="bz-card p-4 mb-4 bz-confirm-card" aria-labelledby="group-title" id="group-form">
+  {% for row in groups %}{% if row.group_id == selected_key %}<p class="bz-page-kicker mb-1">Demand and offers</p><h2 class="h5" id="group-title">{{ row.lane_label }}</h2>
+  <datalist id="observed-carriers">{% for c in row.carriers %}<option value="{{ c.label }}"></option>{% endfor %}</datalist>{% endif %}{% endfor %}
+  <form method="get" class="bz-row-count mb-4">
+    <input type="hidden" name="page" value="{{ page.number }}"><input type="hidden" name="page_size" value="{{ page_size }}"><input type="hidden" name="group" value="{{ selected_key }}">
+    <div><label for="offer-rows">How many carrier offers?</label><input class="form-control" id="offer-rows" type="number" name="offers" min="1" max="200" value="{{ offers|length }}" required></div>
+    <button class="btn btn-bz-outline btn-sm">Update rows</button>
+    <p class="form-text mb-0">Set this first. Changing it reloads the saved values.</p>
+  </form>
+  <form method="post" class="bz-guided-form" data-bz-guided="group">
+    {% csrf_token %}<input type="hidden" name="version" value="{{ version }}"><input type="hidden" name="group_id" value="{{ selected_key }}"><input type="hidden" name="offers-TOTAL_FORMS" value="{{ offers|length }}"><input type="hidden" name="offers-INITIAL_FORMS" value="0">
+    <fieldset class="bz-field-grid"><legend>Demand and service</legend>
+      {% include "components/optimization/field.html" with field=cohort_form.demand label="Shipments to plan" kind="whole" help="For the whole planning period." %}
+      {% include "components/optimization/field.html" with field=cohort_form.terms label="Service terms" help="One description every offer must meet." %}
+      {% include "components/optimization/field.html" with field=cohort_form.service label="Service measure" kind="choice" help="If not applicable, enter na for every service percentage." %}
+      {% include "components/optimization/field.html" with field=cohort_form.target label="On-time target (%)" kind="percent" na=True help="For the group, such as 95.25." %}
+      {% include "components/optimization/field.html" with field=cohort_form.qualification label="Minimum to qualify (%)" kind="percent" na=True help="A carrier below this isn't used." %}
+    </fieldset>
+    {% for form in offers %}
+    <fieldset class="bz-field-grid"><legend>Carrier offer {{ forloop.counter }}</legend>
+      {% include "components/optimization/field.html" with field=form.carrier label="Carrier" list="observed-carriers" %}
+      {% include "components/optimization/field.html" with field=form.eligible label="Can it serve this lane?" kind="choice" %}
+      {% include "components/optimization/field.html" with field=form.cost label="All-in cost per shipment" kind="cost" help=currency %}
+      {% include "components/optimization/field.html" with field=form.source label="Where the cost comes from" kind="choice" %}
+      {% include "components/optimization/field.html" with field=form.reference label="Evidence reference" help="Quote or contract number, or your reasoning." %}
+      {% include "components/optimization/field.html" with field=form.effective label="Valid from" kind="date" %}
+      {% include "components/optimization/field.html" with field=form.expiry label="Valid until" kind="date" help="Must cover the planning period." %}
+      {% include "components/optimization/field.html" with field=form.capacity label="Capacity on this lane" kind="count" na=True help="Shipments." %}
+      {% include "components/optimization/field.html" with field=form.minimum label="Minimum commitment" kind="count" na=True help="Shipments." %}
+      {% include "components/optimization/field.html" with field=form.share label="Highest share allowed (%)" kind="percent" na=True %}
+      {% include "components/optimization/field.html" with field=form.quality label="Expected on-time (%)" kind="percent" na=True %}
+      {% include "components/optimization/field.html" with field=form.baseline label="Shipments in today's plan" kind="whole" help="All offers together must equal the shipments to plan." %}
+    </fieldset>
+    {% endfor %}
+    <div class="d-flex flex-wrap gap-2">
+      <button class="btn btn-bz-primary" name="action" value="save_group">Save this lane</button>
+      {% for key in selected %}{% if key == selected_key %}<button class="btn btn-bz-outline" name="action" value="remove_group" formnovalidate>Remove from the plan</button>{% endif %}{% endfor %}
+      <a class="small align-self-center" href="{% querystring group=None offers=None %}">Close without saving</a>
+    </div>
+  </form>
+</section>
+{% endif %}
+
+{% if totals %}
+<section class="bz-card p-4 mb-4" aria-labelledby="plan-title" id="plan">
+  <h2 class="h5" id="plan-title">2 · Review the whole plan</h2>
+  <p class="small bz-text-muted">These settings apply to every lane in the plan. The server checks all of them together.</p>
+  <form method="get" class="bz-row-count mb-4">
+    <input type="hidden" name="page" value="{{ page.number }}"><input type="hidden" name="page_size" value="{{ page_size }}">
+    <div><label for="variation-rows">How many what-if variations?</label><input class="form-control" id="variation-rows" type="number" name="variations" min="0" max="4" value="{{ variations|length }}" required></div>
+    <button class="btn btn-bz-outline btn-sm">Update rows</button>
+    <p class="form-text mb-0">Up to 4. Each changes one input and runs on its own.</p>
+  </form>
+  <form method="post" class="bz-guided-form" data-bz-guided="review">
+    {% csrf_token %}<input type="hidden" name="version" value="{{ version }}"><input type="hidden" name="action" value="review">
+    <input type="hidden" name="totals-TOTAL_FORMS" value="{{ totals|length }}"><input type="hidden" name="totals-INITIAL_FORMS" value="0"><input type="hidden" name="variations-TOTAL_FORMS" value="{{ variations|length }}"><input type="hidden" name="variations-INITIAL_FORMS" value="0">
+    <fieldset class="bz-field-grid"><legend>Planning period</legend>
+      {% include "components/optimization/field.html" with field=plan_form.start label="Starts" kind="date" %}
+      {% include "components/optimization/field.html" with field=plan_form.end label="Ends" kind="date" %}
+      {% include "components/optimization/field.html" with field=plan_form.assumptions label="Assumptions" help="What must hold for this plan to be valid." %}
+      {% include "components/optimization/field.html" with field=plan_form.provenance label="Source of demand" help="Where the planned shipments come from." %}
+    </fieldset>
+    <fieldset class="bz-field-grid"><legend>Total capacity of each carrier</legend>
+      {% for form in totals %}<input type="hidden" name="{{ form.carrier.html_name }}" value="{{ form.carrier.value }}">{% include "components/optimization/field.html" with field=form.capacity label=form.carrier.value kind="count" na=True help="Shipments across all lanes." %}{% endfor %}
+    </fieldset>
+    {% if variations %}<datalist id="plan-carriers">{% for form in totals %}<option value="{{ form.carrier.value }}"></option>{% endfor %}<option value="na"></option></datalist>{% endif %}
+    {% for form in variations %}
+    <fieldset class="bz-field-grid"><legend>Variation {{ forloop.counter }}</legend>
+      <div class="bz-field"><label for="{{ form.cohort.id_for_label }}">Lane</label><select class="form-select" id="{{ form.cohort.id_for_label }}" name="{{ form.cohort.html_name }}" required aria-describedby="{{ form.cohort.id_for_label }}-help"><option value="">Choose…</option><option value="na">All lanes (total capacity only)</option>{% for key, cohort in selected.items %}<option value="{{ key }}">{% for g in groups %}{% if g.group_id == key %}{{ g.lane_label }} · {% endif %}{% endfor %}{{ cohort.terms }}</option>{% endfor %}</select><p class="form-text mb-0" id="{{ form.cohort.id_for_label }}-help">A total capacity change applies to all lanes.</p></div>
+      {% include "components/optimization/field.html" with field=form.carrier label="Carrier" list="plan-carriers" help="Enter na when you change the on-time target." %}
+      <div class="bz-field"><label for="{{ form.field.id_for_label }}">What changes</label><select class="form-select" id="{{ form.field.id_for_label }}" name="{{ form.field.html_name }}" required><option value="">Choose…</option>{% for value, text in form.fields.field.choices %}<option value="{{ value }}">{% if value == "cost" %}Cost per shipment{% elif value == "capacity" %}Capacity on this lane{% elif value == "total" %}Total capacity{% elif value == "target" %}On-time target (%){% elif value == "share" %}Highest share (%){% else %}{{ text }}{% endif %}</option>{% endfor %}</select></div>
+      {% include "components/optimization/field.html" with field=form.value label="New value" help="In the unit of what changes, such as 210.50, 12 or 95." %}
+      {% include "components/optimization/field.html" with field=form.assumption label="Why this could happen" %}
+    </fieldset>
+    {% endfor %}
+    <button class="btn btn-bz-primary">Check the whole plan</button>
+  </form>
+</section>
+{% endif %}
+
+{% if revision %}
+<section class="bz-card p-4 mb-4 bz-confirm-card" aria-labelledby="confirm-title" id="confirm">
+  <h2 class="h5" id="confirm-title">3 · Confirm and run</h2>
+  <p class="small bz-text-muted">The plan passed the input checks. That doesn't mean it is feasible: the model and an independent check decide that. Changing anything above needs a new review.</p>
+  {% include "components/optimization/review_summary.html" with reviewed=reviewed groups=groups source_choices=source_choices %}
+  <form method="post" class="mt-4" data-bz-guided="submit" data-bz-submit-once>
+    {% csrf_token %}<input type="hidden" name="action" value="submit"><input type="hidden" name="version" value="{{ version }}"><input type="hidden" name="revision" value="{{ revision }}">
+    <div class="bz-confirm-check mb-3"><input type="checkbox" class="form-check-input" id="guided-confirm" name="confirm" required><label for="guided-confirm">I checked these inputs and assumptions, and I want to run exactly this plan.</label></div>
+    <button class="btn btn-bz-primary" data-bz-busy-label="Submitting…">Run this plan</button>
+  </form>
+</section>
+{% endif %}
+{% endwith %}{% endif %}
+{% endblock %}

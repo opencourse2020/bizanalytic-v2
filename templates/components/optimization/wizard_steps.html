@@ -1,8 +1,15 @@
 {% comment %}
-  P7D · scenario steps indicator. Static: it reflects the server's `review` flag only.
-  Usage: {% include "components/optimization/wizard_steps.html" with current="describe" %}  (describe | confirm)
+  P7D · scenario steps indicator. Static: it reflects server state only.
+  Usage: {% include "components/optimization/wizard_steps.html" with current="describe" %}
+  current: describe | confirm (JSON entry); groups | plan | submit (guided planner)
 {% endcomment %}<ol class="bz-wizard-steps" aria-label="Scenario steps">
+{% if current == "groups" or current == "plan" or current == "submit" %}
+  <li{% if current == "groups" %} aria-current="step"{% endif %}>1 · Lanes and offers</li>
+  <li{% if current == "plan" %} aria-current="step"{% endif %}>2 · Review the plan</li>
+  <li{% if current == "submit" %} aria-current="step"{% endif %}>3 · Confirm and run</li>
+{% else %}
   <li{% if current == "describe" %} aria-current="step"{% endif %}>1 · Describe inputs</li>
   <li{% if current == "confirm" %} aria-current="step"{% endif %}>2 · Review and confirm</li>
   <li>3 · Run and verify</li>
+{% endif %}
 </ol>

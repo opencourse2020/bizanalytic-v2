@@ -9,9 +9,11 @@
   (tests/test_p6b_references.py renders it without a request).
   Diagnostic and advanced reports share these components; their difference is the server's
   document (kind, sections, origin) and the server's `download` flag, never a template decision.
-  The document is presentation strings only (Numerical Presentation Standard rev. 3): lines are
-  escaped and unparsed; charts, KPI cards and comparison tables wait for the structured projection
-  requested in docs/design/P7D_BACKEND_HANDOFF.md (B-05).
+  Revision 4 documents also carry `presentation` (presentation-1). It is read from the document, not
+  from the separate context value, so the view and that request-less render cannot differ. Older
+  documents have none and render their stored sections in stored order, unchanged.
+  advisory_url (view only, may be None) is the P8B inquiry route with this report's id. The inquiry
+  form asks for consent before the id, type and date are shared; report content is never sent.
 {% endcomment %}
 {% block title %}{{ document.title }}{% endblock %}
 {% block page_css %}<link rel="stylesheet" href="{% static 'css/pages/analysis.css' %}">{% endblock %}
@@ -21,8 +23,9 @@
   {% include "components/report/identity.html" with document=document download=download report_id=report_id %}
   {% include "components/report/origin.html" with origin=document.interpretation_origin reason=document.interpretation_reason %}
   <div class="bz-report-layout">
-    {% include "components/report/contents.html" with sections=document.sections %}
+    {% include "components/report/contents.html" with document=document %}
     <div>
+      {% if document.presentation %}{% include "components/report/dashboard.html" with presentation=document.presentation document=document %}{% endif %}
       {% for section in document.sections %}
         {% include "components/report/section.html" with section=section snum=forloop.counter %}
       {% empty %}
@@ -32,7 +35,10 @@
       <aside class="bz-report-closing bz-no-print" aria-labelledby="closing-title">
         <h2 class="h5 mb-1" id="closing-title">Acting on this report</h2>
         <p class="small mb-2">Verify coverage, comparability and contract terms before acting on any finding. Figures here are observed or conditional; none is a realized saving.</p>
-        {% if u_advisory %}<p class="small mb-0">For help planning the next steps, see <a href="{{ u_advisory }}">Freight Advisory</a>. Nothing from this report is shared unless you choose to share it.</p>{% endif %}
+        {% if advisory_url %}
+        <p class="small mb-3">Want help deciding what to do next? You can ask the Freight Advisory team. The inquiry form is prefilled with this report's number only. Its identifier, type and creation date are shared only if you tick the consent box there, and none of its figures are sent.</p>
+        <a class="btn btn-bz-outline btn-sm" href="{{ advisory_url }}" data-bz-advisory>Ask Freight Advisory about this report</a>
+        {% elif u_advisory %}<p class="small mb-0">For help planning the next steps, see <a href="{{ u_advisory }}">Freight Advisory</a>. Nothing from this report is shared unless you choose to share it.</p>{% endif %}
       </aside>
     </div>
   </div>

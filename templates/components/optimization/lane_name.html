@@ -1,0 +1,6 @@
+{% comment %}
+  P7D · lane name for a screening group. The server sends names for the current page of groups only,
+  so a lane from another page says so and shows the start of its group id instead of a guess.
+  `known` is `groups|stringformat:"s"`, used only to test whether this 64-character id is on the page.
+  Usage: {% include "components/optimization/lane_name.html" with key=key groups=groups known=known %}
+{% endcomment %}{% if key in known %}{% for g in groups %}{% if g.group_id == key %}{{ g.lane_label }}{% endif %}{% endfor %}{% else %}Lane on another page <code class="bz-text-muted">{{ key|slice:":8" }}</code>{% endif %}

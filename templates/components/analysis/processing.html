@@ -2,10 +2,10 @@
   P7D · queued/running panel with bounded polling and a manual refresh.
   The holder carries data-bz-poll-state (the server's current state) and data-bz-poll-url (a GET
   route of this same page). static/js/app.js re-requests that URL up to 12 times, 5 s apart,
-  and reloads only when the state attribute in the fetched HTML differs. No ETA or progress
+  and reloads only when the state, or the server's retry eligibility (`retry`), differs. No ETA or progress
   percentage is shown because none is measured. With scripts off, the "Check status" link works.
   Usage: {% include "components/analysis/processing.html" with url=request.path state=run.state title="Analysing version 3" %}
-{% endcomment %}<section class="bz-card p-4 bz-status-card" aria-labelledby="processing-title" data-bz-poll-state="{{ state }}" data-bz-poll-url="{{ url }}">
+{% endcomment %}<section class="bz-card p-4 bz-status-card" aria-labelledby="processing-title" data-bz-poll-state="{{ state }}" data-bz-poll-retry="{{ retry|yesno:'true,false' }}" data-bz-poll-url="{{ url }}">
   <div class="d-flex align-items-center gap-3 mb-2">
     <span class="bz-spinner" aria-hidden="true"></span>
     <h2 class="h5 mb-0" id="processing-title">{{ title }}</h2>

@@ -2,13 +2,14 @@
 {% load static %}
 {% comment %}
   P7D (WP5) override of apps/optimization/templates/p5c/detail.html · optimization:detail.
-  Context: workspace, job (Execution with scenario), evidence (optimization-1), input_json (the
-  stored scenario inputs, pretty-printed by the view), groups (Page of 20 screening groups, ?page=).
-  Values are stored decimal strings and render unformatted. Readiness, proof (outcome), baseline
-  feasibility, verification and the signed difference always appear together (optimization-1).
-  Cases: results[0] is the base, then variations in submitted order; each case has the in-page
-  anchor #case-N (N = 0 for base). Exact cross-page case navigation from an opportunity finding
-  (?case=N with a return link) is future backend work (P7D handoff B-12); nothing here guesses it.
+  Context: workspace, job (Execution with scenario), evidence (optimization-1), input_json, groups
+  (Page of screening groups, 10 by default), group_rows (the same page with backend labels and
+  formatted amounts), case_rows (formatted case amounts by index), historical_gross_display and
+  case_navigation (set only when an authorized finding resolved to an exact case of this
+  execution). Formatted values are printed as delivered. The backend sends percent of baseline
+  only as a stored decimal: it is rounded to two places here, with the exact value one click away.
+  Readiness, proof (outcome), baseline feasibility, verification and the signed difference always
+  appear together. Cases: results[0] is the base, then variations; anchors are #case-N.
 {% endcomment %}
 {% block title %}Execution {{ job.pk }}{% endblock %}
 {% block page_css %}<link rel="stylesheet" href="{% static 'css/pages/analysis.css' %}">{% endblock %}
@@ -22,6 +23,7 @@
   <div class="small"><a href="{% url 'optimization:create' workspace.pk job.scenario.analysis_id %}">New scenario for this analysis</a></div>
 </div>
 {% include "components/analysis/tool_banner.html" with what="Execution evidence" %}
+{% include "components/optimization/case_return.html" with focus=case_navigation %}
 
 {% if job.state == "queued" or job.state == "running" %}
   <div class="bz-ingest-narrow">
@@ -43,12 +45,15 @@
     </div>
     <dl class="bz-kv">
       <div><dt>Readiness level</dt><dd>{% if evidence.level is None %}Insufficient historical alternatives{% else %}Level {{ evidence.level }}{% endif %}</dd></div>
-      <div><dt>Historical gross (stored)</dt><dd>{% if evidence.screening.historical_gross is None %}<span class="bz-value-unavailable">Unavailable</span>{% else %}{{ evidence.screening.historical_gross }} {{ currency }}{% endif %}</dd></div>
+      <div><dt>Historical gross</dt><dd>{{ historical_gross_display }}</dd></div>
       <div><dt>Exact-cohort eligibility</dt><dd>{{ evidence.screening.eligible }} eligible of {{ evidence.screening.accepted }} accepted records</dd></div>
       <div><dt>Cohorts with alternatives</dt><dd>{{ evidence.screening.alternative_cohorts|default_if_none:"—" }}</dd></div>
     </dl>
     {% if evidence.outcome == "insufficient_evidence" %}<p class="small mt-3 mb-0">Historical screening needs two identified carriers in one exact cohort. A new alternative needs its own eligibility and comparable cost evidence.</p>{% endif %}
     {% if not evidence.screening.eligible %}<p class="small mt-3 mb-0">No record qualified for exact cohorts. Check inclusive costs, strict lanes, equipment, weight, distance basis and carrier identification.</p>{% endif %}
+    {% if not job.scenario.inputs and evidence.screening.groups %}
+    <div class="mt-3"><a class="btn btn-bz-primary btn-sm" href="{% url 'optimization:guided' workspace.pk job.pk %}">Plan a scenario from this screening</a></div>
+    {% endif %}
     {% if evidence.limitations %}<h3 class="h6 mt-3">Limitations</h3><ul class="bz-limitations small mb-0">{% for item in evidence.limitations %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
   </section>
 
@@ -58,31 +63,36 @@
     <p class="small bz-text-muted">The signed difference is baseline minus modeled cost for the supplied period and demand only. It is conditional on the supplied rates; implementation costs stay unknown.</p>
     <nav aria-label="Cases"><ul class="bz-case-nav">{% for r in evidence.results %}<li><a class="btn btn-bz-outline btn-sm" href="#case-{{ forloop.counter0 }}">{% if forloop.first %}Base{% else %}Variation {{ forloop.counter0 }}{% endif %}</a></li>{% endfor %}</ul></nav>
     {% for r in evidence.results %}
-    <article class="bz-card p-4 bz-case" id="case-{{ forloop.counter0 }}" tabindex="-1" aria-labelledby="case-{{ forloop.counter0 }}-title">
+    <article class="bz-card p-4 bz-case{% if case_navigation and case_navigation.case_index == forloop.counter0 %} is-target{% endif %}" id="case-{{ forloop.counter0 }}" tabindex="-1" aria-labelledby="case-{{ forloop.counter0 }}-title">
       <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
         <h3 class="h6 mb-0" id="case-{{ forloop.counter0 }}-title">{% if forloop.first %}Base case{% else %}Variation {{ forloop.counter0 }}{% endif %}</h3>
         {% include "components/optimization/outcome.html" with outcome=r.outcome %}
       </div>
       {% if r.inputs.assumptions %}<p class="small"><span class="fw-semibold">Assumptions:</span> {{ r.inputs.assumptions }}</p>{% endif %}
+      {% for c in case_rows %}{% if c.index == forloop.parentloop.counter0 %}
       <dl class="bz-kv">
         <div><dt>Readiness level</dt><dd>{{ r.level|default_if_none:"—" }}</dd></div>
         <div><dt>Independently verified</dt><dd>{{ r.verified|yesno:"Yes,No" }}</dd></div>
         <div><dt>Baseline feasible</dt><dd>{{ r.baseline.feasible|yesno:"Yes,No,Unknown" }}{% if r.baseline.violations %} · breaches: {{ r.baseline.violations|join:", " }}{% endif %}</dd></div>
-        <div><dt>Baseline cost (stored)</dt><dd>{{ r.baseline.cost|default_if_none:"Unavailable" }} {{ currency }}</dd></div>
+        <div><dt>Baseline cost</dt><dd>{{ c.baseline_display }}</dd></div>
         {% if r.verified %}
-        <div><dt>Modeled cost (stored)</dt><dd>{{ r.optimized.cost }} {{ currency }}</dd></div>
-        <div><dt>Signed difference</dt><dd>{{ r.difference }} {{ currency }}{% if r.comparison == "infeasible_baseline" %} · <strong>baseline infeasible: not a comparable saving</strong>{% else %} · conditional{% endif %}</dd></div>
-        <div><dt>Percent of baseline</dt><dd>{% if r.percent is None %}Undefined{% else %}{{ r.percent }}%{% endif %}</dd></div>
+        <div><dt>Modeled cost</dt><dd>{{ c.modeled_display }}</dd></div>
+        <div><dt>Signed difference</dt><dd>{{ c.difference_display }}{% if r.comparison == "infeasible_baseline" %} · <strong>baseline infeasible: not a comparable saving</strong>{% else %} · conditional{% endif %}</dd></div>
+        <div><dt>Percent of baseline</dt><dd>{% if r.percent is None %}Undefined{% else %}{{ r.percent|floatformat:2 }}%{% endif %}</dd></div>
         {% else %}
         <div><dt>Modeled cost</dt><dd><span class="bz-value-unavailable">No validated allocation</span></dd></div>
         {% endif %}
       </dl>
+      <details class="bz-kpi-basis"><summary>Exact stored amounts<span class="visually-hidden"> for {% if forloop.parentloop.first %}the base case{% else %}variation {{ forloop.parentloop.counter0 }}{% endif %}</span></summary>
+        <p class="small mb-0">Baseline {{ r.baseline.cost|default_if_none:"unavailable" }}{% if r.verified %} · modeled {{ r.optimized.cost }} · difference {{ r.difference }}{% endif %} · {{ currency }}{% if r.percent is not None %} · percent of baseline {{ r.percent }}{% endif %}. The figures above are rounded for reading.</p>
+      </details>
+      {% endif %}{% endfor %}
       {% if r.diagnostics %}<h4 class="h6 mt-3">Diagnostics</h4><ul class="bz-limitations small mb-0">{% for d in r.diagnostics %}<li>{{ d }}</li>{% endfor %}</ul>{% endif %}
       {% if r.changes %}
-      <details class="bz-explain mt-3"><summary>Shipment changes by cohort and carrier</summary>
+      <details class="bz-explain mt-3"><summary>Shipment changes by group and carrier</summary>
         <div class="bz-table-wrap mt-2"><table class="bz-evidence-table"><caption class="visually-hidden">Modeled minus baseline shipments</caption>
-          <thead><tr><th scope="col">Cohort</th><th scope="col">Carrier</th><th scope="col">Shipments (modeled minus baseline)</th></tr></thead>
-          <tbody>{% for key, carriers in r.changes.items %}{% for carrier, delta in carriers.items %}<tr><td><code>{{ key|truncatechars:14 }}</code></td><th scope="row">{{ carrier }}</th><td>{{ delta }}</td></tr>{% endfor %}{% endfor %}</tbody>
+          <thead><tr><th scope="col">Group</th><th scope="col">Carrier</th><th scope="col">Shipments (modeled minus baseline)</th></tr></thead>
+          <tbody>{% for key, carriers in r.changes.items %}{% for carrier, delta in carriers.items %}<tr><td>{% for group_id, cohort in r.inputs.cohorts.items %}{% if group_id == key %}{{ cohort.terms }}{% endif %}{% endfor %} <code class="bz-text-muted">{{ key|truncatechars:10 }}</code></td><th scope="row">{{ carrier }}</th><td>{{ delta }}</td></tr>{% endfor %}{% endfor %}</tbody>
         </table></div>
       </details>
       {% endif %}
@@ -93,19 +103,19 @@
 
   {% if groups %}
   <section class="bz-card p-4 mb-4" aria-labelledby="groups-title">
-    <h2 class="h5" id="groups-title">Exact cohorts from screening</h2>
-    <p class="small bz-text-muted">Raw cohort definitions as stored. Use the full key in scenario inputs. Readable lane labels need the backend label adapter (D-053).</p>
-    {% for key, group in groups %}
+    <h2 class="h5" id="groups-title">Lanes and their carriers</h2>
+    <p class="small bz-text-muted">Each group holds shipments with the same lane, equipment and terms. Amounts are observed gross charges. They describe the past and don't establish a carrier's current price or availability.</p>
+    {% for row in group_rows %}
     <div class="bz-group-row">
-      <p class="small mb-1"><span class="fw-semibold">Cohort key</span> <code class="text-break">{{ key }}</code></p>
-      <dl class="bz-kv">{% for name, value in group.definition.items %}<div><dt>{{ name }}</dt><dd>{{ value|default_if_none:"Not recorded" }}</dd></div>{% endfor %}<div><dt>Records</dt><dd>{{ group.rows }}</dd></div><div><dt>Historical gap (stored)</dt><dd>{{ group.historical_gap|default_if_none:"Single carrier · no gap" }}</dd></div></dl>
-      <div class="bz-table-wrap mt-2"><table class="bz-evidence-table"><caption class="visually-hidden">Carriers in this cohort</caption>
-        <thead><tr><th scope="col">Carrier</th><th scope="col">Records</th><th scope="col">Observed gross (stored)</th><th scope="col">Mean (stored)</th></tr></thead>
-        <tbody>{% for carrier, stats in group.carriers.items %}<tr><th scope="row">{{ carrier }}</th><td>{{ stats.rows }}</td><td>{{ stats.gross }}</td><td>{{ stats.mean }}</td></tr>{% endfor %}</tbody>
-      </table></div>
+      <h3 class="bz-lane h6 mb-1">{{ row.lane_label }}</h3>
+      <p class="bz-group-attrs mb-2">{{ row.eligible_count }} shipment{{ row.eligible_count|pluralize }} · {{ row.carrier_count }} carrier{{ row.carrier_count|pluralize }}</p>
+      {% include "components/optimization/group_carriers.html" with row=row %}
+      <details class="bz-kpi-basis mt-2"><summary>Group details<span class="visually-hidden"> for {{ row.lane_label }}</span></summary>
+        <dl class="bz-kv">{% for name, value in row.attributes.items %}<div><dt>{% include "components/optimization/attribute.html" with name=name %}</dt><dd>{% include "components/optimization/attribute_value.html" with name=name value=value %}</dd></div>{% endfor %}{% for key, group in groups %}{% if key == row.group_id %}<div><dt>Historical gap between carrier means (stored)</dt><dd>{{ group.historical_gap|default_if_none:"Single carrier · no gap" }}</dd></div>{% endif %}{% endfor %}<div><dt>Group key for JSON entry</dt><dd><code class="text-break">{{ row.group_id }}</code></dd></div></dl>
+      </details>
     </div>
     {% endfor %}
-    {% include "components/app/pagination.html" with page=groups param="page" label="Cohort pages" %}
+    {% include "components/optimization/group_pager.html" with page=groups %}
   </section>
   {% endif %}
 

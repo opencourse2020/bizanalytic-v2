@@ -8,6 +8,8 @@ overrides. Fixtures are synthetic. Nothing here changes backend behavior.
 import hashlib
 import json
 import re
+from datetime import timedelta
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -16,6 +18,7 @@ from django.conf import settings as django_settings
 from django.template.loader import get_template, render_to_string
 from django.test import Client
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.html import escape
 
 from apps.analytics import services as analytics
@@ -24,6 +27,7 @@ from apps.commerce.models import Delivery, DiagnosticUse, Purchase
 from apps.ingestion import services as intake
 from apps.opportunities import services as opportunities
 from apps.optimization import services as optimization
+from apps.reports import services as reports
 from apps.reports.models import Report
 
 from .p5a_fixtures import FREIGHT
@@ -32,6 +36,7 @@ from .test_p5c_runs import ready as ready  # noqa: F401  (pytest fixture: comple
 
 pytestmark = pytest.mark.django_db(transaction=True)
 ROOT = Path(django_settings.BASE_DIR)
+CANDIDATE = ROOT / "docs" / "samples" / "p7d-review-1"
 SAMPLE = ROOT / "docs" / "samples" / "p6b-v2" / "B"
 
 
@@ -144,9 +149,19 @@ def test_preparation_invalid_post_and_csrf(version, client):
     assert done.status_code == 302 and done.url == reverse("analytics:detail", args=[ws.pk, run.pk])
 
 
-def test_preparation_commercial_sandbox_promises_nothing(version, client, settings):
+@pytest.mark.parametrize(
+    "allowance,text",
+    [
+        (None, "allowance isn&#x27;t available"),
+        (0, "has used its free diagnostics"),
+        (2, "2 free diagnostics left"),
+    ],
+)
+def test_preparation_commercial_access_repeats_server_state(
+    version, client, settings, allowance, text
+):
     settings.COMMERCE_SANDBOX = True
-    settings.DIAGNOSTIC_ALLOWANCE = 1
+    settings.DIAGNOSTIC_ALLOWANCE = allowance
     user, ws, v = version
     client.force_login(user)
     url = reverse("analytics:start", args=[ws.pk, v.dataset_id, v.number])
@@ -154,7 +169,8 @@ def test_preparation_commercial_sandbox_promises_nothing(version, client, settin
     html = response.content.decode()
     assert response.status_code == 200 and side_effects() == (0, 0, 0, 0, 0)
     assert reverse("analytics:history", args=[ws.pk]) not in html  # raw tools hidden in commerce
-    for banned in ("allowance", "price", "/commercial/", "free diagnostic"):
+    assert text.replace("&#x27;", "'") in html and "No report has been delivered" in html
+    for banned in ("price", "usd 49", "$49", "/commercial/", "checkout", "buy"):
         assert banned not in html.lower()
 
 
@@ -188,7 +204,13 @@ def test_status_page_states(version, client, monkeypatch):
     start = reverse("analytics:start", args=[ws.pk, v.dataset_id, v.number])
     queued = client.get(url).content.decode()
     assert 'data-bz-poll-state="queued"' in queued and f'data-bz-poll-url="{url}"' in queued
-    assert 'role="status"' in queued and "Check status" in queued and f'href="{start}"' in queued
+    assert 'role="status"' in queued and "Check status" in queued
+    # A restart is offered only when the server says so (B-03).
+    assert "data-bz-retry" not in queued and f'href="{start}"' not in queued
+    AnalyticalRun.objects.filter(pk=run.pk).update(queued_at=timezone.now() - timedelta(minutes=6))
+    stalled = client.get(url).content.decode()
+    assert 'data-bz-poll-retry="true"' in stalled and "data-bz-retry" in stalled
+    assert f'href="{start}"' in stalled
     for code, message in (
         ("processing_failed", "could not be completed"),
         ("queue_unavailable", "could not be started"),
@@ -230,8 +252,11 @@ def check_document_page(html, document):
     page = parse(html)
     ids = set(page.ids)
     sections = document["sections"]
-    for n in range(1, len(sections) + 1):
-        assert f"report-section-{n}" in ids and f"#report-section-{n}" in page.hrefs
+    for n, section in enumerate(sections, 1):
+        anchor = section.get("id", f"report-section-{n}")
+        assert anchor in ids and f"#{anchor}" in page.hrefs
+    local = {href[1:] for href in page.hrefs if href.startswith("#")}
+    assert local <= ids, local - ids
     targets = {c["target"] for s in sections for e in s["entries"] for c in e["citations"]}
     refs = {e["ref"] for s in sections for e in s["entries"] if e["ref"]}
     assert refs <= ids
@@ -278,7 +303,7 @@ def test_advanced_report_page_citations_origin_and_pdf(ready, client, settings):
     assert "Rule-based interpretation" in html and "BizAnalytic’s rules prepared" in html
     assert reverse("reports:download", args=[ws, report.pk]) in page.hrefs
     assert 'class="bz-cite"' in html and "data-bz-back-ref" in html
-    assert re.search(r'aria-label="Evidence F\d+"', html)
+    assert re.search(r'aria-label="Evidence F\d+ · [^"]+"', html)
     assert "Portfolio financial aggregate unavailable" in html
     assert generation.signature not in html and execution.scenario.signature not in html
 
@@ -342,7 +367,7 @@ def test_optimization_pages(ready, client):  # noqa: F811
     create = reverse("optimization:create", args=[ws, analysis])
     blank = client.get(create).content.decode()
     assert 'name="configuration"' in blank and 'value="review"' in blank
-    assert 'name="confirm"' not in blank and "Guided entry is waiting on the backend" in blank
+    assert 'name="confirm"' not in blank and "Prefer a guided form?" in blank
     reviewed = client.post(create, {"configuration": json.dumps(payload), "action": "review"})
     html = reviewed.content.decode()
     assert reviewed.status_code == 200 and 'name="confirm"' in html and 'value="submit"' in html
@@ -429,38 +454,123 @@ def test_opportunity_zero_findings_is_a_valid_result():
     assert reason in html and "No portfolio total" in html and 'class="bz-finding"' not in html
 
 
-# ---------- Adapter-dependent components (reviewable, unwired) ----------
+def test_optional_case_return_renders_nothing_without_a_case():
+    assert (
+        render_to_string("components/optimization/case_return.html", {"focus": None}).strip() == ""
+    )
 
 
-def test_adapter_components_render_backend_values_only():
-    hostile = "<b>Carrier & Sons</b>"
-    kpis = [
-        {"label": hostile, "display": "$1.00", "status": "available", "coverage_display": "1 of 1"},
-        {"label": "Other", "display": None, "status": "insufficient_data", "coverage_display": "0"},
+# ---------- Presentation-1 (B-05, B-06) ----------
+
+
+def bars(html):
+    """(x1, x2, negative) of every drawn bar, in document order."""
+    return [
+        (int(m[2]), int(m[3]), bool(m[1]))
+        for m in re.finditer(r'class="bz-bar-value( is-negative)?" x1="(\d+)" x2="(\d+)"', html)
     ]
-    html = render_to_string("components/report/kpi_grid.html", {"kpis": kpis})
-    assert "&lt;b&gt;" in html and "Unavailable" in html
+
+
+@pytest.mark.parametrize("case", ["A", "B"])
+def test_review_candidate_renders_its_sealed_projection(case):
+    document = json.loads((CANDIDATE / case / "report.json").read_text(encoding="utf-8"))
+    html = render_to_string("p6b/detail.html", {"document": document, "workspace": {"pk": 1}})
+    check_document_page(html, document)
+    p = document["presentation"]
+    text = unescape(html)
+    assert html.count('class="bz-kpi-card"') == len(p["kpis"]) == 6
+    for k in p["kpis"]:
+        assert k["display"] in text and k["coverage_display"] in text
+        # Raw decimals never reach the page; the formatted evidence entry carries them.
+        for raw in (k["value"], k["numerator"], k["denominator"]):
+            assert not (isinstance(raw, str) and "." in raw and len(raw) > 9 and raw in text)
+    drawn = [
+        (s["zero_scale"], point["scale"], point["scale"] < s["zero_scale"])
+        for key in ("gross", "cost_per_shipment", "shipment_count", "on_time_rate")
+        for s in [p["series"]["monthly_" + key]]
+        for point in s["points"]
+        if "scale" in point
+    ]
+    missing = sum("scale" not in q for s in p["series"].values() for q in s["points"])
+    assert bars(html) == drawn and html.count('class="bz-bar-missing"') == missing
+    assert missing == (3 if case == "A" else 0)
+    register = html.split('id="report-register"')[1].split("</section>")[0]
+    amounts = re.findall(r'bz-register-amount">(.*?)</p>', register)
+    assert [re.sub(r"<[^>]+>", "", a) for a in amounts] == [
+        f["display"] if f["status"] == "available" else "No amount claimed"
+        for f in p["opportunities"]
+    ]  # Same amounts in the same approved order as the JSON and the PDF.
+    assert ("No groups to compare" in html) == (case == "A")  # Dataset A identifies no lane.
+    assert "must not be added together" in html and "style=" not in html.split("<main")[1]
+
+
+def test_chart_separates_negative_zero_missing_and_gaps():
+    def point(month, display, status, **extra):
+        return dict(label=month, display=display, status=status, coverage_display="50.00%", **extra)
+
     chart = {
-        "title": "Synthetic illustration",
+        "title": "Component fixture",
+        "zero_scale": 40,
         "points": [
-            {"label": "A", "display": "$2.00", "scale": 100, "status": "available"},
-            {"label": "B", "display": None, "scale": None, "status": "unavailable"},
+            point("2026-01", "−$4.00", "available", scale=0),
+            point("2026-02", "$0.00", "available", scale=40),
+            point("2026-03", "$6.00", "partial", scale=100),
+            point("2026-06", "Unavailable", "missing"),
+        ],
+        "gaps": [
+            {"from": "2026-03", "to": "2026-06", "reason": "Missing intervening months"},
         ],
     }
     html = render_to_string("components/report/bar_chart.html", {"chart": chart, "cid": "t"})
-    assert html.count('class="bz-hbar-fill"') == 1 and 'style="width: 100%"' in html
-    assert "<table" in html and "Unavailable" in html
-    table = {
-        "caption": "Carriers",
-        "columns": [{"label": "Gross", "unit_label": "USD"}],
-        "rows": [{"label": hostile, "cells": [{"display": "$1.00", "status": "available"}]}],
-        "shown": 1,
-        "available": 2,
-        "omitted": 1,
-    }
-    html = render_to_string("components/report/compare_table.html", {"table": table})
-    assert "1 shown of 2 identified, 1 omitted" in html and hostile not in html
-    assert render_to_string("components/optimization/case_return.html", {"focus": {}}).strip() == ""
+    assert bars(html) == [(40, 0, True), (40, 40, False), (40, 100, False)]
+    assert html.count('class="bz-bar-missing"') == 1 and "$0.00" in html
+    row = html.index("Break in the months")
+    assert html.index("$6.00") < row < html.index('<th scope="row">2026-06')
+    assert "2026-03 to 2026-06: not compared. Missing intervening months." in html
+    # Isolated months have no point, so their gap must be stated without one.
+    empty = {"title": "Empty", "zero_scale": 0, "points": [], "gaps": chart["gaps"]}
+    html = render_to_string("components/report/bar_chart.html", {"chart": empty, "cid": "t"})
+    assert "No comparable months" in html and "<svg" not in html
+    assert "2026-03 to 2026-06: not compared" in html
+
+
+def test_projection_strings_are_escaped_and_diagnostics_stay_diagnostic():
+    document = json.loads((CANDIDATE / "B" / "report.json").read_text(encoding="utf-8"))
+    hostile = '<img src=x onerror="alert(1)">'
+    p = document["presentation"]
+    p["kpis"][0].update(label=hostile, display=hostile, status_label=hostile, limitations=[hostile])
+    p["comparisons"]["carrier"]["rows"][0]["label"] = hostile
+    p["opportunities"][0].update(title=hostile, condition=hostile, assumptions=[hostile])
+    p["series"]["monthly_gross"]["points"][0].update(label=hostile, display=hostile)
+    context = {"document": document, "workspace": {"pk": 1}}
+    html = render_to_string("p6b/detail.html", context)
+    assert hostile not in html and html.count("&lt;img") >= 8
+    document.update(kind="diagnostic")
+    p.update(series={}, opportunities=[])
+    html = render_to_string("p6b/detail.html", context)
+    assert "report-register" not in html and "Monthly trends" not in html
+    assert "Opportunity register" not in html
+
+
+def test_pdf_failure_page_and_advisory_link(ready, client, settings, monkeypatch):  # noqa: F811
+    settings.REPORTS_VERIFY_ADVANCED = True
+    (owner, ws, analysis), _ = ready
+    client.force_login(owner)
+    report = reports.generate(owner, ws, analysis, "advanced")
+    url = reverse("reports:detail", args=[ws, report.pk])
+    page = parse(client.get(url).content.decode())
+    link = next(h for h in page.hrefs if h.startswith(reverse("advisory:inquiry")))
+    assert unescape(link) == f"{reverse('advisory:inquiry')}?service=freight&report={report.pk}"
+
+    def fail(document):
+        raise ValueError("synthetic")
+
+    monkeypatch.setattr("apps.reports.views.make_pdf", fail)
+    download = reverse("reports:download", args=[ws, report.pk])
+    response = client.get(download, HTTP_ACCEPT="text/html")
+    html = response.content.decode()
+    assert response.status_code == 503 and url in parse(html).hrefs
+    assert "Your report is saved and unchanged" in html and "synthetic" not in html
 
 
 def test_page_assets_and_templates_compile():
@@ -472,6 +582,8 @@ def test_page_assets_and_templates_compile():
         get_template(name)
     for name in (
         "p5b/start.html",
+        "p5c/guided.html",
+        "p6b/pdf_unavailable.html",
         "p5b/detail.html",
         "p5b/history.html",
         "p5c/create.html",

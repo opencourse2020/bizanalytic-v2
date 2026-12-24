@@ -2,13 +2,12 @@
 {% load static %}
 {% comment %}
   P7D (WP2) override of apps/analytics/templates/p5b/detail.html · analytics:detail.
-  Context (apps/analytics/views.detail, non-commercial local/test only): workspace, run
-  (AnalyticalRun: state, failure_code, context, created_at), metrics (evidence scalars, complete
-  only), limitations (complete only). In the commercial sandbox this view returns JSON and then
-  redirects to the offer, so this template is never rendered there (P7D handoff B-01).
-  States: queued · running (bounded polling) · failed (mapped message; the only retry is the
-  same confirmed POST on analytics:start, which reuses an active run and retries a failed or
-  stalled one) · complete (stored evidence as delivered; nothing is recalculated or formatted).
+  Context (apps/analytics/views.detail): workspace, run, commercial_mode, retry_available, next_url
+  (the P8A offer route; commercial and complete only), metrics and limitations (complete only and
+  always empty in commercial mode, so this page never shows unpurchased evidence).
+  States: queued · running (bounded polling) · failed (mapped message) · complete. A restart is
+  offered only when the server says `retry_available`; the only retry is the confirmed POST on
+  analytics:start, which checks again under a lock. Nothing is calculated or formatted here.
 {% endcomment %}
 {% block title %}Analysis {{ run.pk }} · {{ run.get_state_display }}{% endblock %}
 {% block page_css %}<link rel="stylesheet" href="{% static 'css/pages/analysis.css' %}">{% endblock %}
@@ -27,23 +26,43 @@
 {% if run.state == "queued" or run.state == "running" %}
   <div class="bz-ingest-narrow">
   {% if run.state == "queued" %}
-    {% include "components/analysis/processing.html" with url=request.path state=run.state title="Waiting to start the analysis" %}
+    {% include "components/analysis/processing.html" with url=request.path state=run.state retry=retry_available title="Waiting to start the analysis" %}
   {% else %}
-    {% include "components/analysis/processing.html" with url=request.path state=run.state title="Analysing this version" %}
+    {% include "components/analysis/processing.html" with url=request.path state=run.state retry=retry_available title="Analysing this version" %}
   {% endif %}
-    <div class="bz-retry-note mt-4">
-      <h2 class="h6 mb-1">Taking longer than expected?</h2>
-      <p class="small mb-2">If the status hasn't changed for several minutes, review the request and start it again. An analysis that is still active is reused, not duplicated.</p>
-      <a class="btn btn-bz-outline btn-sm" href="{{ u_start }}">Review the request</a>
+    {% if retry_available %}
+    <div class="bz-retry-note mt-4" data-bz-retry>
+      <h2 class="h6 mb-1">This is taking longer than it should</h2>
+      <p class="small mb-2">You can start the analysis again. It uses the same finalized version and settings, and the stalled attempt is not duplicated.</p>
+      <a class="btn btn-bz-outline btn-sm" href="{{ u_start }}">Review and start again</a>
     </div>
+    {% else %}
+    <p class="small bz-text-muted mt-3 mb-0">If this stalls, an option to start again appears here.</p>
+    {% endif %}
   </div>
 
 {% elif run.state == "failed" %}
   <section class="bz-card p-4 bz-status-card is-failed bz-ingest-narrow" aria-labelledby="failed-title" data-bz-poll-state="failed">
     <h2 class="h5" id="failed-title">The analysis didn't finish</h2>
     <div class="alert alert-danger small" role="alert">{% include "components/analysis/run_failure.html" with code=run.failure_code subject="analysis" %}</div>
+    {% if retry_available %}
     <p class="small">Your data is unchanged. Starting again uses the same finalized version and settings; nothing from the failed attempt is used.</p>
-    <a class="btn btn-bz-primary" href="{{ u_start }}">Review and start again</a>
+    <a class="btn btn-bz-primary" href="{{ u_start }}" data-bz-retry>Review and start again</a>
+    {% else %}
+    <p class="small">Your data is unchanged. This analysis can't be started again right now.</p>
+    <a class="btn btn-bz-outline" href="{% url 'ingestion:version' workspace.pk ctx.dataset ctx.number %}">Back to version {{ ctx.number }}</a>
+    {% endif %}
+  </section>
+
+{% elif commercial_mode %}
+  <section class="bz-card p-4 mb-4 bz-status-card is-complete bz-ingest-narrow" aria-labelledby="done-title" data-bz-poll-state="{{ run.state }}">
+    <h2 class="h5 mb-1" id="done-title">Analysis complete</h2>
+    <p>Version {{ ctx.number }} has been analysed. The figures are not shown on this page: they are part of the reports you have access to.</p>
+    <div class="d-flex flex-wrap gap-2">
+      {% if next_url %}<a class="btn btn-bz-primary" href="{{ next_url }}">See report options</a>{% endif %}
+      <a class="btn btn-bz-outline" href="{{ u_start }}">Reports for this version</a>
+    </div>
+    <p class="small bz-text-muted mt-3 mb-0">Opening either page charges nothing and uses no free diagnostic.</p>
   </section>
 
 {% else %}

@@ -1,0 +1,3 @@
+{% comment %}
+  P7D · name of a screening-group attribute in words. Usage: {% include "components/optimization/attribute.html" with name=name %}
+{% endcomment %}{% if name == "mode" %}Mode{% elif name == "load_type" %}Load type{% elif name == "commodity" %}Commodity{% elif name == "weight_lb" %}Weight (lb){% elif name == "distance_mi" %}Distance (mi){% elif name == "volume_ft3" %}Volume (ft³){% elif name == "pallet_count" %}Pallets{% elif name == "rate_type" %}Rate type{% elif name == "contract_rate_basis" %}Contract rate basis{% else %}{{ name|capfirst }}{% endif %}

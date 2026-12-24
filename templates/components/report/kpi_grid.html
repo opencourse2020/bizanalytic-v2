@@ -1,17 +1,26 @@
 {% comment %}
-  P7D · ADAPTER-DEPENDENT. Executive KPI cards (CR-01). Not wired to reports:detail: it needs the
-  additive structured projection requested in P7D_BACKEND_HANDOFF.md (B-05). Each item carries the
-  backend display label AND the raw value, unit, coverage and status separately, so nothing is
-  parsed from a report line and nothing is computed here.
-  Proposed item: {label, display, status, status_label, coverage_display, ref (optional anchor)}
-  Usage: {% include "components/report/kpi_grid.html" with kpis=presentation.kpis %}
+  P7D · executive KPI cards (CR-01, B-05). Reads presentation-1 `kpis`: label, display, status,
+  status_label, coverage_display, limitations and ref. `display` is the backend's formatted text (for
+  a measure without a value it is the status in words), so nothing is parsed, rounded or computed
+  here and "unavailable" can never look like zero.
+  The projection also carries raw decimals (value, numerator, denominator). They are deliberately
+  not printed: the method, numerator and denominator come formatted from the stored entry the KPI
+  points to (`ref`), which "How this is measured" repeats word for word.
+  Usage: {% include "components/report/kpi_grid.html" with kpis=presentation.kpis sections=document.sections %}
 {% endcomment %}<ul class="bz-kpi-grid list-unstyled mb-0">
   {% for k in kpis %}
-  <li class="bz-kpi-card">
-    <div class="bz-kpi-label">{{ k.label }}</div>
-    <div class="bz-kpi-figure">{% if k.status == "available" or k.status == "partial" %}{{ k.display }}{% else %}<span class="bz-value-unavailable">{{ k.status_label|default:"Unavailable" }}</span>{% endif %}</div>
-    <div class="bz-kpi-coverage">{{ k.coverage_display }}{% if k.status == "partial" %} · Partial coverage{% endif %}</div>
-    {% if k.ref %}<a class="small" href="#{{ k.ref }}">Details<span class="visually-hidden"> for {{ k.label }}</span></a>{% endif %}
+  <li class="bz-kpi-card" data-metric="{{ k.metric }}" data-status="{{ k.status }}">
+    <h3 class="bz-kpi-label">{{ k.label }}</h3>
+    <p class="bz-kpi-figure">{% if k.status == "available" or k.status == "partial" %}{{ k.display }}{% else %}<span class="bz-value-unavailable">{{ k.display }}</span>{% endif %}</p>
+    <p class="bz-kpi-coverage">{{ k.coverage_display }}{% if k.status == "available" or k.status == "partial" %} {% include "components/report/status.html" with status=k.status label=k.status_label %}{% endif %}</p>
+    <details class="bz-kpi-basis">
+      <summary>How this is measured<span class="visually-hidden">: {{ k.label }}</span></summary>
+      <ul class="bz-report-lines">
+        {% for s in sections %}{% for e in s.entries %}{% if e.ref and e.ref == k.ref %}{% for line in e.lines %}{% if line != k.display and line not in k.limitations %}<li>{{ line }}</li>{% endif %}{% endfor %}{% endif %}{% endfor %}{% endfor %}
+        {% for limit in k.limitations %}<li>{{ limit }}</li>{% endfor %}
+      </ul>
+      {% if k.ref %}<a class="small" href="#{{ k.ref }}">Open the stored evidence<span class="visually-hidden"> for {{ k.label }}</span></a>{% endif %}
+    </details>
   </li>
   {% endfor %}
 </ul>

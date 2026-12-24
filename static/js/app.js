@@ -277,11 +277,12 @@
   // P7D: bounded polling for run status pages (analysis, optimization, opportunity runs). The
   // holder's data-bz-poll-state is the server's current state; data-bz-poll-url is a GET route of
   // the same page. Up to 12 checks, 5 s apart; reload only when the fetched page reports another
-  // state. A failed request stops polling. The manual "Check status" link always works.
+  // state, or when the server's retry eligibility (data-bz-poll-retry) changed. A failed request stops polling. The manual "Check status" link always works.
   var runPoll = document.querySelector("[data-bz-poll-state][data-bz-poll-url]");
   if (runPoll && window.fetch && window.DOMParser) {
     var runStatus = runPoll.querySelector("[data-bz-poll-status]");
     var runState = runPoll.getAttribute("data-bz-poll-state");
+    var runRetry = runPoll.getAttribute("data-bz-poll-retry");
     var runUrl = runPoll.getAttribute("data-bz-poll-url") || window.location.href;
     var runAttempts = 0;
     var runMax = 12;
@@ -298,7 +299,7 @@
         .then(function (html) {
           var doc = new DOMParser().parseFromString(html, "text/html");
           var next = doc.querySelector("[data-bz-poll-state]");
-          if (!next || next.getAttribute("data-bz-poll-state") !== runState) {
+          if (!next || next.getAttribute("data-bz-poll-state") !== runState || next.getAttribute("data-bz-poll-retry") !== runRetry) {
             if (runStatus) runStatus.textContent = "The status has changed. Loading the page.";
             window.location.assign(runUrl);
             return;

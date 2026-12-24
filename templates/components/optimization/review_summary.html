@@ -1,0 +1,27 @@
+{% comment %}
+  P7D · the reviewed scenario in words, exactly what the signed submission will run (B-07).
+  `reviewed` is the draft's validated scenario {base, variations}. Lane names are only
+  available for the current page of groups; the reader is offered a longer page before confirming.
+  Usage: {% include "components/optimization/review_summary.html" with reviewed=reviewed groups=groups %}
+{% endcomment %}{% with base=reviewed.base known=groups|stringformat:"s" %}<dl class="bz-kv mb-3">
+  <div><dt>Planning period</dt><dd>{{ base.start }} to {{ base.end }}</dd></div>
+  <div><dt>Assumptions</dt><dd>{{ base.assumptions }}</dd></div>
+  <div><dt>Source of demand</dt><dd>{{ base.provenance }}</dd></div>
+  <div><dt>Basis</dt><dd>{{ base.currency }}, all-in charges per shipment</dd></div>
+  <div><dt>Total capacity by carrier</dt><dd>{% for carrier, n in base.totals.items %}{{ carrier }}: {% if n == "na" %}not limited{% else %}{{ n }} shipments{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</dd></div>
+</dl>
+{% if page.paginator.num_pages > 1 and page_size < 30 %}<p class="small">Lane names come from the page of lanes shown in step 1. <a href="{% querystring page=None page_size=30 group=None offers=None %}#confirm">Show 30 lanes per page</a> to name more of them here. Your plan is kept.</p>{% endif %}
+{% for key, cohort in base.cohorts.items %}
+<div class="bz-group-row">
+  <h3 class="h6 bz-lane mb-1">{% include "components/optimization/lane_name.html" %} · {{ cohort.terms }}</h3>
+  <p class="bz-group-attrs mb-2">{{ cohort.demand }} shipments planned · service target {% include "components/optimization/percent.html" with bps=cohort.target %} · minimum to qualify {% include "components/optimization/percent.html" with bps=cohort.qualification %}</p>
+  <div class="bz-table-wrap" tabindex="0" role="region" aria-label="Offers for {{ cohort.terms }}"><table class="bz-evidence-table bz-stack bz-review-table"><caption class="visually-hidden">Offers for {{ cohort.terms }}</caption>
+    <thead><tr><th scope="col">Carrier</th><th scope="col">Eligible</th><th scope="col" class="bz-num">Cost per shipment</th><th scope="col">Source</th><th scope="col">Valid</th><th scope="col" class="bz-num">Capacity</th><th scope="col" class="bz-num">Minimum</th><th scope="col" class="bz-num">Highest share</th><th scope="col" class="bz-num">On-time</th><th scope="col" class="bz-num">Today</th></tr></thead>
+    <tbody>{% for carrier, o in cohort.offers.items %}<tr><th scope="row">{{ carrier }}</th><td data-label="Eligible">{{ o.eligible|yesno:"Yes,No" }}</td><td class="bz-num" data-label="Cost">{{ o.cost }} {{ base.currency }}</td><td data-label="Source">{% for value, text in source_choices %}{% if value == o.source %}{{ text }}{% endif %}{% endfor %} · {{ o.reference }}</td><td data-label="Valid"><span><span class="text-nowrap">{{ o.effective }}</span> to <span class="text-nowrap">{{ o.expiry }}</span></span></td><td class="bz-num" data-label="Capacity">{% if o.capacity == "na" %}Not limited{% else %}{{ o.capacity }}{% endif %}</td><td class="bz-num" data-label="Minimum">{% if o.minimum == "na" %}None{% else %}{{ o.minimum }}{% endif %}</td><td class="bz-num" data-label="Highest share">{% include "components/optimization/percent.html" with bps=o.share %}</td><td class="bz-num" data-label="On-time">{% include "components/optimization/percent.html" with bps=o.quality %}</td><td class="bz-num" data-label="Today">{{ o.baseline }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endfor %}
+{% if reviewed.variations %}
+<h3 class="h6 mt-3">Variations, each run separately against the base case</h3>
+<ol class="small">{% for item in reviewed.variations %}<li>{% include "components/optimization/lane_name.html" with key=item.cohort %} · {% if item.carrier != "na" %}{{ item.carrier }}: {% endif %}{% if item.field == "cost" %}cost per shipment{% elif item.field == "capacity" %}capacity in this group{% elif item.field == "total" %}total capacity{% elif item.field == "target" %}service target{% else %}highest share{% endif %} becomes {% if item.field == "target" or item.field == "share" %}{% include "components/optimization/percent.html" with bps=item.value %}{% else %}{{ item.value }}{% if item.field == "cost" %} {{ base.currency }}{% endif %}{% endif %} · {{ item.assumption }}</li>{% endfor %}</ol>
+{% endif %}{% endwith %}

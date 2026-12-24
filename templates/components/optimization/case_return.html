@@ -1,14 +1,12 @@
 {% comment %}
-  P7D · ADAPTER-DEPENDENT (D-053 item 6, OPPORTUNITY_INTERFACE_CONTRACT future requirement).
-  Reviewable; not wired. Shown on optimization:detail when the backend resolved an exact case from
-  an authorized opportunity finding: the focused case index, and a return URL the server built
-  from the authorized generation and finding (never a browser-supplied URL). The opportunity's
-  financial classification stays visible. Without these server values nothing renders.
-  Proposed context: focus = {case_index, case_label, return_url, finding_title, classification_label}
-  Usage: {% include "components/optimization/case_return.html" with focus=focus %}
+  P7D · exact case opened from an opportunity finding (B-12). `focus` is the backend's
+  case_navigation {execution, case_index, url, return_url, classification_label}: the execution and
+  case are the ones pinned to the finding, never "the latest", and return_url is built by the
+  server from the authorized generation. Without it nothing renders.
+  Usage: {% include "components/optimization/case_return.html" with focus=case_navigation %}
 {% endcomment %}{% if focus and focus.return_url %}
-<div class="bz-callout mb-3" role="note">
-  <p class="small mb-1">Showing <a href="#case-{{ focus.case_index }}">{{ focus.case_label }}</a>, which supports the finding “{{ focus.finding_title }}” ({{ focus.classification_label }}).</p>
-  <a class="small" href="{{ focus.return_url }}">Back to the finding</a>
+<div class="bz-callout mb-4" role="note" data-bz-case-return>
+  <p class="small mb-1">You opened the exact case behind an opportunity finding ({{ focus.classification_label }}): <a href="#case-{{ focus.case_index }}">{% if focus.case_index == 0 %}the base case{% else %}variation {{ focus.case_index }}{% endif %} of execution {{ focus.execution }}</a>. The amount applies to that case and its supplied assumptions only.</p>
+  <a class="small fw-semibold" href="{{ focus.return_url }}">Back to the finding</a>
 </div>
 {% endif %}

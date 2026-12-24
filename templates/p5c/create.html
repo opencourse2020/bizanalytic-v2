@@ -6,9 +6,9 @@
   confirm), review (True after a valid action=review). The server validates the JSON with the
   existing validator and checks the signed revision again on submit; any change requires review
   again. This page adds no second validator and builds no JSON in the browser.
-  D-043/D-053: the guided wizard needs the backend scenario-1 adapter (P7D handoff B-07..B-12).
-  Until it exists the temporary JSON entry stays the only input; the wizard components under
-  templates/components/optimization/ are reviewable and are not wired here.
+  The guided planner (optimization:guided, B-07) starts from a completed screening of the same
+  analysis; the aside posts to the existing screening route, which reuses an existing result. This
+  JSON entry stays supported for the same validator.
 {% endcomment %}
 {% block title %}Scenario · Analysis {{ analysis.pk }}{% endblock %}
 {% block page_css %}<link rel="stylesheet" href="{% static 'css/pages/analysis.css' %}">{% endblock %}
@@ -46,10 +46,11 @@
     {% endif %}
   </form>
   <aside>
-    <div class="bz-dependency mb-4" role="note">
-      <h2 class="h6 mb-1">Guided entry is waiting on the backend</h2>
-      <p class="mb-0">The approved guided wizard (D-043, D-053) needs a server-built scenario payload, exact percentage conversion, readable cohort labels, backend source choices and paged drafts. Until those adapters exist, this temporary JSON entry is the approved input.</p>
-    </div>
+    <section class="bz-card p-4 mb-4" aria-labelledby="guided-title">
+      <h2 class="h6" id="guided-title">Prefer a guided form?</h2>
+      <p class="small">Guided planning lists your lanes by name and takes ordinary percentages. It starts from a screening of this analysis; an existing screening is reused.</p>
+      <form method="post" action="{% url 'optimization:readiness' workspace.pk analysis.pk %}" data-bz-submit-once>{% csrf_token %}<button type="submit" class="btn btn-bz-outline btn-sm" data-bz-busy-label="Screening…">Screen and plan with the guided form</button></form>
+    </section>
     <section class="bz-card p-4" aria-labelledby="rules-title">
       <h2 class="h6" id="rules-title">Before you confirm</h2>
       <ul class="bz-limitations small mb-0">

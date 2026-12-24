@@ -1,23 +1,34 @@
 {% comment %}
   P7D · one report-1 section with its ordered entries. Entry lines are display strings formatted by
-  the backend (Numerical Presentation Standard rev. 3); they render as escaped text, unparsed.
+  the backend (Numerical Presentation Standard); they render as escaped text, unparsed.
+  Revision 4 sections carry a stable `id` and a `type`. Interpretive types (summary,
+  interpretation, action_plan) read as a statement list; everything else, and every older document,
+  keeps the evidence cards. The type changes layout only: content, order and wording are as stored.
   entry.ref becomes the entry heading's id verbatim (e.g. interpretation-evidence-F1) and a focus
-  target. Citations link to #{{ target }} verbatim with the backend's F-number as the visible
-  label; each gets a stable id (cite-S-E-C) so the evidence entry can offer "Back to the
-  reference" (static/js/app.js). Nothing is hidden with CSS to restrict access.
+  target. Citations link to #{{ target }} verbatim; the F-number stays visible and `title`
+  (absent from older documents) names the evidence. Each citation has a stable id (cite-S-E-C) so
+  the evidence entry can offer "Back to the reference" (static/js/app.js).
   Usage: {% include "components/report/section.html" with section=section snum=forloop.counter %}
-{% endcomment %}<section class="bz-report-section" id="report-section-{{ snum }}" aria-labelledby="report-section-{{ snum }}-title">
+{% endcomment %}<section class="bz-report-section{% if section.type %} is-{{ section.type }}{% endif %}" id="{% if section.id %}{{ section.id }}{% else %}report-section-{{ snum }}{% endif %}" aria-labelledby="report-section-{{ snum }}-title">
   <header><span class="bz-section-num" aria-hidden="true">{{ snum }}</span><h2 id="report-section-{{ snum }}-title">{{ section.title }}</h2></header>
+  {% if section.type == "action_plan" %}<p class="bz-section-intro">These steps are conditional and follow the stored order. A role names the function to involve, not an assigned person, and no dates are set. Validate each step before acting on it.</p>
+  {% elif section.type == "summary" %}<p class="bz-section-intro">Statements below are drawn from the evidence in this report. Follow a reference to see the exact value, period and coverage.</p>
+  {% elif section.type == "appendix" %}<p class="bz-section-intro">Every F-number cited in this report resolves to one entry here, with its value, period, coverage and qualifications.</p>
+  <details class="bz-kpi-basis bz-evidence-index mb-3"><summary>Evidence index · {{ section.entries|length }} entries</summary>
+    <ul>{% for item in section.entries %}{% if item.ref %}<li><a href="#{{ item.ref }}">{{ item.title }}</a></li>{% endif %}{% endfor %}</ul>
+  </details>{% endif %}
   {% if section.entries %}
-  <div class="bz-report-entries">
+  <div class="{% if section.type == 'summary' or section.type == 'interpretation' or section.type == 'action_plan' %}bz-report-statements{% else %}bz-report-entries{% endif %}">
     {% for item in section.entries %}
     <article class="bz-report-entry{% if item.citations %} has-citations{% endif %}"{% if item.ref %} aria-labelledby="{{ item.ref }}"{% endif %}>
       <h3{% if item.ref %} id="{{ item.ref }}" tabindex="-1"{% endif %}>{{ item.title }}</h3>
+      <div class="bz-entry-body">
       {% if item.lines %}<ul class="bz-report-lines">{% for line in item.lines %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
       {% if item.citations %}
-      <p class="bz-citations"><span>Evidence</span>{% for link in item.citations %} <a class="bz-cite" id="cite-{{ snum }}-{{ forloop.parentloop.counter }}-{{ forloop.counter }}" href="#{{ link.target }}" aria-label="Evidence {{ link.label }}">{{ link.label }}</a>{% endfor %}</p>
+      <p class="bz-citations">{% if item.lines %}<span>Evidence</span>{% endif %}{% for link in item.citations %} <a class="bz-cite" id="cite-{{ snum }}-{{ forloop.parentloop.counter }}-{{ forloop.counter }}" href="#{{ link.target }}" aria-label="Evidence {{ link.title|default:link.label }}"{% if link.title %} title="{{ link.title }}"{% endif %}>{% if link.title and item.citations|length < 3 %}{{ link.title }}{% else %}{{ link.label }}{% endif %}</a>{% endfor %}</p>
       {% endif %}
-      {% if item.ref %}<p class="mb-0"><a class="bz-entry-back bz-back-ref" data-bz-back-ref href="#report-contents" hidden>Back to the reference</a> <a class="bz-entry-back" href="#report-section-{{ snum }}">Back to “{{ section.title }}”</a></p>{% endif %}
+      {% if item.ref %}<p class="mb-0"><a class="bz-entry-back bz-back-ref" data-bz-back-ref href="#report-contents" hidden>Back to the reference</a> <a class="bz-entry-back" href="#{% if section.id %}{{ section.id }}{% else %}report-section-{{ snum }}{% endif %}">Back to “{{ section.title }}”</a></p>{% endif %}
+      </div>
     </article>
     {% endfor %}
   </div>

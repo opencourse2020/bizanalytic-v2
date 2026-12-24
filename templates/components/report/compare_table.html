@@ -1,25 +1,30 @@
 {% comment %}
-  P7D · ADAPTER-DEPENDENT. Carrier or directed-lane comparison table (CR-05). Needs the structured
-  projection (P7D_BACKEND_HANDOFF.md B-05): columns with their unit, rows with a backend-resolved
-  display label (never an alias) and per-cell display text plus status. Lane labels keep direction.
-  Selection disclosure (shown, available, omitted) is always printed. Nothing is summed or ranked here.
-  Proposed: table = {caption, columns: [{label, unit_label}], rows: [{label, ref, cells: [{display, status}]}],
-                     shown, available, omitted, note}
-  Usage: {% include "components/report/compare_table.html" with table=presentation.comparisons.carrier %}
-{% endcomment %}<figure class="mb-0">
-  <div class="bz-table-wrap" tabindex="0" role="region" aria-label="{{ table.caption }}">
-    <table class="bz-evidence-table bz-stack">
-      <caption class="small bz-text-muted">{{ table.caption }} · {{ table.shown }} shown of {{ table.available }} identified, {{ table.omitted }} omitted</caption>
-      <thead><tr><th scope="col">{{ table.row_heading|default:"Group" }}</th>{% for c in table.columns %}<th scope="col">{{ c.label }}{% if c.unit_label %} <span class="fw-normal">({{ c.unit_label }})</span>{% endif %}</th>{% endfor %}</tr></thead>
+  P7D · carrier or directed-lane comparison (CR-05, B-05). Reads presentation-1 `comparisons.carrier`
+  or `.lane`: caption, columns, rows [{label, ref, cells}], shown, available, omitted, note. Row
+  labels come from the backend and keep lane direction. Rows stay in the delivered order; nothing
+  is summed, ranked or computed here. A cell that is not fully covered prints its own coverage. An
+  empty table is a valid result and says so instead of drawing headers over nothing.
+  Usage: {% include "components/report/compare_table.html" with table=presentation.comparisons.carrier heading="Carrier" cid="carrier" %}
+{% endcomment %}<div class="bz-compare" id="report-{{ cid }}-comparison">
+  <h3 class="h5 mb-1" id="report-{{ cid }}-title">{{ table.caption }}</h3>
+  {% if table.rows %}
+  <p class="small bz-text-muted mb-2">{{ table.shown }} shown of {{ table.available }} identified{% if table.omitted %}, {{ table.omitted }} not shown{% endif %}. A figure without a coverage note uses every shipment in its group.</p>
+  <div class="bz-table-wrap" tabindex="0" role="region" aria-labelledby="report-{{ cid }}-title">
+    <table class="bz-evidence-table bz-compare-table bz-stack">
+      <caption class="visually-hidden">{{ table.caption }}</caption>
+      <thead><tr><th scope="col">{{ heading|default:"Group" }}</th>{% for c in table.columns %}<th scope="col" class="bz-num">{{ c.label }}</th>{% endfor %}</tr></thead>
       <tbody>
         {% for r in table.rows %}
         <tr>
           <th scope="row">{% if r.ref %}<a href="#{{ r.ref }}">{{ r.label }}</a>{% else %}{{ r.label }}{% endif %}</th>
-          {% for cell in r.cells %}<td data-label="{% for c in table.columns %}{% if forloop.counter == forloop.parentloop.counter %}{{ c.label }}{% endif %}{% endfor %}">{% if cell.status == "available" or cell.status == "partial" %}{{ cell.display }}{% else %}<span class="bz-value-unavailable">{{ cell.display|default:"Unavailable" }}</span>{% endif %}</td>{% endfor %}
+          {% for cell in r.cells %}<td class="bz-num" data-label="{{ cell.label }}"><span class="bz-cell">{% if cell.status == "available" or cell.status == "partial" %}{{ cell.display }}{% else %}<span class="bz-value-unavailable">{{ cell.display }}</span>{% endif %}{% if cell.status != "available" %}<span class="bz-cell-note">{{ cell.coverage_display }}</span>{% endif %}</span></td>{% endfor %}
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
-  {% if table.note %}<figcaption class="small bz-text-muted mt-2">{{ table.note }}</figcaption>{% endif %}
-</figure>
+  {% else %}
+  <div class="bz-empty"><p class="small mb-0"><strong>No groups to compare.</strong> {{ table.shown }} shown of {{ table.available }} identified. The accepted records don't identify a group here, so no comparison is drawn.</p></div>
+  {% endif %}
+  {% if table.note %}<p class="small bz-text-muted mt-2 mb-0">{{ table.note }}</p>{% endif %}
+</div>

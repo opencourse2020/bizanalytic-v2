@@ -5,10 +5,10 @@
   the 400 re-render of opportunities:review.
   Context: workspace, job, item (the stored finding), status (latest review), events (latest 20),
   form (ReviewForm: status new | reviewed | dismissed). 400 when the review form is invalid.
-  Shows classification, priority, strength, effort, scope and denominator, assumptions,
-  validation, limitations, overlap links and review status apart from outcome. The private
-  `references` (population digest, scenario signature) are never printed. "View supporting
-  optimization" needs the backend-resolved exact case (P7D handoff B-12) and is not shown.
+  presentation: backend display text (amount_display, net_display, classification_label,
+  coverage_display, value_rows, overlap_rows with titles), printed as delivered. case_navigation:
+  the exact pinned optimization case, or None when the finding has none or it can't be resolved.
+  Review status stays apart from outcome. The private `references` are never printed.
 {% endcomment %}
 {% block title %}{{ item.title }}{% endblock %}
 {% block page_css %}<link rel="stylesheet" href="{% static 'css/pages/analysis.css' %}">{% endblock %}
@@ -38,33 +38,35 @@
       <h2 class="h5" id="fin-title">Financial interpretation</h2>
       <dl class="bz-kv">
         <div><dt>Classification</dt><dd>{% include "components/opportunity/classification.html" with kind=item.financial.classification %}</dd></div>
-        <div><dt>Amount (stored)</dt><dd>{% if item.financial.amount is None %}No amount claimed{% else %}{{ item.financial.amount }} {{ item.currency }} · {% include "components/opportunity/basis.html" with basis=item.amount_basis %}{% endif %}</dd></div>
-        <div><dt>Conditional net</dt><dd>{% if item.financial.net is None %}Not established{% else %}{{ item.financial.net }} {{ item.currency }}{% endif %}</dd></div>
+        <div><dt>Amount</dt><dd>{% if item.financial.amount is None %}No amount claimed{% else %}{{ presentation.amount_display }}{% endif %}</dd></div>
+        <div><dt>Conditional net</dt><dd>{% if item.financial.net is None %}Not established{% else %}{{ presentation.net_display }}{% endif %}</dd></div>
       </dl>
       <p class="small mt-3 mb-1">{% include "components/opportunity/classification_note.html" with kind=item.financial.classification %}</p>
       <p class="small bz-text-muted mb-0">{{ job.evidence.aggregate.reason }}</p>
+      {% if case_navigation %}<p class="mt-3 mb-0"><a class="btn btn-bz-outline btn-sm" href="{{ case_navigation.url }}" data-bz-case-link>Open the exact modeled case</a></p>
+      {% elif item.scenario %}<p class="small bz-text-muted mt-3 mb-0">The modeled case behind this finding can't be opened right now. The finding keeps its stored values.</p>{% endif %}
     </section>
 
     <section class="bz-card p-4 mb-4" aria-labelledby="ev-title">
       <h2 class="h5" id="ev-title">Evidence</h2>
       <dl class="bz-kv">
-        <div><dt>Scope</dt><dd>{% if item.scope|join:"" == item.scope %}{{ item.scope }}{% else %}{{ item.scope|join:", " }}{% endif %}</dd></div>
-        {% for k, v in item.coverage.items %}<div><dt>Coverage · {{ k }}</dt><dd>{{ v|default_if_none:"Unavailable" }}</dd></div>{% endfor %}
-        {% for k, v in item.values.items %}<div><dt>{{ k }}</dt><dd>{{ v|default_if_none:"Unavailable" }}</dd></div>{% endfor %}
+        <div><dt>Scope</dt><dd>{% if item.scenario %}The lanes and offers of one modeled case{% elif item.scope|join:"" == item.scope %}{{ item.scope }}{% else %}{{ item.scope|join:", " }}{% endif %}</dd></div>
+        <div><dt>Coverage</dt><dd>{{ presentation.coverage_display }}</dd></div>
+        {% for row in presentation.value_rows %}<div><dt>{{ row.label }}</dt><dd>{{ row.display }}</dd></div>{% endfor %}
       </dl>
-      <p class="small bz-text-muted mt-2 mb-0">Values are shown exactly as stored. Coverage gives the eligible records out of the accepted records.</p>
-      {% if item.assumptions %}<h3 class="h6 mt-3">Assumptions</h3><ul class="bz-limitations small mb-0">{% for a in item.assumptions %}<li>{{ a }}</li>{% endfor %}</ul>{% endif %}
+      <p class="small bz-text-muted mt-2 mb-0">Coverage says how many accepted records this finding could use.</p>
+      {% if item.assumptions %}<h3 class="h6 mt-3">Assumptions</h3><ul class="bz-limitations small mb-0">{% for a in item.assumptions %}{% ifchanged a %}<li>{{ a }}</li>{% endifchanged %}{% endfor %}</ul>{% endif %}
       {% if item.limitations %}<h3 class="h6 mt-3">Limitations</h3><ul class="bz-limitations small mb-0">{% for l in item.limitations %}<li>{{ l }}</li>{% endfor %}</ul>{% endif %}
     </section>
 
-    {% if item.overlap %}
+    {% if presentation.overlap_rows %}
     <section class="bz-card p-4 mb-4" aria-labelledby="ov-title">
       <h2 class="h5" id="ov-title">Related findings</h2>
       <p class="small bz-text-muted">Related findings can share records or exposure. Never add their amounts together.</p>
       <ul class="bz-overlap-list">
-        {% for relation, refs in item.overlap.items %}
+        {% for relation, refs in presentation.overlap_rows.items %}
         <li><span class="fw-semibold">{% if relation == "nested" %}Nested{% elif relation == "overlapping" %}Overlapping{% elif relation == "independent" %}Independent observations{% elif relation == "mutually_exclusive" %}Mutually exclusive{% elif relation == "unknown" %}Relationship unknown{% else %}{{ relation }}{% endif %}</span> · {{ refs|length }}
-          <ul class="list-unstyled ms-3 mt-1">{% for id in refs %}<li><a href="{% url 'opportunities:finding' workspace.pk job.pk id %}">Finding {{ id|truncatechars:13 }}</a></li>{% endfor %}</ul>
+          <ul class="list-unstyled ms-3 mt-1">{% for ref in refs %}<li><a href="{% url 'opportunities:finding' workspace.pk job.pk ref.id %}">{{ ref.title }}</a></li>{% endfor %}</ul>
         </li>
         {% endfor %}
       </ul>
