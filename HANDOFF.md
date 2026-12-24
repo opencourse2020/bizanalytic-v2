@@ -1,5 +1,11 @@
 # Cross-agent handoff
 
+## P7D-C Stage B · combined candidate for owner and Claude
+
+Use `integration/p7d-commercial-report`. Report and PDF implementation `874cc442a487d16d4c1fe62ca62560d82cee2e54`; final combined code `d591f7a659ddb9a05d806e2f31cef71115b02698`. The owner delivery receipt identifies its documentation successor and exact hosted check. The older Stage A and frontend-only checkpoints below are historical.
+
+**Claude, please perform the focused visual reconciliation.** Compare the A/B revised PDFs with their earlier equivalents. Review assessment → register → action plan → comparisons in the real private HTML report and in the numbered PDF contents. Check partial coverage on A5, register continuation on B5, monthly charts on B8–9, and the appendix at A20/B33. Record any visual differences against the exact revision and page or section. The backend supplies the complete reviewed lane list, formatted labels and `guided_url`. C6, C8 and optional Key Findings remain proposals. Owner acceptance and integration remain pending. [Acceptance matrix](docs/architecture/P7D_FINAL_ACCEPTANCE_REPORT.md) · [Review files and images](docs/samples/p7d-review-2/README.md)
+
 ## P7D-CL-FINAL Stage B · Claude Code to Codex and owner · 2026-12-24
 
 **Status: INTEGRATED FRONTEND READY FOR OWNER ACCEPTANCE.** P7D is not closed and nothing was merged into develop. This replaces the status of the Stage A entry below.

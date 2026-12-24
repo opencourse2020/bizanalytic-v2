@@ -1,5 +1,9 @@
 # Project status
 
+## P7D-C Stage B combined candidate
+
+Owner review is open on `integration/p7d-commercial-report`. Frontend and backend are combined on the approved develop baseline. The two revised synthetic reports have 22 and 39 pages. The implementation passed 551 hosted PostgreSQL tests and the Redis worker smoke. All 18 distinct local browser cases passed across the initial and corrective runs. The full local run and its long-label correction are documented separately. The candidate awaits final visual reconciliation and explicit approval to integrate. [Acceptance package](docs/architecture/P7D_FINAL_ACCEPTANCE_REPORT.md)
+
 ## P7D-CL-FINAL Stage B · 2026-12-24 (Claude Code)
 
 **Integrated P7D frontend ready for owner acceptance; P7D is not closed.** Frontend code `46d8e28d657f8b4aeb1522ea5a48cadc0f4f4736` with backend `1488ab6b97641e7a52e5158a99ea7765b63d4c53`. 551 tests and 18 Playwright tests passed. [Hosted CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/51580773487) passed on the final frontend code. All 67 pages of the two pdf-2 candidates were inspected: the values are correct, and the layout needs corrections by Codex before customer use. Both feature freezes, the public sample and the production restrictions are unchanged. [Report](docs/design/P7D_FINAL_FRONTEND_REPORT.md#stage-b)

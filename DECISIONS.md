@@ -1,5 +1,11 @@
 # Decision register
 
+## P7D Stage B reconciliation under the recorded D1–D12 and G01–G06 approvals
+
+The pre-release renderer audit found internal synthetic pdf-2 review outputs and no retained delivery pinned to that version in the audited V2 resources. Stage B therefore refined pdf-2 and archived its predecessor. The published sample remains the approved p6b-v2/B pair. Both feature freezes continue. Final P7D acceptance has not been recorded.
+
+**Proposed, awaiting owner decision.** An evidence-linked deterministic Key Findings panel could supplement the existing executive dashboard. New period/entity metadata (C6) and changes to cross-generation tie ordering (C8) need separate approval. The latter can affect selection at the presentation cap. [Scope and dispositions](docs/architecture/P7D_FINAL_ACCEPTANCE_REPORT.md)
+
 ## P8B closed after integrated verification
 
 PR #13 integrated the accepted advisory backend at `65c6ca5a00f40bdc9c325b5ec85947d35c2d76da`. All 497 PostgreSQL tests and the worker smoke passed on develop. P8C owns presentation. P9/P10 retain the production prerequisites, including support-managed consent withdrawal. Both feature freezes remain active. [P8B closeout](docs/architecture/P8B_CLOSEOUT_REPORT.md)
