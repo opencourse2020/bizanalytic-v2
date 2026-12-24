@@ -6,6 +6,7 @@ from apps.analytics.views import private
 from apps.optimization.services import analyses, source
 
 from . import services
+from .display import exact_case, finding_labels
 from .forms import GenerateForm, ReviewForm
 
 
@@ -78,6 +79,8 @@ def display(request, workspace, job, item, form=None):
             workspace=workspace,
             job=job,
             item=item,
+            presentation=finding_labels(job, item),
+            case_navigation=exact_case(request.user, workspace.pk, job, item),
             status=status,
             events=events[:20],
             form=form or ReviewForm(initial={"status": status}),

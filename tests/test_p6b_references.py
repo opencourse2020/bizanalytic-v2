@@ -48,7 +48,9 @@ def completed(job):
 
 @pytest.mark.django_db(transaction=True, reset_sequences=True)
 @pytest.mark.parametrize("case", ["A", "B"])
-def test_reference_pipeline(case, settings, tmp_path, client, monkeypatch):
+@pytest.mark.parametrize("revision", [3, 4])
+def test_reference_pipeline(case, revision, settings, tmp_path, client, monkeypatch):
+    monkeypatch.setattr(services, "PRESENTATION_REVISION", revision)
     settings.PRIVATE_ROOT = tmp_path / "runtime"
     settings.MEDIA_ROOT = tmp_path / "private"
     settings.REPORTS_VERIFY_ADVANCED = True
@@ -178,6 +180,30 @@ def test_reference_pipeline(case, settings, tmp_path, client, monkeypatch):
         "comparisons": len(run.evidence["comparisons"]),
         "optimization": execution.evidence["outcome"],
     }
+    if revision == 4:
+        # Review export of the exact sealed synthetic report; never consumed by the public adapter.
+        document = advanced | {"sample_version": "p7d-review-1", "synthetic": True}
+        data = pretty(document)
+        assert not re.search(
+            rb"[0-9a-f]{64}|/workspace/|source_row|workspace_id|interpretation_signature", data
+        )
+        assert document["presentation"]["version"] == "presentation-1"
+        assert document["presentation_revision"] == 4 and document["pdf_version"] == "pdf-2"
+        pdf = make_pdf(document, synthetic_sample=True).getvalue()
+        assert pdf == make_pdf(json.loads(data), synthetic_sample=True).getvalue()
+        assert b"/Outlines" in pdf and b"/Lang (en-US)" in pdf
+        assert b"/Subtype /Link" in pdf and b"/URI" not in pdf
+        assert json.loads((ORIGINAL / case / "expected.json").read_bytes()) == expected
+        destination = ORIGINAL.with_name("p7d-review-1") / case
+        artifacts = {"report.json": data, "report.pdf": pdf}
+        if os.environ.get("P7D_EXPORT_REFERENCES") == "1":
+            destination.mkdir(exist_ok=True, parents=True)
+            for name, value in artifacts.items():
+                (destination / name).write_bytes(value)
+        else:
+            for name, value in artifacts.items():
+                assert (destination / name).read_bytes() == value
+        return
     # Static public artifact can only originate here, from this local synthetic fixture.
     document = advanced
     if case == "B":

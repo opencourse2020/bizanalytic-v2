@@ -17,6 +17,7 @@ from apps.optimization import services as optimization
 from apps.optimization.screening import screen as screen_all_peers
 from apps.workspaces.access import require_workspace
 
+from . import projection
 from .models import Report
 from .policy import ADVANCED, DIAGNOSTIC, PDF_VERSION, VERSION, require_access
 from .presentation import (
@@ -27,6 +28,7 @@ from .presentation import (
     optimization_section,
 )
 
+PRESENTATION_REVISION = 4
 MAX_BYTES = 1_000_000
 
 
@@ -96,8 +98,11 @@ def resolve(
         chosen,
         dict(
             report=VERSION,
-            presentation_revision=3,
-            pdf=PDF_VERSION if kind == ADVANCED else None,
+            presentation_revision=PRESENTATION_REVISION,
+            pdf=("pdf-2" if PRESENTATION_REVISION == 4 else PDF_VERSION)
+            if kind == ADVANCED
+            else None,
+            **({"projection": projection.VERSION} if PRESENTATION_REVISION == 4 else {}),
             kind=kind,
             **sources,
             interpretation=chosen.pk if chosen else None,
@@ -183,6 +188,10 @@ def assemble(run, rows, models, generation, chosen, pins):
             snapshot, run.context["options"]["currency"], report_fallback=chosen is None
         )
         document["sections"] = [scope, summary, *document["sections"], *interpretive_sections]
+    if pins["presentation_revision"] == 4:
+        document["pdf_version"] = pins["pdf"]
+        document["presentation_revision"] = 4
+        document["presentation"] = projection.build(document, run.evidence, groups, generation)
     if len(encode(document)) > MAX_BYTES:
         raise ValueError("Report data exceeded the local presentation budget")
     return document
@@ -269,14 +278,30 @@ def report_for(user, ws, pk):
         pins["generation"],
         report.interpretation_id,
     )
-    if "presentation_revision" not in pins:
-        current.pop("presentation_revision")  # Previously sealed report-1 documents.
-    elif pins["presentation_revision"] == 2:
-        current["presentation_revision"] = 2  # Read the sealed document with its original identity.
+    revision = pins.get("presentation_revision", 1)
+    if type(revision) is not int or revision not in (1, 2, 3, 4):
+        raise Http404
+    if revision < 4:
+        current.pop("projection", None)
+        if revision == 1:
+            current.pop("presentation_revision", None)
+        else:
+            current["presentation_revision"] = revision
+        current["pdf"] = PDF_VERSION if report.kind == ADVANCED else None
+        if "presentation" in report.document or "presentation_revision" in report.document:
+            raise Http404
+    elif (
+        report.document.get("presentation_revision") != revision
+        or report.document.get("presentation", {}).get("version") != projection.VERSION
+    ):
+        raise Http404
+    if report.document.get("pdf_version") != current["pdf"]:
+        raise Http404
     if (
         pins != current
         or report.signature != identity(pins)
         or report.document["version"] != VERSION
+        or report.document.get("kind") != report.kind
     ):
         raise Http404
     return report

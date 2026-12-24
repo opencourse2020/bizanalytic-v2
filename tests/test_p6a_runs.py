@@ -150,7 +150,11 @@ def test_private_workflow(ready, client, settings):
     response = client.post(start, {"confirm": "on"})
     page = client.get(response.url)
     assert "no-store" in page["Cache-Control"]
-    job = page.context["job"]
+    public = page.context["job"]
+    assert "private" not in public["evidence"]
+    assert "pins" not in public and "signature" not in public
+    assert b"carrier100" not in page.content
+    job = Interpretation.objects.get(pk=services.submit(*args).pk)
     assert job.state == "complete", job.failure
     assert job.evidence["origin"] == "fallback"
     assert services.submit(*args).pk == job.pk

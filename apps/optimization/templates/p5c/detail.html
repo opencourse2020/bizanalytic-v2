@@ -13,5 +13,6 @@
 {% if r.verified %}<p>Modeled baseline {{ r.baseline.cost }} · Scenario {{ r.optimized.cost }} · Conditional difference {{ r.difference }} · Percent {{ r.percent|default_if_none:"undefined" }}</p>{% endif %}
 <details><summary>Inputs, allocations and verification</summary><pre>{{ r }}</pre></details>{% endfor %}
 {% else %}<p>Refresh for status. Resubmit failed or stalled requests after reviewing the inputs.</p>{% endif %}
+{% if evidence.screening.groups %}<a href="{% url 'optimization:guided' workspace.pk job.pk %}">Plan a scenario from this screening</a>{% endif %}
 <a href="{% url 'optimization:create' workspace.pk job.scenario.analysis_id %}">Create scenario</a>
 {% if job.scenario.inputs %}<pre>{{ input_json }}</pre>{% endif %}{% endblock %}

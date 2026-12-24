@@ -71,8 +71,43 @@ def start(request, workspace, analysis):
 @require_safe
 def detail(request, workspace, pk):
     job = get_object_or_404(services.history(request.user, workspace.pk).defer(None), pk=pk)
-    facts = [
-        (f, job.evidence["private"][f["ref"]])
-        for f in job.evidence.get("projection", {}).get("facts", [])
-    ]
-    return render(request, "p6a/detail.html", dict(workspace=workspace, job=job, facts=facts))
+    evidence = job.evidence
+    summary = {}
+    facts = []
+    if evidence:
+        projection = evidence["projection"]
+        summary = {
+            "origin": evidence["origin"],
+            "reason": evidence["reason"],
+            "projection": {
+                key: projection[key] for key in ("selected", "omitted", "monthly_groups")
+            },
+            "output": {"sections": evidence["output"]["sections"]},
+        }
+        fields = (
+            "ref",
+            "metric",
+            "status",
+            "classification",
+            "basis",
+            "strength",
+            "priority",
+            "proof",
+            "value",
+            "currency",
+            "unit",
+            "period",
+            "scope",
+            "limitation",
+        )
+        facts = [{key: fact.get(key) for key in fields} for fact in projection["facts"]]
+    public_job = {
+        "label": str(job),
+        "state": job.state,
+        "analysis_id": job.analysis_id,
+        "failure": job.failure,
+        "evidence": summary,
+    }
+    return render(
+        request, "p6a/detail.html", dict(workspace=workspace, job=public_job, facts=facts)
+    )

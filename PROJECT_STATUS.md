@@ -628,3 +628,7 @@ The owner approved F11–F13 and P7A-F1–F3 and authorized F4–F6 subject to c
 ## P7A final integration
 
 P7A-F6 integrates verified branch revision `1f4f8da7a2ee0a2e272b8f6a194103e142b9fc64` into develop. The owner-approved corrected public sample passed the combined suite and actual-route browser verification. The separate numerical, frontend and F7 history is retained. [Combined hosted CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49170007215)
+
+## P7D backend Stage A
+
+P7D backend implementation is on backend/p7d-report-integration from develop `27d49d43c19a486a61c7199292759c77a6046c85`. B-01–B-16, sealed presentation-1/revision 4, historical pdf-1 compatibility, pdf-2 and review-only synthetic candidates are documented in the [backend completion report](docs/architecture/P7D_BACKEND_COMPLETION_REPORT.md). Claude's Stage B consumes the [frontend integration handoff](docs/contracts/P7D_FRONTEND_INTEGRATION_HANDOFF.md). Both feature freezes and production gates remain in force. Final combined integration and owner acceptance are pending.

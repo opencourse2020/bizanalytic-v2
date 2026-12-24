@@ -1345,3 +1345,7 @@ Status: frontend complete locally on `frontend/p7b-accounts-dashboard`, based on
   - Re-run every browser POST flow on actual routes with `P7B_HARNESS_REFERRER` unset, and re-check against combined CI.
 - **Not evidence:** the 357 local tests do not show that browser submissions work without the override.
 
+
+## P7D backend Stage A
+
+P7D backend implementation is on backend/p7d-report-integration from develop `27d49d43c19a486a61c7199292759c77a6046c85`. B-01–B-16, sealed presentation-1/revision 4, historical pdf-1 compatibility, pdf-2 and review-only synthetic candidates are documented in the [backend completion report](docs/architecture/P7D_BACKEND_COMPLETION_REPORT.md). Claude's Stage B consumes the [frontend integration handoff](docs/contracts/P7D_FRONTEND_INTEGRATION_HANDOFF.md). Both feature freezes and production gates remain in force. Final combined integration and owner acceptance are pending.

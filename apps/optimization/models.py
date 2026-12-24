@@ -48,3 +48,15 @@ class Execution(models.Model):
 
     def __str__(self):
         return f"Execution {self.pk}"
+
+
+class ScenarioDraft(models.Model):
+    """Mutable customer inputs for one owner's immutable screening execution."""
+
+    screening = models.OneToOneField(Execution, on_delete=models.CASCADE)
+    revision = models.PositiveIntegerField(default=0)
+    cohorts = models.JSONField(default=dict)
+    reviewed = models.JSONField(default=dict)
+
+    def __str__(self):
+        return f"Scenario draft for screening {self.screening_id}"

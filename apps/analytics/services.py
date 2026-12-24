@@ -96,6 +96,15 @@ def publish(args):
         fail(args, "queue_unavailable", (State.QUEUED,))
 
 
+def retry_available(run):
+    if run.state == State.FAILED:
+        return True
+    return (
+        run.state in (State.QUEUED, State.RUNNING)
+        and (run.started_at or run.queued_at) <= timezone.now() - LEASE
+    )
+
+
 @transaction.atomic
 def start(user, workspace_id, dataset_id, number):
     version = version_for(user, workspace_id, dataset_id, number, lock=True)
@@ -112,9 +121,7 @@ def start(user, workspace_id, dataset_id, number):
         )
     )
     if not created:
-        if run.state == State.COMPLETE or (
-            run.state != State.FAILED and (run.started_at or run.queued_at) > timezone.now() - LEASE
-        ):
+        if not retry_available(run):
             return run
         run.attempt = uuid4()
         run.state = State.QUEUED

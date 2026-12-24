@@ -3,7 +3,8 @@
 <h1>{{ run }} · {{ run.get_state_display }}</h1>
 <p>Dataset {{ run.context.dataset }} version {{ run.context.number }} · {{ run.context.options.currency }} · {{ run.context.options.period_start }} to {{ run.context.options.period_end }}</p>
 {% if run.failure_code %}<p>Processing stopped ({{ run.failure_code }}).</p>{% endif %}
-{% if not metrics %}<p>Refresh for status. Retry failed runs or jobs stalled for five minutes.</p>
+{% if next_url %}<p>Analysis complete.</p><a href="{{ next_url }}">Review report options</a>
+{% elif not metrics %}<p>Refresh for status. Retry failed runs or jobs stalled for five minutes.</p>
 <a href="{% url 'analytics:start' workspace.pk run.context.dataset run.context.number %}">Review request</a>
 {% else %}
 <ul>{% for item in limitations %}<li>{{ item }}</li>{% endfor %}</ul>
