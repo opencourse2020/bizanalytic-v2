@@ -197,25 +197,31 @@ def sandbox(settings, monkeypatch, allowance=1):
     )
 
 
-def act(page, operation, data, token=True):
-    """POST a commerce action with the page's own session, CSRF token and origin.
+def send(page, path, form):
+    """POST a form from the open page. Chrome adds the cookies, Origin and Referer itself."""
+    with page.expect_response(lambda r: r.request.method == "POST") as event:
+        page.evaluate(
+            """([path, form]) => fetch(path, {
+                method: "POST", body: new URLSearchParams(form), redirect: "manual"
+            }).then(r => r.status)""",
+            [path, form],
+        )
+    sent = event.value.request.all_headers()
+    origin = "{0.scheme}://{0.netloc}".format(urlsplit(page.url))
+    assert sent["origin"] == origin and sent["referer"].startswith(origin)
+    return event.value
 
-    P8C owns the visible offer, so no form exists for these routes yet. The request still passes
-    every middleware and entitlement check a form would.
+
+def act(page, operation, data, token=True):
+    """Ask for a commerce action from the customer's page.
+
+    P8C owns the visible offer, so no form exists for these routes yet.
     """
-    where = urlsplit(page.url)
-    origin = f"{where.scheme}://{where.netloc}"
     form = {}
     if token:
-        form["csrfmiddlewaretoken"] = page.locator(
-            '[name="csrfmiddlewaretoken"]'
-        ).first.input_value()
-    return page.context.request.post(
-        reverse("commerce:" + operation, args=[data.ws, data.run.pk]),
-        form=form,
-        headers={"Referer": page.url, "Origin": origin},
-        max_redirects=0,
-    )
+        field = page.locator('[name="csrfmiddlewaretoken"]').first
+        form["csrfmiddlewaretoken"] = field.input_value()
+    return send(page, reverse("commerce:" + operation, args=[data.ws, data.run.pk]), form)
 
 
 def buy(data, client, monkeypatch):
@@ -763,11 +769,9 @@ def test_guided_scenario(visit, settings, tmp_path, monkeypatch, js, size):
     token = page.locator('#confirm [name="csrfmiddlewaretoken"]').input_value()
     version = page.locator('#confirm [name="version"]').input_value()
     form = {"action": "submit", "version": version, "revision": revision, "confirm": "on"}
-    post = page.context.request.post
-    assert post(guided, form=form).status == 403  # No CSRF token.
+    assert send(page, guided, form).status == 403  # No CSRF token.
     form["csrfmiddlewaretoken"] = token
-    referer = {"Referer": page.url, "Origin": "{0.scheme}://{0.netloc}".format(urlsplit(page.url))}
-    assert post(guided, form=form | {"revision": revision + "x"}, headers=referer).status == 400
+    assert send(page, guided, form | {"revision": revision + "x"}).status == 400
     assert persisted(Execution.objects.count) == executions
     page.locator("#guided-confirm").check()
     with native_post(page):
