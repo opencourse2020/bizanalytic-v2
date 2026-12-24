@@ -492,6 +492,11 @@ def test_status_lifecycle(visit, settings, tmp_path, monkeypatch):
     change(queued_at=timezone.now() - timedelta(minutes=6))
     live.locator("[data-bz-retry]").wait_for()
     shot(live, "p7d-b-status-stalled", full_page=True)
+    change(state="running", queued_at=timezone.now())
+    live.locator('[data-bz-poll-state="running"]').wait_for()
+    assert "Analysing this version" in live.locator("main").text_content()
+    assert live.locator("[data-bz-retry]").count() == 0
+    shot(live, "p7d-b-status-running", full_page=True)
     change(state="failed", failure_code="processing_failed")
     live.get_by_role("heading", name="The analysis didn't finish").wait_for()
     assert "processing_failed" not in live.content()
