@@ -332,3 +332,33 @@ The existing P7C-D1–D5 approvals were fulfilled through the reconciled fronten
 ## P8B owner acceptance
 
 The owner accepted the local P8B implementation and verification, approved P8B-P01–P08 with the recorded provisional settings and production-policy deferrals, and approved safeguards P8B-G01–G07. P8C owns final advisory presentation. Controlled publication and integration into develop require successful local, browser, exact implementation, merge-candidate and post-merge checks. [Approved register](docs/product/P8B_OWNER_DECISIONS.md)
+
+## P7D owner decisions · P7D-CL-FINAL · 2026-12-23
+
+This is the single record for these identifiers. Claude Code wrote it; Codex should amend this section instead of adding a second one. An approval is not evidence that the work is done. P7D is not closed, and no permanent `D-0xx` number is allocated here.
+
+| ID | Status | Decision |
+|---|---|---|
+| P7D-D1 | Approved | Accept the P7D frontend baseline and its reported 502 local passing tests. |
+| P7D-D2 | Approved | Reconcile against the current verified develop baseline that includes P8B. |
+| P7D-D3 | Approved | Backend corrections B-01–B-04 and B-13–B-16. B-16 is restricted to privacy protection. |
+| P7D-D4 | Approved | B-05 and B-06 through a versioned, immutable structured presentation projection. |
+| P7D-D5 | Approved | Six executive KPIs: accepted shipment count, gross observed freight charges, financial data coverage, average eligible cost per shipment, weighted cost per mile, on-time delivery rate. |
+| P7D-D6 | Approved | B-07–B-12 within the existing optimization and opportunity access restrictions. |
+| P7D-D7 | Approved | Presentation-only refinement of executive summaries, action plans and technical appendices. |
+| P7D-D8 | Approved | ReportLab pdf-2 for new eligible advanced reports, preserving pdf-1 compatibility. |
+| P7D-D9 | Provisionally approved | Untagged PDFs with accessible HTML alternatives, navigation and language metadata. |
+| P7D-D10 | Approved | New synthetic report candidates for internal review, without replacing the approved public sample. |
+| P7D-D11 | Approved | Limited, consent-based P8B advisory link. P8C keeps ownership of advisory presentation. |
+| P7D-D12 | Approved | Controlled Git publication and integration preparation. Final owner acceptance is mandatory before the combined P7D is merged into develop. |
+
+| Safeguard | Requirement | Status at the end of frontend Stage A |
+|---|---|---|
+| P7D-G01 | Preserve both feature freezes, immutable reports and financial integrity | Holding |
+| P7D-G02 | Preserve P8A, P8B, PR #7 history and independent work | Holding |
+| P7D-G03 | Actual entitlement and cross-workspace isolation tests | **Not met.** Existing suites pass; the combined P7D tests are Stage B |
+| P7D-G04 | Real browser regression, responsive, JavaScript-disabled testing and PDF visual inspection | **Not met** on this baseline |
+| P7D-G05 | Hosted CI on the exact head, and later post-merge CI | **Not met.** Passed only on the Stage A frontend code; no combined head exists |
+| P7D-G06 | Production commerce and unauthorized external integrations stay disabled | Holding |
+
+[Stage A evidence](docs/design/P7D_FINAL_FRONTEND_REPORT.md) · [Backend dispositions B-01–B-16](docs/design/P7D_BACKEND_HANDOFF.md#contract-dependency-matrix-stage-a)

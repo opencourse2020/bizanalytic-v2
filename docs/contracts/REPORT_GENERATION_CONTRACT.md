@@ -1,5 +1,10 @@
 # Report generation · report-1 and pdf-1
 
+## P7D report creation and retrieval
+
+Newly created reports seal presentation revision 4 and the presentation-1 projection with the authorized source pins. New advanced reports pin pdf-2. Existing immutable snapshots retain their historical presentation and PDF pins. Web and PDF consumers use the same sealed values and local evidence references. The approved public sample remains on its historical version. See the [presentation contract](P7D_PRESENTATION_PROJECTION_CONTRACT.md) and [PDF rendering contract](P7D_PDF_RENDERING_CONTRACT.md).
+
+
 **Final revision-3 checkpoint.** The public page now renders the approved corrected document and supplies its verified PDF. The accepted JSON and PDF live in `docs/samples/p6b-v2/B/`. The original F7 references and pending-page descriptions below document the earlier checkpoint. The current page retains noindex protection and sitemap exclusion. [Final acceptance evidence](../architecture/P7A_FINAL_ACCEPTANCE_REPORT.md)
 
 

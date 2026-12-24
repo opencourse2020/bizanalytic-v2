@@ -1,0 +1,27 @@
+{
+  "identity": "p7d-review-1",
+  "report_schema": "report-1",
+  "presentation_revision": 4,
+  "projection": "presentation-1",
+  "pdf": "pdf-2",
+  "interpretation": "fallback",
+  "baseline": "27d49d43c19a486a61c7199292759c77a6046c85",
+  "artifacts": {
+    "A/report.json": {
+      "sha256": "c18ee096972598d5928b22c114c9d11c051aeb524f4e7a74007703e207d239d7",
+      "bytes": 94607
+    },
+    "A/report.pdf": {
+      "sha256": "b3f3a268d1b83597f9944eab8f9396183169bac33b64993f23376c6b969cf587",
+      "bytes": 102194
+    },
+    "B/report.json": {
+      "sha256": "a2023fd7236f57bf9b2a2bf1eebe5e7f9b02c89a69b32b86cea8266a3f5b9d76",
+      "bytes": 228336
+    },
+    "B/report.pdf": {
+      "sha256": "db521e5fc6297878d97ce9092a8ff4da74d2eb9275f021c1de1195d5a752f2f6",
+      "bytes": 150330
+    }
+  }
+}
