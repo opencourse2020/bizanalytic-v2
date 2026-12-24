@@ -30,4 +30,3 @@ Each chart point supplies its label, exact value, display, unit, currency, cover
 Reports sealed before revision 4 carry no projection. Preserve unnumbered, revision-2 and revision-3 documents, including advanced `pdf-1` snapshots. Retrieval revalidates the pinned source identities and expected historical presentation/renderer combination. It never creates a projection, queries newer evidence, consumes an allowance, or creates an order. The approved static public JSON/PDF pair and its download adapter retain their accepted identities.
 
 The report-generation access policy, P8A order and diagnostic-use associations, and P8B consent checks remain authoritative. Charts, comparison rows and citations grant no independent access to another report, source run, opportunity or scenario.
-

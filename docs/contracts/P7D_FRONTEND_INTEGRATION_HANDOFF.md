@@ -32,3 +32,7 @@ Example preparation context for a sandbox customer with an exhausted allowance a
 ## Stage B acceptance
 
 Verify real-route pending, stale, failed and terminal states with and without JavaScript; private and foreign report access; genuine sandbox entitlement and denial; signed scenario review across page changes; exact finding/case return; no leaking provider metadata. Exercise narrow and wide viewports, long labels, empty evidence, coverage, signed chart axes and citations. Follow the advisory link without granting consent, then exercise explicit opt-in. Compare HTML and downloaded PDF with the same sealed JSON. Check an older paid delivery and a controlled PDF failure. Keep the approved public sample hashes unchanged. Return the exact frontend revision, browser and visual evidence to Codex before combined integration.
+
+## Published source identity
+
+Backend implementation source is `7257a079e5c8fd346b504c64e63cb4c268fdf6fe` on backend/p7d-report-integration. The following documentation successor records this identity and candidate provenance. Its source files are identical to the tested implementation. Use the final published branch HEAD supplied in the Stage A handoff for reconciliation. Hosted Foundation CI for that exact HEAD is linked in the delivery message; it must pass before the handoff is declared complete. The [branch CI history](https://github.com/opencourse2020/bizanalytic-v2/actions?query=branch%3Abackend%2Fp7d-report-integration) retains the results.

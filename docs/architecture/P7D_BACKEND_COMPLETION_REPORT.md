@@ -70,3 +70,7 @@ Stage B and final combined merge remain gated by the owner's instructions. This 
 | Canonical public SHA-256 and source diff audit | Approved pair unchanged; frozen computational engines and commerce/advisory implementation unchanged. |
 
 The first browser attempt lacked the required Firefox binary. After installing it in the ignored worktree-local runtime folder, all browser cases passed. The intermediate 504-test run occurred before all new tests were present and caught the opportunity module's encoding defect. The final regression results supersede that checkpoint.
+
+## Published source identity
+
+Backend implementation source is `7257a079e5c8fd346b504c64e63cb4c268fdf6fe` on backend/p7d-report-integration. The following documentation successor records this identity and candidate provenance. Its source files are identical to the tested implementation. Use the final published branch HEAD supplied in the Stage A handoff for reconciliation. Hosted Foundation CI for that exact HEAD is linked in the delivery message; it must pass before the handoff is declared complete. The [branch CI history](https://github.com/opencourse2020/bizanalytic-v2/actions?query=branch%3Abackend%2Fp7d-report-integration) retains the results.
