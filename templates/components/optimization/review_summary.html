@@ -3,14 +3,13 @@
   `reviewed` is the draft's validated scenario {base, variations}. Lane names are only
   available for the current page of groups; the reader is offered a longer page before confirming.
   Usage: {% include "components/optimization/review_summary.html" with reviewed=reviewed groups=groups %}
-{% endcomment %}{% with base=reviewed.base known=groups|stringformat:"s" %}<dl class="bz-kv mb-3">
+{% endcomment %}{% with base=reviewed.base groups=reviewed_groups known=reviewed_groups|stringformat:"s" %}<dl class="bz-kv mb-3">
   <div><dt>Planning period</dt><dd>{{ base.start }} to {{ base.end }}</dd></div>
   <div><dt>Assumptions</dt><dd>{{ base.assumptions }}</dd></div>
   <div><dt>Source of demand</dt><dd>{{ base.provenance }}</dd></div>
   <div><dt>Basis</dt><dd>{{ base.currency }}, all-in charges per shipment</dd></div>
   <div><dt>Total capacity by carrier</dt><dd>{% for carrier, n in base.totals.items %}{{ carrier }}: {% if n == "na" %}not limited{% else %}{{ n }} shipments{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</dd></div>
 </dl>
-{% if page.paginator.num_pages > 1 and page_size < 30 %}<p class="small">Lane names come from the page of lanes shown in step 1. <a href="{% querystring page=None page_size=30 group=None offers=None %}#confirm">Show 30 lanes per page</a> to name more of them here. Your plan is kept.</p>{% endif %}
 {% for key, cohort in base.cohorts.items %}
 <div class="bz-group-row">
   <h3 class="h6 bz-lane mb-1">{% include "components/optimization/lane_name.html" %} · {{ cohort.terms }}</h3>

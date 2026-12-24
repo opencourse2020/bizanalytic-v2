@@ -14,5 +14,5 @@
     {% include "components/opportunity/effort.html" with effort=f.effort %}
     {% include "components/opportunity/review_status.html" with status=f.status %}
   </div>
-  <p class="bz-finding-amount mb-0"><span class="fw-semibold">{% include "components/opportunity/classification.html" with kind=f.financial.classification %}</span>{% if f.financial.amount is not None %} · <strong>{{ f.financial.amount }} {{ f.currency }}</strong> {% include "components/opportunity/basis.html" with basis=f.amount_basis %}{% else %} · no amount claimed{% endif %}{% if f.period %} · {{ f.period|join:" to " }}{% endif %}</p>
+  <p class="bz-finding-amount mb-0"><span class="fw-semibold">{% include "components/opportunity/classification.html" with kind=f.financial.classification %}</span>{% if f.financial.amount is not None %} · <strong>{{ f.amount_display }}</strong> {% include "components/opportunity/basis.html" with basis=f.amount_basis %}{% else %} · no amount claimed{% endif %}{% if f.period %} · {{ f.period|join:" to " }}{% endif %}</p>
 </li>

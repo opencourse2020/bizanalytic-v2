@@ -96,6 +96,12 @@ class VariationForm(forms.Form):
         return fields
 
 
+class FormErrors(Invalid):
+    def __init__(self, messages):
+        self.messages = list(messages)
+        super().__init__(" ".join(self.messages))
+
+
 def rows(form, data, prefix, maximum, minimum=1):
     factory = formset_factory(
         form,
@@ -108,16 +114,23 @@ def rows(form, data, prefix, maximum, minimum=1):
     )
     bound = factory(data, prefix=prefix)
     if not bound.is_valid():
-        raise Invalid(
-            f"Check the {prefix} entries and their count: {bound.errors} {bound.non_form_errors().as_text()}"
-        )
+        messages = list(bound.non_form_errors())
+        for index, form_errors in enumerate(bound.errors, 1):
+            messages.extend(
+                f"{prefix} {index}, {field}: {message}"
+                for field, errors in form_errors.items()
+                for message in errors
+            )
+        raise FormErrors(messages)
     return [row for row in bound.cleaned_data if row]
 
 
 def fields(form, data):
     bound = form(data)
     if not bound.is_valid():
-        raise Invalid(bound.errors.as_text())
+        raise FormErrors(
+            f"{field}: {message}" for field, errors in bound.errors.items() for message in errors
+        )
     return bound.cleaned_data
 
 

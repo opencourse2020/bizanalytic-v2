@@ -41,7 +41,7 @@
 {% if errors %}
 <div class="bz-form-error-summary" role="alert" tabindex="-1" data-bz-error-summary aria-labelledby="bz-error-summary-title">
   <h2 class="h6 mb-1" id="bz-error-summary-title">That entry wasn't saved</h2>
-  <p class="small mb-1">The server refused it for the reason below. The forms show the last saved values, so enter the change again.</p>
+  <p class="small mb-1">Review the messages below and correct your submitted entries.</p>
   {% for message in errors %}<div class="small bz-server-error">{{ message|linebreaksbr }}</div>{% endfor %}
 </div>
 {% endif %}
@@ -140,9 +140,9 @@
     {% if variations %}<datalist id="plan-carriers">{% for form in totals %}<option value="{{ form.carrier.value }}"></option>{% endfor %}<option value="na"></option></datalist>{% endif %}
     {% for form in variations %}
     <fieldset class="bz-field-grid"><legend>Variation {{ forloop.counter }}</legend>
-      <div class="bz-field"><label for="{{ form.cohort.id_for_label }}">Lane</label><select class="form-select" id="{{ form.cohort.id_for_label }}" name="{{ form.cohort.html_name }}" required aria-describedby="{{ form.cohort.id_for_label }}-help"><option value="">Choose…</option><option value="na">All lanes (total capacity only)</option>{% for key, cohort in selected.items %}<option value="{{ key }}">{% for g in groups %}{% if g.group_id == key %}{{ g.lane_label }} · {% endif %}{% endfor %}{{ cohort.terms }}</option>{% endfor %}</select><p class="form-text mb-0" id="{{ form.cohort.id_for_label }}-help">A total capacity change applies to all lanes.</p></div>
+      <div class="bz-field"><label for="{{ form.cohort.id_for_label }}">Lane</label><select class="form-select" id="{{ form.cohort.id_for_label }}" name="{{ form.cohort.html_name }}" required aria-describedby="{{ form.cohort.id_for_label }}-help"><option value="">Choose…</option><option value="na"{% if form.cohort.value == "na" %} selected{% endif %}>All lanes (total capacity only)</option>{% for key, cohort in selected.items %}<option value="{{ key }}"{% if form.cohort.value == key %} selected{% endif %}>{% for g in reviewed_groups %}{% if g.group_id == key %}{{ g.lane_label }} · {% endif %}{% endfor %}{{ cohort.terms }}</option>{% endfor %}</select><p class="form-text mb-0" id="{{ form.cohort.id_for_label }}-help">A total capacity change applies to all lanes.</p></div>
       {% include "components/optimization/field.html" with field=form.carrier label="Carrier" list="plan-carriers" help="Enter na when you change the on-time target." %}
-      <div class="bz-field"><label for="{{ form.field.id_for_label }}">What changes</label><select class="form-select" id="{{ form.field.id_for_label }}" name="{{ form.field.html_name }}" required><option value="">Choose…</option>{% for value, text in form.fields.field.choices %}<option value="{{ value }}">{% if value == "cost" %}Cost per shipment{% elif value == "capacity" %}Capacity on this lane{% elif value == "total" %}Total capacity{% elif value == "target" %}On-time target (%){% elif value == "share" %}Highest share (%){% else %}{{ text }}{% endif %}</option>{% endfor %}</select></div>
+      <div class="bz-field"><label for="{{ form.field.id_for_label }}">What changes</label><select class="form-select" id="{{ form.field.id_for_label }}" name="{{ form.field.html_name }}" required><option value="">Choose…</option>{% for value, text in form.fields.field.choices %}<option value="{{ value }}"{% if form.field.value == value %} selected{% endif %}>{% if value == "cost" %}Cost per shipment{% elif value == "capacity" %}Capacity on this lane{% elif value == "total" %}Total capacity{% elif value == "target" %}On-time target (%){% elif value == "share" %}Highest share (%){% else %}{{ text }}{% endif %}</option>{% endfor %}</select></div>
       {% include "components/optimization/field.html" with field=form.value label="New value" help="In the unit of what changes, such as 210.50, 12 or 95." %}
       {% include "components/optimization/field.html" with field=form.assumption label="Why this could happen" %}
     </fieldset>

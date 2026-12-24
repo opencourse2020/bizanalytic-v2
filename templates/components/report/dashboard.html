@@ -1,11 +1,4 @@
-{% comment %}
-  P7D · executive part of a revision 4 report: KPI dashboard (CR-01), carrier and lane comparisons
-  (CR-05), monthly charts (CR-04) and, for advanced reports, the opportunity register (CR-06). Same
-  order as the pdf-2 renderer (CR-10). Everything comes from the sealed presentation-1 projection;
-  the backend leaves `series` and `opportunities` empty for a diagnostic, and this page neither
-  shows nor hints at them there.
-  Usage: {% include "components/report/dashboard.html" with presentation=document.presentation document=document %}
-{% endcomment %}<section class="bz-report-section" id="report-dashboard" aria-labelledby="report-dashboard-title">
+<section class="bz-report-section" id="report-dashboard" aria-labelledby="report-dashboard-title">
   <header><h2 id="report-dashboard-title">Executive KPI dashboard</h2></header>
   {% include "components/report/kpi_grid.html" with kpis=presentation.kpis sections=document.sections %}
   <p class="small bz-text-muted mt-3 mb-0">Each figure covers only the shipments eligible for it, out of the accepted shipments. An unavailable figure is not zero.</p>
@@ -18,31 +11,3 @@
   {% endif %}
   <p class="bz-section-top mt-2 mb-0"><a href="#report-contents">Back to contents</a></p>
 </section>
-
-<section class="bz-report-section" id="report-comparisons" aria-labelledby="report-comparisons-title">
-  <header><h2 id="report-comparisons-title">Comparative evidence</h2></header>
-  {% include "components/report/compare_table.html" with table=presentation.comparisons.carrier heading="Carrier" cid="carrier" %}
-  {% include "components/report/compare_table.html" with table=presentation.comparisons.lane heading="Lane" cid="lane" %}
-  {% if document.kind == "advanced" and presentation.series %}
-  <div class="bz-trends" id="report-trends">
-    <h3 class="h5 mb-1">Monthly trends</h3>
-    <p class="small bz-text-muted mb-3">Bars start at zero within each chart; charts don't share a scale. A dashed line means no observation, not zero.</p>
-    <div class="bz-chart-grid">
-      {% if presentation.series.monthly_gross %}{% include "components/report/bar_chart.html" with chart=presentation.series.monthly_gross cid="monthly-gross" %}{% endif %}
-      {% if presentation.series.monthly_cost_per_shipment %}{% include "components/report/bar_chart.html" with chart=presentation.series.monthly_cost_per_shipment cid="monthly-cost" %}{% endif %}
-      {% if presentation.series.monthly_shipment_count %}{% include "components/report/bar_chart.html" with chart=presentation.series.monthly_shipment_count cid="monthly-count" %}{% endif %}
-      {% if presentation.series.monthly_on_time_rate %}{% include "components/report/bar_chart.html" with chart=presentation.series.monthly_on_time_rate cid="monthly-on-time" %}{% endif %}
-    </div>
-    <p class="small bz-text-muted mt-3 mb-0">{% for key, s in presentation.series.items %}{% ifchanged s.note %}{{ s.note }} {% endifchanged %}{% endfor %}</p>
-  </div>
-  {% endif %}
-  <p class="bz-section-top mt-2 mb-0"><a href="#report-contents">Back to contents</a></p>
-</section>
-
-{% if document.kind == "advanced" %}
-<section class="bz-report-section" id="report-register" aria-labelledby="report-register-title">
-  <header><h2 id="report-register-title">Opportunity register</h2></header>
-  {% include "components/report/opportunity_register.html" with findings=presentation.opportunities %}
-  <p class="bz-section-top mt-2 mb-0"><a href="#report-contents">Back to contents</a></p>
-</section>
-{% endif %}

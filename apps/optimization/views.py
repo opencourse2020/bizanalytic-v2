@@ -1,8 +1,9 @@
 import json
 
 from django.core.paginator import Paginator
-from django.http import Http404, HttpResponseBadRequest
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from apps.analytics.views import private
@@ -86,7 +87,12 @@ def detail(request, workspace, pk):
     try:
         page, group_rows = wizard.group_page(groups, request.GET, currency)
     except Invalid:
-        return HttpResponseBadRequest("Invalid group page or size.")
+        return render(
+            request,
+            "p5c/guided.html",
+            {"workspace": workspace, "error": "Invalid group page or size."},
+            status=400,
+        )
     navigation = None
     if "generation" in request.GET or "finding" in request.GET:
         from apps.opportunities.display import exact_case
@@ -105,6 +111,9 @@ def detail(request, workspace, pk):
     case_rows = [
         dict(
             index=index,
+            percent_display=amount(r["percent"], "percent")
+            if r.get("percent") is not None
+            else "Undefined",
             baseline_display=amount(r["baseline"].get("cost"), currency=currency),
             modeled_display=amount((r.get("optimized") or {}).get("cost"), currency=currency),
             difference_display=amount(r.get("difference"), currency=currency),
@@ -121,6 +130,9 @@ def detail(request, workspace, pk):
             "evidence": evidence,
             "groups": page,
             "group_rows": group_rows,
+            "guided_url": reverse("optimization:guided", args=[workspace.pk, job.pk])
+            if job.state == "complete" and not job.scenario.inputs
+            else None,
             "case_rows": case_rows,
             "historical_gross_display": amount(
                 evidence.get("screening", {}).get("historical_gross"), currency=currency

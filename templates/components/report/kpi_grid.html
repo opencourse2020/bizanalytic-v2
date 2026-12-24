@@ -1,4 +1,4 @@
-{% comment %}
+{% load report_display %}{% comment %}
   P7D · executive KPI cards (CR-01, B-05). Reads presentation-1 `kpis`: label, display, status,
   status_label, coverage_display, limitations and ref. `display` is the backend's formatted text (for
   a measure without a value it is the status in words), so nothing is parsed, rounded or computed
@@ -17,6 +17,7 @@
       <summary>How this is measured<span class="visually-hidden">: {{ k.label }}</span></summary>
       <ul class="bz-report-lines">
         {% for s in sections %}{% for e in s.entries %}{% if e.ref and e.ref == k.ref %}{% for line in e.lines %}{% if line != k.display and line not in k.limitations %}<li>{{ line }}</li>{% endif %}{% endfor %}{% endif %}{% endfor %}{% endfor %}
+        {% with pair=k|operands %}{% if pair %}<li>Numerator {{ pair.0 }} · Denominator {{ pair.1 }}</li>{% endif %}{% endwith %}
         {% for limit in k.limitations %}<li>{{ limit }}</li>{% endfor %}
       </ul>
       {% if k.ref %}<a class="small" href="#{{ k.ref }}">Open the stored evidence<span class="visually-hidden"> for {{ k.label }}</span></a>{% endif %}

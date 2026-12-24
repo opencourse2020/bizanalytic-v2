@@ -244,11 +244,23 @@ def check_document(page, document):
         "els => els.map(e => e.getAttribute('href').slice(1))"
     )
     assert set(anchors) <= set(found), set(anchors) - set(found)
-    cited = [c for s in document["sections"] for e in s["entries"] for c in e["citations"]]
-    links = page.locator("a.bz-cite")
-    assert links.count() == len(cited)
-    targets = links.evaluate_all("els => els.map(e => e.getAttribute('href').slice(1))")
-    assert targets == [c["target"] for c in cited]
+    # The approved reading order moves whole sections. Each original citation
+    # must still be in its own section, in order, with its exact target.
+    for number, section in enumerate(document["sections"], 1):
+        section_id = section.get("id", f"report-section-{number}")
+        links = page.locator(f"#{section_id} a.bz-cite")
+        targets = links.evaluate_all("els => els.map(e => e.getAttribute('href').slice(1))")
+        assert targets == [c["target"] for e in section["entries"] for c in e["citations"]]
+    if document.get("presentation") and document["kind"] == "advanced":
+        sequence = page.locator("section.bz-report-section").evaluate_all(
+            "els => els.map(e => e.id)"
+        )
+        assert sequence.index("section-executive") < sequence.index("report-register")
+        assert (
+            sequence.index("report-register")
+            < sequence.index("section-actions")
+            < sequence.index("report-comparisons")
+        )
 
 
 def check_projection(page, document):
@@ -747,6 +759,7 @@ def test_guided_scenario(visit, settings, tmp_path, monkeypatch, js, size):
     assert "Rate must cover the planning period" in alert.text_content()
     assert page.locator("#confirm").count() == 0
     shot(page, f"p7d-b-guided-error-{size['width']}")
+    assert page.locator('[name="end"]').input_value() == "2027-06-30"
     plan_values("2027-01-31")
     with native_post(page):
         review.click()
@@ -754,11 +767,8 @@ def test_guided_scenario(visit, settings, tmp_path, monkeypatch, js, size):
     text = " ".join(confirm.text_content().split())
     assert "service target 90.00%" in text and "210.1250 USD" in text and "100.00%" in text
     assert "cost per shipment becomes 250.50 USD" in text and "Quote" in text
-    # The second lane is on another page, so its name is offered, never guessed.
-    assert text.count("Lane on another page") >= 1
-    page.get_by_role("link", name="Show 30 lanes per page").click()
-    confirm = page.locator("#confirm")
-    assert "Lane on another page" not in confirm.text_content()
+    assert "Lane on another page" not in text
+    assert len(confirm.locator(".bz-group-row h3").all_text_contents()) == 2
     assert fits(page)
     shot(confirm, f"p7d-b-guided-confirm-{size['width']}")
     run_button = page.get_by_role("button", name="Run this plan")

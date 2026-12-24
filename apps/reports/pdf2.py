@@ -9,6 +9,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import (
+    KeepTogether,
     LongTable,
     PageBreak,
     Paragraph,
@@ -16,7 +17,9 @@ from reportlab.platypus import (
     Spacer,
     TableStyle,
 )
+from reportlab.platypus.tableofcontents import TableOfContents
 
+from .layout import reading_order
 from .pdf import BOLD, INK, MUTED, REGULAR, RULE, TEAL, pdf_text
 
 
@@ -60,19 +63,50 @@ def link(label, target):
 
 
 class ReportTemplate(SimpleDocTemplate):
+    def beforeDocument(self):
+        self.active_group = None
+        self.active_title = ""
+
     def afterFlowable(self, item):
-        if hasattr(item, "outline_key"):
-            self.canv.bookmarkHorizontalAbsolute(item.outline_key, self.frame._y + item.height)
-            self.canv.addOutlineEntry(item.getPlainText(), item.outline_key, level=0)
+        if not hasattr(item, "outline_key"):
+            return
+        key = item.outline_key
+        title = item.getPlainText()
+        y = self.frame._y + item.height
+        if self.active_group != item.group:
+            self.active_group = item.group
+            parent = "toc-" + item.group.lower()
+            self.canv.bookmarkHorizontalAbsolute(parent, y)
+            self.canv.addOutlineEntry(item.group, parent, level=0)
+            self.notify("TOCEntry", (0, item.group, self.page, parent))
+        self.canv.bookmarkHorizontalAbsolute(key, y)
+        self.canv.addOutlineEntry(title, key, level=1)
+        self.notify("TOCEntry", (1, title, self.page, key))
+        self.active_title = title
+
+    def afterPage(self):
+        if self.page > 2 and self.active_title:
+            self.canv.setFillColor(colors.white)
+            self.canv.setFont(REGULAR.fontName, 8)
+            self.canv.drawCentredString(A4[0] / 2, A4[1] - 23, self.active_title)
 
 
 def table(columns, rows, widths):
     grid = [[para(c, LABEL) for c in columns]]
-    grid.extend([[cell if hasattr(cell, "wrap") else para(cell) for cell in row] for row in rows])
+    grid.extend(
+        [
+            [
+                cell if isinstance(cell, list) or hasattr(cell, "wrap") else para(cell)
+                for cell in row
+            ]
+            for row in rows
+        ]
+    )
     return LongTable(
         grid,
         colWidths=[WIDTH * w for w in widths],
         repeatRows=1,
+        rowSplitRange=(2, -2) if len(rows) > 3 else None,
         splitByRow=1,
         splitInRow=1,
         style=TableStyle(
@@ -87,50 +121,126 @@ def table(columns, rows, widths):
     )
 
 
+NUM = ParagraphStyle("numeric", parent=BODY, alignment=2)
+LABEL.keepWithNext = True
+
+
 def analytical_tables(projection):
-    for key in sorted(projection["comparisons"]):
+    for key in ("carrier", "lane"):
         comparison = projection["comparisons"][key]
-        yield para(comparison["caption"], LABEL)
-        columns = ["Group", *[col["label"] for col in comparison["columns"]]]
-        rows = [
-            [
-                link(row["label"], row["ref"]),
-                *[cell["display"] + " · " + cell["coverage_display"] for cell in row["cells"]],
-            ]
-            for row in comparison["rows"]
-        ]
-        yield table(columns, rows, [0.28] + [0.72 / (len(columns) - 1)] * (len(columns) - 1))
+        yield para(comparison["caption"], HEADING)
+        rows = []
+        for row in comparison["rows"]:
+            cells = row["cells"]
+            coverage = list(dict.fromkeys(cell["coverage_display"] for cell in cells))
+            details = (
+                coverage[0]
+                if len(coverage) == 1
+                else "; ".join(cell["label"] + ": " + cell["coverage_display"] for cell in cells)
+            )
+            # Keep tall wrapped names readable across pages. Only the first
+            # physical row carries the measures for this evidence group.
+            label = link(row["label"], row["ref"])
+            width = WIDTH * 0.20 - 12
+            fragments = []
+            while label.wrap(width, 360)[1] > 360:
+                first, label = label.split(width, 360)
+                fragments.append(first)
+            fragments.append(label)
+            rows.append([fragments[0], *[para(cell["display"], NUM) for cell in cells], details])
+            rows.extend([[fragment, *([""] * (len(cells) + 1))] for fragment in fragments[1:]])
+        if rows:
+            yield table(
+                ["Group", *[col["label"] for col in comparison["columns"]], "Eligible population"],
+                rows,
+                [0.20, 0.17, 0.18, 0.12, 0.12, 0.21],
+            )
+        else:
+            yield para("No eligible groups were selected.")
         yield para(
             f"{comparison['shown']} of {comparison['available']} groups. " + comparison["note"],
             META,
         )
     for key in sorted(projection["series"]):
         series = projection["series"][key]
-        yield para(series["title"], LABEL)
+        chart = [para(series["title"], HEADING)]
         rows = []
         for point in series["points"]:
             scale = point.get("scale")
-            if scale is None:
-                bar = para("Unavailable", META)
-            else:
-                # Both endpoints come from the sealed signed domain.
+            bar = para("Unavailable", META)
+            if scale is not None:
                 bar = Drawing(110, 14)
                 zero = series["zero_scale"]
                 bar.add(Line(1 + zero, 1, 1 + zero, 13, strokeColor=MUTED))
-                length = abs(scale - zero)
-                if length:
+                if scale != zero:
                     bar.add(
-                        Rect(1 + min(zero, scale), 4, length, 7, fillColor=TEAL, strokeColor=None)
+                        Rect(
+                            1 + min(zero, scale),
+                            4,
+                            abs(scale - zero),
+                            7,
+                            fillColor=TEAL,
+                            strokeColor=None,
+                        )
                     )
             rows.append(
-                [point["label"], point["display"] + " · coverage " + point["coverage_display"], bar]
+                [
+                    point["label"],
+                    para(point["display"], NUM),
+                    para(point["coverage_display"], NUM),
+                    bar,
+                ]
             )
-        yield table(["Period", "Value", "Relative to zero"], rows, [0.30, 0.38, 0.32])
-        yield para(series["note"], META)
-        if not rows:
-            yield para("No comparable periods available.")
-        for gap in series["gaps"]:
-            yield para(f"{gap['from']} to {gap['to']} · {gap['status']} · {gap['reason']}", META)
+        if rows:
+            chart.append(
+                table(
+                    ["Period", "Value", "Coverage", "Scale from zero"],
+                    rows,
+                    [0.20, 0.29, 0.21, 0.30],
+                )
+            )
+        else:
+            chart.append(para("No comparable periods available."))
+        chart.append(para(series["note"], META))
+        chart.extend(
+            para(f"{g['from']} to {g['to']} · {g['status']} · {g['reason']}", META)
+            for g in series["gaps"]
+        )
+        yield KeepTogether(chart)
+
+
+def section_body(section, heading_item):
+    compact = section["type"] == "appendix" or section["id"] in {
+        "section-carriers",
+        "section-lanes",
+    }
+    rows = []
+    if compact or not section["entries"]:
+        yield heading_item
+    for index, entry in enumerate(section["entries"]):
+        marker = f"<a name={quoteattr(entry['ref'])}/>" if entry["ref"] else ""
+        title = Paragraph(marker + pdf_text(entry["title"], BOLD), LABEL)
+        text_lines = []
+        for line in entry["lines"]:
+            if line.startswith(("Amount basis · ", "Rule outcomes · ")):
+                line = (
+                    line.replace("observed_total", "observed total")
+                    .replace("scenario_total", "scenario total")
+                    .replace("not_applicable", "not applicable")
+                    .replace("not_triggered", "not triggered")
+                )
+            text_lines.append(line)
+        lines = [para(line) for line in text_lines]
+        links = [link(c["title"], c["target"]) for c in entry["citations"]]
+        if compact:
+            details = (
+                para(" · ".join(text_lines), BODY) if text_lines else para("No additional detail.")
+            )
+            rows.append((title, [details, *links]))
+        else:
+            yield KeepTogether([*([heading_item] if index == 0 else []), title, *lines, *links])
+    if rows:
+        yield table(["Evidence", "Value, scope and qualifications"], rows, [0.28, 0.72])
 
 
 def build(document, synthetic):
@@ -150,73 +260,92 @@ def build(document, synthetic):
         author="BizAnalytic",
         subject="Synthetic internal review" if synthetic else "Private freight analysis",
     )
+    scope = f"Dataset version {document['dataset_version']}"
+    audience = (
+        "Private · internal synthetic review"
+        if synthetic
+        else "Private · prepared for the workspace owner"
+    )
+    origin = {
+        "fallback": "Rule-based interpretation",
+        "openai": "AI-assisted interpretation",
+        "fake": "Development test interpretation",
+    }[document["interpretation_origin"]]
     story = [
-        Spacer(1, 90),
+        Spacer(1, 60),
         para("LOGIFLEX  /  FREIGHT INTELLIGENCE", LABEL),
         para(document["title"], TITLE),
+        para(audience, HEADING),
+        para(scope),
         para(document["subtitle"]),
-        Spacer(1, 16),
         para(document["scope"]),
-        para(
-            "Internal synthetic review"
-            if synthetic
-            else f"Private report · dataset version {document['dataset_version']}",
-            META,
-        ),
+        para(origin),
         PageBreak(),
+        para("Contents", TITLE),
     ]
-    story.extend(
-        [
-            para("Contents", TITLE),
-            link("Executive KPI dashboard", "dashboard"),
-            link("Comparative evidence", "comparisons"),
-        ]
-    )
-    story.extend(link(part["title"], part["id"]) for part in document["sections"])
-    story.extend([PageBreak(), heading("Executive KPI dashboard", "dashboard")])
-    story.append(
-        table(
-            ["Measure", "Value", "Eligible population / status"],
-            [
-                (k["label"], k["display"], k["coverage_display"] + " · " + k["status_label"])
-                for k in projection["kpis"]
-            ],
-            [0.38, 0.26, 0.36],
-        )
-    )
-    for k in projection["kpis"]:
-        for limitation in k.get("limitations", []):
-            story.append(para(k["label"] + " · " + limitation, META))
-    story.append(heading("Comparative evidence", "comparisons"))
-    story.extend(analytical_tables(projection))
-    if projection["opportunities"]:
-        story.append(para("Opportunity register", HEADING))
-        story.append(
-            para("Findings can overlap. Monetary figures retain their stated basis and conditions.")
-        )
-        story.append(
-            table(
-                ["Finding", "Classification / basis", "Conditional or observed value"],
-                [
-                    (
-                        link(o["title"], o["ref"]),
-                        o["classification_label"] + " · " + (o["unit"] or "unquantified"),
-                        o["display"] + " · " + (o["condition"] or ""),
+    contents = TableOfContents()
+    contents.levelStyles = [
+        style("toc-group", 12, 16, bold=True, before=6),
+        style("toc-item", 9, 13),
+    ]
+    contents.levelStyles[1].leftIndent = 14
+    story.extend([contents, PageBreak()])
+    for part in reading_order(document):
+        section = part.get("section")
+        title = part["title"]
+        if section and section["type"] == "appendix":
+            story.append(PageBreak())
+            title = "Appendix · " + title
+        h = heading(title, part["key"])
+        h.group = part["group"]
+        if section:
+            story.extend(section_body(section, h))
+            continue
+        story.append(h)
+        if part["panel"] == "report-dashboard":
+            story.append(
+                table(
+                    ["Measure", "Value", "Eligible population / status"],
+                    [
+                        (
+                            k["label"],
+                            para(k["display"], NUM),
+                            k["coverage_display"] + " · " + k["status_label"],
+                        )
+                        for k in projection["kpis"]
+                    ],
+                    [0.38, 0.26, 0.36],
+                )
+            )
+            for k in projection["kpis"]:
+                story.extend(para(k["label"] + " · " + limit, META) for limit in k["limitations"])
+        elif part["panel"] == "report-comparisons":
+            story.extend(analytical_tables(projection))
+        else:
+            story.append(
+                para("Findings can overlap. Amounts retain their stated basis and conditions.")
+            )
+            if not projection["opportunities"]:
+                story.append(para("No opportunity findings were selected."))
+            else:
+                story.append(
+                    table(
+                        ["Finding / priority", "Classification", "Amount and conditions"],
+                        [
+                            (
+                                link(
+                                    o["title"] + " · " + o["priority_label"].capitalize(), o["ref"]
+                                ),
+                                o["classification_label"].capitalize(),
+                                (o["display"] if o["value"] is not None else "No amount claimed")
+                                + " · "
+                                + o["condition"],
+                            )
+                            for o in projection["opportunities"]
+                        ],
+                        [0.34, 0.26, 0.40],
                     )
-                    for o in projection["opportunities"]
-                ],
-                [0.32, 0.28, 0.40],
-            )
-        )
-    for part in document["sections"]:
-        story.append(heading(part["title"], part["id"]))
-        for block in part["entries"]:
-            marker = f"<a name={quoteattr(block['ref'])}/>" if block["ref"] else ""
-            story.append(Paragraph(marker + pdf_text(block["title"], BOLD), LABEL))
-            story.extend(para(line) for line in block["lines"])
-            story.extend(
-                link(c["label"] + " · " + c["title"], c["target"]) for c in block["citations"]
-            )
+                )
 
     def furniture(page, doc):
         w, h = A4
@@ -234,6 +363,6 @@ def build(document, synthetic):
     def invariant(*args, **kwargs):
         return Canvas(*args, **(kwargs | {"invariant": True}))
 
-    pdf.build(story, onFirstPage=furniture, onLaterPages=furniture, canvasmaker=invariant)
+    pdf.multiBuild(story, onFirstPage=furniture, onLaterPages=furniture, canvasmaker=invariant)
     output.seek(0)
     return output

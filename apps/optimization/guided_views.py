@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
 from apps.analytics.views import private
+from apps.reports.presentation import entity_label
 
 from . import services, wizard
 from .inputs import SOURCE_CHOICES, Invalid, limits
@@ -76,7 +77,7 @@ def guided(request, workspace, pk):
             draft.save()
             return redirect(request.get_full_path())
         except (Invalid, ValidationError) as exc:
-            errors.append(str(exc))
+            errors.extend(exc.messages if isinstance(exc, wizard.FormErrors) else [str(exc)])
             status = 400
     selected_key = request.GET.get("group")
     if selected_key and selected_key not in {row["group_id"] for row in groups}:
@@ -101,6 +102,20 @@ def guided(request, workspace, pk):
             status=400,
         )
 
+    group_data = request.POST if errors and action == "save_group" else None
+    plan_data = request.POST if errors and action == "review" else None
+
+    def posted_count(data, prefix, fallback, maximum):
+        if data is None:
+            return fallback
+        try:
+            return min(max(int(data.get(f"{prefix}-TOTAL_FORMS", fallback)), 0), maximum)
+        except ValueError:
+            return fallback
+
+    offer_count = posted_count(group_data, "offers", offer_count, limits()["alternatives"])
+    variation_count = posted_count(plan_data, "variations", variation_count, limits()["variations"])
+
     def initial(values):
         values = values.copy()
         for key in ("target", "qualification", "share", "quality"):
@@ -113,17 +128,35 @@ def guided(request, workspace, pk):
     def offer_row(i):
         carrier, values = offers[i] if i < len(offers) else ("", {})
         return wizard.OfferForm(
-            initial=dict(initial(values), carrier=carrier), prefix=f"offers-{i}"
+            group_data, initial=dict(initial(values), carrier=carrier), prefix=f"offers-{i}"
         )
 
     carriers = sorted(
         {carrier for cohort in draft.cohorts.values() for carrier in cohort["offers"]}
     )
     reviewed_base = draft.reviewed.get("base", {})
+    saved_variations = draft.reviewed.get("variations", [])
+
+    def variation_form(index):
+        values = dict(saved_variations[index]) if index < len(saved_variations) else {}
+        if values.get("field") in ("share", "target") and isinstance(values.get("value"), int):
+            value = values["value"]
+            values["value"] = f"{value // 100}.{value % 100:02d}"
+        return wizard.VariationForm(plan_data, prefix=f"variations-{index}", initial=values)
+
     return render(
         request,
         "p5c/guided.html",
         dict(
+            reviewed_groups=[
+                {
+                    "group_id": key,
+                    "lane_label": entity_label(
+                        {"dimension": "lane", "label": all_groups[key]["definition"]["lane"]}
+                    ),
+                }
+                for key in draft.cohorts
+            ],
             workspace=workspace,
             screening_id=pk,
             analysis=run,
@@ -137,20 +170,19 @@ def guided(request, workspace, pk):
             errors=errors,
             source_choices=SOURCE_CHOICES,
             selected_key=selected_key,
-            cohort_form=wizard.CohortForm(initial=initial(group)),
+            cohort_form=wizard.CohortForm(group_data, initial=initial(group)),
             offers=[offer_row(i) for i in range(offer_count)],
             totals=[
                 wizard.TotalForm(
+                    plan_data,
                     initial={"carrier": c, "capacity": reviewed_base.get("totals", {}).get(c)},
                     prefix=f"totals-{i}",
                 )
                 for i, c in enumerate(carriers)
             ],
-            variations=[
-                wizard.VariationForm(prefix=f"variations-{i}") for i in range(variation_count)
-            ],
+            variations=[variation_form(i) for i in range(variation_count)],
             offer_form=wizard.OfferForm(prefix="offers-0"),
-            plan_form=wizard.PlanForm(initial=reviewed_base),
+            plan_form=wizard.PlanForm(plan_data, initial=reviewed_base),
             total_form=wizard.TotalForm(prefix="totals-0"),
             variation_form=wizard.VariationForm(prefix="variations-0"),
             counts={

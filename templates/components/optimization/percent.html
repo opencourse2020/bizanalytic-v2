@@ -1,7 +1,1 @@
-{% comment %}
-  P7D · a saved percentage in the review, written the way it was typed. The draft stores exact
-  hundredths of a percent (9000); this only places the decimal point in that whole number (90.00%).
-  It calculates and rounds nothing. A backend display string would replace it (see
-  P7D_BACKEND_HANDOFF.md). "na" prints as "Not applicable"; zero prints as 0.00%.
-  Usage: {% include "components/optimization/percent.html" with bps=cohort.target %}
-{% endcomment %}{% if bps == "na" %}Not applicable{% else %}{% with d=bps|stringformat:"03d" %}{{ d|slice:":-2" }}.{{ d|slice:"-2:" }}%{% endwith %}{% endif %}
+{% load report_display %}{{ bps|business_percent }}

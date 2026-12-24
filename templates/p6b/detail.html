@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% load static %}
+{% load static report_display %}
 {% comment %}
   P7D (WP3) override of apps/reports/templates/p6b/detail.html · reports:detail.
   Context (apps/reports/views.detail): workspace, document (the sealed report-1 snapshot), report_id,
@@ -25,12 +25,20 @@
   <div class="bz-report-layout">
     {% include "components/report/contents.html" with document=document %}
     <div>
-      {% if document.presentation %}{% include "components/report/dashboard.html" with presentation=document.presentation document=document %}{% endif %}
+      {% if document.presentation %}
+        {% for part in document|reading_order %}
+          {% if part.panel == "report-dashboard" %}{% include "components/report/dashboard.html" with presentation=document.presentation %}
+          {% elif part.panel == "report-comparisons" %}{% include "components/report/comparisons.html" with presentation=document.presentation %}
+          {% elif part.panel == "report-register" %}{% include "components/report/register.html" with presentation=document.presentation %}
+          {% else %}{% include "components/report/section.html" with section=part.section snum=part.number %}{% endif %}
+        {% endfor %}
+      {% else %}
       {% for section in document.sections %}
         {% include "components/report/section.html" with section=section snum=forloop.counter %}
       {% empty %}
         <div class="bz-empty"><h2 class="h6">This report has no sections</h2><p class="small mb-0">The saved snapshot contains no report content.</p></div>
       {% endfor %}
+      {% endif %}
       {% url 'public:freight_advisory' as u_advisory %}
       <aside class="bz-report-closing bz-no-print" aria-labelledby="closing-title">
         <h2 class="h5 mb-1" id="closing-title">Acting on this report</h2>

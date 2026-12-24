@@ -182,7 +182,7 @@ def test_reference_pipeline(case, revision, settings, tmp_path, client, monkeypa
     }
     if revision == 4:
         # Review export of the exact sealed synthetic report; never consumed by the public adapter.
-        document = advanced | {"sample_version": "p7d-review-1", "synthetic": True}
+        document = advanced | {"sample_version": "p7d-review-2", "synthetic": True}
         data = pretty(document)
         assert not re.search(
             rb"[0-9a-f]{64}|/workspace/|source_row|workspace_id|interpretation_signature", data
@@ -194,7 +194,7 @@ def test_reference_pipeline(case, revision, settings, tmp_path, client, monkeypa
         assert b"/Outlines" in pdf and b"/Lang (en-US)" in pdf
         assert b"/Subtype /Link" in pdf and b"/URI" not in pdf
         assert json.loads((ORIGINAL / case / "expected.json").read_bytes()) == expected
-        destination = ORIGINAL.with_name("p7d-review-1") / case
+        destination = ORIGINAL.with_name("p7d-review-2") / case
         artifacts = {"report.json": data, "report.pdf": pdf}
         if os.environ.get("P7D_EXPORT_REFERENCES") == "1":
             destination.mkdir(exist_ok=True, parents=True)

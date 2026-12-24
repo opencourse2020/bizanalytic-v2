@@ -52,7 +52,7 @@
     {% if evidence.outcome == "insufficient_evidence" %}<p class="small mt-3 mb-0">Historical screening needs two identified carriers in one exact cohort. A new alternative needs its own eligibility and comparable cost evidence.</p>{% endif %}
     {% if not evidence.screening.eligible %}<p class="small mt-3 mb-0">No record qualified for exact cohorts. Check inclusive costs, strict lanes, equipment, weight, distance basis and carrier identification.</p>{% endif %}
     {% if not job.scenario.inputs and evidence.screening.groups %}
-    <div class="mt-3"><a class="btn btn-bz-primary btn-sm" href="{% url 'optimization:guided' workspace.pk job.pk %}">Plan a scenario from this screening</a></div>
+    <div class="mt-3"><a class="btn btn-bz-primary btn-sm" href="{{ guided_url }}">Plan a scenario from this screening</a></div>
     {% endif %}
     {% if evidence.limitations %}<h3 class="h6 mt-3">Limitations</h3><ul class="bz-limitations small mb-0">{% for item in evidence.limitations %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
   </section>
@@ -78,7 +78,7 @@
         {% if r.verified %}
         <div><dt>Modeled cost</dt><dd>{{ c.modeled_display }}</dd></div>
         <div><dt>Signed difference</dt><dd>{{ c.difference_display }}{% if r.comparison == "infeasible_baseline" %} · <strong>baseline infeasible: not a comparable saving</strong>{% else %} · conditional{% endif %}</dd></div>
-        <div><dt>Percent of baseline</dt><dd>{% if r.percent is None %}Undefined{% else %}{{ r.percent|floatformat:2 }}%{% endif %}</dd></div>
+        <div><dt>Percent of baseline</dt><dd>{{ c.percent_display }}</dd></div>
         {% else %}
         <div><dt>Modeled cost</dt><dd><span class="bz-value-unavailable">No validated allocation</span></dd></div>
         {% endif %}

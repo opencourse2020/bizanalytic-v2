@@ -32,6 +32,9 @@ def exact_case(user, ws, generation, finding):
         .first()
     )
 
+    if job is None:
+        return None
+
     index = ref["index"]
 
     if (
