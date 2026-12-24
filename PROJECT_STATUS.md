@@ -1,5 +1,9 @@
 # Project status
 
+## P7D-CL-FINAL Stage B · 2026-12-24 (Claude Code)
+
+**Integrated P7D frontend ready for owner acceptance; P7D is not closed.** Frontend code `4edea800728ad7b9188d3e040899973fbb4c3434` with backend `1488ab6b97641e7a52e5158a99ea7765b63d4c53`. 551 tests and 18 Playwright tests passed. [Hosted CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/51579475763) passed on the final frontend code. All 67 pages of the two pdf-2 candidates were inspected: the values are correct, and the layout needs corrections by Codex before customer use. Both feature freezes, the public sample and the production restrictions are unchanged. [Report](docs/design/P7D_FINAL_FRONTEND_REPORT.md#stage-b)
+
 ## P7D-CL-FINAL Stage A · 2026-12-23 (Claude Code)
 
 **P7D-CL-FINAL STAGE A COMPLETE — FRONTEND RECONCILED AND READY FOR BACKEND CONTRACT.** The accepted P7D frontend is merged with the P8B-inclusive develop `27d49d43c19a486a61c7199292759c77a6046c85` and published on `frontend/p7d-reports-opportunities`. On code `c69a6909ab69e93f8155a2f80d68652e89751573`, 513 tests, 177 templates, the migration checks and the worker smoke passed locally, and [hosted CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/51311675031) passed on the same SHA. No browser evidence exists on this baseline yet. Stage B waits for Codex's backend contract. P7D is not closed. [Report](docs/design/P7D_FINAL_FRONTEND_REPORT.md)

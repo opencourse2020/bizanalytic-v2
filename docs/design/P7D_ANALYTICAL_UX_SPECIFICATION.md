@@ -95,7 +95,7 @@ flowchart LR
 | Analyses history | `templates/p5b/history.html` | WP2 | Ready versions and runs, two pagers |
 | Report | `templates/p6b/detail.html` | WP3 | Shared report components. Must also render with only `document` and `workspace` (P6B test) |
 | Create report | `templates/p6b/generate.html` | WP3 | Local/test; kind choice and optional evidence as delivered by the form |
-| Optimization history, create, detail | `templates/p5c/*.html` | WP5 | Local-review form keeps the JSON textarea, review then submit. Wizard components are reviewable and unwired (§5) |
+| Optimization history, create, detail | `templates/p5c/*.html` | WP5 | The guided form (`guided.html`) is the main entry; the JSON form remains for exact input. Review, then submit |
 | Opportunity history, start, detail, finding | `templates/p5d/*.html` | WP6 | Classification, priority, strength, effort, scope, coverage, assumptions, validation, overlap, review status apart from outcome |
 
 Project templates win over app templates (`DIRS` before `APP_DIRS`), so each page is overridden one by one and extends `layouts/app.html`. The app `base.html` files are not overridden: the app templates fill `{% block content %}`, which in the app layout is the whole shell.
@@ -116,15 +116,15 @@ New components live under `templates/components/analysis/`, `templates/component
 | `report/contents` | `document.sections` | Numbered section navigation |
 | `report/section` | section, its entries and their citations | Escaped lines; anchors from `entry.ref` verbatim; F-number links to `#{{ target }}` with spelled-out accessible names and a script-revealed link back to the citing entry |
 | `report/unavailable` | state | Unavailable, empty, partial and failed report states |
-| `report/kpi_grid`, `report/compare_table`, `report/bar_chart` | **requested structured adapter** | Built and reviewable, not wired to the live page until the adapter exists (no string parsing) |
+| `report/dashboard`, `report/kpi_grid`, `report/compare_table`, `report/bar_chart`, `report/opportunity_register` | `presentation` (presentation-1) | Live. Backend display text only; absent on earlier reports |
 | `optimization/outcome`, `optimization/wizard_steps` | `outcome`, server `review` flag | Live. Proof status spelled out; steps reflect the server's review flag only |
-| `optimization/group_picker`, `percent_field`, `source_choice`, `case_return` | **requested scenario adapter** | Readable cohort rows with a 10/20/30 server pager, exact-percentage field, backend source choices, exact case return. Reviewable, unwired, never submits |
+| `optimization/attribute`, `attribute_value`, `field`, `group_carriers`, `group_pager`, `lane_name`, `percent`, `review_summary`, `case_return` | guided scenario context, `case_navigation` | Live in `p5c/guided.html`. Readable lanes, 10/20/30 server pager, ordinary percentages, saved draft, review, confirmation, exact case return |
 | `opportunity/finding_card`, `classification`, `classification_note`, `basis`, `priority`, `strength`, `effort`, `review_status`, `rule_outcome` | finding dict, review status, rule outcome | As delivered; amounts shown with currency and basis, never summed. Overlap is rendered on the finding page from `overlap` ids |
 
 ## 6. Rules carried into every page
 
 - **No calculation in the frontend.** No sums, shares, conversions or rounding. Values render as delivered.
-- **No string parsing.** Report lines are display text. Charts and comparison tables wait for a structured projection.
+- **No string parsing.** Report lines are display text. Charts and comparison tables read the structured projection.
 - **Access is the server's.** Nothing is hidden with CSS to restrict access, and nothing is inferred from browser state. A link appears only when its route is the server's to give.
 - **Private data stays private.** The P6A detail page prints the private source map; P7D does not restyle or copy it. Optimization and opportunity tool pages do not print raw dictionaries.
 - **Escaping.** Every value is auto-escaped text. No `safe`, no AI HTML.

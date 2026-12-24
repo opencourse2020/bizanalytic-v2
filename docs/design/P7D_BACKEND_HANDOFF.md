@@ -1,6 +1,6 @@
 # P7D backend handoff
 
-P7D-CL-FINAL · Claude Code → Codex · branch `frontend/p7d-reports-opportunities`, reconciled with develop `27d49d43c19a486a61c7199292759c77a6046c85` (P8B included). First written on `3f7a369`; updated 2026-12-23 with the owner's dispositions. **Codex: start with the [contract dependency matrix](#contract-dependency-matrix-stage-a).**
+P7D-CL-FINAL · Claude Code → Codex · branch `frontend/p7d-reports-opportunities`, reconciled with develop `27d49d43c19a486a61c7199292759c77a6046c85` (P8B included). First written on `3f7a369`; updated 2026-12-23 with the owner's dispositions. **Stage B is integrated: start with the [Stage B result](#stage-b-result).** The rest is the history of the requests.
 
 P7D changed no backend model, view, service, form, middleware, migration, setting, CI file, CSRF, authentication or feature gate. Every item below is a **request** for an additive backend adapter or context value. Each one names the frontend component that already consumes it, or is ready to. Nothing here asks to change analytics, optimization, opportunity rules, formulas, evidence selection, report assembly, entitlements or providers. Where an item touches a frozen area, it says so and needs the owner first.
 
@@ -27,7 +27,33 @@ Related: [analytical UX specification](P7D_ANALYTICAL_UX_SPECIFICATION.md), [rep
 | B-15 | Opportunity presentation labels | opportunities | `p5d/finding.html` | Readable values, coverage and overlap |
 | B-16 | P6A detail prints the private source map | interpretation view | none (not restyled) | Restyling P6A safely |
 
+## Stage B result
+
+2026-12-24 · backend `1488ab6b97641e7a52e5158a99ea7765b63d4c53` · frontend `4edea800728ad7b9188d3e040899973fbb4c3434`
+
+B-01–B-16 are integrated and tested. [Disposition matrix](P7D_FINAL_FRONTEND_REPORT.md#b-01b-16-disposition) Your contracts were followed without a backend change.
+
+**1. PDF corrections.** R1–R10 in the [visual review](P7D_COMMERCIAL_REPORT_VISUAL_REVIEW.md#corrections-proposed-to-codex). R1–R7 should come before the first customer report. Please also decide whether pdf-2 is revised or a pdf-3 follows, since reports already sealed with pdf-2 would change.
+
+**2. Interface requests.** None of these blocks acceptance.
+
+| # | Request | Effect today |
+|---|---|---|
+| C1 | After a refused guided entry, return the submitted values | The customer has to type the entry again; the page says so |
+| C2 | Send guided form errors as a list, not as formset text | Messages can contain internal formatting |
+| C3 | Add lane names to the review data for every lane in the plan | Lanes on another page show "Lane on another page" and a link; above 30 lanes some stay unnamed |
+| C4 | Add display text for percent of baseline, reviewed percentages, KPI numerators and denominators, and the amounts on `opportunities:detail` | The template places or rounds decimals, or shows the stored value |
+| C5 | Return the finding with an "unavailable" note when its pinned case can't be opened | The whole page is 404 |
+| C6 | Give each register finding and cited entry a period and an entity name, in a later projection | Identical rows and citations (V11) |
+| C7 | Fill variation forms with the saved values after a review | They open empty |
+| C8 | Give findings with equal priority a stable order between generations | "Observed freight increase" rows can swap |
+| C9 | Return the HTML error page for a bad page number on the optimization result | Plain text |
+
+**3. Contract text.** `guided_url` is described but is not in the page context. The template builds the same route itself.
+
 ## Contract dependency matrix (Stage A)
+
+This table is the Stage A request, kept as history. "Not started" and "Component built" no longer apply.
 
 **CR numbering.** This document now uses the numbering in the owner's P7D-CL-FINAL assignment: CR-04 is charts, CR-05 is carrier and lane tables, CR-08 is evidence and traceability, CR-09 is the technical appendix and consolidation of repetition. The P6B completion report and the 2026-12-17 P7D entries use the older list (CR-04 tables, CR-05 charts, CR-08 appendix, CR-09 repetition). [Mapping](P7D_REPORT_PRESENTATION_SPECIFICATION.md#41-numbering)
 

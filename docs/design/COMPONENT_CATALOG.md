@@ -263,19 +263,20 @@ Production overrides for the analytical journey, reports, optimization and oppor
 | Report contents | `components/report/contents.html`; `details#report-contents.bz-report-toc` | Numbered; sticky rail ≥1200 px below the 66 px top bar; disclosure below; hidden in print |
 | Report section | `components/report/section.html`; `.bz-report-section`, `.bz-section-num`, `.bz-report-entries`, `.bz-report-entry`, `.bz-report-lines` | Anchors from `entry.ref`, `tabindex="-1"`, `scroll-margin-top: 5.5rem` |
 | Citation | `a.bz-cite#cite-S-E-C[aria-label="Evidence F1"]`, `.bz-citations`, `a.bz-back-ref[data-bz-back-ref][hidden]` | Following a citation marks the entry `.is-target`; scripts reveal "Back to the reference" |
-| Report states | `components/report/unavailable.html` | queued, running, failed, pdf_unavailable, unavailable |
+| Report states | `components/report/unavailable.html`, `templates/p6b/pdf_unavailable.html` | queued, running, failed, unavailable; HTML 503 with a link to the web report |
 | Report closing | `.bz-report-closing.bz-no-print` | Verify before acting; nothing is a realized saving; Freight Advisory link |
-| KPI grid · **adapter** | `components/report/kpi_grid.html`; `.bz-kpi-grid`, `.bz-kpi-card` | CR-01. Display, status and coverage as delivered (B-05) |
-| Comparison table · **adapter** | `components/report/compare_table.html` | CR-05. Prints "N shown of M identified, K omitted" (B-05) |
-| Bar chart · **adapter** | `components/report/bar_chart.html`; `.bz-hbar` | CR-04. Backend `scale` only; bars `aria-hidden`; data table always present (B-05) |
+| Report dashboard and KPI grid | `components/report/{dashboard,kpi_grid}.html`; `.bz-kpi-grid`, `.bz-kpi-card` | CR-01. Display, status and coverage as delivered in presentation-1 |
+| Comparison table | `components/report/compare_table.html` | CR-05. States shown and omitted groups; coverage only where incomplete |
+| Bar chart | `components/report/bar_chart.html`; `.bz-chart`, `.bz-chart-gaps` | CR-04. Backend `zero_scale` and `scale`; bars `aria-hidden`; values always in text; gaps listed below |
+| Opportunity register | `components/report/opportunity_register.html`; `.bz-register` | CR-06. Stored order; amounts never summed |
+| Measure status | `components/report/status.html` | Available, partial, insufficient, not applicable, missing |
 | Optimization outcome | `components/optimization/outcome.html` | "Optimal · proven", "Feasible · optimality unproven", "Screening · descriptive only" and the failure outcomes |
 | Scenario steps | `components/optimization/wizard_steps.html`; `ol.bz-wizard-steps` | Describe → Review and confirm → Run and verify, from the server's `review` flag |
-| Scenario JSON field | `templates/p5c/create.html`; `.bz-json-field`, `.bz-dependency` | The approved temporary entry, with the "Guided entry is waiting on the backend" note |
+| Scenario JSON field | `templates/p5c/create.html`; `.bz-json-field` | Exact input for reviewers; the guided form is the main entry |
 | Case navigation | `templates/p5c/detail.html`; `.bz-case-nav`, `.bz-case#case-N` | One link per case; signed difference; infeasible-baseline warning |
-| Group picker · **adapter** | `components/optimization/group_picker.html`; `.bz-group-row` | Readable cohort rows, 10/20/30 server pager, `group_id` only (B-09, B-11) |
-| Percentage field · **adapter** | `components/optimization/percent_field.html`; `.bz-percent-input` | Server converts exactly; separate "Not applicable" (B-08) |
-| Source choice · **adapter** | `components/optimization/source_choice.html` | Backend tokens and labels (B-10) |
-| Case return · **adapter** | `components/optimization/case_return.html` | Server-built return URL from an authorized finding (B-12) |
+| Guided scenario | `templates/p5c/guided.html` with `components/optimization/{field,attribute,attribute_value,group_carriers,group_pager}.html` | Readable lanes, 10/20/30 server pager, `group_id` only, saved draft (B-07, B-09, B-11) |
+| Scenario review | `components/optimization/{review_summary,lane_name,percent}.html` | Every lane named or marked "Lane on another page"; the server converts percentages (B-08) |
+| Case return | `components/optimization/case_return.html` | Server-built return URL from an authorized finding (B-12) |
 | Finding card | `components/opportunity/finding_card.html`; `.bz-finding*` | Title link, rule, priority, strength, effort, review status, classification with basis and period |
 | Opportunity chips | `components/opportunity/{priority,strength,effort,review_status,rule_outcome,classification,classification_note,basis}.html` | "Review next · Medium", "Effort high · provisional", "Not yet reviewed", "Checked, nothing found" and others; review status is never an outcome |
 | Rule outcomes | `ul.bz-outcomes` | Rule id never wraps; outcome right-aligned |

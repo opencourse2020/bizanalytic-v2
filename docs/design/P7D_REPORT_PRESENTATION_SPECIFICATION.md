@@ -8,7 +8,7 @@ Sources: [report generation contract](../contracts/REPORT_GENERATION_CONTRACT.md
 
 ## 1. What the web report consumes
 
-The page reads only what `reports:detail` already supplies: `document` (the immutable report-1 snapshot), `report_id`, `download` and `workspace`. The same template also renders a bare `document` (the P6B test and the public sample shape).
+The page reads only what `reports:detail` supplies: `document` (the immutable report-1 snapshot), `presentation` (its sealed projection, revision 4 only), `report_id`, `download`, `advisory_url` and `workspace`. The same template also renders a bare `document` (the P6B test and the public sample shape).
 
 | Field | Used for | Never used for |
 |---|---|---|
@@ -40,15 +40,17 @@ Diagnostic/advanced separation is the document's: the diagnostic has 6 sections,
 
 Verified on real routes with synthetic data: advanced report 22 sections, 64 citations, 0 unresolved anchors (292 in-page links in the server HTML); PDF 200 `application/pdf`; diagnostic PDF 404; no horizontal scroll at 375 px.
 
-## 3. Adapter-dependent report components (built, unwired)
+## 3. Structured report components (live since Stage B)
 
-These need structured values with raw value, unit, coverage, status and backend display text side by side. They are not wired because report lines must not be parsed. They render only from the proposed shapes in [B-05](P7D_BACKEND_HANDOFF.md#b-05-structured-report-presentation-projection).
+These read `presentation` (presentation-1) and print its `display` text. Reports sealed earlier have no projection and show their stored sections only.
 
-| Component | CR | Proposed input |
+| Component | CR | Behaviour |
 |---|---|---|
-| `report/kpi_grid.html` | CR-01 | `kpis[] {label, display, status, status_label, coverage_display, ref}` |
-| `report/compare_table.html` | CR-05 | `{caption, columns[{label, unit_label}], rows[{label, ref, cells[{display, status}]}], shown, available, omitted, note}`; always prints "N shown of M identified, K omitted" |
-| `report/bar_chart.html` | CR-04 | `{title, unit_label, points[{label, display, scale 0–100, status}], note}`; bar length is the backend `scale`; unavailable points draw no bar; the data table is always present |
+| `report/dashboard.html`, `report/kpi_grid.html` | CR-01 | Six KPIs with coverage, status, method and limitations, then links to the main sections |
+| `report/compare_table.html` | CR-05 | Carrier and lane tables. States how many groups are shown and omitted. Coverage is printed where it is incomplete |
+| `report/bar_chart.html` | CR-04 | Bars between the backend's `zero_scale` and `scale`. Missing months draw no bar; gaps are listed below. Values are always text |
+| `report/opportunity_register.html` | CR-06 | Findings in stored order with classification, priority, amount basis and limits. Never summed |
+| `report/section.html`, `report/contents.html` | CR-02, CR-07, CR-08, CR-09 | Stable ids, grouped contents, citation titles, introductions by section type |
 
 ## 4. CR-01–CR-10 implementation and dependency matrix
 
@@ -69,7 +71,7 @@ CR-01, CR-03, CR-06, CR-07 and CR-10 keep their numbers.
 
 ### 4.2 Matrix
 
-**Web done** is implemented on this branch. **Built, waiting** is a reviewable component that waits for the backend contract. The PDF column is Codex's pdf-2 work (D8).
+This is the Stage A matrix, kept as history. The current state is the [CR completion matrix](P7D_FINAL_FRONTEND_REPORT.md#cr-01cr-10-completion).
 
 | CR | Objective | Web | PDF | Decision | Waits for |
 |---|---|---|---|---|---|
@@ -84,7 +86,9 @@ CR-01, CR-03, CR-06, CR-07 and CR-10 keep their numbers.
 | CR-09 | Technical appendix | Partial: numbered and navigable; grouping waits | §6.2 | D7 | B-06 |
 | CR-10 | HTML and PDF experience | Web done as the accessible alternative; alignment review after pdf-2 exists | §6 | D8, D9 | pdf-2 candidate |
 
-## 5. Review of the current PDF (pdf-1)
+## 5. Review of the earlier PDF (pdf-1)
+
+The pdf-2 candidates are reviewed in the [visual review](P7D_COMMERCIAL_REPORT_VISUAL_REVIEW.md).
 
 Reviewed `apps/reports/pdf.py` (154 lines) and the public pair `docs/samples/p6b-v2/B/report.pdf` (35 pages, 121,811 bytes). Counts come from the file bytes. The pages were also read visually in Chromium's PDF viewer, loaded in memory from `/sample-report/download.pdf` with nothing saved; pages 1, 5, 8, 20 and 30 are in `screenshots/p7d/22`–`26`.
 

@@ -352,13 +352,13 @@ This is the single record for these identifiers. Claude Code wrote it; Codex sho
 | P7D-D11 | Approved | Limited, consent-based P8B advisory link. P8C keeps ownership of advisory presentation. |
 | P7D-D12 | Approved | Controlled Git publication and integration preparation. Final owner acceptance is mandatory before the combined P7D is merged into develop. |
 
-| Safeguard | Requirement | Status at the end of frontend Stage A |
+| Safeguard | Requirement | Status at the end of frontend Stage B, 2026-12-24 |
 |---|---|---|
 | P7D-G01 | Preserve both feature freezes, immutable reports and financial integrity | Holding |
 | P7D-G02 | Preserve P8A, P8B, PR #7 history and independent work | Holding |
-| P7D-G03 | Actual entitlement and cross-workspace isolation tests | **Not met.** Existing suites pass; the combined P7D tests are Stage B |
-| P7D-G04 | Real browser regression, responsive, JavaScript-disabled testing and PDF visual inspection | **Not met** on this baseline |
-| P7D-G05 | Hosted CI on the exact head, and later post-merge CI | **Not met.** Passed only on the Stage A frontend code; no combined head exists |
+| P7D-G03 | Actual entitlement and cross-workspace isolation tests | **Met** on the integrated code: offline entitlement, reversal and foreign-workspace tests in a real browser |
+| P7D-G04 | Real browser regression, responsive, JavaScript-disabled testing and PDF visual inspection | **Met.** 18 Playwright tests, and all 67 candidate pages inspected. The inspection found layout corrections for Codex |
+| P7D-G05 | Hosted CI on the exact head, and later post-merge CI | **Partly met.** [Hosted CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/51579475763) passed on the final frontend code. Post-merge CI doesn't exist yet |
 | P7D-G06 | Production commerce and unauthorized external integrations stay disabled | Holding |
 
-[Stage A evidence](docs/design/P7D_FINAL_FRONTEND_REPORT.md) · [Backend dispositions B-01–B-16](docs/design/P7D_BACKEND_HANDOFF.md#contract-dependency-matrix-stage-a)
+[Evidence and matrices](docs/design/P7D_FINAL_FRONTEND_REPORT.md#stage-b)

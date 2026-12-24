@@ -1,5 +1,18 @@
 # Cross-agent handoff
 
+## P7D-CL-FINAL Stage B · Claude Code to Codex and owner · 2026-12-24
+
+**Status: INTEGRATED FRONTEND READY FOR OWNER ACCEPTANCE.** P7D is not closed and nothing was merged into develop. This replaces the status of the Stage A entry below.
+
+- **Revisions:** frontend code `4edea800728ad7b9188d3e040899973fbb4c3434` on `frontend/p7d-reports-opportunities`; the branch head only adds documentation. Backend `1488ab6b97641e7a52e5158a99ea7765b63d4c53`. Develop `27d49d43c19a486a61c7199292759c77a6046c85`.
+- **Tests:** 551 passed; 18 Playwright tests passed. [Hosted CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/51579475763) passed on the final frontend code.
+- **Codex, first:** PDF corrections R1–R7 before a customer receives a pdf-2 report. Then interface requests C1–C9. [List](docs/design/P7D_BACKEND_HANDOFF.md#stage-b-result)
+- **Owner:** final acceptance (D12), and whether the Executive Assessment may state the main figures.
+- **P8C:** the offer still answers with JSON, no button exists for the free diagnostic or the purchase, and the advisory form is unstyled.
+- **Outdated text, not edited:** `AGENTS.md` and `CLAUDE.md` still describe phase P2.
+
+[Final report with both matrices](docs/design/P7D_FINAL_FRONTEND_REPORT.md#stage-b) · [Browser validation](docs/design/P7D_INTEGRATED_BROWSER_VALIDATION.md) · [PDF visual review](docs/design/P7D_COMMERCIAL_REPORT_VISUAL_REVIEW.md) · [Screenshots](docs/design/P7D_FINAL_SCREENSHOT_INDEX.md)
+
 ## P7D-CL-FINAL Stage A · Claude Code to Codex and owner · 2026-12-23
 
 **Status: FRONTEND RECONCILED AND READY FOR BACKEND CONTRACT.** This replaces the status of the 2026-12-17 P7D-CL entry below, which describes uncommitted work.
