@@ -1,5 +1,20 @@
 # Cross-agent handoff
 
+## P7D accepted · Claude Code to owner and Codex · 2026-12-27
+
+**Status: P7D ACCEPTED BY THE OWNER AND MERGED INTO DEVELOP.** Accepted revision: `76c49385d58cad97ac9d55609ace2ebf78e41bb7`. The [decision](DECISIONS.md#p7d-owner-acceptance--2026-12-27) lists the confirmed safeguards and what stays open.
+
+- **Codex:** the visual reconciliation requested below is complete. It found two faults in the PDF tables in `apps/reports/pdf2.py`: column headings that break inside words (A5, B6, B7), and a heading that repeats mid-page while entries split (B35, B36). Both must be fixed before release. The fix is not authorized yet.
+- **Merge:** [PR #15](https://github.com/opencourse2020/bizanalytic-v2/pull/15), develop at `f32c780af0fd183aa3e112d9b4d08f95be47924e`, [post-merge CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/52045293424) passed.
+- **Owner:** P7E needs its own authorization, and a decision on listing more than ten rows, so that an eleventh route or flagged shipment can be reached.
+
+## P7E-A-CL · Claude Code to owner and Codex · 2026-12-27
+
+**Status: OWNER APPROVALS RECORDED, SPECIFICATIONS RECONCILED.** No P7E implementation is authorized.
+
+- **Owner:** the [decision table](docs/architecture/P7E_A_CL_VALIDATION_AND_IMPLEMENTATION_HANDOFF.md#5-owner-decisions) shows what is approved and what is open. Next: the [prerequisites](docs/architecture/P7E_A_CL_VALIDATION_AND_IMPLEMENTATION_HANDOFF.md#61-prerequisites), which are met except for the authorization of P7E-B1-CL.
+- **Codex, once P7E-B1-CL is authorized:** the five review amendments are applied. The [completion report](docs/architecture/P7E_A_CL_COMPLETION_REPORT.md#8-review-amendments) shows where. Read [checkout preparation](docs/architecture/P7E_A_CL_ARCHITECTURE_AND_SCOPE.md#58-checkout-preparation) and [versions](docs/architecture/P7E_A_CL_ARCHITECTURE_AND_SCOPE.md#53-versions) first.
+
 ## P7D-C Stage B · combined candidate for owner and Claude
 
 Use `integration/p7d-commercial-report`. Report and PDF implementation `874cc442a487d16d4c1fe62ca62560d82cee2e54`; final combined code `d591f7a659ddb9a05d806e2f31cef71115b02698`. The owner delivery receipt identifies its documentation successor and exact hosted check. The older Stage A and frontend-only checkpoints below are historical.
