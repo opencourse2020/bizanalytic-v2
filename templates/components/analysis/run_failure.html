@@ -1,0 +1,7 @@
+{% comment %}
+  P7D · safe customer message for a run failure code. Codes observed in the backend:
+  analytics  queue_unavailable · authorization_changed · processing_failed
+  optimization / opportunities  queue_unavailable · authorization_changed · unsupported_size · processing_failure
+  Unknown or missing codes get the generic message. The raw code is never printed.
+  Usage: {% include "components/analysis/run_failure.html" with code=run.failure_code subject="analysis" %}
+{% endcomment %}{% with s=subject|default:"request" %}{% if code == "queue_unavailable" %}The {{ s }} could not be started. Try again in a few minutes.{% elif code == "authorization_changed" %}Access to the data behind this {{ s }} changed while it was being prepared. Review it before trying again.{% elif code == "unsupported_size" %}This {{ s }} exceeds a supported size limit. Reduce the selection where possible.{% elif code == "processing_failed" or code == "processing_failure" %}The {{ s }} could not be completed. Review it and try again. Contact support if it keeps happening.{% else %}The {{ s }} could not be completed. Review it and try again. Contact support if it keeps happening.{% endif %}{% endwith %}

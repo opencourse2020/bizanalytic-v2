@@ -1,0 +1,4 @@
+{% comment %}
+  P7D · per-rule outcome (opportunity-evidence-1 outcomes): four distinct states with distinct copy.
+  Usage: {% include "components/opportunity/rule_outcome.html" with outcome=value %}
+{% endcomment %}{% if outcome == "detected" %}Detected{% elif outcome == "not_triggered" %}Checked, nothing found{% elif outcome == "not_applicable" %}Not applicable to this data{% elif outcome == "insufficient_evidence" %}Insufficient evidence to check{% else %}{{ outcome }}{% endif %}

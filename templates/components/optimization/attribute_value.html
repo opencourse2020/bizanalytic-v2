@@ -1,0 +1,5 @@
+{% comment %}
+  P7D · value of a screening-group attribute. Measured attributes are stored with six decimals; only
+  trailing zeros are dropped (six places are kept otherwise), so two exact groups never look alike.
+  Usage: {% include "components/optimization/attribute_value.html" with name=name value=value %}
+{% endcomment %}{% if not value %}Not recorded{% elif name == "weight_lb" or name == "distance_mi" or name == "volume_ft3" or name == "pallet_count" %}{{ value|floatformat:"-6" }}{% else %}{{ value }}{% endif %}

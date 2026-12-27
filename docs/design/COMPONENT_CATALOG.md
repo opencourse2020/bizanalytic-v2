@@ -244,6 +244,47 @@ These are production overrides of the P5A pages. They live in `templates/p5a_ing
 | Retry note | `templates/p5a_ingestion/version.html`; `.bz-retry-note#retry` | Warning left rule with a primary Retry validation button; rendered only when `retry_available` (H03). |
 | Prepare analysis | `templates/p5a_ingestion/version.html` "What next" | Primary link to `analysis_start_url` with a visually hidden "of version N"; rendered only when `analysis_available` (H05). |
 
+## P7D analytical and report components
+
+Production overrides for the analytical journey, reports, optimization and opportunity review. Pages live in `templates/p5b/`, `templates/p5c/`, `templates/p5d/` and `templates/p6b/{detail,generate}.html`; components in `templates/components/{analysis,report,optimization,opportunity}/`; styles in `static/css/pages/analysis.css`. Components marked **adapter** are reviewable but not wired: they wait for the backend values named in the [P7D backend handoff](P7D_BACKEND_HANDOFF.md). [Analytical UX specification](P7D_ANALYTICAL_UX_SPECIFICATION.md) · [Report presentation specification](P7D_REPORT_PRESENTATION_SPECIFICATION.md)
+
+| Component | File · classes | Notes |
+|---|---|---|
+| Tool banner | `components/analysis/tool_banner.html`; `.bz-tool-banner` | "Local review tool" chip and a sentence that the page is local/test only and not a customer product page |
+| Version facts | `components/analysis/version_facts.html`; `dl.bz-fact-list` | Dataset, version and finalized time, records, period, currency, charge basis, source label |
+| Confirmation card | `templates/p5b/start.html`; `.bz-confirm-card`, `.bz-confirm-check`, `.bz-steps-next` | One native POST with CSRF, one unchecked `confirm` checkbox, one submit. GET creates nothing |
+| Run state | `components/analysis/run_state.html` | Queued, Processing, Complete, Failed chips |
+| Run failure | `components/analysis/run_failure.html`; `.bz-status-card.is-failed` | Code → safe message; unknown codes get a generic message; the code is never printed |
+| Processing | `components/analysis/processing.html`; `section[data-bz-poll-state][data-bz-poll-url]`, `[data-bz-poll-status][role=status]` | Spinner, polite status, "Check status" link. Polls 12 × 5 s, skips while hidden, reloads when the state changes |
+| Evidence table | `.bz-table-wrap > table.bz-evidence-table(.bz-stack)` | Stored values, status, eligibility, limitations; stacks below 768 px; `.bz-value-unavailable` for "unavailable" |
+| Next links | `.bz-next-links`, `.bz-next-link` | Report, opportunities, optimization; each shown only when its route is the server's to give |
+| Report identity | `components/report/identity.html`; `.bz-report-identity`, `.bz-report-meta`, `.bz-report-actions` | Kind chip, private or synthetic chip, `h1#report-title`, meta cards; PDF link only when `download` and `report_id` |
+| Interpretation origin | `components/report/origin.html`; `.bz-origin` | Origin label and the mapped reason sentence; nothing when the document has no origin |
+| Report contents | `components/report/contents.html`; `details#report-contents.bz-report-toc` | Numbered; sticky rail ≥1200 px below the 66 px top bar; disclosure below; hidden in print |
+| Report section | `components/report/section.html`; `.bz-report-section`, `.bz-section-num`, `.bz-report-entries`, `.bz-report-entry`, `.bz-report-lines` | Anchors from `entry.ref`, `tabindex="-1"`, `scroll-margin-top: 5.5rem` |
+| Citation | `a.bz-cite#cite-S-E-C[aria-label="Evidence F1"]`, `.bz-citations`, `a.bz-back-ref[data-bz-back-ref][hidden]` | Following a citation marks the entry `.is-target`; scripts reveal "Back to the reference" |
+| Report states | `components/report/unavailable.html`, `templates/p6b/pdf_unavailable.html` | queued, running, failed, unavailable; HTML 503 with a link to the web report |
+| Report closing | `.bz-report-closing.bz-no-print` | Verify before acting; nothing is a realized saving; Freight Advisory link |
+| Report dashboard and KPI grid | `components/report/{dashboard,kpi_grid}.html`; `.bz-kpi-grid`, `.bz-kpi-card` | CR-01. Display, status and coverage as delivered in presentation-1 |
+| Comparison table | `components/report/compare_table.html` | CR-05. States shown and omitted groups; coverage only where incomplete |
+| Bar chart | `components/report/bar_chart.html`; `.bz-chart`, `.bz-chart-gaps` | CR-04. Backend `zero_scale` and `scale`; bars `aria-hidden`; values always in text; gaps listed below |
+| Opportunity register | `components/report/opportunity_register.html`; `.bz-register` | CR-06. Stored order; amounts never summed |
+| Measure status | `components/report/status.html` | Available, partial, insufficient, not applicable, missing |
+| Optimization outcome | `components/optimization/outcome.html` | "Optimal · proven", "Feasible · optimality unproven", "Screening · descriptive only" and the failure outcomes |
+| Scenario steps | `components/optimization/wizard_steps.html`; `ol.bz-wizard-steps` | Describe → Review and confirm → Run and verify, from the server's `review` flag |
+| Scenario JSON field | `templates/p5c/create.html`; `.bz-json-field` | Exact input for reviewers; the guided form is the main entry |
+| Case navigation | `templates/p5c/detail.html`; `.bz-case-nav`, `.bz-case#case-N` | One link per case; signed difference; infeasible-baseline warning |
+| Guided scenario | `templates/p5c/guided.html` with `components/optimization/{field,attribute,attribute_value,group_carriers,group_pager}.html` | Readable lanes, 10/20/30 server pager, `group_id` only, saved draft (B-07, B-09, B-11) |
+| Scenario review | `components/optimization/{review_summary,lane_name,percent}.html` | Every lane named or marked "Lane on another page"; the server converts percentages (B-08) |
+| Case return | `components/optimization/case_return.html` | Server-built return URL from an authorized finding (B-12) |
+| Finding card | `components/opportunity/finding_card.html`; `.bz-finding*` | Title link, rule, priority, strength, effort, review status, classification with basis and period |
+| Opportunity chips | `components/opportunity/{priority,strength,effort,review_status,rule_outcome,classification,classification_note,basis}.html` | "Review next · Medium", "Effort high · provisional", "Not yet reviewed", "Checked, nothing found" and others; review status is never an outcome |
+| Rule outcomes | `ul.bz-outcomes` | Rule id never wraps; outcome right-aligned |
+| Overlap list | `ul.bz-overlap-list` | Relation and linked findings; "Never add their amounts together" |
+| Review form | `templates/p5d/finding.html`; `.bz-review-note` | Radios `#review-status-N`; error summary links the first; "not approval, implementation or proof of any benefit" |
+| Key–value list | `dl.bz-kv` | Evidence, coverage and values exactly as stored |
+| Raw form | `.bz-raw-form` | Styles backend-rendered widgets without changing names or choices |
+
 ## Styled, not demonstrated
 
 | Component | Classes | Reason |
@@ -271,6 +312,9 @@ See DESIGN_SYSTEM.md, Interaction and motion, for timings and adaptations.
 4. **Texts reveal.** Adds `.is-shown` to every `.t-stagger` after the first paint, then `.is-settled` once the last line lands.
 5. **Panel reveal.** The view switcher gives the incoming panel `.t-panel-slide` and `data-open="true"`, then `.is-settled`. Skipped under reduced motion.
 6. **Success check.** Measures each check path once (`getTotalLength()`), then replays `data-state` out → in when its panel is revealed or on load if visible.
+
+7. **Analysis status polling (P7D).** On `[data-bz-poll-state][data-bz-poll-url]`, fetches the URL as HTML every 5 s, at most 12 times, skipping while the page is hidden. Reloads when the fetched state differs or disappears; stops on error and says so in the status region. The P7C `[data-bz-poll]` block is separate.
+8. **Citation back link (P7D).** Clicking `a.bz-cite[id]` marks the target `.bz-report-entry` as `.is-target` and reveals its `[data-bz-back-ref]` link pointing at the exact citation. Without scripts, "Back to contents" remains.
 
 Timings are read from the CSS custom properties, so JS stays in step with `motion.css`.
 

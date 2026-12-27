@@ -1,0 +1,52 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% comment %}
+  P7D (WP6) override of apps/opportunities/templates/p5d/history.html · opportunities:history.
+  Local/test review route (private opportunity review v1). Context: workspace, jobs (Page 20,
+  ?page=), analyses (Page 20, ?analyses=). In commercial mode opportunities appear only inside
+  authorized advanced reports (P8A boundary); this page is not a customer destination.
+{% endcomment %}
+{% block title %}Opportunity review{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/pages/analysis.css' %}">{% endblock %}
+{% block breadcrumbs %}{% url 'workspaces:home' as u_home %}{% if u_home %}<li><a href="{{ u_home }}">Overview</a></li>{% endif %}<li aria-current="page">Opportunities</li>{% endblock %}
+{% block main %}
+<div class="bz-page-header">
+  <h1>Opportunity review</h1>
+  <p class="bz-text-muted mb-0">Rule-based findings from a completed analysis, in approved review order. A finding is something to investigate, not a saving.</p>
+</div>
+{% include "components/analysis/tool_banner.html" with what="Opportunity review" %}
+<div class="bz-dash-grid">
+  <section class="bz-card p-4" aria-labelledby="req-title">
+    <div class="bz-card-head"><h2 id="req-title">Requests</h2></div>
+    {% if jobs %}
+    <ul class="bz-history">
+      {% for job in jobs %}
+      <li class="bz-history-item">
+        <div class="bz-history-main">
+          <a class="bz-history-title" href="{% url 'opportunities:detail' workspace.pk job.pk %}">Findings request {{ job.pk }}</a>
+          <div class="bz-history-meta"><span>Analysis {{ job.analysis_id }}</span><span>{{ job.created_at|date:"M j, Y, H:i" }}</span></div>
+        </div>
+        <div class="bz-history-side">{% include "components/analysis/run_state.html" with state=job.state %}</div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% include "components/app/pagination.html" with page=jobs param="page" keep="analyses" keep_value=analyses.number label="Request pages" %}
+    {% else %}
+    <div class="bz-empty"><h3 class="h6">No requests yet</h3><p class="small mb-0">Choose a completed analysis to generate findings.</p></div>
+    {% endif %}
+  </section>
+  <section class="bz-card p-4" aria-labelledby="an-title">
+    <div class="bz-card-head"><h2 id="an-title">Completed analyses</h2></div>
+    {% if analyses %}
+    <ul class="bz-history">
+      {% for run in analyses %}
+      <li class="bz-history-item"><div class="bz-history-main"><a class="bz-history-title" href="{% url 'opportunities:start' workspace.pk run.pk %}">Analysis {{ run.pk }}</a><div class="bz-history-meta"><span>{{ run.context.options.currency }}</span>{% if run.context.options.period_start %}<span>{{ run.context.options.period_start }} to {{ run.context.options.period_end }}</span>{% endif %}</div></div></li>
+      {% endfor %}
+    </ul>
+    {% include "components/app/pagination.html" with page=analyses param="analyses" keep="page" keep_value=jobs.number label="Analysis pages" %}
+    {% else %}
+    <div class="bz-empty"><h3 class="h6">No completed analysis</h3><p class="small mb-0">Complete an analysis first.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

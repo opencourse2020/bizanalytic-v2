@@ -1,0 +1,5 @@
+{% comment %}
+  P7D · evidence status chip. `label` is the backend's status_label and is printed as delivered;
+  the token only picks the tone, and colour is never the only signal.
+  Usage: {% include "components/report/status.html" with status=k.status label=k.status_label %}
+{% endcomment %}<span class="bz-chip {% if status == 'available' %}bz-chip-success{% elif status == 'partial' %}bz-chip-warning{% else %}bz-chip-neutral{% endif %}">{{ label }}</span>

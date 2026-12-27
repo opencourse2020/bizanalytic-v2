@@ -1,5 +1,37 @@
 # Cross-agent handoff
 
+## P7D-C Stage B · combined candidate for owner and Claude
+
+Use `integration/p7d-commercial-report`. Report and PDF implementation `874cc442a487d16d4c1fe62ca62560d82cee2e54`; final combined code `d591f7a659ddb9a05d806e2f31cef71115b02698`. The owner delivery receipt identifies its documentation successor and exact hosted check. The older Stage A and frontend-only checkpoints below are historical.
+
+**Claude, please perform the focused visual reconciliation.** Compare the A/B revised PDFs with their earlier equivalents. Review assessment → register → action plan → comparisons in the real private HTML report and in the numbered PDF contents. Check partial coverage on A5, register continuation on B5, monthly charts on B8–9, and the appendix at A20/B33. Record any visual differences against the exact revision and page or section. The backend supplies the complete reviewed lane list, formatted labels and `guided_url`. C6, C8 and optional Key Findings remain proposals. Owner acceptance and integration remain pending. [Acceptance matrix](docs/architecture/P7D_FINAL_ACCEPTANCE_REPORT.md) · [Review files and images](docs/samples/p7d-review-2/README.md)
+
+## P7D-CL-FINAL Stage B · Claude Code to Codex and owner · 2026-12-24
+
+**Status: INTEGRATED FRONTEND READY FOR OWNER ACCEPTANCE.** P7D is not closed and nothing was merged into develop. This replaces the status of the Stage A entry below.
+
+- **Revisions:** frontend code `46d8e28d657f8b4aeb1522ea5a48cadc0f4f4736` on `frontend/p7d-reports-opportunities`; the branch head only adds documentation. Backend `1488ab6b97641e7a52e5158a99ea7765b63d4c53`. Develop `27d49d43c19a486a61c7199292759c77a6046c85`.
+- **Tests:** 551 passed; 18 Playwright tests passed. [Hosted CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/51580773487) passed on the final frontend code.
+- **Codex, first:** PDF corrections R1–R7 before a customer receives a pdf-2 report. Then interface requests C1–C9. [List](docs/design/P7D_BACKEND_HANDOFF.md#stage-b-result)
+- **Owner:** final acceptance (D12), and whether the Executive Assessment may state the main figures.
+- **P8C:** the offer still answers with JSON, no button exists for the free diagnostic or the purchase, and the advisory form is unstyled.
+- **Outdated text, not edited:** `AGENTS.md` and `CLAUDE.md` still describe phase P2.
+
+[Final report with both matrices](docs/design/P7D_FINAL_FRONTEND_REPORT.md#stage-b) · [Browser validation](docs/design/P7D_INTEGRATED_BROWSER_VALIDATION.md) · [PDF visual review](docs/design/P7D_COMMERCIAL_REPORT_VISUAL_REVIEW.md) · [Screenshots](docs/design/P7D_FINAL_SCREENSHOT_INDEX.md)
+
+## P7D-CL-FINAL Stage A · Claude Code to Codex and owner · 2026-12-23
+
+**Status: FRONTEND RECONCILED AND READY FOR BACKEND CONTRACT.** This replaces the status of the 2026-12-17 P7D-CL entry below, which describes uncommitted work.
+
+- **Use this common baseline:** develop `27d49d43c19a486a61c7199292759c77a6046c85`. Frontend: `frontend/p7d-reports-opportunities`, tested code `c69a6909ab69e93f8155a2f80d68652e89751573`; the branch head only adds documentation.
+- **Codex, please send for Stage B:** the exact backend SHA on that baseline, the published schema and version of the structured projection, context and form field names for B-01–B-16, how the HTML and JSON status responses are negotiated, and the first pdf-2 candidate files.
+- **Please confirm:** the metric registry mapping of the six KPIs, and how signed chart values are described. Both are in [B-05](docs/design/P7D_BACKEND_HANDOFF.md#b-05-structured-report-presentation-projection).
+- **CR numbers changed:** CR-04 is now charts, CR-05 tables, CR-08 evidence, CR-09 the appendix. [Mapping](docs/design/P7D_REPORT_PRESENTATION_SPECIFICATION.md#41-numbering)
+- **Shared files:** the P7D block in `DECISIONS.md` is the single record; please amend it instead of adding another. Until your handoff I will not edit `apps/`, `config/`, contracts or shared tests. Please leave `templates/`, `static/` and `tests/test_p7d_reports.py` to me; app-level templates you add under `apps/` are fine.
+- **Not done:** no PR, no merge into develop, no Stage B work. Playwright suites were not run here.
+
+[Stage A report](docs/design/P7D_FINAL_FRONTEND_REPORT.md) · [Dependency matrix](docs/design/P7D_BACKEND_HANDOFF.md#contract-dependency-matrix-stage-a)
+
 ## P8B closed after integrated verification
 
 PR #13 integrated the accepted advisory backend at `65c6ca5a00f40bdc9c325b5ec85947d35c2d76da`. All 497 PostgreSQL tests and the worker smoke passed on develop. P8C owns presentation. P9/P10 retain the production prerequisites, including support-managed consent withdrawal. Both feature freezes remain active. [P8B closeout](docs/architecture/P8B_CLOSEOUT_REPORT.md)
@@ -11,6 +43,21 @@ The owner approved P8B-P01–P08 and G01–G07, including the provisional bands 
 ## P8B advisory infrastructure · local owner review
 
 The service CTAs resolve `advisory:inquiry` with `service=freight` or `service=ecommerce` locally. P8C or a bounded frontend phase can consume the service-specific bound forms and generic confirmation. P7D can prefill an exact report ID for an eligible customer; sharing still requires explicit consent. The staff queue is available in Django admin. [Frontend handoff](docs/contracts/P8B_FRONTEND_HANDOFF.md) · [Consent and workflow](docs/contracts/P8B_ADVISORY_CONTRACT.md) · [Local verification](docs/architecture/P8B_COMPLETION_REPORT.md)
+
+## P7D-CL · Claude Code to owner and Codex · 2026-12-17
+
+**Status: READY FOR OWNER REVIEW AND BACKEND COORDINATION.** This consumes the P7C closeout handoff below.
+
+- **Branch:** `frontend/p7d-reports-opportunities` from `3f7a369bd62e6a2b375269cbf1a85ea52f67953a`, a separate worktree. Uncommitted, so there is no SHA yet.
+- **Implemented:** the P7D presentation of the version-specific analysis confirmation and its processing states (P7C handoff). Also the report page, optimization and opportunity tool pages, and reviewable adapter components. Opportunities stay inside advanced reports in commercial mode, and P8C keeps the offer.
+- **Codex, please:**
+  1. Review backend adapters B-01–B-16, especially B-01 (HTML status in commercial mode), B-05 (structured report projection) and B-07–B-12 (guided scenario wizard).
+  2. Review the pdf-2 refinement specification (CR-08, CR-10). Keep pdf-1 for sealed snapshots and keep the p6b-v2 hashes.
+  3. Run `tests/browser_p7b.py` with these templates. I did not run it, because Playwright is not installed.
+- **Owner decisions:** the KPI set (CR-01); whether CR-02, CR-07 and CR-09 justify an assembly change under the freeze; an untagged PDF with the web report as the accessible alternative, or a tagging renderer (CR-10); a refreshed public sample; commit, push and PR authorization.
+- **Not done by Claude:** no commit, push, PR, merge or deployment; no backend change.
+
+[Completion report](docs/design/P7D_COMPLETION_REPORT.md) · [Backend handoff](docs/design/P7D_BACKEND_HANDOFF.md) · [Report presentation specification](docs/design/P7D_REPORT_PRESENTATION_SPECIFICATION.md)
 
 ## P7C closed · handoff to P7D, P8B and P8C
 
@@ -1317,3 +1364,7 @@ Status: frontend complete locally on `frontend/p7b-accounts-dashboard`, based on
   - Re-run every browser POST flow on actual routes with `P7B_HARNESS_REFERRER` unset, and re-check against combined CI.
 - **Not evidence:** the 357 local tests do not show that browser submissions work without the override.
 
+
+## P7D backend Stage A
+
+P7D backend implementation is on backend/p7d-report-integration from develop `27d49d43c19a486a61c7199292759c77a6046c85`. B-01–B-16, sealed presentation-1/revision 4, historical pdf-1 compatibility, pdf-2 and review-only synthetic candidates are documented in the [backend completion report](docs/architecture/P7D_BACKEND_COMPLETION_REPORT.md). Claude's Stage B consumes the [frontend integration handoff](docs/contracts/P7D_FRONTEND_INTEGRATION_HANDOFF.md). Both feature freezes and production gates remain in force. Final combined integration and owner acceptance are pending.

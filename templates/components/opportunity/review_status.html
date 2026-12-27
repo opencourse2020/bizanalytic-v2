@@ -1,0 +1,5 @@
+{% comment %}
+  P7D · review status (new, reviewed, dismissed), kept apart from any outcome. A review is never
+  approval, implementation or proof of benefit, and the text says so wherever it is shown in full.
+  Usage: {% include "components/opportunity/review_status.html" with status=item.status %}
+{% endcomment %}<span class="bz-chip {% if status == 'reviewed' %}bz-chip-info{% elif status == 'dismissed' %}bz-chip-neutral{% else %}bz-chip-warning{% endif %}">{% if status == "reviewed" %}Reviewed{% elif status == "dismissed" %}Dismissed{% else %}Not yet reviewed{% endif %}</span>

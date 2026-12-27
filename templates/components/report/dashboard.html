@@ -1,0 +1,13 @@
+<section class="bz-report-section" id="report-dashboard" aria-labelledby="report-dashboard-title">
+  <header><h2 id="report-dashboard-title">Executive KPI dashboard</h2></header>
+  {% include "components/report/kpi_grid.html" with kpis=presentation.kpis sections=document.sections %}
+  <p class="small bz-text-muted mt-3 mb-0">Each figure covers only the shipments eligible for it, out of the accepted shipments. An unavailable figure is not zero.</p>
+  {% if document.kind == "advanced" %}
+  <nav class="bz-report-jump" aria-label="Key parts of this report"><ul>
+    {% for s in document.sections %}{% if s.type == "summary" or s.type == "action_plan" %}<li><a href="#{{ s.id }}">{{ s.title }}</a></li>{% endif %}{% endfor %}
+    <li><a href="#report-register">Opportunity register</a></li>
+    {% for s in document.sections %}{% if s.type == "appendix" %}<li><a href="#{{ s.id }}">Evidence appendix</a></li>{% endif %}{% endfor %}
+  </ul></nav>
+  {% endif %}
+  <p class="bz-section-top mt-2 mb-0"><a href="#report-contents">Back to contents</a></p>
+</section>

@@ -1,0 +1,54 @@
+{% extends "layouts/app.html" %}
+{% load static report_display %}
+{% comment %}
+  P7D (WP3) override of apps/reports/templates/p6b/detail.html · reports:detail.
+  Context (apps/reports/views.detail): workspace, document (the sealed report-1 snapshot), report_id,
+  download (True for advanced reports). The view re-authorizes the report and its pinned sources
+  before rendering; this page never infers access or product from browser state, and nothing is
+  hidden with CSS to restrict access. It must also render with only `document` and `workspace`
+  (tests/test_p6b_references.py renders it without a request).
+  Diagnostic and advanced reports share these components; their difference is the server's
+  document (kind, sections, origin) and the server's `download` flag, never a template decision.
+  Revision 4 documents also carry `presentation` (presentation-1). It is read from the document, not
+  from the separate context value, so the view and that request-less render cannot differ. Older
+  documents have none and render their stored sections in stored order, unchanged.
+  advisory_url (view only, may be None) is the P8B inquiry route with this report's id. The inquiry
+  form asks for consent before the id, type and date are shared; report content is never sent.
+{% endcomment %}
+{% block title %}{{ document.title }}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/pages/analysis.css' %}">{% endblock %}
+{% block breadcrumbs %}{% url 'workspaces:home' as u_home %}{% if u_home %}<li><a href="{{ u_home }}">Overview</a></li>{% endif %}{% if app_features.reports %}<li><a href="{% url 'reports:history' workspace.pk %}">Reports</a></li>{% endif %}<li aria-current="page">{{ document.title }}</li>{% endblock %}
+{% block main %}
+<article class="bz-report" aria-labelledby="report-title">
+  {% include "components/report/identity.html" with document=document download=download report_id=report_id %}
+  {% include "components/report/origin.html" with origin=document.interpretation_origin reason=document.interpretation_reason %}
+  <div class="bz-report-layout">
+    {% include "components/report/contents.html" with document=document %}
+    <div>
+      {% if document.presentation %}
+        {% for part in document|reading_order %}
+          {% if part.panel == "report-dashboard" %}{% include "components/report/dashboard.html" with presentation=document.presentation %}
+          {% elif part.panel == "report-comparisons" %}{% include "components/report/comparisons.html" with presentation=document.presentation %}
+          {% elif part.panel == "report-register" %}{% include "components/report/register.html" with presentation=document.presentation %}
+          {% else %}{% include "components/report/section.html" with section=part.section snum=part.number %}{% endif %}
+        {% endfor %}
+      {% else %}
+      {% for section in document.sections %}
+        {% include "components/report/section.html" with section=section snum=forloop.counter %}
+      {% empty %}
+        <div class="bz-empty"><h2 class="h6">This report has no sections</h2><p class="small mb-0">The saved snapshot contains no report content.</p></div>
+      {% endfor %}
+      {% endif %}
+      {% url 'public:freight_advisory' as u_advisory %}
+      <aside class="bz-report-closing bz-no-print" aria-labelledby="closing-title">
+        <h2 class="h5 mb-1" id="closing-title">Acting on this report</h2>
+        <p class="small mb-2">Verify coverage, comparability and contract terms before acting on any finding. Figures here are observed or conditional; none is a realized saving.</p>
+        {% if advisory_url %}
+        <p class="small mb-3">Want help deciding what to do next? You can ask the Freight Advisory team. The inquiry form is prefilled with this report's number only. Its identifier, type and creation date are shared only if you tick the consent box there, and none of its figures are sent.</p>
+        <a class="btn btn-bz-outline btn-sm" href="{{ advisory_url }}" data-bz-advisory>Ask Freight Advisory about this report</a>
+        {% elif u_advisory %}<p class="small mb-0">For help planning the next steps, see <a href="{{ u_advisory }}">Freight Advisory</a>. Nothing from this report is shared unless you choose to share it.</p>{% endif %}
+      </aside>
+    </div>
+  </div>
+</article>
+{% endblock %}

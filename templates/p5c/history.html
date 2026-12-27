@@ -1,0 +1,61 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% comment %}
+  P7D (WP5) override of apps/optimization/templates/p5c/history.html · optimization:history.
+  Local/test verification route. Context: workspace, jobs (Page of 20 executions with scenario,
+  ?page=), analyses (Page of 20 completed analyses, ?analyses=). "Screen exact cohorts" is the
+  existing CSRF POST to optimization:readiness; scenario creation is optimization:create.
+{% endcomment %}
+{% block title %}Carrier allocation{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/pages/analysis.css' %}">{% endblock %}
+{% block breadcrumbs %}{% url 'workspaces:home' as u_home %}{% if u_home %}<li><a href="{{ u_home }}">Overview</a></li>{% endif %}<li aria-current="page">Carrier allocation</li>{% endblock %}
+{% block main %}
+<div class="bz-page-header">
+  <h1>Carrier allocation</h1>
+  <p class="bz-text-muted mb-0">Conditional planning scenarios built on a completed analysis. A modeled difference is never a realized saving.</p>
+</div>
+{% include "components/analysis/tool_banner.html" with what="Carrier allocation" %}
+<div class="bz-dash-grid">
+  <section class="bz-card p-4" aria-labelledby="jobs-title">
+    <div class="bz-card-head"><h2 id="jobs-title">Executions</h2></div>
+    {% if jobs %}
+    <ul class="bz-history">
+      {% for job in jobs %}
+      <li class="bz-history-item">
+        <div class="bz-history-main">
+          <a class="bz-history-title" href="{% url 'optimization:detail' workspace.pk job.pk %}">Execution {{ job.pk }}</a>
+          <div class="bz-history-meta"><span>{% if job.scenario.inputs %}Scenario version {{ job.scenario.pk }}{% else %}Historical screening{% endif %}</span><span>Analysis {{ job.scenario.analysis_id }}</span></div>
+        </div>
+        <div class="bz-history-side">{% include "components/analysis/run_state.html" with state=job.state %}</div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% include "components/app/pagination.html" with page=jobs param="page" keep="analyses" keep_value=analyses.number label="Execution pages" %}
+    {% else %}
+    <div class="bz-empty"><h3 class="h6">No executions yet</h3><p class="small mb-0">Screen an analysis first to see which exact cohorts have carrier alternatives.</p></div>
+    {% endif %}
+  </section>
+  <section class="bz-card p-4" aria-labelledby="an-title">
+    <div class="bz-card-head"><h2 id="an-title">Completed analyses</h2></div>
+    {% if analyses %}
+    <ul class="bz-history">
+      {% for run in analyses %}
+      <li class="bz-history-item">
+        <div class="bz-history-main">
+          <span class="bz-history-title">Analysis {{ run.pk }}</span>
+          <div class="bz-history-meta"><span>Version {{ run.context.number }}</span><span>{{ run.context.options.currency }}</span></div>
+          <div class="d-flex flex-wrap gap-2 mt-2">
+            <form method="post" action="{% url 'optimization:readiness' workspace.pk run.pk %}" data-bz-submit-once>{% csrf_token %}<button type="submit" class="btn btn-bz-outline btn-sm" data-bz-busy-label="Screening…">Screen exact cohorts<span class="visually-hidden"> for analysis {{ run.pk }}</span></button></form>
+            <a class="btn btn-bz-outline btn-sm" href="{% url 'optimization:create' workspace.pk run.pk %}">Create scenario<span class="visually-hidden"> for analysis {{ run.pk }}</span></a>
+          </div>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% include "components/app/pagination.html" with page=analyses param="analyses" keep="page" keep_value=jobs.number label="Analysis pages" %}
+    {% else %}
+    <div class="bz-empty"><h3 class="h6">No completed analysis</h3><p class="small mb-0">Complete an analysis first.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

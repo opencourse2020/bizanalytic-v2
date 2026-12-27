@@ -1,0 +1,64 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% comment %}
+  P7D (WP3) override of apps/reports/templates/p6b/generate.html · reports:generate (local/test).
+  Context: workspace, analysis (completed AnalyticalRun), form (reports.views.GenerateForm). The
+  server decides which fields exist: `kind` always; `executions`, `generation` and
+  `interpretation` only when advanced reports are allowed (require_access(ADVANCED)). The page
+  renders the backend's own widgets and choices unchanged and validates nothing itself.
+  400 re-renders with the form's errors. Commercial report creation is P8A/P8C, not this page.
+{% endcomment %}
+{% block title %}Create a report{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/pages/analysis.css' %}">{% endblock %}
+{% block breadcrumbs %}{% url 'workspaces:home' as u_home %}{% if u_home %}<li><a href="{{ u_home }}">Overview</a></li>{% endif %}{% if app_features.reports %}<li><a href="{% url 'reports:history' workspace.pk %}">Reports</a></li>{% endif %}<li aria-current="page">Create a report</li>{% endblock %}
+{% block main %}
+<div class="bz-page-header">
+  <p class="bz-page-kicker mb-1">Analysis {{ analysis.pk }}{% if analysis.context.options.period_start %} · {{ analysis.context.options.period_start }} to {{ analysis.context.options.period_end }}{% endif %} · {{ analysis.context.options.currency }}</p>
+  <h1>Create a report</h1>
+  <p class="bz-text-muted mb-0">A report is a fixed snapshot of this analysis. Creating the same report again reopens the saved one.</p>
+</div>
+{% include "components/analysis/tool_banner.html" with what="Report creation" %}
+{% include "components/app/form_errors.html" with form=form title="The report wasn't created" %}
+<div class="bz-analysis-grid">
+  <form method="post" class="bz-card p-4 bz-raw-form" data-bz-submit-once novalidate>
+    {% csrf_token %}
+    <div class="bz-field mb-4">
+      <label for="{{ form.kind.id_for_label }}">Report type</label>
+      {{ form.kind }}
+      {% if form.kind.errors %}<div class="small text-danger mt-1">{{ form.kind.errors|join:" " }}</div>{% endif %}
+      <p class="form-text">The diagnostic is a web report with core measures. The advanced report adds methods, comparisons, optional evidence, an interpretation and a PDF.</p>
+    </div>
+    {% if form.fields.interpretation %}
+    <fieldset class="mb-3">
+      <legend class="h6">Optional evidence for the advanced report</legend>
+      <p class="small bz-text-muted">Choose a completed interpretation to use its pinned evidence, or leave it empty and BizAnalytic’s rules prepare one offline. Selections must agree with each other.</p>
+      <div class="bz-field mb-3">
+        <label for="{{ form.interpretation.id_for_label }}">Completed interpretation <span class="fw-normal bz-text-muted">(optional)</span></label>
+        {{ form.interpretation }}
+        {% if form.interpretation.errors %}<div class="small text-danger mt-1">{{ form.interpretation.errors|join:" " }}</div>{% endif %}
+      </div>
+      <div class="bz-field mb-3">
+        <label for="{{ form.generation.id_for_label }}">Opportunity findings <span class="fw-normal bz-text-muted">(optional)</span></label>
+        {{ form.generation }}
+        {% if form.generation.errors %}<div class="small text-danger mt-1">{{ form.generation.errors|join:" " }}</div>{% endif %}
+      </div>
+      <div class="bz-field mb-0">
+        <label for="{{ form.executions.id_for_label }}">Optimization executions <span class="fw-normal bz-text-muted">(optional, up to four)</span></label>
+        {{ form.executions }}
+        {% if form.executions.errors %}<div class="small text-danger mt-1">{{ form.executions.errors|join:" " }}</div>{% endif %}
+        <p class="form-text">Hold Ctrl (Cmd on a Mac) to select more than one.</p>
+      </div>
+    </fieldset>
+    {% endif %}
+    <button type="submit" class="btn btn-bz-primary" data-bz-busy-label="Creating…">Create report</button>
+  </form>
+  <aside class="bz-card p-4" aria-labelledby="what-title">
+    <h2 class="h6" id="what-title">What a report keeps fixed</h2>
+    <ul class="bz-limitations small mb-0">
+      <li>The analysis, dataset version, period and currency shown above.</li>
+      <li>The exact optional evidence you select, checked again before the report is sealed.</li>
+      <li>Coverage and limitations for every figure. Unavailable values stay unavailable.</li>
+    </ul>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% if document.kind == "advanced" %}
+<section class="bz-report-section" id="report-register" aria-labelledby="report-register-title">
+  <header><h2 id="report-register-title">Opportunity register</h2></header>
+  {% include "components/report/opportunity_register.html" with findings=presentation.opportunities %}
+  <p class="bz-section-top mt-2 mb-0"><a href="#report-contents">Back to contents</a></p>
+</section>
+{% endif %}

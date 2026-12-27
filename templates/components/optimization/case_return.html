@@ -1,0 +1,12 @@
+{% comment %}
+  P7D · exact case opened from an opportunity finding (B-12). `focus` is the backend's
+  case_navigation {execution, case_index, url, return_url, classification_label}: the execution and
+  case are the ones pinned to the finding, never "the latest", and return_url is built by the
+  server from the authorized generation. Without it nothing renders.
+  Usage: {% include "components/optimization/case_return.html" with focus=case_navigation %}
+{% endcomment %}{% if focus and focus.return_url %}
+<div class="bz-callout mb-4" role="note" data-bz-case-return>
+  <p class="small mb-1">You opened the exact case behind an opportunity finding ({{ focus.classification_label }}): <a href="#case-{{ focus.case_index }}">{% if focus.case_index == 0 %}the base case{% else %}variation {{ focus.case_index }}{% endif %} of execution {{ focus.execution }}</a>. The amount applies to that case and its supplied assumptions only.</p>
+  <a class="small fw-semibold" href="{{ focus.return_url }}">Back to the finding</a>
+</div>
+{% endif %}

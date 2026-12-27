@@ -1,0 +1,4 @@
+{% comment %}
+  P7D · financial classification in words (REPORT_PROTOTYPE_SPECIFICATION §6, opportunity-evidence-1).
+  Usage: {% include "components/opportunity/classification.html" with kind=item.financial.classification %}
+{% endcomment %}{% if kind == "observed_exposure" %}Observed exposure{% elif kind == "descriptive_difference" %}Descriptive difference{% elif kind == "conditional_reduction" %}Conditional reduction{% elif kind == "conditional_net" %}Conditional net{% elif kind == "unquantified" %}Unquantified{% else %}Classification unavailable{% endif %}

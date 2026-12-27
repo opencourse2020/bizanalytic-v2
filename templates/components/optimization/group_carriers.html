@@ -1,0 +1,8 @@
+{% comment %}
+  P7D · observed carriers in one exact group (B-09). `row` is one entry of the backend's
+  group_rows / groups: carriers [{label, rows, gross_display, mean_display}] in stable label order.
+  Usage: {% include "components/optimization/group_carriers.html" with row=row %}
+{% endcomment %}<div class="bz-table-wrap" tabindex="0" role="region" aria-label="Carriers on {{ row.lane_label }}"><table class="bz-evidence-table bz-stack"><caption class="visually-hidden">Observed carriers on {{ row.lane_label }}</caption>
+  <thead><tr><th scope="col">Carrier</th><th scope="col" class="bz-num">Shipments</th><th scope="col" class="bz-num">Observed gross</th><th scope="col" class="bz-num">Observed mean</th></tr></thead>
+  <tbody>{% for c in row.carriers %}<tr><th scope="row">{{ c.label }}</th><td class="bz-num" data-label="Shipments">{{ c.rows }}</td><td class="bz-num" data-label="Observed gross">{{ c.gross_display }}</td><td class="bz-num" data-label="Observed mean">{{ c.mean_display }}</td></tr>{% endfor %}</tbody>
+</table></div>

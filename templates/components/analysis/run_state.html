@@ -1,0 +1,6 @@
+{% comment %}
+  P7D · state chip for an analytical, optimization or opportunity run (queued, running, complete,
+  failed). The label is the backend's display value where one exists. Colour is never the only
+  signal: the text carries the meaning.
+  Usage: {% include "components/analysis/run_state.html" with state=run.state label=run.get_state_display %}
+{% endcomment %}<span class="bz-chip {% if state == 'complete' %}bz-chip-success{% elif state == 'failed' %}bz-chip-danger{% else %}bz-chip-info{% endif %}">{% if state == 'queued' or state == 'running' %}<span class="bz-pending-dot" aria-hidden="true"></span>{% endif %}{% if label %}{{ label }}{% elif state == 'queued' %}Queued{% elif state == 'running' %}Processing{% elif state == 'complete' %}Complete{% elif state == 'failed' %}Failed{% else %}{{ state }}{% endif %}</span>

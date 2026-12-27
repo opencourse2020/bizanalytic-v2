@@ -246,13 +246,14 @@ def test_pdf_escapes_report_text():
     assert result.startswith(b"%PDF-") and b"/URI" not in result
 
 
-@pytest.mark.parametrize("revision", [None, 2])
+@pytest.mark.parametrize("revision", [None, 2, 3])
 def test_read_sealed_presentation_revision(ready, revision):
     args, _ = ready
     owner, ws, _ = args
     current = services.generate(*args, "diagnostic")
-    assert current.pins["presentation_revision"] == 3
+    assert current.pins["presentation_revision"] == 4
     pins = dict(current.pins)
+    pins.pop("projection")
     if revision is None:
         pins.pop("presentation_revision")
     else:
@@ -266,6 +267,8 @@ def test_read_sealed_presentation_revision(ready, revision):
             )
         ],
     )
+    historical.pop("presentation_revision")
+    historical.pop("presentation")
     old = Report.objects.create(
         actor=owner,
         workspace_id=ws,

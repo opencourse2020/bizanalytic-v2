@@ -1,5 +1,11 @@
 # Decision register
 
+## P7D Stage B reconciliation under the recorded D1–D12 and G01–G06 approvals
+
+The pre-release renderer audit found internal synthetic pdf-2 review outputs and no retained delivery pinned to that version in the audited V2 resources. Stage B therefore refined pdf-2 and archived its predecessor. The published sample remains the approved p6b-v2/B pair. Both feature freezes continue. Final P7D acceptance has not been recorded.
+
+**Proposed, awaiting owner decision.** An evidence-linked deterministic Key Findings panel could supplement the existing executive dashboard. New period/entity metadata (C6) and changes to cross-generation tie ordering (C8) need separate approval. The latter can affect selection at the presentation cap. [Scope and dispositions](docs/architecture/P7D_FINAL_ACCEPTANCE_REPORT.md)
+
 ## P8B closed after integrated verification
 
 PR #13 integrated the accepted advisory backend at `65c6ca5a00f40bdc9c325b5ec85947d35c2d76da`. All 497 PostgreSQL tests and the worker smoke passed on develop. P8C owns presentation. P9/P10 retain the production prerequisites, including support-managed consent withdrawal. Both feature freezes remain active. [P8B closeout](docs/architecture/P8B_CLOSEOUT_REPORT.md)
@@ -332,3 +338,33 @@ The existing P7C-D1–D5 approvals were fulfilled through the reconciled fronten
 ## P8B owner acceptance
 
 The owner accepted the local P8B implementation and verification, approved P8B-P01–P08 with the recorded provisional settings and production-policy deferrals, and approved safeguards P8B-G01–G07. P8C owns final advisory presentation. Controlled publication and integration into develop require successful local, browser, exact implementation, merge-candidate and post-merge checks. [Approved register](docs/product/P8B_OWNER_DECISIONS.md)
+
+## P7D owner decisions · P7D-CL-FINAL · 2026-12-23
+
+This is the single record for these identifiers. Claude Code wrote it; Codex should amend this section instead of adding a second one. An approval is not evidence that the work is done. P7D is not closed, and no permanent `D-0xx` number is allocated here.
+
+| ID | Status | Decision |
+|---|---|---|
+| P7D-D1 | Approved | Accept the P7D frontend baseline and its reported 502 local passing tests. |
+| P7D-D2 | Approved | Reconcile against the current verified develop baseline that includes P8B. |
+| P7D-D3 | Approved | Backend corrections B-01–B-04 and B-13–B-16. B-16 is restricted to privacy protection. |
+| P7D-D4 | Approved | B-05 and B-06 through a versioned, immutable structured presentation projection. |
+| P7D-D5 | Approved | Six executive KPIs: accepted shipment count, gross observed freight charges, financial data coverage, average eligible cost per shipment, weighted cost per mile, on-time delivery rate. |
+| P7D-D6 | Approved | B-07–B-12 within the existing optimization and opportunity access restrictions. |
+| P7D-D7 | Approved | Presentation-only refinement of executive summaries, action plans and technical appendices. |
+| P7D-D8 | Approved | ReportLab pdf-2 for new eligible advanced reports, preserving pdf-1 compatibility. |
+| P7D-D9 | Provisionally approved | Untagged PDFs with accessible HTML alternatives, navigation and language metadata. |
+| P7D-D10 | Approved | New synthetic report candidates for internal review, without replacing the approved public sample. |
+| P7D-D11 | Approved | Limited, consent-based P8B advisory link. P8C keeps ownership of advisory presentation. |
+| P7D-D12 | Approved | Controlled Git publication and integration preparation. Final owner acceptance is mandatory before the combined P7D is merged into develop. |
+
+| Safeguard | Requirement | Status at the end of frontend Stage B, 2026-12-24 |
+|---|---|---|
+| P7D-G01 | Preserve both feature freezes, immutable reports and financial integrity | Holding |
+| P7D-G02 | Preserve P8A, P8B, PR #7 history and independent work | Holding |
+| P7D-G03 | Actual entitlement and cross-workspace isolation tests | **Evidence delivered, owner to confirm:** offline entitlement, reversal and foreign-workspace tests in a real browser |
+| P7D-G04 | Real browser regression, responsive, JavaScript-disabled testing and PDF visual inspection | **Evidence delivered, owner to confirm:** 18 Playwright tests, and all 67 candidate pages inspected. The inspection found layout corrections for Codex |
+| P7D-G05 | Hosted CI on the exact head, and later post-merge CI | **Partly met.** [Hosted CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/51580773487) passed on the final frontend code. Post-merge CI doesn't exist yet |
+| P7D-G06 | Production commerce and unauthorized external integrations stay disabled | Holding |
+
+[Evidence and matrices](docs/design/P7D_FINAL_FRONTEND_REPORT.md#stage-b)

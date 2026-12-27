@@ -1,0 +1,4 @@
+{% comment %}
+  P7D · provisional effort category. Never sets priority; implies no hours, schedule or cost.
+  Usage: {% include "components/opportunity/effort.html" with effort=item.effort %}
+{% endcomment %}<span class="bz-chip bz-chip-neutral">Effort {% if effort == "unknown" or not effort %}unknown{% else %}{{ effort }}{% endif %} · provisional</span>

@@ -1,0 +1,37 @@
+{% comment %}
+  P7D · opportunity register inside the advanced report (CR-06, B-05/B-15). Reads presentation-1
+  `opportunities` in the delivered (approved) order. Each finding states what kind of claim it is:
+  an observed fact, a descriptive difference, a conditional estimate for one scenario, or no amount
+  at all. `display` already carries currency and basis. Amounts overlap and are never added up.
+  What must be validated first is in the stored entry each finding links to.
+  Usage: {% include "components/report/opportunity_register.html" with findings=presentation.opportunities %}
+{% endcomment %}<div class="bz-callout small mb-3" role="note"><strong>Read each finding on its own.</strong> Findings can share the same shipments, so their amounts must not be added together. None of them is a guaranteed or realized saving.</div>
+{% if findings %}
+<ol class="bz-finding-list bz-register">
+  {% for f in findings %}
+  <li class="bz-finding" data-classification="{{ f.classification }}">
+    <div class="bz-finding-head">
+      <h3 class="bz-finding-title"><span class="bz-finding-rank">{{ forloop.counter }}</span><a href="#{{ f.ref }}">{{ f.title }}</a></h3>
+      <p class="bz-register-amount">{% if f.status == "available" %}<strong>{{ f.display }}</strong>{% else %}<span class="bz-value-unavailable">No amount claimed</span>{% endif %}</p>
+    </div>
+    <div class="bz-finding-tags">
+      <span class="bz-chip bz-chip-info">{% include "components/opportunity/classification.html" with kind=f.classification %}</span>
+      {% include "components/opportunity/priority.html" with priority=f.priority_label %}
+    </div>
+    {% if f.condition %}<p class="small mt-2 mb-1">{{ f.condition }}</p>{% endif %}
+    <p class="small bz-text-muted mb-1">{% include "components/opportunity/classification_note.html" with kind=f.classification %}</p>
+    <details class="bz-kpi-basis">
+      <summary>Assumptions, limitations and overlap<span class="visually-hidden"> for finding {{ forloop.counter }}, {{ f.title }}</span></summary>
+      <dl class="bz-kv">
+        {% if f.assumptions %}<div><dt>Assumptions</dt><dd>{% for a in f.assumptions %}{% ifchanged a %}<p class="mb-1">{{ a }}</p>{% endifchanged %}{% endfor %}</dd></div>{% endif %}
+        {% if f.limitations %}<div><dt>Limitations</dt><dd>{% for l in f.limitations %}<p class="mb-1">{{ l }}</p>{% endfor %}</dd></div>{% endif %}
+        {% if f.overlap_counts %}<div><dt>Related findings</dt><dd>{% for relation, n in f.overlap_counts.items %}{{ n }} {% if relation == "unknown" %}with an unknown relationship{% elif relation == "mutually_exclusive" %}mutually exclusive{% else %}{{ relation }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</dd></div>{% endif %}
+      </dl>
+    </details>
+    <p class="small mb-0 mt-1"><a href="#{{ f.ref }}">Evidence and what to validate first<span class="visually-hidden"> for finding {{ forloop.counter }}, {{ f.title }}</span></a></p>
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<div class="bz-empty"><p class="small mb-0"><strong>No findings in this report.</strong> It contains no opportunity finding, which is not a statement that nothing can be improved.</p></div>
+{% endif %}

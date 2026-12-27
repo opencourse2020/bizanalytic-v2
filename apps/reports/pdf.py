@@ -39,6 +39,10 @@ def make_pdf(document, *, synthetic_sample=False):
     if not PDF_BUILD_LOCK.acquire(blocking=False):
         raise ValueError("PDF renderer busy")
     try:
+        if document.get("pdf_version") == "pdf-2":
+            from .pdf2 import build
+
+            return build(document, synthetic_sample)
         return build_pdf(document, synthetic_sample)
     finally:
         PDF_BUILD_LOCK.release()

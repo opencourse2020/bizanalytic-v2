@@ -1,0 +1,17 @@
+{% comment %}
+  P7D · the exact finalized version an analysis will use. Reads only fields already on the
+  DatasetVersion the view supplies (number, counts, ready_at, mapping.options, dataset.name).
+  Nothing is computed: counts and dates are shown as stored.
+  Usage: {% include "components/analysis/version_facts.html" with version=version %}
+{% endcomment %}{% with options=version.mapping.options %}
+<dl class="bz-fact-list">
+  <div><dt>Dataset</dt><dd>{{ version.dataset.name }}</dd></div>
+  <div><dt>Version</dt><dd>Version {{ version.number }}{% if version.ready_at %} · finalized {{ version.ready_at|date:"M j, Y, H:i" }}{% endif %}</dd></div>
+  <div><dt>Records</dt><dd>{{ version.accepted_count }} accepted of {{ version.raw_count }} source record{{ version.raw_count|pluralize }}{% if version.excluded_count %} · {{ version.excluded_count }} excluded{% else %} · none excluded{% endif %}</dd></div>
+  {% if options %}
+  <div><dt>Reporting period</dt><dd>{% if options.period_start %}{{ options.period_start }} to {{ options.period_end }}{% else %}Not confirmed{% endif %}</dd></div>
+  <div><dt>Currency</dt><dd>{{ options.currency|default:"Not confirmed" }}</dd></div>
+  <div><dt>Reported charge</dt><dd>{% if options.charge_basis == "inclusive" %}All-in{% elif options.charge_basis == "excludes" %}Excludes specified components{% elif options.charge_basis == "components" %}Separate components only{% else %}Not confirmed{% endif %}</dd></div>
+  {% if options.source_label %}<div><dt>Source</dt><dd>{{ options.source_label }}</dd></div>{% endif %}
+  {% endif %}
+</dl>{% endwith %}

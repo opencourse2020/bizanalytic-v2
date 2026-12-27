@@ -1,0 +1,16 @@
+{% comment %}
+  P7D · one control of the guided planner, bound to the server's own form field (B-07, B-08, B-10).
+  The server is the only validator. The browser attributes (required, pattern, inputmode, type=date)
+  mirror the server's published input format so a typing slip is caught before a round trip; they
+  work without scripts and accept nothing the server would refuse.
+  kind: text (default) | percent | count | whole | cost | date | choice. `na` allows the explicit
+  word "na" for a value that doesn't apply; zero and "na" are different answers.
+  A choice without a saved value starts on "Choose…", so nothing is declared by default.
+  Usage: {% include "components/optimization/field.html" with field=form.cost label="Cost per shipment" kind="cost" %}
+  Optional: help, na, list (datalist id), readonly.
+{% endcomment %}{% with v=field.value|default_if_none:"" %}<div class="bz-field">
+  <label for="{{ field.id_for_label }}">{{ label|default:field.label }}</label>
+  {% if kind == "choice" %}<select class="form-select" id="{{ field.id_for_label }}" name="{{ field.html_name }}" required{% if help %} aria-describedby="{{ field.id_for_label }}-help"{% endif %}>{% if v == "" %}<option value="">Choose…</option>{% endif %}{% for value, text in field.field.choices %}<option value="{{ value }}"{% if value == v %} selected{% endif %}>{{ text }}</option>{% endfor %}</select>
+  {% else %}<input class="form-control" id="{{ field.id_for_label }}" name="{{ field.html_name }}" value="{{ v }}" required autocomplete="off"{% if readonly %} readonly{% endif %}{% if list %} list="{{ list }}"{% endif %}{% if help or na %} aria-describedby="{{ field.id_for_label }}-help"{% endif %}{% if kind == "date" %} type="date"{% elif kind == "whole" %} type="number" min="0" max="100000" step="1"{% elif kind == "percent" %} type="text" inputmode="decimal" autocapitalize="none" pattern="na|[0-9]{1,3}([.][0-9]{1,2})?" title="0 to 100 with up to two decimals, or na"{% elif kind == "count" %} type="text" autocapitalize="none" pattern="na|[0-9]{1,6}" title="A whole number, or na"{% elif kind == "cost" %} type="text" inputmode="decimal" pattern="[0-9]{1,6}([.][0-9]{1,4})?" title="An amount with up to four decimals"{% else %} type="text" maxlength="240"{% endif %}>
+  {% endif %}{% if help or na %}<p class="form-text mb-0" id="{{ field.id_for_label }}-help">{{ help }}{% if na %}{% if help %} {% endif %}Enter na if it doesn't apply.{% endif %}</p>{% endif %}
+</div>{% endwith %}

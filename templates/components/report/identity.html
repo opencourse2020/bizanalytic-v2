@@ -1,0 +1,25 @@
+{% comment %}
+  P7D · report identity block. Reads only top-level report-1 fields: kind, title, subtitle
+  (period · currency), scope (records), dataset_version (the version NUMBER), version, and the
+  optional synthetic flag. The PDF link appears only when the view says so (`download`, true for
+  advanced reports) and a report id is present; the PDF route re-authorizes on its own.
+  Usage: {% include "components/report/identity.html" with document=document download=download report_id=report_id %}
+{% endcomment %}<header class="bz-report-identity" aria-labelledby="report-title">
+  <p class="bz-report-kicker">
+    <span class="bz-chip">{% if document.kind == "advanced" %}Advanced report{% elif document.kind == "diagnostic" %}Diagnostic{% else %}Report{% endif %}</span>
+    {% if document.synthetic %}<span class="bz-chip">Synthetic data</span>{% else %}<span>Private · fixed snapshot</span>{% endif %}
+  </p>
+  <h1 id="report-title">{{ document.title }}</h1>
+  <dl class="bz-report-meta">
+    <div><dt>Period and currency</dt><dd>{{ document.subtitle }}</dd></div>
+    <div><dt>Records</dt><dd>{{ document.scope }}</dd></div>
+    {% if document.dataset_version %}<div><dt>Dataset</dt><dd>Version {{ document.dataset_version }}</dd></div>{% endif %}
+    <div><dt>Format</dt><dd>{% if document.kind == "advanced" %}Web report and PDF{% else %}Web report{% endif %}</dd></div>
+  </dl>
+  {% if download and report_id %}
+  <div class="bz-report-actions">
+    <a class="btn btn-light" href="{% url 'reports:download' workspace.pk report_id %}">Download PDF<span class="visually-hidden"> of this report</span></a>
+  </div>
+  {% endif %}
+  <p class="bz-report-note">{% if document.kind == "diagnostic" %}This diagnostic is a web report. It has no PDF and no interpretation section. {% endif %}A saved report never changes: it shows the evidence exactly as it was when the report was created{% if document.version %} ({{ document.version }}){% endif %}.</p>
+</header>

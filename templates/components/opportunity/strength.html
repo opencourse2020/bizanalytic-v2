@@ -1,0 +1,4 @@
+{% comment %}
+  P7D · evidence strength (Strong, Moderate, Limited). Describes support for the observation, never a probability.
+  Usage: {% include "components/opportunity/strength.html" with strength=item.strength %}
+{% endcomment %}<span class="bz-chip bz-chip-neutral">{% if strength == "strong" %}Strong evidence{% elif strength == "moderate" %}Moderate evidence{% elif strength == "limited" %}Limited evidence{% else %}Evidence {{ strength }}{% endif %}</span>

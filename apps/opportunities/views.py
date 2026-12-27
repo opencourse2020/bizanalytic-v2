@@ -4,8 +4,10 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 
 from apps.analytics.views import private
 from apps.optimization.services import analyses, source
+from apps.reports.numbers import amount
 
 from . import services
+from .display import exact_case, finding_labels
 from .forms import GenerateForm, ReviewForm
 
 
@@ -63,7 +65,14 @@ def detail(request, workspace, pk):
     statuses = dict(
         job.reviews.order_by("finding", "-pk").distinct("finding").values_list("finding", "status")
     )
-    page.object_list = [dict(f, status=statuses.get(f["id"], "new")) for f in page]
+    page.object_list = [
+        dict(
+            f,
+            status=statuses.get(f["id"], "new"),
+            amount_display=amount(f["financial"]["amount"], f["amount_basis"], f["currency"]),
+        )
+        for f in page
+    ]
     return render(request, "p5d/detail.html", dict(workspace=workspace, job=job, items=page))
 
 
@@ -78,6 +87,8 @@ def display(request, workspace, job, item, form=None):
             workspace=workspace,
             job=job,
             item=item,
+            presentation=finding_labels(job, item),
+            case_navigation=exact_case(request.user, workspace.pk, job, item),
             status=status,
             events=events[:20],
             form=form or ReviewForm(initial={"status": status}),

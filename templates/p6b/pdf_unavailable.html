@@ -1,0 +1,21 @@
+{% extends "layouts/app.html" %}
+{% load static %}
+{% comment %}
+  P7D override of apps/reports/templates/p6b/pdf_unavailable.html · reports:download, HTTP 503 when
+  the stored renderer fails and the browser asked for HTML (B-13). Context: report_url only (the
+  authorized web report); there is no workspace, so the shell shows its account form. The report
+  itself is unaffected: it is stored, and the web page shows the same content.
+{% endcomment %}
+{% block title %}PDF temporarily unavailable{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/pages/analysis.css' %}">{% endblock %}
+{% block breadcrumbs %}{% url 'workspaces:home' as u_home %}{% if u_home %}<li><a href="{{ u_home }}">Overview</a></li>{% endif %}<li><a href="{{ report_url }}">Report</a></li><li aria-current="page">PDF unavailable</li>{% endblock %}
+{% block main %}
+<section class="bz-card p-4 bz-status-card is-failed bz-ingest-narrow" aria-labelledby="pdf-title">
+  <h1 class="h4" id="pdf-title">The PDF is temporarily unavailable</h1>
+  <p>Your report is saved and unchanged. The web report shows the same content, and you can print it from your browser.</p>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-bz-primary" href="{{ report_url }}">Open the web report</a>
+    <a class="btn btn-bz-outline" href="{{ request.path }}">Try the PDF again</a>
+  </div>
+</section>
+{% endblock %}

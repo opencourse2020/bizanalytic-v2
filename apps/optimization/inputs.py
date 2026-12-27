@@ -7,6 +7,8 @@ from django.conf import settings
 
 from apps.analytics.evidence import encode
 
+SOURCE_CHOICES = (("quote", "Quote"), ("contract", "Contract"), ("hypothesis", "Hypothesis"))
+SOURCE_VALUES = tuple(value for value, _ in SOURCE_CHOICES)
 NA = "na"
 MODEL = "allocation-1"
 INPUT = "scenario-1"
@@ -120,7 +122,7 @@ def validate_case(s, currency, budget):
             require(type(a["eligible"]) is bool, "Confirm each carrier's lane eligibility")
             price(a["cost"])
             require(
-                a["source"] in ("quote", "contract", "hypothesis"),
+                a["source"] in SOURCE_VALUES,
                 "Explicit comparable rate source required",
             )
             label(a["reference"])

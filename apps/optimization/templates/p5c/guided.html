@@ -1,0 +1,23 @@
+{% extends "p5c/base.html" %}
+{% block content %}
+<h1>Scenario planning</h1>
+{% if error %}<p>{{ error }}</p>{% else %}
+{% for message in errors %}<p>{{ message }}</p>{% endfor %}
+<p>{{ page.paginator.count }} groups. {{ selected|length }} selected, covering {{ selected_rows }} historical shipments.</p>
+{% for row in groups %}<p><a href="?page={{ page.number }}&amp;page_size={{ page_size }}&amp;group={{ row.group_id }}">{{ row.lane_label }}</a> · {{ row.eligible_count }} shipments · {{ row.carrier_count }} carriers</p>{% endfor %}
+{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&amp;page_size={{ page_size }}">Previous groups</a>{% endif %}
+{% if page.has_next %}<a href="?page={{ page.next_page_number }}&amp;page_size={{ page_size }}">Next groups</a>{% endif %}
+{% if selected_key %}
+<h2>Plan for this group</h2><form method="get"><input type="hidden" name="group" value="{{ selected_key }}"><input type="hidden" name="page" value="{{ page.number }}"><input type="hidden" name="page_size" value="{{ page_size }}"><label>Offer rows <input type="number" min="1" max="200" name="offers" value="{{ offers|length }}"></label><button>Set offer rows</button></form>
+<form method="post">{% csrf_token %}<input type="hidden" name="version" value="{{ version }}"><input type="hidden" name="group_id" value="{{ selected_key }}"><input type="hidden" name="offers-TOTAL_FORMS" value="{{ offers|length }}"><input type="hidden" name="offers-INITIAL_FORMS" value="0">
+{{ cohort_form.as_p }}{% for form in offers %}<fieldset><legend>Carrier offer {{ forloop.counter }}</legend>{{ form.as_p }}</fieldset>{% endfor %}<button name="action" value="save_group">Save group</button><button formnovalidate name="action" value="remove_group">Remove group</button></form>
+{% endif %}
+{% if totals %}
+<h2>Review all groups together</h2><form method="get"><label>Independent variations <input type="number" min="0" max="4" name="variations" value="{{ variations|length }}"></label><button>Set variation rows</button></form>
+<form method="post">{% csrf_token %}<input type="hidden" name="version" value="{{ version }}"><input type="hidden" name="action" value="review">
+{{ plan_form.as_p }}<input type="hidden" name="totals-TOTAL_FORMS" value="{{ totals|length }}"><input type="hidden" name="totals-INITIAL_FORMS" value="0">
+{% for form in totals %}<fieldset><legend>Network capacity</legend>{{ form.as_p }}</fieldset>{% endfor %}
+<input type="hidden" name="variations-TOTAL_FORMS" value="{{ variations|length }}"><input type="hidden" name="variations-INITIAL_FORMS" value="0">{% for form in variations %}<fieldset><legend>Variation {{ forloop.counter }}</legend>{{ form.as_p }}</fieldset>{% endfor %}
+<button>Review scenario</button></form>{% endif %}
+{% if revision %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="submit"><input type="hidden" name="version" value="{{ version }}"><input type="hidden" name="revision" value="{{ revision }}"><pre>{{ reviewed }}</pre><label><input type="checkbox" name="confirm" required> Confirm these assumptions and inputs</label><button>Submit reviewed scenario</button></form>{% endif %}
+{% endif %}{% endblock %}

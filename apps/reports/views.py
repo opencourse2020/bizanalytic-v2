@@ -1,8 +1,10 @@
 from django import forms
 from django.core.paginator import Paginator
-from django.http import FileResponse, Http404, HttpResponse
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
+from django.urls import NoReverseMatch, reverse
 from django.views.decorators.http import require_http_methods, require_safe
+from django.views.decorators.vary import vary_on_headers
 from reportlab.platypus.doctemplate import LayoutError
 
 from apps.analytics.views import private
@@ -110,12 +112,20 @@ def generate(request, workspace, analysis):
 @require_safe
 def detail(request, workspace, pk):
     report = services.report_for(request.user, workspace.pk, pk)
+    try:
+        advisory_url = reverse(
+            "advisory:inquiry", query={"service": "freight", "report": report.pk}
+        )
+    except NoReverseMatch:
+        advisory_url = None
     return render(
         request,
         "p6b/detail.html",
         dict(
             workspace=workspace,
             document=report.document,
+            presentation=report.document.get("presentation"),
+            advisory_url=advisory_url,
             report_id=report.pk,
             download=report.kind == ADVANCED,
         ),
@@ -124,6 +134,7 @@ def detail(request, workspace, pk):
 
 @private
 @require_safe
+@vary_on_headers("Accept")
 def download(request, workspace, pk):
     require_access(ADVANCED)
     report = services.report_for(request.user, workspace.pk, pk)
@@ -132,9 +143,14 @@ def download(request, workspace, pk):
     try:
         stream = make_pdf(report.document)
     except (LayoutError, OSError, ValueError):
-        return HttpResponse(
-            "PDF temporarily unavailable. The web report remains available.", status=503
-        )
+        message = "PDF temporarily unavailable. The web report remains available."
+        url = reverse("reports:detail", args=[workspace.pk, report.pk])
+        preferred = request.get_preferred_type(["text/plain", "text/html", "application/json"])
+        if preferred == "text/html":
+            return render(request, "p6b/pdf_unavailable.html", {"report_url": url}, status=503)
+        if preferred == "application/json":
+            return JsonResponse({"error": "pdf_unavailable", "report_url": url}, status=503)
+        return HttpResponse(message, content_type="text/plain", status=503)
     response = FileResponse(
         stream,
         as_attachment=True,

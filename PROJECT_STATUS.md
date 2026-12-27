@@ -1,5 +1,17 @@
 # Project status
 
+## P7D-C Stage B combined candidate
+
+Owner review is open on `integration/p7d-commercial-report`. Frontend and backend are combined on the approved develop baseline. The two revised synthetic reports have 22 and 39 pages. The implementation passed 551 hosted PostgreSQL tests and the Redis worker smoke. All 18 distinct local browser cases passed across the initial and corrective runs. The full local run and its long-label correction are documented separately. The candidate awaits final visual reconciliation and explicit approval to integrate. [Acceptance package](docs/architecture/P7D_FINAL_ACCEPTANCE_REPORT.md)
+
+## P7D-CL-FINAL Stage B · 2026-12-24 (Claude Code)
+
+**Integrated P7D frontend ready for owner acceptance; P7D is not closed.** Frontend code `46d8e28d657f8b4aeb1522ea5a48cadc0f4f4736` with backend `1488ab6b97641e7a52e5158a99ea7765b63d4c53`. 551 tests and 18 Playwright tests passed. [Hosted CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/51580773487) passed on the final frontend code. All 67 pages of the two pdf-2 candidates were inspected: the values are correct, and the layout needs corrections by Codex before customer use. Both feature freezes, the public sample and the production restrictions are unchanged. [Report](docs/design/P7D_FINAL_FRONTEND_REPORT.md#stage-b)
+
+## P7D-CL-FINAL Stage A · 2026-12-23 (Claude Code)
+
+**P7D-CL-FINAL STAGE A COMPLETE — FRONTEND RECONCILED AND READY FOR BACKEND CONTRACT.** The accepted P7D frontend is merged with the P8B-inclusive develop `27d49d43c19a486a61c7199292759c77a6046c85` and published on `frontend/p7d-reports-opportunities`. On code `c69a6909ab69e93f8155a2f80d68652e89751573`, 513 tests, 177 templates, the migration checks and the worker smoke passed locally, and [hosted CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/51311675031) passed on the same SHA. No browser evidence exists on this baseline yet. Stage B waits for Codex's backend contract. P7D is not closed. [Report](docs/design/P7D_FINAL_FRONTEND_REPORT.md)
+
 ## P8B closed after integrated verification
 
 PR #13 integrated the accepted advisory backend at `65c6ca5a00f40bdc9c325b5ec85947d35c2d76da`. All 497 PostgreSQL tests and the worker smoke passed on develop. P8C owns presentation. P9/P10 retain the production prerequisites, including support-managed consent withdrawal. Both feature freezes remain active. [P8B closeout](docs/architecture/P8B_CLOSEOUT_REPORT.md)
@@ -11,6 +23,18 @@ The owner approved P8B-P01–P08 and G01–G07, including the provisional bands 
 ## P8B advisory infrastructure · local owner review
 
 The local P8B backend on `backend/p8b-advisory` implements the two advisory forms, human qualification, scoped report sharing and local notifications. Local verification passed all 497 PostgreSQL tests, three browser regressions and the actual Redis/Celery worker smoke. The owner decision register keeps commercial definitions and launch policies provisional. [Completion and verification](docs/architecture/P8B_COMPLETION_REPORT.md) · [Owner decisions](docs/product/P8B_OWNER_DECISIONS.md)
+
+## P7D-CL analytical and commercial report experience · 2026-12-17 (Claude Code)
+
+**P7D-CL COMPLETE — ANALYTICAL AND COMMERCIAL REPORT EXPERIENCE READY FOR OWNER REVIEW AND BACKEND COORDINATION.** Local and uncommitted on `frontend/p7d-reports-opportunities` (a separate worktree from verified develop `3f7a369`). Nothing was pushed, merged or opened as a PR.
+
+- **Delivered:** a styled analysis preparation page (exact version, native CSRF confirmation; the GET creates nothing) with queued, running, failed and complete states and bounded polling. Also the authorized report page (identity, interpretation origin, contents, sections, F-number citations with back links, states), styled optimization and opportunity tool pages, and adapter-ready components for CR-01/04/05 and the D-053 wizard.
+- **Local results:** full suite **502 passed** (486 plus 16 new P7D tests); 175 of 175 templates compile (baseline 135); lock, ruff, format, check and migrations clean; worker smoke passed. Isolated PostgreSQL and Redis were used.
+- **Browser:** real routes with synthetic accounts; 29 screenshots, covering foreign-access 404s, the commerce sandbox, 375 px, no-script HTML and print rules. `tests/browser_p7b.py` was not run (Playwright is not installed).
+- **Unchanged:** backend code, gates, report-1, pdf-1, the feature freezes, P8A decisions and the public sample hashes.
+- **Next:** owner review of the open decisions; Codex review of backend adapters B-01–B-16 and the pdf-2 specification.
+
+[Completion report](docs/design/P7D_COMPLETION_REPORT.md) · [Backend handoff](docs/design/P7D_BACKEND_HANDOFF.md)
 
 ## P7C closed · 2026-12-17
 
@@ -612,3 +636,7 @@ The owner approved F11–F13 and P7A-F1–F3 and authorized F4–F6 subject to c
 ## P7A final integration
 
 P7A-F6 integrates verified branch revision `1f4f8da7a2ee0a2e272b8f6a194103e142b9fc64` into develop. The owner-approved corrected public sample passed the combined suite and actual-route browser verification. The separate numerical, frontend and F7 history is retained. [Combined hosted CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/49170007215)
+
+## P7D backend Stage A
+
+P7D backend implementation is on backend/p7d-report-integration from develop `27d49d43c19a486a61c7199292759c77a6046c85`. B-01–B-16, sealed presentation-1/revision 4, historical pdf-1 compatibility, pdf-2 and review-only synthetic candidates are documented in the [backend completion report](docs/architecture/P7D_BACKEND_COMPLETION_REPORT.md). Claude's Stage B consumes the [frontend integration handoff](docs/contracts/P7D_FRONTEND_INTEGRATION_HANDOFF.md). Both feature freezes and production gates remain in force. Final combined integration and owner acceptance are pending.
