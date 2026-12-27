@@ -1,5 +1,22 @@
 # Project status
 
+## P7D accepted by the owner · 2026-12-27 (Claude Code)
+
+**P7D is accepted as the technical base for P7E** at `76c49385d58cad97ac9d55609ace2ebf78e41bb7`. Two PDF layout faults must be fixed before release. It is merged into develop through [PR #15](https://github.com/opencourse2020/bizanalytic-v2/pull/15) at `f32c780af0fd183aa3e112d9b4d08f95be47924e`, and [post-merge CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/52045293424) passed (P7D-G05). Nothing is deployed. This replaces the open-review status in the P7D entries below. [Decision](DECISIONS.md#p7d-owner-acceptance--2026-12-27)
+
+**Open before release:**
+
+- A purchased Dataset B report has no opportunity findings: A1 **FAIL** until step I3 is built and A1 is repeated.
+- Checkout with the real payment provider is **UNVERIFIED**.
+- The two PDF layout faults are not fixed.
+- Policies are missing for refunds after delivery, for review and refunds when a section is missing, and for retention and deletion of private references.
+- Logistics review of the wording and a reader test have not been done.
+- Production commerce, deployment and external AI remain unauthorized.
+
+## P7E-A-CL · 2026-12-27 (Claude Code)
+
+**Owner approvals recorded and specifications reconciled; nothing is implemented.** Baseline `76c49385d58cad97ac9d55609ace2ebf78e41bb7`. Fourteen decisions and nine freeze exceptions are approved with conditions. P7E-D-15 and E-10 are pending. A purchased Dataset B report still has no opportunity findings (**FAIL**), and the provider checkout is **UNVERIFIED**; both are release gates. P7D is accepted and merged; P7E code still needs its own authorization. Outside the nine exceptions, both feature freezes, the public sample and the production restrictions are unchanged. [Completion report](docs/architecture/P7E_A_CL_COMPLETION_REPORT.md)
+
 ## P7D-C Stage B combined candidate
 
 Owner review is open on `integration/p7d-commercial-report`. Frontend and backend are combined on the approved develop baseline. The two revised synthetic reports have 22 and 39 pages. The implementation passed 551 hosted PostgreSQL tests and the Redis worker smoke. All 18 distinct local browser cases passed across the initial and corrective runs. The full local run and its long-label correction are documented separately. The candidate awaits final visual reconciliation and explicit approval to integrate. [Acceptance package](docs/architecture/P7D_FINAL_ACCEPTANCE_REPORT.md)

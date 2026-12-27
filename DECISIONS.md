@@ -368,3 +368,52 @@ This is the single record for these identifiers. Claude Code wrote it; Codex sho
 | P7D-G06 | Production commerce and unauthorized external integrations stay disabled | Holding |
 
 [Evidence and matrices](docs/design/P7D_FINAL_FRONTEND_REPORT.md#stage-b)
+
+### P7D owner acceptance · 2026-12-27
+
+**The owner accepts P7D as the technical base for P7E**, at exactly `76c49385d58cad97ac9d55609ace2ebf78e41bb7`, with two PDF layout faults to be fixed before release. The table above keeps its status of 2026-12-24; the table below is current.
+
+| Safeguard | Status on 2026-12-27 |
+|---|---|
+| P7D-G03 | **Confirmed by the owner** on existing test evidence: paid access works, and unpaid customers, other workspaces and payments reversed before delivery are refused, including the PDF. The browser tests ran locally, not in hosted CI. A refund after delivery does not remove access automatically; that policy is still open |
+| P7D-G04 | **Confirmed by the owner, with the two faults below.** The focused visual review of the revised 22-page A and 39-page B PDFs and the private web report was completed on 2026-12-27 |
+| P7D-G05 | **Met on 2026-12-27.** [Hosted CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/51625416723) passed on the accepted revision, and [post-merge CI](https://github.com/opencourse2020/bizanalytic-v2/actions/runs/52045293424) passed on develop at `f32c780af0fd183aa3e112d9b4d08f95be47924e` |
+
+**To fix before release.** Both faults came with `874cc442a487d16d4c1fe62ca62560d82cee2e54`. No appendix text is missing.
+
+1. A5, B6 and B7: the column headings "Accepted shipment count" and "Shipment share" break inside words.
+2. B35 and B36: the table heading repeats in the middle of the page, and entries F30 and F36 split across pages.
+
+**Integration.** On 2026-12-27 the owner separately authorized the merge of the accepted revision into develop ([PR #15](https://github.com/opencourse2020/bizanalytic-v2/pull/15)), and the integration of the seven P7E-A documents afterwards. No production deployment, PDF fix or P7E implementation is authorized. The A1 evidence-richness **FAIL** and the **UNVERIFIED** provider checkout still block release.
+
+## P7E owner decisions · P7E-A-CL-FINAL · 2026-12-27
+
+This is the single short record for these identifiers. Claude Code wrote it on the owner's confirmation of 2026-12-27; amend this section instead of adding a second one. Conditions, reasons and tests are in the one [detailed table](docs/architecture/P7E_A_CL_VALIDATION_AND_IMPLEMENTATION_HANDOFF.md#5-owner-decisions). An approval covers the specification. It does not authorize implementation, does not show that a test passed, and allocates no permanent `D-0xx` number.
+
+**Basis.** The owner's closeout document quotes an earlier instruction: "I approve all 13 owner decisions, the nine scoped freeze exceptions and the recommended amendments." That document gives no date for it, so its date is **UNVERIFIED**. The owner confirmed the 14 decisions and nine exceptions on 2026-12-27.
+
+| ID | Status | Decision |
+|---|---|---|
+| P7E-D-01 | Approved | Verify and accept P7D, integrate it into develop under separate Git authority, then branch from verified develop. P7D acceptance is recorded in the P7D section above. |
+| P7E-D-02 | Approved | Require the opportunity check for eligible new advanced purchases, with unchanged rules. No automatic optimization. Existing purchases preserved. |
+| P7E-D-03 | Approved | M02 and M08, whole months, no missing charge, credits separate and disclosed. |
+| P7E-D-04 | Approved | M05 with exact reconciliation per shipment. No tolerance. |
+| P7E-D-05 | Approved with conditions | References for flagged shipments only, for authorized owners in private advanced web and PDF. Storage must permit the deletion policy. |
+| P7E-D-06 | Approved | Show all five existing evidence groups as facts. |
+| P7E-D-07 | Approved with conditions | Deterministic synthesis S01–S19 for new advanced reports. Logistics review before final wording. |
+| P7E-D-08 | Approved | M10 order, headline and first actions, three independent lists. Display precision sets direction only. |
+| P7E-D-09 | Approved | Intelligence block, advanced revision 5, `presentation-2`, `pdf-3`, with historical compatibility and rollback. |
+| P7E-D-10 | Approved | Availability before purchase and an accepted snapshot. Review and refund handling before launch. Payment behavior unchanged. |
+| P7E-D-11 | Approved (deferred) | No external AI activation. Interface kept for a later, separately authorized evaluation. |
+| P7E-D-12 | Approved, closed | Prompt §4 is the governing earlier scope. OD-12 to OD-20 are not reconstructed. |
+| P7E-D-13 | Approved (deferred) | Retention and deletion policy before production use of private references. No period or method selected. |
+| P7E-D-14 | Approved as amended | One purchased report with a management summary, complete details by topic and a technical appendix, on web and PDF. No new exception. |
+| P7E-D-15 | **Pending** | Shipment numbers for missing costs or open deliveries. Until decided: counts and source-file filters only. |
+
+| Exceptions | Status |
+|---|---|
+| E-01, E-02, E-05, E-06, E-07, E-08, E-09 | Approved within their [exact scope](docs/architecture/P7E_A_CL_VALIDATION_AND_IMPLEMENTATION_HANDOFF.md#4-freeze-exceptions) |
+| E-03, E-04 | Approved with conditions: storage and deletion policy; logistics review |
+| E-10 (whole-dollar summary amounts) | **Pending** |
+
+Both feature freezes remain active outside these nine exceptions. The A1 evidence-richness **FAIL** and the **UNVERIFIED** provider checkout remain release gates.
